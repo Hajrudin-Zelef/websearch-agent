@@ -7,6 +7,7 @@ Auth via TAVILY_API_KEY.
 
 import logging
 import os
+from core.secrets import get_secret
 from typing import Any
 
 from tenacity import (
@@ -23,7 +24,7 @@ _session = None
 def _get_client():
     global _session
     if _session is None:
-        api_key = os.getenv("TAVILY_API_KEY")
+        api_key = get_secret("TAVILY_API_KEY")
         if not api_key:
             raise RuntimeError("TAVILY_API_KEY non definie.")
         from tavily import TavilyClient

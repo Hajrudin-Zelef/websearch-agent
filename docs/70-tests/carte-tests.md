@@ -4,6 +4,7 @@
 
 | Fichier | Tests | Premiere intention |
 |---|---|---|
+| `tests/test_admin_keys.py` | 5 | test_api_key_goes_to_secret_store_not_dotenv |
 | `tests/test_apikeys.py` | 9 | La table clients ne doit plus avoir de colonne api_key en clair. |
 | `tests/test_auth.py` | 5 | Cree une session et retourne un token. |
 | `tests/test_auth_security.py` | 13 | Le code de login doit importer et utiliser secrets.compare_digest. |
@@ -36,6 +37,7 @@
 | `tests/test_rate_limit.py` | 4 | Premiere requete autorisee. |
 | `tests/test_router.py` | 28 | Requête simple 'python' → niveau 1, domaine tech. |
 | `tests/test_routes.py` | 5 | Endpoint /health repond 200. |
+| `tests/test_secrets.py` | 9 | test_env_has_priority_over_settings |
 | `tests/test_settings.py` | 4 | Recupere une cle existante. |
 | `tests/test_source_telemetry.py` | 5 | test_results_are_a_success |
 | `tests/test_sources_adapters.py` | 8 | test_duckduckgo_uses_html_backend_by_default |

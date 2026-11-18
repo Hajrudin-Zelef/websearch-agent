@@ -26,6 +26,7 @@
 
 ## Tests associés
 
+- `tests/test_admin_keys.py`
 - `tests/test_apikeys.py`
 - `tests/test_auth.py`
 - `tests/test_auth_security.py`

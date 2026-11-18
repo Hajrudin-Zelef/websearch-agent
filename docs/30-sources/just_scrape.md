@@ -12,7 +12,7 @@
 
 ## Dépendances
 
-- Aucune dependance interne.
+- `core.secrets`
 
 ## Données et effets de bord
 

@@ -1053,6 +1053,7 @@ _SOURCE_API_KEYS: dict[str, str | None] = {
     "langsearch_search": "LANGSEARCH_API_KEY",
     "brightdata_search": "BRIGHTDATA_API_KEY",
     "exa_search": "EXA_API_KEY",
+    "agent_reach_web_search": "JINA_API_KEY",
     "yacy_search": "YACY_URL",
 }
 
@@ -1076,13 +1077,13 @@ def _is_tool_disabled(tool: str) -> bool:
 
 
 def _has_valid_key(source: str) -> bool:
-    """Verifie si une source a une cle API valide (presente et non vide)."""
-    import os
+    """Verifie si une source a une cle API valide (env puis settings.json)."""
+    from core.secrets import has_secret
+
     env_var = _SOURCE_API_KEYS.get(source)
     if env_var is None:
         return True  # Pas de cle requise
-    val = os.getenv(env_var, "")
-    return bool(val) and val not in ("***", "your-key-here")
+    return has_secret(env_var)
 
 
 def _select_top_sources(tools: list[str], level: int) -> list[str]:

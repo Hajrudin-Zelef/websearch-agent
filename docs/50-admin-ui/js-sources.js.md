@@ -40,6 +40,7 @@
 - `tests/test_no_prints.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
+- `tests/test_secrets.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_ssrf.py`
 

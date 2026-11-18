@@ -218,7 +218,12 @@ async def reveal_env_key(key: str, request: Request):
     _NEVER_REVEAL = {"ADMIN_PASSWORD_HASH", "ADMIN_PASSWORD", "ADMIN_TOTP_SECRET", "JWT_SECRET"}
     if key in _NEVER_REVEAL:
         raise HTTPException(status_code=403, detail="Cle protegee — revelation interdite")
-    # Pattern blacklist: toute clé contenant un mot sensible
+    from core.secrets import KNOWN_KEYS, get_secret
+
+    if key in KNOWN_KEYS:
+        return {"key": key, "value": get_secret(key)}
+
+    # Pattern blacklist: toute autre cle contenant un mot sensible
     if any(kw in key for kw in ("KEY", "TOKEN", "SECRET", "PASSWORD", "CREDENTIAL")):
         raise HTTPException(status_code=403, detail="Cle protegee — revelation interdite")
     env = _read_env()
@@ -227,10 +232,18 @@ async def reveal_env_key(key: str, request: Request):
 
 @router.get("/admin/env", summary="Variables d'environnement", description="Liste les variables d'environnement (valeurs masquees).")
 async def get_env():
+    from core.secrets import KNOWN_KEYS, mask
+
     env = _read_env()
+    for key in KNOWN_KEYS:
+        value = mask(key)
+        if value:
+            env[key] = value
     masked = {}
     for key, value in env.items():
-        if key.endswith("_ENABLED"):
+        if key in KNOWN_KEYS:
+            masked[key] = value
+        elif key.endswith("_ENABLED"):
             masked[key] = value
         elif "KEY" in key or "TOKEN" in key or "SECRET" in key:
             if value and len(value) > 8:
@@ -260,9 +273,13 @@ async def set_env(request: Request):
             continue
         if value:
             clean[key] = value
+    from core.secrets import KNOWN_KEYS, set_secret
+
+    for key in [k for k in clean if k in KNOWN_KEYS]:
+        set_secret(key, clean.pop(key))
     if clean:
         _write_env(clean)
-    return {"status": "ok", "saved": list(clean.keys())}
+    return {"status": "ok", "saved": list(data.keys() & (KNOWN_KEYS | set(clean)))}
 
 
 @router.get("/admin/sources")
@@ -847,7 +864,8 @@ async def toggle_plugin(name: str, request: Request):
 async def get_developer():
     settings = _load_settings()
     dev = settings.get("developer", {})
-    api_keys = settings.get("api_keys", {})
+    from core.secrets import KNOWN_KEYS, get_secret
+
     return {
         "log_level": dev.get("log_level", "INFO"),
         "webhook_url": dev.get("webhook_url", ""),
@@ -855,9 +873,7 @@ async def get_developer():
         "streaming": dev.get("streaming", False),
         "rag": dev.get("rag", False),
         "api_keys": {
-            "OPENROUTER_API_KEY": bool(api_keys.get("OPENROUTER_API_KEY")),
-            "TAVILY_API_KEY": bool(api_keys.get("TAVILY_API_KEY")),
-            "BRAVE_API_KEY": bool(api_keys.get("BRAVE_API_KEY")),
+            key: bool(get_secret(key)) for key in sorted(KNOWN_KEYS)
         },
     }
 
@@ -890,19 +906,15 @@ async def update_developer(request: Request):
 
 @router.post("/admin/api-keys")
 async def update_api_keys(request: Request):
+    from core.secrets import KNOWN_KEYS, set_secret
+
     data = await request.json()
-    settings = _load_settings()
-    api_keys = settings.setdefault("api_keys", {})
-    for key in ["OPENROUTER_API_KEY", "TAVILY_API_KEY", "BRAVE_API_KEY"]:
-        if data.get(key):
-            api_keys[key] = data[key]
-    _save_settings(settings)
-    # Update env vars in memory
-    import os
-    for key, val in api_keys.items():
-        if val:
-            os.environ[key] = val
-    return {"status": "ok"}
+    saved = []
+    for key, value in data.items():
+        if key in KNOWN_KEYS:
+            set_secret(key, value if isinstance(value, str) else "")
+            saved.append(key)
+    return {"status": "ok", "saved": saved}
 
 
 # ============================================================================

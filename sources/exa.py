@@ -8,6 +8,7 @@ Auth via EXA_API_KEY.
 import json
 import logging
 import os
+from core.secrets import get_secret
 from typing import Any
 
 import requests
@@ -33,7 +34,7 @@ def _get_session() -> requests.Session:
 
 
 def _get_api_key() -> str:
-    key = os.getenv("EXA_API_KEY", "")
+    key = get_secret("EXA_API_KEY")
     if not key:
         raise RuntimeError("EXA_API_KEY non definie.")
     return key

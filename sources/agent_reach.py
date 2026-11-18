@@ -21,13 +21,10 @@ _MAX_REDIRECTS = 3
 
 
 def _get_credential(key: str) -> str:
-    """Lit un credential depuis settings.json (section api_keys)."""
-    try:
-        from core.settings import _get_setting
-        return _get_setting("api_keys", key, "") or ""
-    except Exception:
-        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/agent_reach.py:28"}})
-        return ""
+    """Lit un credential via le resolveur unique (env puis settings.json)."""
+    from core.secrets import get_secret
+
+    return get_secret(key)
 
 
 def agent_reach_web_search(query: str, max_results: int = 5) -> list[dict]:

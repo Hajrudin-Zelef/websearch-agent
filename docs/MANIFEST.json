@@ -12,6 +12,7 @@
     "core/parser.py": "docs/10-core/parser.md",
     "core/password.py": "docs/10-core/password.md",
     "core/prompts.py": "docs/10-core/prompts.md",
+    "core/secrets.py": "docs/10-core/secrets.md",
     "core/settings.py": "docs/10-core/settings.md",
     "core/source_telemetry.py": "docs/10-core/source_telemetry.md",
     "core/ssrf.py": "docs/10-core/ssrf.md",
@@ -120,5 +121,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 119
+  "count": 120
 }

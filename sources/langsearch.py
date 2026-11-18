@@ -7,6 +7,7 @@ Auth via LANGSEARCH_API_KEY.
 
 import logging
 import os
+from core.secrets import get_secret
 from typing import Any
 
 import requests
@@ -28,7 +29,7 @@ def _get_session() -> requests.Session:
     global _session
     if _session is None:
         _session = requests.Session()
-        api_key = os.getenv("LANGSEARCH_API_KEY")
+        api_key = get_secret("LANGSEARCH_API_KEY")
         if not api_key:
             raise RuntimeError("LANGSEARCH_API_KEY non definie.")
         _session.headers.update({

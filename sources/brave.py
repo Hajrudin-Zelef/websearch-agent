@@ -7,6 +7,7 @@ Auth via BRAVE_API_KEY.
 
 import logging
 import os
+from core.secrets import get_secret
 from typing import Any
 
 import requests
@@ -27,7 +28,7 @@ _session: requests.Session | None = None
 def _get_session() -> requests.Session:
     global _session
     if _session is None:
-        api_key = os.getenv("BRAVE_API_KEY")
+        api_key = get_secret("BRAVE_API_KEY")
         if not api_key:
             raise RuntimeError("BRAVE_API_KEY non definie.")
         _session = requests.Session()

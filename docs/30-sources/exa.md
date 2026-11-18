@@ -11,7 +11,7 @@
 
 ## Dépendances
 
-- Aucune dependance interne.
+- `core.secrets`
 
 ## Données et effets de bord
 
@@ -23,11 +23,13 @@
 
 ## Tests associés
 
+- `tests/test_admin_keys.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_verify.py`
 - `tests/test_events.py`
+- `tests/test_secrets.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_ssrf.py`

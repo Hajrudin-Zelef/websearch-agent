@@ -33,6 +33,7 @@
 - `tests/test_logging.py`
 - `tests/test_no_prints.py`
 - `tests/test_oauth.py`
+- `tests/test_secrets.py`
 - `tests/test_systemctl.py`
 
 ## Points de vigilance

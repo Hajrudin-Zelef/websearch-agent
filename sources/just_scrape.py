@@ -8,6 +8,7 @@ Auth via SGAI_API_KEY.
 import json
 import logging
 import os
+from core.secrets import get_secret
 from typing import Any
 
 import requests
@@ -28,7 +29,7 @@ _session: requests.Session | None = None
 def _get_session() -> requests.Session:
     global _session
     if _session is None:
-        api_key = os.getenv("SGAI_API_KEY")
+        api_key = get_secret("SGAI_API_KEY")
         if not api_key:
             raise RuntimeError("SGAI_API_KEY non definie.")
         _session = requests.Session()

@@ -9,6 +9,7 @@ Protocol: MCP over HTTP avec SSE (Server-Sent Events).
 import json
 import logging
 import os
+from core.secrets import get_secret
 
 import requests
 from tenacity import (
@@ -38,7 +39,7 @@ def _get_session() -> requests.Session:
 
 
 def _get_mcp_url() -> str:
-    token = os.getenv("BRIGHTDATA_API_TOKEN", "")
+    token = get_secret("BRIGHTDATA_API_KEY")
     if not token:
         raise RuntimeError("BRIGHTDATA_API_TOKEN non definie.")
     return f"{BRIGHTDATA_MCP_URL}?token={token}"

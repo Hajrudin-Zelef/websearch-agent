@@ -11,7 +11,7 @@
 
 ## Dépendances
 
-- Aucune dependance interne.
+- `core.secrets`
 
 ## Données et effets de bord
 
@@ -24,6 +24,7 @@
 ## Tests associés
 
 - `tests/test_router.py`
+- `tests/test_secrets.py`
 
 ## Points de vigilance
 

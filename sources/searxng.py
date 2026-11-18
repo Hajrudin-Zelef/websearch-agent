@@ -35,7 +35,9 @@ def _get_session() -> requests.Session:
             "Accept": "application/json",
             "User-Agent": "websearch-agent/1.0",
         })
-        api_key = os.getenv("SEARXNG_API_KEY")
+        from core.secrets import get_secret
+
+        api_key = get_secret("SEARXNG_API_KEY")
         if api_key:
             _session.headers["Authorization"] = f"Bearer {api_key}"
     return _session

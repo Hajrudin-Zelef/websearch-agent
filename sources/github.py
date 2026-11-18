@@ -10,6 +10,7 @@ Optimisations :
 
 import logging
 import os
+from core.secrets import get_secret
 from typing import Any
 
 import requests
@@ -35,7 +36,7 @@ def _get_session() -> requests.Session:
             "Accept": "application/vnd.github+json",
             "User-Agent": "websearch-agent/1.0",
         })
-        token = os.getenv("GITHUB_TOKEN")
+        token = get_secret("GITHUB_TOKEN")
         if token:
             _session.headers["Authorization"] = f"Bearer {token}"
     return _session

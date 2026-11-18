@@ -53,6 +53,7 @@
 
 ## Tests associés
 
+- `tests/test_admin_keys.py`
 - `tests/test_apikeys.py`
 - `tests/test_auth_security.py`
 - `tests/test_corpus_admin.py`
@@ -68,6 +69,7 @@
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
+- `tests/test_secrets.py`
 
 ## Points de vigilance
 

@@ -1,12 +1,10 @@
 # Override local : monte le code source en bind (read-only) pour eviter un
 # rebuild Docker (le daemon ne peut pas pull l'image de base sur ce reseau).
-# A supprimer si le build Docker redevient possible.
+# Les donnees sont sur l'hote (./data) : source de verite unique, sauvegardable.
 services:
   websearch-agent:
     volumes:
-      - websearch-data:/app/data
-      - websearch-logs:/app/data/logs
-      - ./data/corpus-overlay:/app/data/corpus-overlay
+      - ./data:/app/data
       - ./core:/app/core:ro
       - ./sources:/app/sources:ro
       - ./routes:/app/routes:ro

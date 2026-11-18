@@ -13,7 +13,7 @@
 
 ## Dépendances
 
-- `core.settings`
+- `core.secrets`
 - `core.ssrf`
 
 ## Données et effets de bord
@@ -31,4 +31,4 @@
 
 ## Points de vigilance
 
-- 5 bloc(s) `except Exception` (chacun est journalise).
+- 4 bloc(s) `except Exception` (chacun est journalise).

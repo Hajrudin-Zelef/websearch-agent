@@ -13,6 +13,7 @@
 
 - `core.circuit_breaker`
 - `core.logging_setup`
+- `core.secrets`
 - `core.settings`
 - `sources`
 
@@ -27,6 +28,7 @@
 
 ## Tests associés
 
+- `tests/test_admin_keys.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
@@ -34,6 +36,7 @@
 - `tests/test_rag_auth.py`
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`
+- `tests/test_secrets.py`
 - `tests/test_systemctl.py`
 
 ## Points de vigilance
