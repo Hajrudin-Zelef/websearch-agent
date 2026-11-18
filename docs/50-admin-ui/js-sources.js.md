@@ -26,6 +26,7 @@
 
 ## Tests associés
 
+- `tests/test_budget.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
@@ -35,13 +36,16 @@
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_verify.py`
 - `tests/test_docs_quality.py`
+- `tests/test_health_selection.py`
 - `tests/test_integration.py`
 - `tests/test_logging_instrumentation.py`
+- `tests/test_merge.py`
 - `tests/test_no_prints.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
 - `tests/test_secrets.py`
 - `tests/test_sources_adapters.py`
+- `tests/test_sources_registry.py`
 - `tests/test_ssrf.py`
 
 ## Points de vigilance

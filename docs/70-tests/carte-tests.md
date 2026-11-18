@@ -8,6 +8,7 @@
 | `tests/test_apikeys.py` | 9 | La table clients ne doit plus avoir de colonne api_key en clair. |
 | `tests/test_auth.py` | 5 | Cree une session et retourne un token. |
 | `tests/test_auth_security.py` | 13 | Le code de login doit importer et utiliser secrets.compare_digest. |
+| `tests/test_budget.py` | 5 | test_free_source_is_unlimited |
 | `tests/test_cache.py` | 6 | Met en cache et recupere. |
 | `tests/test_corpus.py` | 18 | test_match_query_drops_stopwords |
 | `tests/test_corpus_admin.py` | 17 | test_stats |
@@ -23,10 +24,12 @@
 | `tests/test_docs_coverage.py` | 3 | test_docs_cover_every_source |
 | `tests/test_docs_quality.py` | 2 | test_every_generated_doc_has_filled_sections |
 | `tests/test_events.py` | 10 | test_webhook_enabled |
+| `tests/test_health_selection.py` | 11 | test_unknown_source_is_unknown |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
 | `tests/test_logging.py` | 8 | test_json_formatter_emits_expected_fields |
 | `tests/test_logging_instrumentation.py` | 4 | test_corpus_index_event |
 | `tests/test_logging_redaction.py` | 5 | test_github_token_is_redacted |
+| `tests/test_merge.py` | 7 | test_canonical_url_strips_tracking_and_fragment |
 | `tests/test_models.py` | 9 | Le pool contient au moins 1 modele. |
 | `tests/test_no_prints.py` | 1 | test_no_runtime_prints |
 | `tests/test_no_silent_errors.py` | 1 | test_no_silent_except_handlers |
@@ -41,5 +44,6 @@
 | `tests/test_settings.py` | 4 | Recupere une cle existante. |
 | `tests/test_source_telemetry.py` | 5 | test_results_are_a_success |
 | `tests/test_sources_adapters.py` | 8 | test_duckduckgo_uses_html_backend_by_default |
+| `tests/test_sources_registry.py` | 7 | test_registry_covers_every_routed_tool |
 | `tests/test_ssrf.py` | 48 | test_file_scheme_blocked |
 | `tests/test_systemctl.py` | 8 | service_restart doit écrire dans le fichier d'audit. |

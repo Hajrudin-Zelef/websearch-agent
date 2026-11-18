@@ -1087,12 +1087,27 @@ def _has_valid_key(source: str) -> bool:
 
 
 def _select_top_sources(tools: list[str], level: int) -> list[str]:
-    """Garde les N sources les plus pertinentes selon le niveau de complexite,
-    en excluant celles dont le circuit breaker est ouvert ou la cle API invalide."""
-    available = [
-        t for t in tools
-        if not circuit_breaker.is_open(t) and _has_valid_key(t) and not _is_tool_disabled(t)
-    ]
+    """Garde les N sources les plus pertinentes selon le niveau de complexite.
+
+    Filtre : desactivation, cle API, circuit breaker, sante, budget quotidien,
+    et exclut les sources lentes hors mode profond.
+    """
+    from core.source_health import health
+    from sources import budget
+    from sources.registry import is_slow
+    from sources.selection import select
+
+    available = select(
+        tools,
+        level,
+        len(tools),
+        key_ok=_has_valid_key,
+        disabled=_is_tool_disabled,
+        circuit_open=circuit_breaker.is_open,
+        health=health.state,
+        budget_left=lambda tool: not budget.exhausted(tool),
+        slow=is_slow,
+    )
     if not available:
         # Fallback: ignore circuit breaker mais garde les clés valides
         available = [t for t in tools if _has_valid_key(t)][:3]

@@ -26,7 +26,9 @@
 
 ## Tests associés
 
+- `tests/test_health_selection.py`
 - `tests/test_router.py`
+- `tests/test_sources_registry.py`
 - `tests/test_ssrf.py`
 
 ## Points de vigilance

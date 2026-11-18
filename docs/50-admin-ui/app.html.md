@@ -44,12 +44,14 @@
 
 - `tests/test_admin_keys.py`
 - `tests/test_auth_security.py`
+- `tests/test_budget.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_overlay.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_docs_quality.py`
+- `tests/test_health_selection.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`

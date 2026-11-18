@@ -14,6 +14,7 @@
     "core/prompts.py": "docs/10-core/prompts.md",
     "core/secrets.py": "docs/10-core/secrets.md",
     "core/settings.py": "docs/10-core/settings.md",
+    "core/source_health.py": "docs/10-core/source_health.md",
     "core/source_telemetry.py": "docs/10-core/source_telemetry.md",
     "core/ssrf.py": "docs/10-core/ssrf.md",
     "core/tools.py": "docs/10-core/tools.md",
@@ -37,10 +38,12 @@
     "scripts/test_sources.py": "docs/60-operations/scripts/test_sources.md",
     "server.py": "docs/05-application/server.md",
     "sources/__init__.py": "docs/30-sources/__init__.md",
+    "sources/_base.py": "docs/30-sources/_base.md",
     "sources/agent_reach.py": "docs/30-sources/agent_reach.md",
     "sources/agent_reach_wrappers.py": "docs/30-sources/agent_reach_wrappers.md",
     "sources/brave.py": "docs/30-sources/brave.md",
     "sources/brightdata.py": "docs/30-sources/brightdata.md",
+    "sources/budget.py": "docs/30-sources/budget.md",
     "sources/content_extractor.py": "docs/30-sources/content_extractor.md",
     "sources/corpus.py": "docs/30-sources/corpus.md",
     "sources/corpus_dedup.py": "docs/30-sources/corpus_dedup.md",
@@ -55,12 +58,15 @@
     "sources/github.py": "docs/30-sources/github.md",
     "sources/just_scrape.py": "docs/30-sources/just_scrape.md",
     "sources/langsearch.py": "docs/30-sources/langsearch.md",
+    "sources/merge.py": "docs/30-sources/merge.md",
     "sources/news_rss.py": "docs/30-sources/news_rss.md",
     "sources/perplexity.py": "docs/30-sources/perplexity.md",
     "sources/querit.py": "docs/30-sources/querit.md",
+    "sources/registry.py": "docs/30-sources/registry.md",
     "sources/research.py": "docs/30-sources/research.md",
     "sources/router.py": "docs/30-sources/router.md",
     "sources/searxng.py": "docs/30-sources/searxng.md",
+    "sources/selection.py": "docs/30-sources/selection.md",
     "sources/tavily.py": "docs/30-sources/tavily.md",
     "sources/wikipedia.py": "docs/30-sources/wikipedia.md",
     "sources/wikipedia_en.py": "docs/30-sources/wikipedia_en.md",
@@ -121,5 +127,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 120
+  "count": 126
 }

@@ -16,6 +16,8 @@
 
 - `core.logging_setup`
 - `core.source_telemetry`
+- `sources`
+- `sources._base`
 
 ## Données et effets de bord
 
@@ -23,6 +25,7 @@
 
 ## Événements loggés
 
+- `source.call.budget`
 - `source.call.error`
 
 ## Tests associés

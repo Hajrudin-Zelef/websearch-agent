@@ -7,13 +7,15 @@
 
 ## API publique
 
-- `def record_call(source: str, results: Any, duration: float, origin: str='search', error: bool=False)` — Enregistre un appel de source et retourne son issue.
+- `def record_call(source: str, results: Any, duration: float, origin: str='search', error: bool=False, exc: BaseException | None=None)` — Enregistre un appel de source et retourne son issue.
 
 ## Dépendances
 
 - `core.circuit_breaker`
 - `core.logging_setup`
 - `core.monitoring`
+- `core.source_health`
+- `sources._base`
 
 ## Données et effets de bord
 

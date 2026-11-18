@@ -312,17 +312,25 @@ def smart_search(query: str, max_results: int = 5) -> dict[str, list]:
 
     def _search_source(name: str):
         from core.source_telemetry import record_call
+        from sources import budget
+        from sources._base import validate_results
 
         started = time.perf_counter()
+        if not budget.try_consume(name):
+            log_event(
+                logger, "source.call.budget", level=logging.WARNING,
+                msg="quota quotidien epuise", source=name,
+            )
+            return name, []
         try:
             func = get_source(name)
-            rows = func(query=query, max_results=max_results)
+            rows = validate_results(func(query=query, max_results=max_results))
             record_call(name, rows, time.perf_counter() - started, origin="smart_search")
             return name, rows
-        except Exception:
+        except Exception as exc:
             record_call(
                 name, [], time.perf_counter() - started,
-                origin="smart_search", error=True,
+                origin="smart_search", error=True, exc=exc,
             )
             log_event(
                 logger, "source.call.error", level=logging.WARNING, msg="source en echec",

@@ -23,6 +23,7 @@
 
 ## Tests associés
 
+- `tests/test_merge.py`
 - `tests/test_router.py`
 - `tests/test_sources_adapters.py`
 

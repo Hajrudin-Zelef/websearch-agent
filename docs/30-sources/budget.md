@@ -1,0 +1,34 @@
+# sources/budget.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Budget quotidien par source : evite d'epuiser un fournisseur payant.
+**Emplacement** : `sources/budget.py`
+
+## API publique
+
+- `def remaining(tool: str)` — Quota restant, ou None si la source est illimitee.
+- `def try_consume(tool: str)` — Reserve une unite de quota. False si le quota est epuise.
+- `def exhausted(tool: str)`
+- `def snapshot()`
+
+## Dépendances
+
+- `sources.registry`
+
+## Données et effets de bord
+
+- Lit ou ecrit des fichiers sur disque.
+
+## Événements loggés
+
+- Aucun evenement dedie (erreurs via `exception.suppressed`).
+
+## Tests associés
+
+- `tests/test_budget.py`
+- `tests/test_health_selection.py`
+
+## Points de vigilance
+
+- Aucun point de vigilance automatique.

@@ -39,7 +39,9 @@
 - `routes.oauth`
 - `routes.rate_limit`
 - `sources`
+- `sources._base`
 - `sources.datasets`
+- `sources.merge`
 - `sources.router`
 - `threads`
 

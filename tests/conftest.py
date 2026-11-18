@@ -13,3 +13,35 @@ if not os.environ.get("ADMIN_PASSWORD_HASH"):
 
     ph = PasswordHasher()
     os.environ["ADMIN_PASSWORD_HASH"] = ph.hash("admin123")
+
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _isolate_runtime_state(tmp_path, monkeypatch):
+    """Chaque test demarre sans etat runtime herite (env, circuits, sante, budget).
+
+    `server.py` charge `.env` dans os.environ ; sans isolation, un test qui importe
+    le serveur fausse le routage des tests suivants (sources desactivees, circuits
+    ouverts, quotas consommes).
+    """
+    from collections import defaultdict
+
+    from core.circuit_breaker import circuit_breaker
+    from core.source_health import health
+    from sources import budget
+
+    monkeypatch.delenv("DISABLED_SOURCES", raising=False)
+    monkeypatch.setattr(budget, "_PATH", tmp_path / "budget.json")
+    monkeypatch.setattr(budget, "_state", {})
+    monkeypatch.setattr(budget, "_day", "")
+    monkeypatch.setattr(circuit_breaker, "_failures", defaultdict(int))
+    monkeypatch.setattr(circuit_breaker, "_empties", defaultdict(int))
+    monkeypatch.setattr(circuit_breaker, "_circuit_open", {})
+    monkeypatch.setattr(circuit_breaker, "_last_failure", {})
+    monkeypatch.setattr(health, "_last_outcome", {})
+    monkeypatch.setattr(health, "_failures", defaultdict(int))
+    monkeypatch.setattr(health, "_empties", defaultdict(int))
+    monkeypatch.setattr(health, "_down_since", {})
+    yield

@@ -444,14 +444,20 @@ async def search(
             tools = _select_top_sources(routing["tools"], routing["level"])
             logger.info("Search filtered: candidates=%d -> selected=%d: %s", len(routing["tools"]), len(tools), tools)
 
-            all_results: list[dict] = []
+            by_source: dict[str, list[dict]] = {}
             from core.circuit_breaker import circuit_breaker
             from core.source_telemetry import record_call
+            from sources import budget
+            from sources._base import validate_results
 
             def _run_source(tool_name: str) -> list[dict]:
                 # Circuit breaker : skip si trop d'echecs recents
                 if not circuit_breaker.allow_request(tool_name):
                     logger.info("Circuit breaker: %s skip (trop d'echecs)", tool_name)
+                    return []
+                # Budget : ne jamais depasser le quota quotidien d'une source payante
+                if not budget.try_consume(tool_name):
+                    logger.warning("Budget epuise: %s ignoree", tool_name)
                     return []
 
                 start = time.time()
@@ -467,11 +473,14 @@ async def search(
                             call_kwargs["include_domains"] = parsed_include
                         if parsed_exclude:
                             call_kwargs["exclude_domains"] = parsed_exclude
-                    result = func(**call_kwargs)
+                    result = validate_results(func(**call_kwargs))
                     record_call(tool_name, result, time.time() - start, origin="search")
                     return result
                 except Exception as e:
-                    record_call(tool_name, [], time.time() - start, origin="search", error=True)
+                    record_call(
+                        tool_name, [], time.time() - start,
+                        origin="search", error=True, exc=e,
+                    )
                     logger.warning("Search source %s failed: %s", tool_name, e)
                     return []
 
@@ -481,7 +490,10 @@ async def search(
                 for future in concurrent.futures.as_completed(futures, timeout=12):
                     try:
                         results = future.result(timeout=10)
-                        all_results.extend(results)
+                        source_name = futures[future]
+                        if results:
+                            rows = [dict(r, _source=source_name) for r in results]
+                            by_source[source_name] = rows
                     except concurrent.futures.TimeoutError:
                         logger.warning("Source timeout (10s), skipping")
                     except Exception:
@@ -492,20 +504,15 @@ async def search(
             finally:
                 executor.shutdown(wait=False, cancel_futures=True)
 
-            # Filtrage par domaine (centralise, avant dedoublonnage)
-            from core.tools import _filter_by_domains, _sort_results_by_relevance
-            all_results = _filter_by_domains(all_results, parsed_include, parsed_exclude)
+            # Filtrage par domaine (centralise), puis fusion RRF multi-sources
+            from core.tools import _filter_by_domains
+            from sources.merge import rrf_merge
 
-            seen_urls: set[str] = set()
-            unique_results: list[dict] = []
-            for r in all_results:
-                url = r.get("url", "")
-                if url and url not in seen_urls:
-                    seen_urls.add(url)
-                    unique_results.append(r)
-
-            # Trier par pertinence (score decroissant)
-            unique_results = _sort_results_by_relevance(unique_results)
+            filtered = {
+                source: _filter_by_domains(rows, parsed_include, parsed_exclude)
+                for source, rows in by_source.items()
+            }
+            unique_results = rrf_merge(filtered, limit=max(max_results * 3, 10))
 
             sources = [
                 SearchSource(

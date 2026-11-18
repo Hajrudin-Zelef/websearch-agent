@@ -38,8 +38,10 @@
 
 ## Tests associés
 
+- `tests/test_budget.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_ui.py`
+- `tests/test_health_selection.py`
 
 ## Points de vigilance
 

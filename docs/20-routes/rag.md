@@ -29,6 +29,7 @@
 
 - `tests/test_auth_security.py`
 - `tests/test_csrf.py`
+- `tests/test_merge.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`

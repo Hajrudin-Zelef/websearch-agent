@@ -15,7 +15,10 @@
 - `core.logging_setup`
 - `core.secrets`
 - `core.settings`
+- `core.source_health`
 - `sources`
+- `sources.registry`
+- `sources.selection`
 
 ## Données et effets de bord
 
@@ -37,6 +40,7 @@
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`
 - `tests/test_secrets.py`
+- `tests/test_sources_registry.py`
 - `tests/test_systemctl.py`
 
 ## Points de vigilance
