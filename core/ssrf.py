@@ -45,6 +45,7 @@ def is_safe_ip(ip_str: str) -> bool:
     try:
         ip = ipaddress.ip_address(ip_str)
     except ValueError:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "core/ssrf.py:47"}})
         return False
     return not any(ip in net for net in BLOCKED_NETWORKS)
 
@@ -54,6 +55,7 @@ def is_safe_url(url: str) -> bool:
     try:
         parsed = urlparse(url)
     except Exception:
+        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "core/ssrf.py:56"}})
         return False
     return parsed.scheme.lower() in ALLOWED_SCHEMAS
 
@@ -74,6 +76,7 @@ def validate_url_for_fetch(url: str) -> dict:
         if not hostname:
             return {"safe": False, "reason": "hostname manquant", "resolved_ips": []}
     except Exception:
+        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "core/ssrf.py:76"}})
         return {"safe": False, "reason": "URL invalide", "resolved_ips": []}
 
     # 3. Resolution DNS + verification IPs
@@ -81,6 +84,7 @@ def validate_url_for_fetch(url: str) -> dict:
     try:
         addrinfos = socket.getaddrinfo(hostname, None, socket.AF_UNSPEC)
     except socket.gaierror:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "core/ssrf.py:83"}})
         return {"safe": False, "reason": "resolution DNS echouee", "resolved_ips": []}
 
     for family, _, _, _, sockaddr in addrinfos:

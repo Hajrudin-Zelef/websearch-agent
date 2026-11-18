@@ -26,6 +26,7 @@ def _get_credential(key: str) -> str:
         from core.settings import _get_setting
         return _get_setting("api_keys", key, "") or ""
     except Exception:
+        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/agent_reach.py:28"}})
         return ""
 
 
@@ -213,6 +214,7 @@ def _fetch_rss_content(url: str, resolved_ips: list[str]) -> str | None:
     try:
         loop = asyncio.get_running_loop()
     except RuntimeError:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/agent_reach.py:215"}})
         return asyncio.run(_fetch_rss_async(url, resolved_ips))
 
     import concurrent.futures

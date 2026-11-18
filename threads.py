@@ -37,6 +37,7 @@ def _get_db() -> sqlite3.Connection:
             _db.execute("SELECT 1")
             return _db
         except Exception:
+            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "threads.py:39"}})
             _db = None
     with _db_lock:
         if _db is not None:
@@ -44,6 +45,7 @@ def _get_db() -> sqlite3.Connection:
                 _db.execute("SELECT 1")
                 return _db
             except Exception:
+                logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "threads.py:46"}})
                 _db = None
         os.makedirs(os.path.dirname(_DB_PATH), exist_ok=True)
         _db = sqlite3.connect(_DB_PATH, check_same_thread=False, timeout=15)

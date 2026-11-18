@@ -103,3 +103,23 @@ def test_purge_old_logs(tmp_path: Path):
     assert not rotated.exists()
     # Le flux actif n'est jamais coupe par la purge.
     assert active.exists()
+
+
+def test_thread_exception_is_logged(tmp_path: Path):
+    import threading
+    import time
+
+    from fastapi import FastAPI
+
+    paths = _configure(tmp_path)
+    previous = threading.excepthook
+    try:
+        logging_setup.install_exception_hooks(FastAPI())
+        worker = threading.Thread(target=lambda: (_ for _ in ()).throw(RuntimeError("thread boom")), name="test-worker")
+        worker.start()
+        worker.join()
+        time.sleep(0.05)
+    finally:
+        threading.excepthook = previous
+    events = [record["event"] for record in _read(Path(paths["app"]))]
+    assert "thread.exception" in events

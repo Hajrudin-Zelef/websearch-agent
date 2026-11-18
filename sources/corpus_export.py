@@ -18,6 +18,9 @@ import shutil
 import time
 from pathlib import Path
 from typing import Any
+import logging
+logger = logging.getLogger("websearch-agent")
+
 
 EXCLUDED_DIRS = {"_overlay", "_tools", "__pycache__", ".git", ".vectors", "node_modules"}
 FORBIDDEN_SUFFIXES = (
@@ -58,6 +61,7 @@ def plan(source: Path) -> list[Path]:
         try:
             rel = path.relative_to(source)
         except ValueError:
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_export.py:60"}})
             continue
         if _included(rel):
             files.append(path)
@@ -107,6 +111,7 @@ def export(source: Path, out: Path, version: str | None = None, force: bool = Fa
         try:
             version = source_version.read_text(encoding="utf-8").strip() or version
         except OSError:
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_export.py:109"}})
             pass
 
     out.mkdir(parents=True, exist_ok=True)
@@ -178,6 +183,7 @@ def _filter_manifest(path: Path, exported: set[str]) -> str | None:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_export.py:180"}})
         return None
     if not isinstance(data, dict) or not isinstance(data.get("chunks"), list):
         return None

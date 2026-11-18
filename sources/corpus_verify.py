@@ -44,6 +44,7 @@ def _read_text(path) -> str:
     try:
         return path.read_text(encoding="utf-8", errors="replace")
     except OSError:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_verify.py:46"}})
         return ""
 
 
@@ -133,6 +134,7 @@ def verify(fix: bool = False) -> dict[str, Any]:
                 from sources import corpus_store
                 base_exists = corpus_store.base_path(rel).is_file()
             except Exception:
+                logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_verify.py:135"}})
                 base_exists = False
             if not base_exists and (entry is None):
                 issues.append(_issue(rel, "warn", "orphan_tombstone",
@@ -149,6 +151,7 @@ def verify(fix: bool = False) -> dict[str, Any]:
             try:
                 base_text = _read_text(__import__("pathlib").Path(current["base_path"]))
             except Exception:
+                logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_verify.py:151"}})
                 continue
             current_sha = hashlib.sha256(base_text.encode("utf-8")).hexdigest()
             if row["base_sha"] and current_sha != row["base_sha"]:
@@ -176,6 +179,7 @@ def verify(fix: bool = False) -> dict[str, Any]:
                     issues.append(_issue("_overlay", "warn", "git_dirty",
                                          "modifications non commitees dans l'overlay"))
         except Exception:
+            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_verify.py:178"}})
             pass
 
         # --- Corrections sures ---

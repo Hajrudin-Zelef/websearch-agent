@@ -770,6 +770,7 @@ def _get_module_boosted_tools() -> list[str]:
                         boosted.append(tool)
         return boosted
     except Exception:
+        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/router.py:772"}})
         return []
 
 

@@ -48,6 +48,7 @@ def youtube_search(query: str, max_results: int = 5, time_range: str | None = No
                     "snippet": data.get("description", "")[:300] if data.get("description") else "",
                 })
             except json.JSONDecodeError:
+                logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/youtube.py:50"}})
                 continue
 
     except FileNotFoundError:

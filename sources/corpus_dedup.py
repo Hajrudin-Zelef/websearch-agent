@@ -18,6 +18,9 @@ import time
 from typing import Any
 
 from sources import corpus, corpus_store
+import logging
+logger = logging.getLogger("websearch-agent")
+
 
 _SHINGLE = 4
 _SAMPLE = 40
@@ -242,6 +245,7 @@ def apply(token: str) -> dict[str, Any]:
             corpus_store.delete_chunk(rel, reason="doublon exact")
             removed += 1
         except Exception as exc:
+            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_dedup.py:244"}})
             failed.append({"path": rel, "error": str(exc)})
     # Un seul reindex pour tout le lot : 965 index_path individuels seraient
     # inutilement couteux (upsert des collections a chaque fiche).
@@ -252,6 +256,7 @@ def apply(token: str) -> dict[str, Any]:
             corpus.build_index(force=False, trigger="dedup")
             reindexed = True
         except Exception as exc:  # fail-open : tombstones deja poses
+            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_dedup.py:254"}})
             reindex_error = str(exc)
     _cache.clear()
     result = {
@@ -274,6 +279,7 @@ def report(near_threshold: int = 3, limit: int = 200) -> dict[str, Any]:
     try:
         key = (str(corpus.INDEX_PATH), corpus.INDEX_PATH.stat().st_mtime if corpus.INDEX_PATH.is_file() else 0.0, near_threshold)
     except OSError:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_dedup.py:276"}})
         key = (str(corpus.INDEX_PATH), 0.0, near_threshold)
     cached = _cache.get(key)
     if cached and (time.time() - cached[0]) < _CACHE_TTL:
@@ -281,6 +287,7 @@ def report(near_threshold: int = 3, limit: int = 200) -> dict[str, Any]:
     try:
         result = _compute(near_threshold, limit)
     except Exception as exc:  # pragma: no cover - disque indisponible
+        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_dedup.py:283"}})
         return {"ok": False, "error": str(exc), "exact": {"groups": 0, "duplicate_chunks": 0, "savings_bytes": 0, "items": []},
                 "near": {"groups": 0, "duplicate_chunks": 0, "savings_bytes": 0, "items": []}}
     _cache[key] = (time.time(), result)

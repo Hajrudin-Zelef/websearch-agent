@@ -338,6 +338,7 @@ async def get_logs(lines: int = Query(200, ge=1, le=1000)):
                 tail = f.read().decode('utf-8', errors='replace')
                 raw_lines = tail.split('\n')[-lines:]
         except Exception:
+            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "routes/admin.py:340"}})
             content = log_file.read_text()
             raw_lines = content.strip().split('\n')[-lines:]
 
@@ -406,6 +407,7 @@ async def get_logs(lines: int = Query(200, ge=1, le=1000)):
 
         return {"logs": parsed_logs[-lines:], "stats": stats}
     except Exception as e:
+        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "routes/admin.py:408"}})
         return {"logs": [], "stats": {"total": 0, "error": 0, "warning": 0, "info": 0}, "error": str(e)}
 
 
@@ -574,6 +576,7 @@ async def service_status():
         stdout, _ = await asyncio.wait_for(proc.communicate(), timeout=5)
         running = stdout.decode().strip() == "active"
     except Exception:
+        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "routes/admin.py:576"}})
         running = False
     return {"running": running}
 

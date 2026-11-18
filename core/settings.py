@@ -38,6 +38,7 @@ def _load_settings() -> dict:
                     _settings_cache = json.load(f)
                 _settings_mtime = mtime
         except FileNotFoundError:
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "core/settings.py:40"}})
             _settings_cache = {}
         except json.JSONDecodeError as e:
             logger.error("Failed to parse settings.json: %s", e)

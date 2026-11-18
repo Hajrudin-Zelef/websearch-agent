@@ -237,6 +237,7 @@ def extract_content_from_results(urls: list[str]) -> list[dict]:
         return future.result(timeout=_FETCH_TIMEOUT + 5)
     except RuntimeError:
         # Pas de loop → asyncio.run direct
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/content_extractor.py:238"}})
         return asyncio.run(extract_content_async(urls))
 
 

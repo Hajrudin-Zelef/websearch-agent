@@ -47,6 +47,7 @@ def _get_retry_after(exc: Exception) -> float:
             try:
                 return float(retry_after)
             except ValueError:
+                logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/wikipedia.py:49"}})
                 pass
     return 0.0
 

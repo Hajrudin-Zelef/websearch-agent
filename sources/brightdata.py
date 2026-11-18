@@ -51,6 +51,7 @@ def _parse_sse_response(text: str) -> dict | None:
             try:
                 return json.loads(line[6:])
             except json.JSONDecodeError:
+                logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/brightdata.py:53"}})
                 continue
     return None
 
@@ -97,6 +98,7 @@ def brightdata_search(query: str, max_results: int = 5, time_range: str | None =
             "clientInfo": {"name": "websearch-agent", "version": "1.0"},
         })
     except Exception:
+        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/brightdata.py:99"}})
         pass
 
     result = _mcp_call("tools/call", {
@@ -126,6 +128,7 @@ def brightdata_search(query: str, max_results: int = 5, time_range: str | None =
                             "snippet": organic.get("description", "")[:300],
                         })
                 except json.JSONDecodeError:
+                    logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/brightdata.py:128"}})
                     pass
 
             if not results:

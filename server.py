@@ -105,6 +105,7 @@ class BodySizeLimitMiddleware(BaseHTTPMiddleware):
                         content={"error": "Request body too large."},
                     )
             except (ValueError, TypeError):
+                logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "server.py:107"}})
                 return JSONResponse(
                     status_code=400,
                     content={"error": "Invalid Content-Length header."},

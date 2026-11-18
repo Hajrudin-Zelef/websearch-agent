@@ -93,6 +93,7 @@ def _all_tools_failed(tool_results: list[dict]) -> bool:
                 if not content.get("error"):
                     return False
             except (json.JSONDecodeError, TypeError):
+                logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "agent.py:95"}})
                 return False
     return True
 
@@ -489,6 +490,7 @@ async def run_agent_async(user_message: str, thread_id: str = None, request_id: 
         try:
             thread_context = get_thread_context(thread_id)
         except Exception:
+            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "agent.py:491"}})
             pass
 
     messages: list[dict] = [

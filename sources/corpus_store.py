@@ -89,6 +89,7 @@ def _sha_file(path: Path) -> str:
     try:
         return _sha(path.read_text(encoding="utf-8", errors="replace"))
     except OSError:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_store.py:91"}})
         return ""
 
 
@@ -106,6 +107,7 @@ def _atomic_write(path: Path, text: str) -> None:
         try:
             os.unlink(tmp)
         except OSError:
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_store.py:108"}})
             pass
         raise
 
@@ -237,14 +239,17 @@ def list_history(rel: str | None = None, limit: int = 50) -> list[dict[str, Any]
                 try:
                     entries.append(json.loads(line))
                 except json.JSONDecodeError:
+                    logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_store.py:239"}})
                     continue
         except OSError:
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_store.py:241"}})
             entries = []
     if not entries and _history_root().is_dir():
         for meta in _history_root().glob("*/meta.json"):
             try:
                 entries.append(json.loads(meta.read_text(encoding="utf-8")))
             except (OSError, json.JSONDecodeError):
+                logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_store.py:247"}})
                 continue
     if rel:
         normalized = _validate_rel(rel)
@@ -404,6 +409,7 @@ def ensure_git() -> bool:
     try:
         root.mkdir(parents=True, exist_ok=True)
     except OSError:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_store.py:406"}})
         return False
     created = False
     if not (root / ".git").is_dir():

@@ -300,6 +300,7 @@ async def health():
         db = _get_db()
         db.execute("SELECT 1")
     except Exception as e:
+        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "routes/api.py:302"}})
         checks["status"] = "degraded"
         checks["db"] = f"error: {type(e).__name__}"
     return checks
@@ -488,6 +489,7 @@ async def search(
                     except concurrent.futures.TimeoutError:
                         logger.warning("Source timeout (10s), skipping")
                     except Exception:
+                        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "routes/api.py:490"}})
                         pass
             except TimeoutError:
                 logger.warning("Overall search timeout (12s), returning partial results")

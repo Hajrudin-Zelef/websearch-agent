@@ -6,6 +6,9 @@ Extrait de agent.py lors du refactoring.
 import json
 import re
 import uuid
+import logging
+logger = logging.getLogger("websearch-agent")
+
 
 
 def _parse_dsml_tool_calls(text: str) -> list[dict]:
@@ -67,6 +70,7 @@ def _parse_json_tool_calls(text: str, known_tools: set[str] = None) -> list[dict
         try:
             obj, end = decoder.raw_decode(text[brace_idx:])
         except json.JSONDecodeError:
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "core/parser.py:69"}})
             idx = brace_idx + 1
             continue
 
@@ -82,6 +86,7 @@ def _parse_json_tool_calls(text: str, known_tools: set[str] = None) -> list[dict
                 try:
                     args = json.loads(args)
                 except json.JSONDecodeError:
+                    logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "core/parser.py:84"}})
                     args = {"query": args}
             if not isinstance(args, dict):
                 args = {"query": str(args)}

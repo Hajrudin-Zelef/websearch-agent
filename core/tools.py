@@ -27,6 +27,9 @@ from sources import (
     yacy_search,
     youtube_search,
 )
+import logging
+logger = logging.getLogger("websearch-agent")
+
 
 # ============================================================================
 # TOOLS REGISTRY
@@ -553,6 +556,7 @@ def _filter_by_domains(
         try:
             return urlparse(url).netloc.lower()
         except Exception:
+            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "core/tools.py:555"}})
             return ""
 
     def _matches(domain: str, pattern: str) -> bool:

@@ -26,6 +26,7 @@ def verify_password(plain: str, stored: str) -> bool:
         _ph.verify(stored, plain)
         return True
     except VerifyMismatchError:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "core/password.py:28"}})
         return False
 
 

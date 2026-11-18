@@ -21,6 +21,9 @@ Pour ajouter une source :
 import concurrent.futures
 import importlib
 from typing import Any
+import logging
+logger = logging.getLogger("websearch-agent")
+
 
 # Shared ThreadPoolExecutor for parallel source search
 _search_executor = concurrent.futures.ThreadPoolExecutor(max_workers=5)
@@ -309,6 +312,7 @@ def smart_search(query: str, max_results: int = 5) -> dict[str, list]:
             func = get_source(name)
             return name, func(query=query, max_results=max_results)
         except Exception:
+            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/__init__.py:311"}})
             return name, []
 
     futures = [

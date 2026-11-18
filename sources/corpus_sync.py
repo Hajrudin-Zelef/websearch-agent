@@ -17,6 +17,9 @@ from pathlib import Path
 from typing import Any, Callable
 
 from sources import corpus_export
+import logging
+logger = logging.getLogger("websearch-agent")
+
 
 
 def _run(repo: Path, *args: str, timeout: int = 120) -> subprocess.CompletedProcess[str]:
@@ -29,6 +32,7 @@ def _read_version(repo: Path) -> str:
     try:
         return (repo / "VERSION").read_text(encoding="utf-8").strip() or "unknown"
     except OSError:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_sync.py:31"}})
         return "unknown"
 
 
@@ -52,6 +56,7 @@ def sync(
         remotes = _run(repo, "remote", timeout=15)
         has_remote = remotes.returncode == 0 and bool(remotes.stdout.strip())
     except (OSError, subprocess.SubprocessError) as exc:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_sync.py:54"}})
         return {"ok": False, "pulled": False, "error": str(exc), "version": version}
 
     pulled = False
@@ -59,6 +64,7 @@ def sync(
         try:
             pull = _run(repo, "pull", "--ff-only", timeout=timeout)
         except (OSError, subprocess.SubprocessError) as exc:
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_sync.py:61"}})
             return {"ok": False, "pulled": False, "error": str(exc), "version": version}
         if pull.returncode != 0:
             return {
@@ -75,6 +81,7 @@ def sync(
         try:
             corpus_dir.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_sync.py:77"}})
             return {"ok": False, "pulled": pulled, "error": str(exc), "version": version}
         if not os.access(corpus_dir, os.W_OK):
             return {
@@ -100,6 +107,7 @@ def sync(
             reindex(force=True)
             reindexed = True
         except Exception as exc:  # fail-open : les fichiers restent en place
+            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_sync.py:102"}})
             reindex_error = str(exc)
 
     result = {

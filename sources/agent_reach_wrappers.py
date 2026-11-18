@@ -15,6 +15,7 @@ def _get_credential(key: str) -> str:
         from core.settings import _get_setting
         return _get_setting("api_keys", key, "") or ""
     except Exception:
+        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/agent_reach_wrappers.py:17"}})
         return ""
 
 
@@ -65,8 +66,11 @@ def run_command(cmd: list[str], timeout: int = 30) -> tuple[int, str, str]:
         )
         return proc.returncode, proc.stdout, proc.stderr
     except subprocess.TimeoutExpired:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/agent_reach_wrappers.py:67"}})
         return -1, "", "Commande timeout"
     except FileNotFoundError:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/agent_reach_wrappers.py:69"}})
         return -1, "", f"Commande non trouvee: {cmd[0]}"
     except Exception as e:
+        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/agent_reach_wrappers.py:71"}})
         return -1, "", str(e)

@@ -121,6 +121,7 @@ def _parse_int_list(front: str, key: str) -> list[int]:
         try:
             out.append(int(part.strip()))
         except ValueError:
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:123"}})
             continue
     return out
 
@@ -334,6 +335,7 @@ def _read_version() -> str:
             if candidate.is_file():
                 return candidate.read_text(encoding="utf-8").strip()[:64] or "local"
         except OSError:
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:336"}})
             pass
     manifest = CORPUS_DIR / "manifest.json"
     try:
@@ -341,6 +343,7 @@ def _read_version() -> str:
             stamp = int(manifest.stat().st_mtime)
             return time.strftime("%Y-%m-%d", time.gmtime(stamp))
     except OSError:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:343"}})
         pass
     return "local"
 
@@ -370,6 +373,7 @@ def _iter_overlay_chunks() -> list[Path]:
         try:
             parts = path.relative_to(CORPUS_OVERLAY_DIR).parts
         except ValueError:
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:372"}})
             continue
         if not parts or parts[0] in ("_overlay", ".git"):
             continue
@@ -392,6 +396,7 @@ def read_deletions() -> dict[str, dict[str, Any]]:
     try:
         data = json.loads(marker.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:394"}})
         return {}
     entries = data.get("deleted", []) if isinstance(data, dict) else data
     if not isinstance(entries, list):
@@ -408,6 +413,7 @@ def _read_overlay_collections() -> dict[str, dict[str, Any]]:
     try:
         data = json.loads(marker.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:410"}})
         return {}
     collections = data.get("collections", {}) if isinstance(data, dict) else {}
     return collections if isinstance(collections, dict) else {}
@@ -421,6 +427,7 @@ def _load_manifests() -> dict[str, dict[str, Any]]:
         try:
             data = json.loads(root_manifest.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:423"}})
             data = {}
         for item in data.get("corpora", []) if isinstance(data, dict) else []:
             if isinstance(item, dict) and item.get("corpus"):
@@ -433,6 +440,7 @@ def _load_manifests() -> dict[str, dict[str, Any]]:
             try:
                 data = json.loads(manifest.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+                logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:435"}})
                 continue
             if not isinstance(data, dict):
                 continue
@@ -460,6 +468,7 @@ def effective_files() -> list[dict[str, Any]]:
             try:
                 base_sha = _sha_text(base_path.read_text(encoding="utf-8", errors="replace"))
             except OSError:
+                logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:462"}})
                 base_sha = ""
             out.append({
                 "rel": rel,
@@ -503,6 +512,7 @@ def _entry_for(rel: str) -> dict[str, Any] | None:
         try:
             resolved = target.resolve()
         except OSError:
+            logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:505"}})
             continue
         if resolved != root.resolve() and root.resolve() not in resolved.parents:
             return None
@@ -521,6 +531,7 @@ def _entry_for(rel: str) -> dict[str, Any] | None:
         if base_file.is_file():
             return {"rel": rel, "path": base_file, "layer": "base", "base_sha": "", "base_path": str(base_file)}
     except OSError:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:523"}})
         return None
     return None
 
@@ -530,6 +541,7 @@ def _build_values(rel: str, entry: dict[str, Any]) -> tuple[tuple[Any, ...], str
     try:
         raw = entry["path"].read_text(encoding="utf-8", errors="replace")
     except (OSError, AttributeError):
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:532"}})
         return None
     parsed = parse_chunk(raw)
     title_lc = parsed["title"].lower()
@@ -607,6 +619,7 @@ def index_path(rel: str, trigger: str = "mutation") -> dict[str, Any]:
         try:
             conn = _connect()
         except Exception as exc:
+            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:609"}})
             return {"ok": False, "error": str(exc), "chunks": _chunks}
         try:
             _migrate(conn)
@@ -811,6 +824,7 @@ def build_index(force: bool = False, trigger: str = "manual") -> dict[str, Any]:
                 )
                 conn.commit()
             except Exception:
+                logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:813"}})
                 pass
             return {"ok": False, "error": str(exc), "chunks": _chunks}
         finally:
@@ -1057,6 +1071,7 @@ def status() -> dict[str, Any]:
         if INDEX_PATH.is_file():
             size_bytes = INDEX_PATH.stat().st_size
     except OSError:
+        logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:1059"}})
         pass
     try:
         conn = _connect()
@@ -1066,6 +1081,7 @@ def status() -> dict[str, Any]:
         layers = _layer_counts(conn, read_deletions())
         conn.close()
     except Exception:
+        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:1068"}})
         corpora_count = 0
         layers = {"base": 0, "add": 0, "override": 0, "tombstones": 0}
     return {

@@ -25,6 +25,8 @@ from datetime import datetime, timezone
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Any
+logger = logging.getLogger("websearch-agent")
+
 
 request_id_var: contextvars.ContextVar[str | None] = contextvars.ContextVar(
     "request_id", default=None
@@ -199,6 +201,7 @@ def purge_old_logs(log_dir: Path | str | None = None, days: int | None = None) -
                     path.unlink()
                     removed += 1
             except OSError:
+                logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "core/logging_setup.py:201"}})
                 continue
     return removed
 
@@ -311,6 +314,17 @@ def install_exception_hooks(app: Any) -> None:
 
     sys.excepthook = _sys_hook
 
+    import threading
+
+    def _thread_hook(args):
+        logger.error(
+            "exception non geree (thread)",
+            exc_info=(args.exc_type, args.exc_value, args.exc_traceback),
+            extra={"event": "thread.exception", "fields": {"thread": getattr(args.thread, "name", "")}},
+        )
+
+    threading.excepthook = _thread_hook
+
     try:
         loop = asyncio.get_event_loop()
         previous = loop.get_exception_handler()
@@ -328,7 +342,7 @@ def install_exception_hooks(app: Any) -> None:
                 previous(loop, context)
 
         loop.set_exception_handler(_async_handler)
-    except RuntimeError:
+    except RuntimeError:  # silent-ok: pas de boucle asyncio active (script synchrone)
         pass
 
 
