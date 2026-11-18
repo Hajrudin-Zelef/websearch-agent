@@ -24,6 +24,8 @@ DEFAULT_SEARXNG_URL = "https://search.inetol.net"
 
 _session: requests.Session | None = None
 
+_TIME_MAP = {"day": "day", "week": "week", "month": "month", "year": "year"}
+
 
 def _get_session() -> requests.Session:
     global _session
@@ -57,8 +59,17 @@ def searxng_search(query: str, max_results: int = 5, time_range: str | None = No
     params: dict[str, Any] = {
         "q": query,
         "format": "json",
-        "categories": "general",
+        "categories": os.getenv("SEARXNG_CATEGORIES", "general"),
+        "language": os.getenv("SEARXNG_LANGUAGE", "all"),
+        "safesearch": os.getenv("SEARXNG_SAFESEARCH", "0"),
     }
+
+    if time_range in _TIME_MAP:
+        params["time_range"] = _TIME_MAP[time_range]
+
+    engines = os.getenv("SEARXNG_ENGINES", "").strip()
+    if engines:
+        params["engines"] = ",".join(e.strip() for e in engines.split(",") if e.strip())
 
     resp = session.get(f"{base_url}/search", params=params, timeout=15)
     resp.raise_for_status()
@@ -72,6 +83,12 @@ def searxng_search(query: str, max_results: int = 5, time_range: str | None = No
             "url": item.get("url", ""),
             "snippet": item.get("content", "")[:300],
         })
+
+    if not results:
+        logger.info(
+            "SearXNG: aucun resultat (moteurs sans reponse: %s)",
+            [u[0] for u in data.get("unresponsive_engines", [])][:5],
+        )
 
     return results[:max_results]
 

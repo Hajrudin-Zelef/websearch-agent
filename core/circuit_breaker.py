@@ -16,10 +16,17 @@ logger = logging.getLogger("websearch-agent.circuit")
 class CircuitBreaker:
     """Circuit breaker par source."""
 
-    def __init__(self, failure_threshold: int = 3, recovery_time: float = 60.0):
+    def __init__(
+        self,
+        failure_threshold: int = 3,
+        recovery_time: float = 60.0,
+        empty_threshold: int = 5,
+    ):
         self._failure_threshold = failure_threshold
         self._recovery_time = recovery_time
+        self._empty_threshold = empty_threshold
         self._lock = threading.Lock()
+        self._empties: dict[str, int] = defaultdict(int)
         self._failures: dict[str, int] = defaultdict(int)
         self._last_failure: dict[str, float] = {}
         self._circuit_open: dict[str, float] = {}
@@ -39,9 +46,10 @@ class CircuitBreaker:
             return True
 
     def record_success(self, source: str):
-        """Enregistre un succes — reset le compteur."""
+        """Enregistre un succes — reset les compteurs."""
         with self._lock:
             self._failures[source] = 0
+            self._empties[source] = 0
             if source in self._circuit_open:
                 del self._circuit_open[source]
                 log_event(logger, "circuit.close", msg="circuit ferme", source=source)
@@ -56,6 +64,23 @@ class CircuitBreaker:
                 log_event(
                     logger, "circuit.open", level=logging.WARNING, msg="circuit ouvert",
                     source=source, failures=self._failures[source],
+                )
+
+    def record_empty(self, source: str):
+        """Enregistre une reponse vide (source joignable mais muette).
+
+        Un resultat vide n'est pas un succes : au-dela de `empty_threshold`
+        reponses vides consecutives, le circuit s'ouvre comme pour une panne.
+        """
+        with self._lock:
+            self._empties[source] += 1
+            self._last_failure[source] = time.time()
+            if self._empties[source] >= self._empty_threshold:
+                self._circuit_open[source] = time.time()
+                log_event(
+                    logger, "circuit.open_empty", level=logging.WARNING,
+                    msg="circuit ouvert (reponses vides consecutives)",
+                    source=source, empties=self._empties[source],
                 )
 
     def is_open(self, source: str) -> bool:
@@ -79,10 +104,11 @@ class CircuitBreaker:
                     is_open = elapsed < self._recovery_time
                 result[source] = {
                     "failures": self._failures[source],
+                    "empties": self._empties.get(source, 0),
                     "state": "open" if is_open else "closed",
                 }
             return result
 
 
 # Instance globale
-circuit_breaker = CircuitBreaker(failure_threshold=3, recovery_time=60.0)
+circuit_breaker = CircuitBreaker(failure_threshold=3, recovery_time=60.0, empty_threshold=5)

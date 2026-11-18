@@ -52,6 +52,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`core/password.py`](10-core/password.md)
 - [`core/prompts.py`](10-core/prompts.md)
 - [`core/settings.py`](10-core/settings.md)
+- [`core/source_telemetry.py`](10-core/source_telemetry.md)
 - [`core/ssrf.py`](10-core/ssrf.md)
 - [`core/tools.py`](10-core/tools.md)
 

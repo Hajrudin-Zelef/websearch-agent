@@ -24,6 +24,7 @@
 ## Tests associés
 
 - `tests/test_router.py`
+- `tests/test_sources_adapters.py`
 
 ## Points de vigilance
 

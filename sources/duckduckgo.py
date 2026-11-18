@@ -2,14 +2,21 @@
 Source DuckDuckGo — recherche web via ddgs (sans API key).
 Retourne [{"title", "url", "snippet"}].
 
-Pas de cle API requise.
+Le backend par defaut est `html` : les backends `auto`/`duckduckgo`/`lite` sont
+regulierement bloques (CAPTCHA, 202). Le backend est configurable via DDG_BACKEND
+et la region via DDG_REGION.
 """
 
 import logging
+import os
 
 logger = logging.getLogger("websearch-agent.duckduckgo")
 
 _client = None
+
+_BACKEND_DEFAULT = "html"
+_REGION_DEFAULT = "fr-fr"
+_TIME_MAP = {"day": "d", "week": "w", "month": "m", "year": "y"}
 
 
 def _get_client():
@@ -20,22 +27,45 @@ def _get_client():
     return _client
 
 
+def _settings() -> tuple[str, str]:
+    backend = (os.getenv("DDG_BACKEND") or _BACKEND_DEFAULT).strip() or _BACKEND_DEFAULT
+    region = (os.getenv("DDG_REGION") or _REGION_DEFAULT).strip() or _REGION_DEFAULT
+    return backend, region
+
+
 def duckduckgo_search(query: str, max_results: int = 5, time_range: str | None = None) -> list[dict[str, str]]:
     """Recherche web via DuckDuckGo et retourne des resultats structures."""
     client = _get_client()
+    backend, region = _settings()
 
-    results: list[dict[str, str]] = []
+    kwargs: dict = {"backend": backend, "region": region}
+    if time_range in _TIME_MAP:
+        kwargs["timelimit"] = _TIME_MAP[time_range]
 
     try:
-        for r in client.text(query, max_results=max_results):
-            results.append({
-                "title": r.get("title", ""),
-                "url": r.get("href", ""),
-                "snippet": r.get("body", "")[:300],
-            })
-    except Exception as e:
-        logger.warning("Erreur DuckDuckGo: %s", e)
-        raise
+        rows = list(client.text(query, max_results=max_results, **kwargs))
+    except Exception as exc:
+        if backend != _BACKEND_DEFAULT:
+            logger.warning(
+                "DuckDuckGo backend %s en echec (%s), repli sur %s",
+                backend, type(exc).__name__, _BACKEND_DEFAULT,
+            )
+            kwargs["backend"] = _BACKEND_DEFAULT
+            rows = list(client.text(query, max_results=max_results, **kwargs))
+        else:
+            logger.warning("Erreur DuckDuckGo: %s", exc)
+            raise
+
+    results: list[dict[str, str]] = []
+    for r in rows:
+        results.append({
+            "title": r.get("title", ""),
+            "url": r.get("href", ""),
+            "snippet": r.get("body", "")[:300],
+        })
+
+    if not results:
+        logger.info("DuckDuckGo: aucun resultat (backend=%s, region=%s)", backend, region)
 
     return results[:max_results]
 

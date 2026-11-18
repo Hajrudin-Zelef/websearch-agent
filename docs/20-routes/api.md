@@ -33,6 +33,7 @@
 - `core.events`
 - `core.monitoring`
 - `core.prompts`
+- `core.source_telemetry`
 - `core.tools`
 - `routes.auth`
 - `routes.oauth`

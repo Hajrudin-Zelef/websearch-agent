@@ -15,6 +15,7 @@
 ## Dépendances
 
 - `core.logging_setup`
+- `core.source_telemetry`
 
 ## Données et effets de bord
 
@@ -22,12 +23,12 @@
 
 ## Événements loggés
 
-- `source.call.end`
 - `source.call.error`
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_source_telemetry.py`
+- `tests/test_sources_adapters.py`
 
 ## Points de vigilance
 

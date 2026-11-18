@@ -311,21 +311,22 @@ def smart_search(query: str, max_results: int = 5) -> dict[str, list]:
     results: dict[str, list] = {}
 
     def _search_source(name: str):
+        from core.source_telemetry import record_call
+
         started = time.perf_counter()
         try:
             func = get_source(name)
-            results = func(query=query, max_results=max_results)
-            log_event(
-                logger, "source.call.end", level=logging.DEBUG, msg="source terminee",
-                source=name, count=len(results or []),
-                duration_ms=round((time.perf_counter() - started) * 1000, 1),
-            )
-            return name, results
+            rows = func(query=query, max_results=max_results)
+            record_call(name, rows, time.perf_counter() - started, origin="smart_search")
+            return name, rows
         except Exception:
+            record_call(
+                name, [], time.perf_counter() - started,
+                origin="smart_search", error=True,
+            )
             log_event(
                 logger, "source.call.error", level=logging.WARNING, msg="source en echec",
-                source=name, duration_ms=round((time.perf_counter() - started) * 1000, 1),
-                exc_info=True,
+                source=name, exc_info=True,
             )
             return name, []
 

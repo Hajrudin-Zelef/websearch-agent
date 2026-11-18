@@ -446,7 +446,7 @@ async def search(
 
             all_results: list[dict] = []
             from core.circuit_breaker import circuit_breaker
-            from core.monitoring import source_stats
+            from core.source_telemetry import record_call
 
             def _run_source(tool_name: str) -> list[dict]:
                 # Circuit breaker : skip si trop d'echecs recents
@@ -468,14 +468,10 @@ async def search(
                         if parsed_exclude:
                             call_kwargs["exclude_domains"] = parsed_exclude
                     result = func(**call_kwargs)
-                    duration = time.time() - start
-                    source_stats.record(tool_name, True, duration, origin="search")
-                    circuit_breaker.record_success(tool_name)
+                    record_call(tool_name, result, time.time() - start, origin="search")
                     return result
                 except Exception as e:
-                    duration = time.time() - start
-                    source_stats.record(tool_name, False, duration, origin="search")
-                    circuit_breaker.record_failure(tool_name)
+                    record_call(tool_name, [], time.time() - start, origin="search", error=True)
                     logger.warning("Search source %s failed: %s", tool_name, e)
                     return []
 

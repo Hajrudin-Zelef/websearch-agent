@@ -8,7 +8,7 @@
 | `tests/test_auth.py` | 5 | Cree une session et retourne un token. |
 | `tests/test_auth_security.py` | 13 | Le code de login doit importer et utiliser secrets.compare_digest. |
 | `tests/test_cache.py` | 6 | Met en cache et recupere. |
-| `tests/test_corpus.py` | 15 | test_match_query_drops_stopwords |
+| `tests/test_corpus.py` | 18 | test_match_query_drops_stopwords |
 | `tests/test_corpus_admin.py` | 17 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
 | `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |
@@ -37,5 +37,7 @@
 | `tests/test_router.py` | 28 | Requête simple 'python' → niveau 1, domaine tech. |
 | `tests/test_routes.py` | 5 | Endpoint /health repond 200. |
 | `tests/test_settings.py` | 4 | Recupere une cle existante. |
+| `tests/test_source_telemetry.py` | 5 | test_results_are_a_success |
+| `tests/test_sources_adapters.py` | 8 | test_duckduckgo_uses_html_backend_by_default |
 | `tests/test_ssrf.py` | 48 | test_file_scheme_blocked |
 | `tests/test_systemctl.py` | 8 | service_restart doit écrire dans le fichier d'audit. |

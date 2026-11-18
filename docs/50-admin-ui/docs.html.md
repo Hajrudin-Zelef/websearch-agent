@@ -62,6 +62,7 @@
 - `tests/test_docs_coverage.py`
 - `tests/test_docs_quality.py`
 - `tests/test_logging_instrumentation.py`
+- `tests/test_sources_adapters.py`
 
 ## Points de vigilance
 

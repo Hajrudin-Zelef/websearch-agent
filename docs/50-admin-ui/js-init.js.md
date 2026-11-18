@@ -31,6 +31,8 @@
 - `tests/test_csrf.py`
 - `tests/test_integration.py`
 - `tests/test_router.py`
+- `tests/test_source_telemetry.py`
+- `tests/test_sources_adapters.py`
 
 ## Points de vigilance
 

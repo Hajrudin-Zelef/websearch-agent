@@ -13,6 +13,7 @@
     "core/password.py": "docs/10-core/password.md",
     "core/prompts.py": "docs/10-core/prompts.md",
     "core/settings.py": "docs/10-core/settings.md",
+    "core/source_telemetry.py": "docs/10-core/source_telemetry.md",
     "core/ssrf.py": "docs/10-core/ssrf.md",
     "core/tools.py": "docs/10-core/tools.md",
     "migrations/002_drop_plaintext_keys.py": "docs/60-operations/migrations/002_drop_plaintext_keys.md",
@@ -119,5 +120,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 118
+  "count": 119
 }

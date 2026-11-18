@@ -23,10 +23,12 @@
 - `circuit.close`
 - `circuit.half_open`
 - `circuit.open`
+- `circuit.open_empty`
 
 ## Tests associés
 
 - `tests/test_router.py`
+- `tests/test_source_telemetry.py`
 
 ## Points de vigilance
 

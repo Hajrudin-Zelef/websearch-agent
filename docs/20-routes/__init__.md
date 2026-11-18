@@ -23,7 +23,8 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_source_telemetry.py`
+- `tests/test_sources_adapters.py`
 
 ## Points de vigilance
 
