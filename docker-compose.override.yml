@@ -7,6 +7,7 @@ services:
       - websearch-data:/app/data
       - websearch-logs:/app/data/logs
       - ./data/corpus-overlay:/app/data/corpus-overlay
+      - ./core:/app/core:ro
       - ./sources:/app/sources:ro
       - ./routes:/app/routes:ro
       - ./admin:/app/admin:ro

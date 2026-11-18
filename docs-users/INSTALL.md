@@ -150,7 +150,7 @@ ADMIN_PASSWORD=votre-mot-de-passe       # ←/hashé automatiquement au démarra
 # ADMIN_PASSWORD_HASH=$argon2id$v=19$m=65536,t=3,p=4$...
 
 # 2FA (recommandé en prod)
-ADMIN_TOTP_SECRET=VEUJD46PMPRPWXDLHILDF2GMI7BWAXV7
+ADMIN_TOTP_SECRET=<VOTRE_SECRET_TOTP>
 ```
 
 **Générer le hash du mot de passe admin :**
