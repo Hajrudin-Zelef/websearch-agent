@@ -1,0 +1,41 @@
+# Carte des tests
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+| Fichier | Tests | Premiere intention |
+|---|---|---|
+| `tests/test_apikeys.py` | 9 | La table clients ne doit plus avoir de colonne api_key en clair. |
+| `tests/test_auth.py` | 5 | Cree une session et retourne un token. |
+| `tests/test_auth_security.py` | 13 | Le code de login doit importer et utiliser secrets.compare_digest. |
+| `tests/test_cache.py` | 6 | Met en cache et recupere. |
+| `tests/test_corpus.py` | 15 | test_match_query_drops_stopwords |
+| `tests/test_corpus_admin.py` | 17 | test_stats |
+| `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
+| `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |
+| `tests/test_corpus_overlay.py` | 5 | test_parse_chunk_reads_every_frontmatter_field |
+| `tests/test_corpus_store.py` | 20 | test_rejects_escaping_paths |
+| `tests/test_corpus_sync.py` | 5 | test_skips_without_git_repo |
+| `tests/test_corpus_ui.py` | 5 | test_inline_handlers_are_defined |
+| `tests/test_corpus_verify.py` | 8 | test_clean_corpus_has_no_error |
+| `tests/test_csrf.py` | 17 | test_generate_csrf_token_returns_string |
+| `tests/test_docs.py` | 2 | Vérifie que le code de server.py gère correctement docs_url. |
+| `tests/test_docs_coverage.py` | 3 | test_docs_cover_every_source |
+| `tests/test_docs_quality.py` | 2 | test_every_generated_doc_has_filled_sections |
+| `tests/test_events.py` | 10 | test_webhook_enabled |
+| `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
+| `tests/test_logging.py` | 8 | test_json_formatter_emits_expected_fields |
+| `tests/test_logging_instrumentation.py` | 4 | test_corpus_index_event |
+| `tests/test_logging_redaction.py` | 5 | test_github_token_is_redacted |
+| `tests/test_models.py` | 9 | Le pool contient au moins 1 modele. |
+| `tests/test_no_prints.py` | 1 | test_no_runtime_prints |
+| `tests/test_no_silent_errors.py` | 1 | test_no_silent_except_handlers |
+| `tests/test_oauth.py` | 37 | JWT créé puis vérifié avec succès. |
+| `tests/test_parser.py` | 8 | Retourne [] pour texte vide. |
+| `tests/test_rag_auth.py` | 1 | test_rag_routes_require_client_key |
+| `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |
+| `tests/test_rate_limit.py` | 4 | Premiere requete autorisee. |
+| `tests/test_router.py` | 28 | Requête simple 'python' → niveau 1, domaine tech. |
+| `tests/test_routes.py` | 5 | Endpoint /health repond 200. |
+| `tests/test_settings.py` | 4 | Recupere une cle existante. |
+| `tests/test_ssrf.py` | 48 | test_file_scheme_blocked |
+| `tests/test_systemctl.py` | 8 | service_restart doit écrire dans le fichier d'audit. |

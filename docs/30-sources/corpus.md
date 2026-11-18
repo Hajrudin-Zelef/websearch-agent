@@ -1,0 +1,57 @@
+# sources/corpus.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Source Corpus — index local FTS5 sur les chunks Markdown du corpus RAG.
+**Emplacement** : `sources/corpus.py`
+
+## API publique
+
+- `def parse_chunk(text: str)` — Extrait frontmatter + corps d'un chunk. Ne leve jamais.
+- `def build_match_query(query: str)` — Expression FTS5 de recuperation (OR), ensuite filtree par ancrage + ratio.
+- `def read_deletions()` — Tombstones de l'overlay indexes par chemin relatif. Ne leve jamais.
+- `def effective_files()` — Fusion base + overlay : un enregistrement par chunk effectif.
+- `def index_path(rel: str, trigger: str='mutation')` — Met a jour l'index pour un seul chunk (ajout, edition, suppression).
+- `def build_index(force: bool=False, trigger: str='manual')` — Construit/actualise l'index. Fail-open : retourne l'etat, jamais d'exception.
+- `def ensure_index()` — Construit l'index au premier usage (idempotent, un seul build).
+- `def search(query: str, limit: int=3, corpus: str | None=None)` — Recherche dans le corpus. Fail-open : resultat vide si tout echoue.
+- `def corpora()` — Liste des corpus indexes avec leur nombre de chunks.
+- `def status()` — Etat de l'index pour la supervision.
+
+## Dépendances
+
+- `core.logging_setup`
+
+## Données et effets de bord
+
+- Acces a une base SQLite locale.
+- Lit/ecrit l'index corpus et/ou la couche overlay.
+- Lit ou ecrit des fichiers sur disque.
+- Traite des requetes HTTP.
+
+## Événements loggés
+
+- `corpus.index.end`
+- `corpus.index.error`
+- `corpus.mutation.index`
+- `exception.suppressed`
+
+## Tests associés
+
+- `tests/test_corpus.py`
+- `tests/test_corpus_admin.py`
+- `tests/test_corpus_dedup.py`
+- `tests/test_corpus_export.py`
+- `tests/test_corpus_overlay.py`
+- `tests/test_corpus_store.py`
+- `tests/test_corpus_sync.py`
+- `tests/test_corpus_ui.py`
+- `tests/test_corpus_verify.py`
+- `tests/test_logging.py`
+- `tests/test_logging_instrumentation.py`
+- `tests/test_rag_routes.py`
+
+## Points de vigilance
+
+- 9 bloc(s) `except Exception` (chacun est journalise).
+- Contient des `print()` (verifier qu'ils sont dans `__main__`).

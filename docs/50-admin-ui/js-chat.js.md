@@ -1,0 +1,39 @@
+# admin/js/chat.js
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Fichier d'interface admin.
+**Emplacement** : `admin/js/chat.js`
+
+## API publique
+
+- `appendChatMessage()`
+- `chatScrollToBottom()`
+- `copyChatMessage()`
+- `newChatThread()`
+- `regenerateChatMessage()`
+- `removeChatTyping()`
+- `sendChat()`
+- `showChatTyping()`
+- `useSuggestion()`
+
+## Dépendances
+
+- Voir les imports/scripts de la page (`admin/index.html`).
+
+## Données et effets de bord
+
+- Element DOM `#welcome`
+
+## Événements loggés
+
+- Les actions passent par l'API admin journalisee.
+
+## Tests associés
+
+- `tests/test_events.py`
+- `tests/test_oauth.py`
+
+## Points de vigilance
+
+- Aucun point de vigilance automatique.

@@ -1,0 +1,38 @@
+# routes/rag.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Routes RAG — /rag/search, /rag/status, /rag/corpora.
+**Emplacement** : `routes/rag.py`
+
+## API publique
+
+- `class RagSearchRequest`
+- `async def rag_search(payload: RagSearchRequest, request: Request)`
+- `async def rag_status(request: Request)`
+- `async def rag_corpora(request: Request)`
+
+## Dépendances
+
+- `routes.oauth`
+- `sources`
+
+## Données et effets de bord
+
+- Traite des requetes HTTP.
+
+## Événements loggés
+
+- Aucun evenement dedie (erreurs via `exception.suppressed`).
+
+## Tests associés
+
+- `tests/test_auth_security.py`
+- `tests/test_csrf.py`
+- `tests/test_rag_auth.py`
+- `tests/test_rag_routes.py`
+- `tests/test_router.py`
+
+## Points de vigilance
+
+- 3 bloc(s) `except Exception` (chacun est journalise).

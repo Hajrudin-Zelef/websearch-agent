@@ -1,0 +1,56 @@
+# admin/js/corpus/search.js
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Fichier d'interface admin.
+**Emplacement** : `admin/js/corpus/search.js`
+
+## API publique
+
+- `corpusClearSearchHistory()`
+- `corpusHighlight()`
+- `corpusOpenFromSearch()`
+- `corpusPushSearchHistory()`
+- `corpusReadSearchHistory()`
+- `corpusRenderCalibration()`
+- `corpusRenderSearch()`
+- `corpusRenderSearchHistory()`
+- `corpusReplaySearch()`
+- `corpusSearchTerms()`
+- `runCalibration()`
+- `searchCorpus()`
+- `setCalibFilter()`
+
+## Dépendances
+
+- Voir les imports/scripts de la page (`admin/index.html`).
+
+## Données et effets de bord
+
+- Aucun element DOM statique.
+
+## Événements loggés
+
+- Les actions passent par l'API admin journalisee.
+
+## Tests associés
+
+- `tests/test_corpus.py`
+- `tests/test_corpus_admin.py`
+- `tests/test_corpus_store.py`
+- `tests/test_corpus_ui.py`
+- `tests/test_integration.py`
+- `tests/test_logging.py`
+- `tests/test_logging_instrumentation.py`
+- `tests/test_logging_redaction.py`
+- `tests/test_oauth.py`
+- `tests/test_parser.py`
+- `tests/test_rag_auth.py`
+- `tests/test_rag_routes.py`
+- `tests/test_router.py`
+- `tests/test_routes.py`
+- `tests/test_ssrf.py`
+
+## Points de vigilance
+
+- Aucun point de vigilance automatique.

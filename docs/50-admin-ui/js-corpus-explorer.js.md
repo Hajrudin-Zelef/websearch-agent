@@ -1,0 +1,44 @@
+# admin/js/corpus/explorer.js
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Fichier d'interface admin.
+**Emplacement** : `admin/js/corpus/explorer.js`
+
+## API publique
+
+- `corpusCancelEdit()`
+- `corpusDeleteChunk()`
+- `corpusEnterEdit()`
+- `corpusExplorerLoad()`
+- `corpusExplorerPage()`
+- `corpusExplorerReset()`
+- `corpusLoadHistory()`
+- `corpusNewChunk()`
+- `corpusOpenChunk()`
+- `corpusRenderReader()`
+- `corpusRestoreChunk()`
+- `corpusRestoreHistory()`
+- `corpusSaveChunk()`
+
+## Dépendances
+
+- Voir les imports/scripts de la page (`admin/index.html`).
+
+## Données et effets de bord
+
+- Element DOM `#cx-editor`
+- Element DOM `#cx-history`
+- Element DOM `#cx-preview`
+
+## Événements loggés
+
+- Les actions passent par l'API admin journalisee.
+
+## Tests associés
+
+- `tests/test_corpus_ui.py`
+
+## Points de vigilance
+
+- Aucun point de vigilance automatique.

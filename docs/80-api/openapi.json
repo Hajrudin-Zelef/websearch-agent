@@ -1,0 +1,3186 @@
+{
+  "components": {
+    "schemas": {
+      "ChatRequest": {
+        "properties": {
+          "message": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "thread_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thread Id"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "ChatRequest",
+        "type": "object"
+      },
+      "ChatResponse": {
+        "properties": {
+          "refused": {
+            "default": false,
+            "title": "Refused",
+            "type": "boolean"
+          },
+          "response": {
+            "title": "Response",
+            "type": "string"
+          },
+          "thread_id": {
+            "title": "Thread Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "response",
+          "thread_id"
+        ],
+        "title": "ChatResponse",
+        "type": "object"
+      },
+      "ChunkWrite": {
+        "properties": {
+          "content": {
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "path": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "sha effectif attendu (verrou optimiste)",
+            "title": "Sha256"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "title": "ChunkWrite",
+        "type": "object"
+      },
+      "DedupApply": {
+        "properties": {
+          "token": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "DedupApply",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "properties": {
+          "password": {
+            "title": "Password",
+            "type": "string"
+          },
+          "totp_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Totp Code"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "type": "object"
+      },
+      "RagSearchRequest": {
+        "properties": {
+          "corpus": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corpus"
+          },
+          "limit": {
+            "default": 3,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "query": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "RagSearchRequest",
+        "type": "object"
+      },
+      "RefreshRequest": {
+        "properties": {
+          "refresh_token": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Refresh Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest",
+        "type": "object"
+      },
+      "SearchResponse": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SearchSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sources",
+          "query",
+          "count"
+        ],
+        "title": "SearchResponse",
+        "type": "object"
+      },
+      "SearchSource": {
+        "properties": {
+          "snippet": {
+            "default": "",
+            "title": "Snippet",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "SearchSource",
+        "type": "object"
+      },
+      "ThreadDetail": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "messages",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ThreadDetail",
+        "type": "object"
+      },
+      "ThreadSummary": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ThreadSummary",
+        "type": "object"
+      },
+      "TokenRequest": {
+        "properties": {
+          "client_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Client Id",
+            "type": "string"
+          },
+          "client_secret": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Client Secret",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "client_secret"
+        ],
+        "title": "TokenRequest",
+        "type": "object"
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          },
+          "token_type": {
+            "default": "Bearer",
+            "title": "Token Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "client_id",
+          "scopes"
+        ],
+        "title": "TokenResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Agent de recherche web multi-sources avec interface admin.",
+    "title": "WebSearch Agent",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Root"
+      }
+    },
+    "/admin": {
+      "get": {
+        "description": "Sert le panneau d'administration.",
+        "operationId": "admin_ui_admin_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Admin Ui",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/": {
+      "get": {
+        "operationId": "admin_root_admin__get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Admin Root"
+      }
+    },
+    "/admin/account": {
+      "get": {
+        "operationId": "get_account_admin_account_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Account",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/account/email": {
+      "post": {
+        "operationId": "update_account_email_admin_account_email_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Update Account Email",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/account/password": {
+      "post": {
+        "operationId": "update_account_password_admin_account_password_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Update Account Password",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/account/sessions": {
+      "get": {
+        "operationId": "get_sessions_admin_account_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Sessions",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/account/sessions/{token_prefix}": {
+      "delete": {
+        "operationId": "disconnect_session_admin_account_sessions__token_prefix__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token_prefix",
+            "required": true,
+            "schema": {
+              "title": "Token Prefix",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Disconnect Session",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/api-keys": {
+      "post": {
+        "operationId": "update_api_keys_admin_api_keys_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Update Api Keys",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/api/2fa/setup": {
+      "get": {
+        "description": "Retourne les informations de setup 2FA (pas de secret exposed).",
+        "operationId": "setup_2fa_admin_api_2fa_setup_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Setup 2Fa",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/api/auth/check": {
+      "get": {
+        "description": "Retourne si l'admin est authentifie ou non.",
+        "operationId": "check_auth_admin_api_auth_check_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Verifier authentification",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/chunks": {
+      "get": {
+        "operationId": "corpus_chunks_admin_api_corpus_chunks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "collection",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Collection"
+            }
+          },
+          {
+            "in": "query",
+            "name": "domain",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Domain"
+            }
+          },
+          {
+            "in": "query",
+            "name": "task",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Task"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "in": "query",
+            "name": "layer",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Layer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lister les chunks",
+        "tags": [
+          "Corpus admin"
+        ]
+      },
+      "post": {
+        "operationId": "corpus_write_chunk_admin_api_corpus_chunks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChunkWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Creer ou surcharger un chunk",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/chunks/{rel}": {
+      "delete": {
+        "operationId": "corpus_delete_chunk_admin_api_corpus_chunks__rel__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rel",
+            "required": true,
+            "schema": {
+              "title": "Rel",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reason",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Reason",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Supprimer un chunk",
+        "tags": [
+          "Corpus admin"
+        ]
+      },
+      "get": {
+        "operationId": "corpus_chunk_admin_api_corpus_chunks__rel__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rel",
+            "required": true,
+            "schema": {
+              "title": "Rel",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lire un chunk",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/chunks/{rel}/restore": {
+      "post": {
+        "operationId": "corpus_restore_chunk_admin_api_corpus_chunks__rel__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rel",
+            "required": true,
+            "schema": {
+              "title": "Rel",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restaurer un chunk",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/collections": {
+      "get": {
+        "operationId": "corpus_collections_admin_api_corpus_collections_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Collections du corpus",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/collections/{name}": {
+      "get": {
+        "operationId": "corpus_collection_admin_api_corpus_collections__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Detail d'une collection",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/dedup/apply": {
+      "post": {
+        "operationId": "corpus_dedup_apply_admin_api_corpus_dedup_apply_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DedupApply"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Supprimer les doublons exacts",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/duplicates": {
+      "get": {
+        "operationId": "corpus_duplicates_admin_api_corpus_duplicates_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "near_threshold",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "maximum": 8,
+              "minimum": 0,
+              "title": "Near Threshold",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rapport de doublons (lecture seule)",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/history": {
+      "get": {
+        "operationId": "corpus_history_admin_api_corpus_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "path",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Path"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Historique de l'overlay",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/history/{entry_id}/restore": {
+      "post": {
+        "operationId": "corpus_history_restore_admin_api_corpus_history__entry_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restaurer un etat precedent",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/reindex": {
+      "post": {
+        "operationId": "corpus_reindex_admin_api_corpus_reindex_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "force",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Force",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reindexer le corpus",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/search": {
+      "get": {
+        "operationId": "corpus_search_admin_api_corpus_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "maximum": 10,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "collection",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Collection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recherche dans le corpus",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/stats": {
+      "get": {
+        "operationId": "corpus_stats_admin_api_corpus_stats_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Etat de l'index corpus",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/corpus/verify": {
+      "get": {
+        "operationId": "corpus_check_admin_api_corpus_verify_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fix",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Fix",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verifier la qualite du corpus",
+        "tags": [
+          "Corpus admin"
+        ]
+      },
+      "post": {
+        "operationId": "corpus_check_fix_admin_api_corpus_verify_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fix",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Fix",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verifier et corriger",
+        "tags": [
+          "Corpus admin"
+        ]
+      }
+    },
+    "/admin/api/login": {
+      "post": {
+        "description": "Authentifie l'admin avec username/password et 2FA, cree une session.",
+        "operationId": "login_admin_api_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connexion admin",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/api/login-info": {
+      "get": {
+        "description": "Indique si la 2FA est exigee par le serveur.",
+        "operationId": "login_info_admin_api_login_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Infos de connexion",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/api/logout": {
+      "post": {
+        "description": "Detruit la session et deconnecte l'admin.",
+        "operationId": "logout_admin_api_logout_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Deconnexion admin",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/cache/clear": {
+      "post": {
+        "description": "Vide le cache LRU.",
+        "operationId": "clear_cache_admin_cache_clear_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Clear Cache",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/clients": {
+      "get": {
+        "description": "Retourne la liste des clients API avec statistiques.",
+        "operationId": "get_clients_admin_clients_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lister les clients API",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "post": {
+        "description": "Cree un nouveau client API avec une cle generee automatiquement.",
+        "operationId": "create_new_client_admin_clients_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Creer un client API",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/clients/{client_id}": {
+      "delete": {
+        "operationId": "remove_client_admin_clients__client_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Client",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "get": {
+        "operationId": "get_client_detail_admin_clients__client_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Client Detail",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/clients/{client_id}/activate": {
+      "post": {
+        "operationId": "activate_admin_clients__client_id__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Activate",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/clients/{client_id}/deactivate": {
+      "post": {
+        "operationId": "deactivate_admin_clients__client_id__deactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Deactivate",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/clients/{client_id}/logs": {
+      "get": {
+        "operationId": "get_client_logs_admin_clients__client_id__logs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Client Logs",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/clients/{client_id}/rate-limit": {
+      "put": {
+        "description": "Met à jour le rate limit d'un client (requests par minute).",
+        "operationId": "update_rate_limit_admin_clients__client_id__rate_limit_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Rate Limit",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/clients/{client_id}/regenerate": {
+      "post": {
+        "operationId": "regenerate_admin_clients__client_id__regenerate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Regenerate",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/clients/{client_id}/scopes": {
+      "put": {
+        "description": "Met à jour les scopes d'un client.",
+        "operationId": "update_scopes_admin_clients__client_id__scopes_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Scopes",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/clients/{client_id}/stats": {
+      "get": {
+        "operationId": "get_single_client_stats_admin_clients__client_id__stats_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Single Client Stats",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/danger/disconnect-all": {
+      "post": {
+        "operationId": "disconnect_all_admin_danger_disconnect_all_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Disconnect All",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/danger/reset": {
+      "post": {
+        "operationId": "reset_settings_admin_danger_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reset Settings",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/data/export": {
+      "get": {
+        "description": "Exporte les conversations en JSON ou CSV.",
+        "operationId": "export_data_admin_data_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "pattern": "^(json|csv)$",
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Exporter les conversations",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/data/history": {
+      "delete": {
+        "operationId": "delete_history_admin_data_history_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete History",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/developer": {
+      "get": {
+        "description": "Retourne les settings developpeur (webhooks, log level, streaming, RAG).",
+        "operationId": "get_developer_admin_developer_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Settings developpeur",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "post": {
+        "description": "Ecrit les settings developpeur (webhooks, log level, streaming, RAG).",
+        "operationId": "update_developer_admin_developer_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Mettre a jour les settings developpeur",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/docs": {
+      "get": {
+        "description": "Sert la documentation interactive.",
+        "operationId": "docs_ui_admin_docs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Documentation interactive",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/env": {
+      "get": {
+        "description": "Liste les variables d'environnement (valeurs masquees).",
+        "operationId": "get_env_admin_env_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Variables d'environnement",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "post": {
+        "description": "Ecrit les variables d'environnement dans le fichier .env.",
+        "operationId": "set_env_admin_env_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Mettre a jour l'environnement",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/env/{key}/reveal": {
+      "get": {
+        "description": "Revele la vraie valeur d'une variable d'env (admin auth uniquement).",
+        "operationId": "reveal_env_key_admin_env__key__reveal_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reveal Env Key",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/logs": {
+      "get": {
+        "description": "Retourne les dernieres lignes de log avec statistiques (error, warning, info).",
+        "operationId": "get_logs_admin_logs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lines",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Lines",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Logs du serveur",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/metrics/history": {
+      "get": {
+        "description": "Retourne les snapshots de metriques persistes (retention 7 jours).",
+        "operationId": "get_metrics_history_admin_metrics_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since_seconds",
+            "required": false,
+            "schema": {
+              "default": 3600,
+              "maximum": 604800,
+              "minimum": 60,
+              "title": "Since Seconds",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Historique des metriques",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/models": {
+      "get": {
+        "operationId": "get_models_admin_models_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Models",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/plugins": {
+      "get": {
+        "description": "Retourne la liste des sources de recherche et modules métier avec etat.",
+        "operationId": "get_plugins_admin_plugins_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lister les plugins",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/plugins/{name}/toggle": {
+      "post": {
+        "description": "Bascule l'etat enabled/disabled d'une source ou d'un module metier.",
+        "operationId": "toggle_plugin_admin_plugins__name__toggle_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Activer/Desactiver un plugin",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/router": {
+      "get": {
+        "operationId": "get_router_admin_router_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Router",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/scopes": {
+      "get": {
+        "description": "Retourne la liste des scopes disponibles.",
+        "operationId": "list_scopes_admin_scopes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Scopes",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/security": {
+      "get": {
+        "operationId": "get_security_admin_security_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Security",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/security/2fa": {
+      "post": {
+        "operationId": "toggle_2fa_admin_security_2fa_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Toggle 2Fa",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/service/restart": {
+      "post": {
+        "description": "Redemarre le service via systemctl (en background).",
+        "operationId": "service_restart_admin_service_restart_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Service Restart",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/service/status": {
+      "get": {
+        "description": "Etat du service systemd.",
+        "operationId": "service_status_admin_service_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Service Status",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/service/stop": {
+      "post": {
+        "description": "Arrete le service via systemctl (en background).",
+        "operationId": "service_stop_admin_service_stop_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Service Stop",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/settings": {
+      "get": {
+        "description": "Retourne toutes les settings du panel admin (general, appearance, ai, etc.).",
+        "operationId": "get_settings_admin_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lire les settings",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "post": {
+        "description": "Ecrit les settings dans data/settings.json.",
+        "operationId": "update_settings_admin_settings_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Mettre a jour les settings",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/sources": {
+      "get": {
+        "operationId": "get_sources_admin_sources_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Sources",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/sources/{name}": {
+      "post": {
+        "operationId": "toggle_source_admin_sources__name__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Toggle Source",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/{filename}": {
+      "get": {
+        "description": "Sert les fichiers statiques du dossier admin (CSS, JS, images, etc.).",
+        "operationId": "serve_admin_static_admin__filename__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Serve Admin Static",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/chat": {
+      "post": {
+        "description": "Envoie un message a l'agent et retourne la reponse. Cree automatiquement un thread.",
+        "operationId": "chat_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Envoyer un message",
+        "tags": [
+          "API"
+        ]
+      }
+    },
+    "/datasets": {
+      "get": {
+        "description": "Recherche dans ~1000 datasets publics (statiques + temps reel).",
+        "operationId": "list_datasets_datasets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 500,
+              "title": "Query",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_results",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Max Results",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rechercher des datasets",
+        "tags": [
+          "API"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "description": "Verifie l'etat de la base de donnees et de la memoire.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health check",
+        "tags": [
+          "API"
+        ]
+      }
+    },
+    "/metrics": {
+      "get": {
+        "description": "Retourne les metriques : sources, cache, agent, circuit breaker.",
+        "operationId": "metrics_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Metriques detaillees",
+        "tags": [
+          "API"
+        ]
+      }
+    },
+    "/oauth/token": {
+      "post": {
+        "description": "Authentifie un client via client_id + client_secret et retourne un JWT access token.",
+        "operationId": "token_oauth_token_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Obtenir un access token",
+        "tags": [
+          "OAuth2"
+        ]
+      }
+    },
+    "/oauth/token/refresh": {
+      "post": {
+        "description": "Échange un access token (valide ou récemment expiré) contre un nouveau token.",
+        "operationId": "refresh_token_oauth_token_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rafraichir un access token",
+        "tags": [
+          "OAuth2"
+        ]
+      }
+    },
+    "/rag/corpora": {
+      "get": {
+        "description": "Nom de chaque corpus et nombre de chunks, pour le filtre de recherche.",
+        "operationId": "rag_corpora_rag_corpora_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Liste des corpus indexes",
+        "tags": [
+          "RAG"
+        ]
+      }
+    },
+    "/rag/search": {
+      "post": {
+        "description": "Recherche hybride (FTS5 + rerank optionnel) dans les chunks du corpus. Renvoie les extraits et l'etat de couverture ; le consommateur decide de l'injection.",
+        "operationId": "rag_search_rag_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RagSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recherche dans le corpus local",
+        "tags": [
+          "RAG"
+        ]
+      }
+    },
+    "/rag/status": {
+      "get": {
+        "description": "Version du corpus, nombre de chunks, age de l'index, seuils actifs.",
+        "operationId": "rag_status_rag_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Etat de l'index corpus",
+        "tags": [
+          "RAG"
+        ]
+      }
+    },
+    "/search": {
+      "get": {
+        "description": "Recherche web multi-sources avec deduplication et tri par pertinence.",
+        "operationId": "search_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_results",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 30,
+              "minimum": 1,
+              "title": "Max Results",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filtrer par fraicheur: day, week, month, year",
+            "in": "query",
+            "name": "time_range",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filtrer par fraicheur: day, week, month, year",
+              "title": "Time Range"
+            }
+          },
+          {
+            "description": "Domaines a inclure (separes par virgule)",
+            "in": "query",
+            "name": "include_domains",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Domaines a inclure (separes par virgule)",
+              "title": "Include Domains"
+            }
+          },
+          {
+            "description": "Domaines a exclure (separes par virgule)",
+            "in": "query",
+            "name": "exclude_domains",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Domaines a exclure (separes par virgule)",
+              "title": "Exclude Domains"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recherche web",
+        "tags": [
+          "API"
+        ]
+      }
+    },
+    "/threads": {
+      "get": {
+        "description": "Retourne la liste de tous les threads de conversation.",
+        "operationId": "get_threads_threads_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ThreadSummary"
+                  },
+                  "title": "Response Get Threads Threads Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lister les threads",
+        "tags": [
+          "API"
+        ]
+      }
+    },
+    "/threads/{thread_id}": {
+      "delete": {
+        "description": "Supprime un thread et tous ses messages.",
+        "operationId": "remove_thread_threads__thread_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread_id",
+            "required": true,
+            "schema": {
+              "title": "Thread Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Supprimer un thread",
+        "tags": [
+          "API"
+        ]
+      },
+      "get": {
+        "description": "Retourne un thread avec tous ses messages.",
+        "operationId": "get_thread_detail_threads__thread_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread_id",
+            "required": true,
+            "schema": {
+              "title": "Thread Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Detail d'un thread",
+        "tags": [
+          "API"
+        ]
+      }
+    },
+    "/threads/{thread_id}/context": {
+      "get": {
+        "description": "Retourne le contexte resume d'un thread pour les LLMs.",
+        "operationId": "get_thread_ctx_threads__thread_id__context_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread_id",
+            "required": true,
+            "schema": {
+              "title": "Thread Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Contexte d'un thread",
+        "tags": [
+          "API"
+        ]
+      }
+    }
+  }
+}

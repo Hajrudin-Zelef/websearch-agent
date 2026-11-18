@@ -3,7 +3,7 @@
 > Rédigé le 2026-11-18. Décisions validées : français, un `.md` par fichier (~135),
 > requêtes jamais loggées en clair par défaut, rotation 10 Mo × 5 + purge 30 j,
 > carte des tests unique, `docs-users/` intact, un commit par lot + push.
-> État : **en exécution** (L1).
+> État : **terminé** (L1-L3, D1-D4).
 
 ## Constat mesuré
 
@@ -93,6 +93,18 @@ python scripts/gen_config_docs.py --check
 python scripts/gen_api_docs.py --check
 grep -RE 'ghp_|github_pat_|sk-[A-Za-z0-9]{10,}' data/logs/*.jsonl   # vide
 ```
+
+## État d'exécution (2026-11-18)
+
+| Lot | État | Preuve |
+|---|---|---|
+| L1 socle | **fait** | `core/logging_setup.py`, 4 flux JSONL, request_id, redaction, purge ; 12 tests |
+| L2 zéro silence | **fait** | 77 handlers instrumentes, hooks thread/asyncio/sys ; tests AST bloquants |
+| L3 instrumentation | **fait** | source/router/LLM/auth/corpus/circuit ; 4 tests d'événements |
+| D1 garde-fous | **fait** | `gen_docs.py`, `gen_config_docs.py`, `gen_api_docs.py` + 5 tests |
+| D2 architecture/ADR/runbooks | **fait** | 7 + 6 + 6 documents |
+| D3/D4 docs par fichier | **fait** | **146 fichiers md** (118 générés + guides) |
+| Vérification | **fait** | 349 passed (8 échecs pré-existants `test_router`) |
 
 ## Effort
 

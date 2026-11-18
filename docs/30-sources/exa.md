@@ -1,0 +1,34 @@
+# sources/exa.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Source Exa — recherche semantique via l'API Exa (exa.ai).
+**Emplacement** : `sources/exa.py`
+
+## API publique
+
+- `def exa_search(query: str, max_results: int=5, time_range: str | None=None)` — Recherche semantique via Exa et retourne des resultats structures.
+
+## Dépendances
+
+- Aucune dependance interne.
+
+## Données et effets de bord
+
+- Traite des requetes HTTP.
+
+## Événements loggés
+
+- Aucun evenement dedie (erreurs via `exception.suppressed`).
+
+## Tests associés
+
+- `tests/test_corpus_dedup.py`
+- `tests/test_corpus_sync.py`
+- `tests/test_corpus_verify.py`
+- `tests/test_events.py`
+- `tests/test_ssrf.py`
+
+## Points de vigilance
+
+- Contient des `print()` (verifier qu'ils sont dans `__main__`).

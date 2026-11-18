@@ -1,0 +1,33 @@
+# routes/rate_limit.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Rate limiting — sliding window, borne, sans memory leak.
+**Emplacement** : `routes/rate_limit.py`
+
+## API publique
+
+- Aucune API publique (module interne).
+
+## Dépendances
+
+- Aucune dependance interne.
+
+## Données et effets de bord
+
+- Traite des requetes HTTP.
+
+## Événements loggés
+
+- Aucun evenement dedie (erreurs via `exception.suppressed`).
+
+## Tests associés
+
+- `tests/test_integration.py`
+- `tests/test_oauth.py`
+- `tests/test_rate_limit.py`
+- `tests/test_systemctl.py`
+
+## Points de vigilance
+
+- Aucun point de vigilance automatique.

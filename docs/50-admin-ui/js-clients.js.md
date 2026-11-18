@@ -1,0 +1,46 @@
+# admin/js/clients.js
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Fichier d'interface admin.
+**Emplacement** : `admin/js/clients.js`
+
+## API publique
+
+- `activateClient()`
+- `buildClientLogsContent()`
+- `closeLogsPanel()`
+- `copyClientKey()`
+- `createClient()`
+- `deactivateClient()`
+- `deleteClient()`
+- `loadClients()`
+- `refreshLogsPanelIcons()`
+- `regenerateClientKey()`
+- `showClientLogs()`
+- `showCreateClientModal()`
+- `showCredentialsCard()`
+
+## Dépendances
+
+- Voir les imports/scripts de la page (`admin/index.html`).
+
+## Données et effets de bord
+
+- Element DOM `#logs-panel`
+- Element DOM `#page-clients`
+
+## Événements loggés
+
+- Les actions passent par l'API admin journalisee.
+
+## Tests associés
+
+- `tests/test_apikeys.py`
+- `tests/test_integration.py`
+- `tests/test_no_prints.py`
+- `tests/test_oauth.py`
+
+## Points de vigilance
+
+- Aucun point de vigilance automatique.

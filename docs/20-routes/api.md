@@ -1,0 +1,73 @@
+# routes/api.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Routes API principales — /chat, /search, /datasets, /health, /threads.
+**Emplacement** : `routes/api.py`
+
+## API publique
+
+- `class SearchResponseCache` — Cache in-memory pour /search reponses avec single-flight protection.
+- `class ChatRequest`
+- `class ChatResponse`
+- `async def chat(req: ChatRequest, request: Request)`
+- `async def list_datasets(query: str=Query('', max_length=500), max_results: int=Query(10, ge=1, le=100), request: Request=None)` — Recherche datasets. En production: admin ou scope 'read' requis.
+- `async def health()` — Health check verifie DB + memoire.
+- `async def metrics(request: Request)` — Metriques detaillees — protection admin ou scope admin/read en production.
+- `class SearchSource`
+- `class SearchResponse`
+- `async def search(q: str=Query(..., min_length=1, max_length=500), max_results: int=Query(10, ge=1, le=30), time_range: str | None=Query(None, description='Filtrer par fraicheur: day, week, month, year'), include_domains: str | None=Query(None, description='Domaines a inclure (separes par virgule)'), exclude_domains: str | None=Query(None, description='Domaines a exclure (separes par virgule)'), request: Request=None)` — Endpoint de recherche structuree pour providers externes (DSH).
+- `class ThreadSummary`
+- `class ThreadDetail`
+- `async def get_threads(request: Request)` — Liste les threads. En production: admin ou scope 'read' requis.
+- `async def get_thread_detail(thread_id: str, request: Request)` — Detail d'un thread. En production: admin ou scope 'read' requis.
+- `async def remove_thread(thread_id: str, request: Request)` — Supprime un thread. En production: admin ou scope 'write' requis.
+- `async def get_thread_ctx(thread_id: str, request: Request)` — Contexte d'un thread. En production: admin ou scope 'read' requis.
+
+## Dépendances
+
+- `agent`
+- `clients`
+- `core.cache`
+- `core.circuit_breaker`
+- `core.events`
+- `core.monitoring`
+- `core.prompts`
+- `core.tools`
+- `routes.auth`
+- `routes.oauth`
+- `routes.rate_limit`
+- `sources`
+- `sources.datasets`
+- `sources.router`
+- `threads`
+
+## Données et effets de bord
+
+- Traite des requetes HTTP.
+
+## Événements loggés
+
+- `exception.suppressed`
+
+## Tests associés
+
+- `tests/test_apikeys.py`
+- `tests/test_auth_security.py`
+- `tests/test_corpus_admin.py`
+- `tests/test_corpus_dedup.py`
+- `tests/test_corpus_store.py`
+- `tests/test_docs_coverage.py`
+- `tests/test_integration.py`
+- `tests/test_logging.py`
+- `tests/test_logging_instrumentation.py`
+- `tests/test_logging_redaction.py`
+- `tests/test_oauth.py`
+- `tests/test_rag_auth.py`
+- `tests/test_rag_routes.py`
+- `tests/test_router.py`
+- `tests/test_routes.py`
+
+## Points de vigilance
+
+- 6 bloc(s) `except Exception` (chacun est journalise).

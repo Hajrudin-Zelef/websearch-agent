@@ -1,0 +1,31 @@
+# sources/github.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Source GitHub — recherche de repos via l'API officielle.
+**Emplacement** : `sources/github.py`
+
+## API publique
+
+- `def github_search(query: str, max_results: int=5, time_range: str | None=None)` — Recherche GitHub et retourne une liste de repos.
+
+## Dépendances
+
+- Aucune dependance interne.
+
+## Données et effets de bord
+
+- Traite des requetes HTTP.
+
+## Événements loggés
+
+- Aucun evenement dedie (erreurs via `exception.suppressed`).
+
+## Tests associés
+
+- `tests/test_logging_redaction.py`
+- `tests/test_router.py`
+
+## Points de vigilance
+
+- Contient des `print()` (verifier qu'ils sont dans `__main__`).

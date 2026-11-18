@@ -1,0 +1,33 @@
+# core/tools.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Registry des outils de recherche — definitions, dispatch, filtres.
+**Emplacement** : `core/tools.py`
+
+## API publique
+
+- Aucune API publique (module interne).
+
+## Dépendances
+
+- `sources`
+
+## Données et effets de bord
+
+- Aucun effet de bord persistant identifie par l'analyse statique.
+
+## Événements loggés
+
+- `exception.suppressed`
+
+## Tests associés
+
+- `tests/test_cache.py`
+- `tests/test_corpus_export.py`
+- `tests/test_parser.py`
+- `tests/test_router.py`
+
+## Points de vigilance
+
+- 1 bloc(s) `except Exception` (chacun est journalise).

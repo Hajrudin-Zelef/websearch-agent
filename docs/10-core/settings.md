@@ -1,0 +1,31 @@
+# core/settings.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Settings runtime — lecture/écriture de settings.json avec cache TTL.
+**Emplacement** : `core/settings.py`
+
+## API publique
+
+- Aucune API publique (module interne).
+
+## Dépendances
+
+- Aucune dependance interne.
+
+## Données et effets de bord
+
+- Lit ou ecrit des fichiers sur disque.
+
+## Événements loggés
+
+- `exception.suppressed`
+
+## Tests associés
+
+- `tests/test_integration.py`
+- `tests/test_settings.py`
+
+## Points de vigilance
+
+- 1 bloc(s) `except Exception` (chacun est journalise).

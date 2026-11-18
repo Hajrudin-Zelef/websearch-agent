@@ -1,0 +1,47 @@
+# admin/js/sources.js
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Fichier d'interface admin.
+**Emplacement** : `admin/js/sources.js`
+
+## API publique
+
+- `loadModels()`
+- `loadSources()`
+- `saveModelConfig()`
+- `toggleSource()`
+
+## Dépendances
+
+- Voir les imports/scripts de la page (`admin/index.html`).
+
+## Données et effets de bord
+
+- Aucun element DOM statique.
+
+## Événements loggés
+
+- Les actions passent par l'API admin journalisee.
+
+## Tests associés
+
+- `tests/test_corpus.py`
+- `tests/test_corpus_admin.py`
+- `tests/test_corpus_dedup.py`
+- `tests/test_corpus_export.py`
+- `tests/test_corpus_overlay.py`
+- `tests/test_corpus_store.py`
+- `tests/test_corpus_sync.py`
+- `tests/test_corpus_verify.py`
+- `tests/test_docs_quality.py`
+- `tests/test_integration.py`
+- `tests/test_logging_instrumentation.py`
+- `tests/test_no_prints.py`
+- `tests/test_router.py`
+- `tests/test_routes.py`
+- `tests/test_ssrf.py`
+
+## Points de vigilance
+
+- Aucun point de vigilance automatique.

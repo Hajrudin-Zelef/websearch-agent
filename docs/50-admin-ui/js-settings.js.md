@@ -1,0 +1,59 @@
+# admin/js/settings.js
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Fichier d'interface admin.
+**Emplacement** : `admin/js/settings.js`
+
+## API publique
+
+- `addRefusalTag()`
+- `applyAppearance()`
+- `applyTheme()`
+- `changePassword()`
+- `copyToClipboard()`
+- `createApp()`
+- `deleteHistory()`
+- `disconnectAll()`
+- `disconnectSession()`
+- `exportData()`
+- `loadAccount()`
+- `loadApiClientsList()`
+- `loadDeveloper()`
+- `loadPlugins()`
+- `loadSecurity()`
+- `loadSessions()`
+- `loadSettings()`
+- `normalizeFontSize()`
+- `removeRefusalTag()`
+- `renderRefusalTags()`
+- `resetSettings()`
+- `saveAccountEmail()`
+- `saveDeveloper()`
+- `saveSettings()`
+- `showApiKeyCard()`
+- `toggle2FA()`
+- `toggleClient()`
+- `togglePlugin()`
+
+## Dépendances
+
+- Voir les imports/scripts de la page (`admin/index.html`).
+
+## Données et effets de bord
+
+- Element DOM `#apikey-display`
+- Element DOM `#clientsecret-display`
+
+## Événements loggés
+
+- Les actions passent par l'API admin journalisee.
+
+## Tests associés
+
+- `tests/test_integration.py`
+- `tests/test_settings.py`
+
+## Points de vigilance
+
+- Aucun point de vigilance automatique.
