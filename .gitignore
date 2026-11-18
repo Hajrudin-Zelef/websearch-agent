@@ -58,3 +58,6 @@ Plan Offline/.agents.tar
 backup-2026*/
 migrate-nginx*.tar.gz
 memoire.md
+
+# Sauvegardes locales horodatees
+*.bak-*
