@@ -82,6 +82,7 @@ _STOPWORDS = {
     "best", "top", "better",
     # Mots de suivi (questions de reprise) : sans sujet, ils polluent le classement.
     "sorti", "sortie", "sortir", "sorties", "date", "datee", "sort",
+    "lui", "leur", "leurs", "eux", "moi", "toi",
 }
 
 # Chunks artefacts produits par le scraper : titre de navigation, corps vide.
