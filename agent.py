@@ -19,6 +19,7 @@ import time
 from dotenv import load_dotenv
 
 from core.cache import _get_cached, _set_cached
+from core.logging_setup import log_event
 from core.models import (
     _get_async_client,
     _get_client,
@@ -235,6 +236,7 @@ def _try_model_sync(model_info: dict, messages: list[dict], routed_tools: list[s
     provider = model_info.get("provider")  # None = provider global
     tools = _filter_tools(routed_tools)
 
+    llm_started = time.perf_counter()
     try:
         client = _get_client(model, timeout=timeout, provider=provider)
 
@@ -244,6 +246,7 @@ def _try_model_sync(model_info: dict, messages: list[dict], routed_tools: list[s
             tools=tools if tools else None,
             max_tokens=_get_max_tokens_tool(),
         )
+        _llm_log("llm.call.end", "tools", model, provider, llm_started, response)
 
         choice = response.choices[0]
         message = choice.message
@@ -299,11 +302,13 @@ def _try_model_sync(model_info: dict, messages: list[dict], routed_tools: list[s
 
     except Exception as e:
         logger.warning("[%s] Modèle %s échoué (%.1fs): %s", request_id, model, timeout, e)
+        _llm_log("llm.call.error", "tools", model, provider, llm_started, error=True)
         return None
 
 
 def _synthesize(client, model: str, messages: list[dict], timeout: float) -> str | None:
     """Synthetise les resultats d'outils en une reponse finale."""
+    llm_started = time.perf_counter()
     try:
         messages.append({"role": "user", "content": _get_synthesis_prompt()})
         final_response = client.chat.completions.create(
@@ -311,13 +316,38 @@ def _synthesize(client, model: str, messages: list[dict], timeout: float) -> str
             messages=messages,
             max_tokens=_get_max_tokens_synthesis(),
         )
+        _llm_log("llm.call.end", "synthesis", model, None, llm_started, final_response)
         final_content = final_response.choices[0].message.content or ""
         if "DSML" in final_content and "invoke" in final_content:
             return None
         return final_content
     except Exception as e:
         logger.warning("Synthese echoue: %s", e)
+        _llm_log("llm.call.error", "synthesis", model, None, llm_started, error=True)
         return None
+
+
+def _llm_log(event: str, kind: str, model: str, provider, started: float,
+             response=None, error: bool = False) -> None:
+    """Trace un appel LLM sans jamais journaliser le contenu des messages."""
+    fields = {
+        "kind": kind,
+        "model": model,
+        "provider": provider or "default",
+        "duration_ms": round((time.perf_counter() - started) * 1000, 1),
+    }
+    if response is not None:
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            fields["prompt_tokens"] = getattr(usage, "prompt_tokens", None)
+            fields["completion_tokens"] = getattr(usage, "completion_tokens", None)
+    log_event(
+        logger, event,
+        level=logging.ERROR if error else logging.INFO,
+        msg="appel LLM",
+        exc_info=True if error else None,
+        **fields,
+    )
 
 
 # ============================================================================
@@ -383,6 +413,7 @@ async def _try_model_async(model_info: dict, messages: list[dict], routed_tools:
     provider = model_info.get("provider")  # None = provider global
     tools = _filter_tools(routed_tools)
 
+    llm_started = time.perf_counter()
     try:
         client = _get_async_client(model, timeout=timeout, provider=provider)
 
@@ -392,6 +423,7 @@ async def _try_model_async(model_info: dict, messages: list[dict], routed_tools:
             tools=tools if tools else None,
             max_tokens=_get_max_tokens_tool(),
         )
+        _llm_log("llm.call.end", "tools", model, provider, llm_started, response)
 
         choice = response.choices[0]
         message = choice.message
@@ -447,11 +479,13 @@ async def _try_model_async(model_info: dict, messages: list[dict], routed_tools:
 
     except Exception as e:
         logger.warning("[%s] Modèle %s échoué async (%.1fs): %s", request_id, model, timeout, e)
+        _llm_log("llm.call.error", "tools", model, provider, llm_started, error=True)
         return None
 
 
 async def _synthesize_async(client, model: str, messages: list[dict], timeout: float) -> str | None:
     """Synthese asynchrone."""
+    llm_started = time.perf_counter()
     try:
         messages.append({"role": "user", "content": _get_synthesis_prompt()})
         final_response = await client.chat.completions.create(
@@ -459,12 +493,14 @@ async def _synthesize_async(client, model: str, messages: list[dict], timeout: f
             messages=messages,
             max_tokens=_get_max_tokens_synthesis(),
         )
+        _llm_log("llm.call.end", "synthesis", model, None, llm_started, final_response)
         final_content = final_response.choices[0].message.content or ""
         if "DSML" in final_content and "invoke" in final_content:
             return None
         return final_content
     except Exception as e:
         logger.warning("Synthese async echoue: %s", e)
+        _llm_log("llm.call.error", "synthesis", model, None, llm_started, error=True)
         return None
 
 

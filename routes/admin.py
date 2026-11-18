@@ -34,6 +34,7 @@ from clients import (
 from clients import (
     get_client_stats as get_global_client_stats,
 )
+from core.logging_setup import log_event
 from core.settings import _load_settings, _save_settings
 from sources import SOURCES
 from sources.router import DOMAIN_INDEX, INTENT_INDEX, TOOL_LEVELS
@@ -105,6 +106,7 @@ async def login(req: auth_mod.LoginRequest, request: Request):
     client_ip = request.client.host if request.client else "unknown"
 
     if not auth_mod._check_login_rate(client_ip):
+        log_event(logger, "auth.ratelimit", level=logging.WARNING, msg="trop de tentatives", ip=client_ip)
         raise HTTPException(status_code=429, detail="Trop de tentatives. Reessayez dans 5 minutes.")
 
     # Constant-time comparison pour username
@@ -119,14 +121,20 @@ async def login(req: auth_mod.LoginRequest, request: Request):
         password_ok = secrets.compare_digest(req.password, auth_mod.ADMIN_PASSWORD)
 
     if not username_ok or not password_ok:
+        log_event(
+            logger, "auth.login.failure", level=logging.WARNING, msg="identifiants invalides",
+            ip=client_ip, user=req.username, reason="credentials",
+        )
         raise HTTPException(status_code=401, detail="Identifiants incorrects")
 
     if auth_mod.ADMIN_TOTP_SECRET:
         if not req.totp_code:
+            log_event(logger, "auth.login.failure", level=logging.WARNING, msg="code 2FA absent", ip=client_ip, reason="totp_missing")
             raise HTTPException(status_code=401, detail="Code 2FA requis")
         import pyotp
         totp = pyotp.TOTP(auth_mod.ADMIN_TOTP_SECRET)
         if not totp.verify(req.totp_code, valid_window=1):
+            log_event(logger, "auth.login.failure", level=logging.WARNING, msg="code 2FA invalide", ip=client_ip, reason="totp_invalid")
             raise HTTPException(status_code=401, detail="Code 2FA invalide")
 
     token = auth_mod._create_session()
@@ -140,7 +148,7 @@ async def login(req: auth_mod.LoginRequest, request: Request):
         samesite="strict",
         max_age=86400,
     )
-    logger.info("Admin connecte")
+    log_event(logger, "auth.login.success", msg="admin connecte", ip=client_ip)
     return response
 
 
@@ -149,6 +157,7 @@ async def logout(request: Request):
     token = request.cookies.get("admin_session")
     if token and token in auth_mod._sessions:
         del auth_mod._sessions[token]
+        log_event(logger, "auth.logout", msg="admin deconnecte")
     response = JSONResponse({"status": "disconnected"})
     response.delete_cookie("admin_session")
     return response
@@ -560,7 +569,11 @@ def _log_service_audit(action: str, request: Request):
     client_ip = request.client.host if request.client else "unknown"
     _audit_logger.warning(
         "AUDIT: service %s — session=%s ip=%s timestamp=%.0f",
-        action, token_prefix, client_ip, time.time()
+        action, token_prefix, client_ip, time.time(),
+        extra={
+            "event": "admin.action",
+            "fields": {"action": action, "target": "service", "session": token_prefix, "ip": client_ip},
+        },
     )
 
 

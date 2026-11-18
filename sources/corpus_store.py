@@ -26,6 +26,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from core.logging_setup import log_event
 from sources import corpus
 
 logger = logging.getLogger("websearch-agent.corpus.store")
@@ -317,6 +318,7 @@ def write_chunk(rel: str, text: str, *, message: str | None = None) -> dict[str,
     _write_overlay(rel, text)
     layer = "override" if base_exists else "add"
     history = _record(layer, rel, before, before_state, message or "")
+    log_event(logger, "corpus.mutation.write", msg="chunk ecrit", path=rel, layer=layer)
     _git_commit(message or "%s %s" % (layer, rel))
     return {
         "path": rel,
@@ -338,12 +340,14 @@ def delete_chunk(rel: str, *, reason: str = "") -> dict[str, Any]:
         _remove_overlay(rel)
         entry = add_deletion(rel, reason)
         _record("tombstone", rel, before, before_state, reason)
+        log_event(logger, "corpus.mutation.delete", msg="tombstone pose", path=rel, reason=reason)
         _git_commit("delete (tombstone) %s" % rel)
         return {"action": "tombstone", "path": rel, "deletion": entry}
 
     if before_state == "overlay":
         _remove_overlay(rel)
         _record("removed", rel, before, before_state, reason)
+        log_event(logger, "corpus.mutation.delete", msg="chunk overlay supprime", path=rel, reason=reason)
         _git_commit("delete %s" % rel)
         return {"action": "removed", "path": rel}
 
@@ -357,6 +361,7 @@ def restore_chunk(rel: str) -> dict[str, Any]:
 
     if remove_deletion(rel):
         _record("restore", rel, before, before_state, "retrait du tombstone")
+        log_event(logger, "corpus.mutation.restore", msg="tombstone retire", path=rel)
         _git_commit("restore %s" % rel)
         return {"action": "untombstoned", "path": rel}
 

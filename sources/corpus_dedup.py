@@ -17,9 +17,10 @@ import re
 import time
 from typing import Any
 
+from core.logging_setup import log_event
 from sources import corpus, corpus_store
 import logging
-logger = logging.getLogger("websearch-agent")
+logger = logging.getLogger("websearch-agent.corpus.dedup")
 
 
 _SHINGLE = 4
@@ -259,6 +260,10 @@ def apply(token: str) -> dict[str, Any]:
             logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus_dedup.py:254"}})
             reindex_error = str(exc)
     _cache.clear()
+    log_event(
+        logger, "corpus.dedup.apply", msg="doublons retires",
+        removed=removed, failed=len(failed), groups=plan["groups"], reindexed=reindexed,
+    )
     result = {
         "ok": not failed and not reindex_error,
         "removed": removed,
@@ -291,4 +296,8 @@ def report(near_threshold: int = 3, limit: int = 200) -> dict[str, Any]:
         return {"ok": False, "error": str(exc), "exact": {"groups": 0, "duplicate_chunks": 0, "savings_bytes": 0, "items": []},
                 "near": {"groups": 0, "duplicate_chunks": 0, "savings_bytes": 0, "items": []}}
     _cache[key] = (time.time(), result)
+    log_event(
+        logger, "corpus.dedup.report", level=logging.DEBUG, msg="rapport de doublons",
+        exact_groups=result["exact"]["groups"], near_groups=result["near"]["groups"],
+    )
     return result

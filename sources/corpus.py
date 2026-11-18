@@ -32,6 +32,8 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+from core.logging_setup import log_event
+
 logger = logging.getLogger("websearch-agent.corpus")
 
 _REPO = Path(__file__).resolve().parent.parent
@@ -641,6 +643,10 @@ def index_path(rel: str, trigger: str = "mutation") -> dict[str, Any]:
             _build_seconds = 0.0
             _version = _read_version()
             conn.commit()
+            log_event(
+                logger, "corpus.mutation.index", level=logging.DEBUG, msg="index par chunk",
+                path=rel, action=action, chunks=_chunks, trigger=trigger,
+            )
             return {"ok": True, "action": action, "chunks": _chunks, "trigger": trigger}
         except Exception as exc:
             logger.warning("index_path %s echoue: %s", rel, exc)
@@ -805,6 +811,11 @@ def build_index(force: bool = False, trigger: str = "manual") -> dict[str, Any]:
                 _chunks, added, updated, removed, _build_seconds,
                 layers["base"], layers["add"], layers["override"], layers["tombstones"],
             )
+            log_event(
+                logger, "corpus.index.end", msg="index reconstruit",
+                chunks=_chunks, added=added, updated=updated, removed=removed,
+                seconds=_build_seconds, layers=layers, trigger=trigger,
+            )
             return {
                 "ok": True,
                 "chunks": _chunks,
@@ -817,6 +828,7 @@ def build_index(force: bool = False, trigger: str = "manual") -> dict[str, Any]:
             }
         except Exception as exc:
             logger.warning("construction de l'index corpus echouee: %s", exc)
+            log_event(logger, "corpus.index.error", level=logging.ERROR, msg="index echoue", trigger=trigger, exc_info=True)
             try:
                 conn.execute(
                     "INSERT INTO index_runs(trigger, started_at, seconds, error) VALUES (?,?,?,?)",

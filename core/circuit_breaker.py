@@ -3,9 +3,14 @@ Circuit Breaker pour les sources externes.
 Apres N echecs consecutifs, skip la source pendant T secondes.
 """
 
+import logging
 import threading
 import time
 from collections import defaultdict
+
+from core.logging_setup import log_event
+
+logger = logging.getLogger("websearch-agent.circuit")
 
 
 class CircuitBreaker:
@@ -29,6 +34,7 @@ class CircuitBreaker:
                 else:
                     # Recovery time passe -> half-open
                     del self._circuit_open[source]
+                    log_event(logger, "circuit.half_open", msg="circuit en half-open", source=source)
                     return True
             return True
 
@@ -38,6 +44,7 @@ class CircuitBreaker:
             self._failures[source] = 0
             if source in self._circuit_open:
                 del self._circuit_open[source]
+                log_event(logger, "circuit.close", msg="circuit ferme", source=source)
 
     def record_failure(self, source: str):
         """Enregistre un echec — ouvre le circuit si seuil atteint."""
@@ -46,6 +53,10 @@ class CircuitBreaker:
             self._last_failure[source] = time.time()
             if self._failures[source] >= self._failure_threshold:
                 self._circuit_open[source] = time.time()
+                log_event(
+                    logger, "circuit.open", level=logging.WARNING, msg="circuit ouvert",
+                    source=source, failures=self._failures[source],
+                )
 
     def is_open(self, source: str) -> bool:
         """Verifie si le circuit est ouvert."""

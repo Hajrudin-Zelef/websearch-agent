@@ -170,7 +170,9 @@ def _rotating(path: Path, formatter: logging.Formatter, level: int) -> RotatingF
         encoding="utf-8",
     )
     handler.setFormatter(formatter)
-    handler.setLevel(level)
+    # Le filtrage par niveau est fait par les loggers (un logger enfant en
+    # DEBUG doit pouvoir ecrire malgre un parent en INFO).
+    handler.setLevel(logging.NOTSET)
     handler.addFilter(RequestIdFilter())
     return handler
 
@@ -326,7 +328,7 @@ def install_exception_hooks(app: Any) -> None:
     threading.excepthook = _thread_hook
 
     try:
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         previous = loop.get_exception_handler()
 
         def _async_handler(loop, context):

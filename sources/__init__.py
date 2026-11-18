@@ -20,6 +20,9 @@ Pour ajouter une source :
 
 import concurrent.futures
 import importlib
+import time
+
+from core.logging_setup import log_event
 from typing import Any
 import logging
 logger = logging.getLogger("websearch-agent")
@@ -308,11 +311,22 @@ def smart_search(query: str, max_results: int = 5) -> dict[str, list]:
     results: dict[str, list] = {}
 
     def _search_source(name: str):
+        started = time.perf_counter()
         try:
             func = get_source(name)
-            return name, func(query=query, max_results=max_results)
+            results = func(query=query, max_results=max_results)
+            log_event(
+                logger, "source.call.end", level=logging.DEBUG, msg="source terminee",
+                source=name, count=len(results or []),
+                duration_ms=round((time.perf_counter() - started) * 1000, 1),
+            )
+            return name, results
         except Exception:
-            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/__init__.py:311"}})
+            log_event(
+                logger, "source.call.error", level=logging.WARNING, msg="source en echec",
+                source=name, duration_ms=round((time.perf_counter() - started) * 1000, 1),
+                exc_info=True,
+            )
             return name, []
 
     futures = [

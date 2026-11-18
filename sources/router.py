@@ -6,6 +6,8 @@ Outils minimum pour les requetes simples, maximum pour les complexes.
 """
 
 import logging
+
+from core.logging_setup import log_event
 import os
 import re
 
@@ -1015,6 +1017,11 @@ def route_query(query: str) -> dict:
     logger.info(
         "Route: score=%d, level=%d, intents=%s, domains=%s, temporal=%s, moe=%s",
         score, level, intents, domains, temporal_signals, moe_sources,
+    )
+    log_event(
+        logger, "router.decision", level=logging.DEBUG, msg="decision de routage",
+        level_num=level, intents=intents, domains=domains, tools=moe_sources,
+        temporal=bool(temporal_signals),
     )
 
     # Exclure definitivement les sources desactivees (DISABLED_SOURCES)
