@@ -80,6 +80,8 @@ _STOPWORDS = {
     "tout", "tous", "toutes", "plus", "moins", "tres", "trop", "assez", "beaucoup",
     "vrai", "vraiment", "fiable", "difference", "different", "differentes",
     "best", "top", "better",
+    # Mots de suivi (questions de reprise) : sans sujet, ils polluent le classement.
+    "sorti", "sortie", "sortir", "sorties", "date", "datee", "sort",
 }
 
 # Chunks artefacts produits par le scraper : titre de navigation, corps vide.
