@@ -164,6 +164,31 @@ def test_clean_snippet_strips_markdown():
     assert "• puce" in cleaned
 
 
+def test_best_excerpt_keeps_table_row_and_header():
+    """Une ligne de tableau entiere + son en-tete, sans la ligne voisine."""
+    body = (
+        "Intro.\n\n"
+        "| Modèle | Contexte | Prix | Licence |\n"
+        "|---|---|---|---|\n"
+        "| Ling-3.0-flash | 256K | 0,075 / 0,22 | MIT |\n"
+        "| Kimi K3 | 1M | 1,20 / 4,80 | Modified MIT |\n"
+        "\n"
+        "Kimi K3 vaut la peine pour le code.\n"
+    )
+    excerpt = corpus._best_excerpt(body, ["kimi", "k3", "vaut"])
+    assert "Modèle" in excerpt
+    assert "Kimi K3" in excerpt
+    assert "1M" in excerpt and "1,20 / 4,80" in excerpt
+    # La ligne de donnees du modele precedent ne doit pas etre aspiree.
+    assert "Ling-3.0-flash" not in excerpt
+    assert len(excerpt) <= 600
+
+
+def test_best_excerpt_falls_back_to_body_without_match():
+    assert corpus._best_excerpt("", ["kimi"]) == ""
+    assert corpus._best_excerpt("Rien ici.", ["kimi"]) == "Rien ici."
+
+
 def test_corpora_lists_counts(index):
     corpora = index.corpora()
     assert corpora == [{"corpus": "demo", "chunks": 2}]

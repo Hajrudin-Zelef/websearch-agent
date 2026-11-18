@@ -75,6 +75,7 @@ _MIN_BODY_CHARS = 200
 
 
 _lock = threading.Lock()
+_ensure_lock = threading.Lock()
 _ready = False
 _last_build: float | None = None
 _build_seconds: float | None = None
@@ -817,10 +818,13 @@ def build_index(force: bool = False, trigger: str = "manual") -> dict[str, Any]:
 
 
 def ensure_index() -> None:
-    """Construit l'index au premier usage (idempotent)."""
+    """Construit l'index au premier usage (idempotent, un seul build)."""
     if _ready:
         return
-    build_index()
+    with _ensure_lock:
+        if _ready:
+            return
+        build_index()
 
 
 # ---------------------------------------------------------------------------
@@ -872,6 +876,58 @@ def _clean_snippet(text: str, limit: int = 400) -> str:
     return value
 
 
+def _best_excerpt(body: str, terms: list[str], limit: int = 600) -> str:
+    """Extrait les lignes les plus pertinentes (tableau + en-tete + prose).
+
+    Un snippet FTS5 par fenetre de tokens peut couper une ligne de tableau et
+    melanger deux lignes (ex. attribuer les specs du modele precedent au suivant).
+    On prefere la ligne entiere qui contient le plus de termes, avec l'en-tete du
+    tableau, puis la meilleure ligne de prose pour le contexte.
+    """
+    if not body:
+        return ""
+    lines = body.splitlines()
+    norm_terms = [t for t in terms if t]
+    table_idx = -1
+    table_score = -1.0
+    prose_idx = -1
+    prose_score = -1.0
+    for i, line in enumerate(lines):
+        norm = _normalize(line)
+        hits = sum(1 for t in norm_terms if t in norm)
+        if hits == 0:
+            continue
+        if line.strip().startswith("|"):
+            score = hits + 1.0 - min(len(line) / 4000.0, 0.4)
+            if score > table_score:
+                table_score, table_idx = score, i
+        else:
+            score = hits - min(len(line) / 4000.0, 0.4)
+            if score > prose_score:
+                prose_score, prose_idx = score, i
+    parts: list[str] = []
+    if table_idx >= 0:
+        block: list[str] = []
+        sep = -1
+        for j in range(table_idx - 1, max(-1, table_idx - 200), -1):
+            cand = lines[j].strip()
+            if not cand.startswith("|"):
+                break
+            cells = cand.replace("|", "").strip()
+            if cells and not (set(cells) - set("-: ")):
+                sep = j
+                break
+        if sep > 0 and lines[sep - 1].strip().startswith("|"):
+            block.append(lines[sep - 1])
+        block.append(lines[table_idx])
+        parts.append("\n".join(block))
+    if prose_idx >= 0:
+        parts.append(lines[prose_idx])
+    if not parts:
+        return _clean_snippet(body, limit)
+    return _clean_snippet("\n".join(parts), limit)
+
+
 def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, Any]:
     """Recherche dans le corpus. Fail-open : resultat vide si tout echoue."""
     ensure_index()
@@ -890,7 +946,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         conn.row_factory = sqlite3.Row
         sql = (
             "SELECT c.path, c.corpus, c.title, c.keywords, c.body, "
-            "snippet(chunks_fts, 2, '', '', '…', 14) AS snippet, "
+            "snippet(chunks_fts, 2, '', '', '…', 80) AS snippet, "
             "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
             "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
             "WHERE chunks_fts MATCH ?"
@@ -946,6 +1002,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "path": row["path"],
             "corpus": row["corpus"],
             "snippet": _clean_snippet(row["snippet"] or ""),
+            "_body": row["body"] or "",
         }
         for row in rows
     ]
@@ -962,12 +1019,15 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
     if rerank_top is not None and rerank_top < RERANK_MIN:
         covered = False
 
+    hits = candidates[: max(1, min(limit, 10))]
+    for hit in hits:
+        hit["snippet"] = _best_excerpt(hit.pop("_body", ""), terms)
     return {
         "corpusVersion": _version,
         "covered": covered,
         "bm25Top": round(bm25_top, 3),
         "rerankTop": None if rerank_top is None else round(rerank_top, 4),
-        "hits": candidates[: max(1, min(limit, 10))],
+        "hits": hits,
     }
 
 

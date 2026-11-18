@@ -1,10 +1,11 @@
 """
-Routes RAG — /rag/search et /rag/status.
+Routes RAG — /rag/search, /rag/status, /rag/corpora.
 
 Le retrieval vit ici (une seule implementation pour tous les consommateurs) ;
 l'injection dans le prompt reste chez le consommateur (NevaDots, cetas-lite...).
 
-Fail-open : toute erreur renvoie un resultat vide, jamais une 500.
+Auth : cle client obligatoire (scope `read`). Le retrieval est fail-open, mais
+l'authentification ne l'est pas : un appelant non identifie recoit 401.
 """
 
 from __future__ import annotations
@@ -36,6 +37,11 @@ class RagSearchRequest(BaseModel):
     corpus: str | None = Field(None, max_length=200)
 
 
+def _require_read(request: Request) -> None:
+    """Exige une cle client valide avec le scope `read` (401/403 sinon)."""
+    require_scope("read")(extract_and_verify_client(request))
+
+
 @router.post(
     "/rag/search",
     summary="Recherche dans le corpus local",
@@ -43,9 +49,7 @@ class RagSearchRequest(BaseModel):
     "Renvoie les extraits et l'etat de couverture ; le consommateur decide de l'injection.",
 )
 async def rag_search(payload: RagSearchRequest, request: Request):
-    client = extract_and_verify_client(request) if request else None
-    if client:
-        require_scope("read")(client)
+    _require_read(request)
     try:
         return await run_in_threadpool(
             corpus.search, payload.query, payload.limit, payload.corpus
@@ -61,9 +65,7 @@ async def rag_search(payload: RagSearchRequest, request: Request):
     description="Version du corpus, nombre de chunks, age de l'index, seuils actifs.",
 )
 async def rag_status(request: Request):
-    client = extract_and_verify_client(request) if request else None
-    if client:
-        require_scope("read")(client)
+    _require_read(request)
     try:
         return await run_in_threadpool(corpus.status)
     except Exception as exc:  # fail-open
@@ -77,9 +79,7 @@ async def rag_status(request: Request):
     description="Nom de chaque corpus et nombre de chunks, pour le filtre de recherche.",
 )
 async def rag_corpora(request: Request):
-    client = extract_and_verify_client(request) if request else None
-    if client:
-        require_scope("read")(client)
+    _require_read(request)
     try:
         return {"corpora": await run_in_threadpool(corpus.corpora)}
     except Exception as exc:  # fail-open
