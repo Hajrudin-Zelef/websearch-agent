@@ -72,8 +72,9 @@ def index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 def test_match_query_drops_stopwords():
     expr = corpus.build_match_query("Qu'est-ce que Kimi K3 et que vaut-il ?")
     assert " OR " in expr
-    assert "kimi" in expr and "k3" in expr
-    for stopword in ("que", "est", "qu"):
+    assert '"kimi k 3"' in expr
+    assert "kimi" in expr
+    for stopword in ("que", "est", "qu", "vaut"):
         assert '"%s"' % stopword not in expr
 
 
@@ -192,3 +193,27 @@ def test_best_excerpt_falls_back_to_body_without_match():
 def test_corpora_lists_counts(index):
     corpora = index.corpora()
     assert corpora == [{"corpus": "demo", "chunks": 2}]
+
+
+def test_query_phrases_versionnés():
+    assert corpus._query_phrases("GLM-5.3 est parmi les meilleurs") == ['"glm 5 3"']
+    assert corpus._query_phrases("Kimi K3 et que vaut-il") == ['"kimi k 3"']
+    assert corpus._query_phrases("DeepSeek-V4 vs Qwen3.8-Max") == [
+        '"deepseek v 4"',
+        '"qwen 3 8"',
+    ]
+
+
+def test_build_match_query_generique_sans_sujet():
+    # Sans sujet : les mots génériques sont retirés -> pas de faux positif.
+    assert corpus.build_match_query("est-il parmi les meilleurs") == ""
+    # Nom versionné -> phrase exacte en tête.
+    query = corpus.build_match_query("GLM-5.3 benchmark")
+    assert query.startswith('"glm 5 3"')
+    assert '"benchmark"' in query
+
+
+def test_query_terms_ignore_versions_et_chiffres():
+    terms = corpus._query_terms("GLM-5.3 benchmark 42")
+    assert "glm" in terms and "benchmark" in terms
+    assert "5" not in terms and "3" not in terms and "42" not in terms

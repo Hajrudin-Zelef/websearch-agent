@@ -69,6 +69,17 @@ _STOPWORDS = {
     "the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with",
     "is", "are", "was", "were", "be", "been", "it", "this", "that", "these",
     "those", "what", "which", "who", "how", "why", "when", "where",
+    # Mots évaluatifs / génériques de question : pas une ancre fiable, ils
+    # polluent le classement (constaté : « parmi les meilleurs » sort des
+    # listicles TV au lieu de la fiche du modèle demandé).
+    "parmi", "meilleur", "meilleurs", "meilleure", "meilleures", "mieux", "pire", "pires",
+    "vaut", "valent", "valeur", "valeurs",
+    "puissant", "puissante", "puissants", "puissantes", "fort", "forte", "faible", "faibles",
+    "bon", "bonne", "bons", "bonnes", "grand", "grande", "petit", "petite",
+    "oui", "non", "mais", "donc", "alors", "aussi", "encore", "toujours", "jamais", "rien",
+    "tout", "tous", "toutes", "plus", "moins", "tres", "trop", "assez", "beaucoup",
+    "vrai", "vraiment", "fiable", "difference", "different", "differentes",
+    "best", "top", "better",
 }
 
 # Chunks artefacts produits par le scraper : titre de navigation, corps vide.
@@ -168,10 +179,17 @@ def _normalize(text: str) -> str:
 
 
 def _query_terms(query: str, max_terms: int = 6) -> list[str]:
-    """Termes informatifs de la requete (minuscule, sans accents, sans stopwords)."""
+    """Termes informatifs de la requete (minuscule, sans accents, sans stopwords).
+
+    Ignore les chiffres purs et les tokens lettre+chiffre (« k3 ») : l'index FTS
+    les decoupe en lettre + chiffre separes, donc ils ne matchent jamais tel quel.
+    Le numero de version est porte par `_query_phrases` (phrase exacte).
+    """
     terms: list[str] = []
     for raw in re.findall(r"[\w]+", _normalize(query)):
         if len(raw) < 2 or raw in _STOPWORDS:
+            continue
+        if raw.isdigit() or re.fullmatch(r"[a-z]\d+", raw):
             continue
         if raw not in terms:
             terms.append(raw)
@@ -180,19 +198,44 @@ def _query_terms(query: str, max_terms: int = 6) -> list[str]:
     return terms
 
 
+_VERSION_NAME_RE = re.compile(r"[a-z]{2,}(?:[\s\-.]*[a-z])?(?:[\s\-.]*\d+)+")
+
+
+def _query_phrases(query: str) -> list[str]:
+    """Phrases pour les noms versionnés (« GLM-5.3 » → `"glm 5 3"`, « Kimi K3 » → `"kimi k 3"`).
+
+    L'index FTS tokenise « GLM-5.3 » en `glm 5 3` ; une phrase colle le nom exact,
+    la ou le terme `glm` seul matcherait tous les GLM (5.2, 5.3, Quasar 438B…).
+    """
+    phrases: list[str] = []
+    seen: set[str] = set()
+    for match in _VERSION_NAME_RE.finditer(_normalize(query)):
+        tokens = re.findall(r"[a-z]+|\d+", match.group(0))
+        if len(tokens) < 2 or tokens[0] in _STOPWORDS:
+            continue
+        phrase = " ".join(tokens)
+        if phrase not in seen:
+            seen.add(phrase)
+            phrases.append('"%s"' % phrase)
+    return phrases
+
+
 def build_match_query(query: str) -> str:
     """Expression FTS5 de recuperation (OR), ensuite filtree par ancrage + ratio.
 
-    Mesure sur le corpus reel (2026-11-18, 16 099 chunks) :
+    Les phrases de version viennent en premier : elles ancrent le modele exact,
+    les termes generiques ne font que completer. Mesure sur le corpus reel :
       OR seul                         -> 0/8 hors sujet rejetes
       AND seul                        -> 7/10 reelles, 8/8 hors sujet rejetes
       OR + ancrage + ratio >= 0.5     -> 10/10 reelles, 8/8 hors sujet rejetes
     Un faux negatif est gratuit (le modele repond seul), un faux positif non.
     """
     terms = _query_terms(query)
-    if not terms:
+    phrases = _query_phrases(query)
+    if not terms and not phrases:
         return ""
-    return " OR ".join('"%s"' % term.replace('"', '""') for term in terms)
+    parts = phrases + ['"%s"' % term.replace('"', '""') for term in terms]
+    return " OR ".join(parts)
 
 
 def _anchored(title: str, keywords: str, terms: list[str]) -> bool:
