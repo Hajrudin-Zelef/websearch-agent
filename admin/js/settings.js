@@ -95,7 +95,7 @@ async function loadAccount() {
     try {
         const data = await api('/admin/account');
         $('#set-email').value = data.email || '';
-    } catch (e) {}
+    } catch (e) { console.error('[settings.js]', e); }
 }
 
 async function loadSecurity() {
@@ -108,7 +108,7 @@ async function loadSecurity() {
             badge.textContent = data.two_factor_enabled ? 'Activee' : 'Non activee';
             badge.className = `status-badge ${data.two_factor_enabled ? 'success' : 'warning'}`;
         }
-    } catch (e) {}
+    } catch (e) { console.error('[settings.js]', e); }
 }
 
 async function loadPlugins() {
@@ -142,7 +142,7 @@ async function loadPlugins() {
             });
         }
         initIcons();
-    } catch (e) {}
+    } catch (e) { console.error('[settings.js]', e); }
 }
 
 async function togglePlugin(name, enabled) {
@@ -165,7 +165,7 @@ async function loadDeveloper() {
         if ($('#set-rag')) $('#set-rag').checked = data.rag;
         if ($('#set-log-level')) $('#set-log-level').value = data.log_level || 'INFO';
         if ($('#set-webhook-url')) $('#set-webhook-url').value = data.webhook_url || '';
-    } catch (e) {}
+    } catch (e) { console.error('[settings.js]', e); }
 }
 
 function applyTheme(theme) {
@@ -370,7 +370,7 @@ async function loadSessions() {
             </div>
         `).join('');
         initIcons();
-    } catch (e) {}
+    } catch (e) { console.error('[settings.js]', e); }
 }
 
 async function disconnectSession(prefix) {
@@ -439,7 +439,7 @@ async function loadApiClientsList() {
             </div>
         `).join('');
         initIcons();
-    } catch (e) {}
+    } catch (e) { console.error('[settings.js]', e); }
 }
 
 async function toggleClient(clientId, active) {

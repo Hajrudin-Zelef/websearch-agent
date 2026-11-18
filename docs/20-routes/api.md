@@ -31,6 +31,7 @@
 - `core.cache`
 - `core.circuit_breaker`
 - `core.events`
+- `core.logging_setup`
 - `core.monitoring`
 - `core.prompts`
 - `core.source_telemetry`
@@ -52,6 +53,7 @@
 ## Événements loggés
 
 - `exception.suppressed`
+- `search.sources`
 
 ## Tests associés
 
@@ -61,6 +63,7 @@
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_store.py`
+- `tests/test_corpus_ui.py`
 - `tests/test_docs_coverage.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
@@ -72,6 +75,7 @@
 - `tests/test_router.py`
 - `tests/test_routes.py`
 - `tests/test_secrets.py`
+- `tests/test_sources_health_api.py`
 
 ## Points de vigilance
 

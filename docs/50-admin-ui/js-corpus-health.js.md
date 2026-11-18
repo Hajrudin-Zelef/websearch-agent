@@ -33,6 +33,7 @@
 - `tests/test_health_selection.py`
 - `tests/test_integration.py`
 - `tests/test_routes.py`
+- `tests/test_sources_health_api.py`
 
 ## Points de vigilance
 

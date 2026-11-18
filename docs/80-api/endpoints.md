@@ -2,7 +2,7 @@
 
 > Document généré par `scripts/gen_api_docs.py`. Ne pas éditer à la main.
 
-83 operations.
+84 operations.
 
 | Methode | Chemin | Resume | Tags |
 |---|---|---|---|
@@ -36,6 +36,7 @@
 | POST | `/admin/api/login` | Connexion admin | Admin |
 | GET | `/admin/api/login-info` | Infos de connexion | Admin |
 | POST | `/admin/api/logout` | Deconnexion admin | Admin |
+| GET | `/admin/api/sources/health` | Sante et budget des sources | admin-sources |
 | POST | `/admin/cache/clear` | Clear Cache | Admin |
 | GET | `/admin/clients` | Lister les clients API | Admin |
 | POST | `/admin/clients` | Creer un client API | Admin |

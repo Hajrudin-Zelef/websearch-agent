@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Callable, Iterable
 
 SLOW_MIN_LEVEL = 3
+MAX_PAID_PER_QUERY = 2
 
 
 def select(
@@ -24,8 +25,11 @@ def select(
     health: Callable[[str], str],
     budget_left: Callable[[str], bool],
     slow: Callable[[str], bool],
+    paid: Callable[[str], bool] | None = None,
+    max_paid: int | None = MAX_PAID_PER_QUERY,
 ) -> list[str]:
     selected: list[str] = []
+    paid_used = 0
     for tool in tools:
         if len(selected) >= max_n:
             break
@@ -39,5 +43,9 @@ def select(
             continue
         if level < SLOW_MIN_LEVEL and slow(tool):
             continue
+        if paid is not None and max_paid is not None and paid(tool):
+            if paid_used >= max_paid:
+                continue
+            paid_used += 1
         selected.append(tool)
     return selected

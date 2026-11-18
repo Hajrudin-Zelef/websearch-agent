@@ -3,7 +3,7 @@
 # Les donnees sont sur l'hote (./data) : source de verite unique, sauvegardable.
 services:
   websearch-agent:
-    volumes:
+    volumes: !override
       - ./data:/app/data
       - ./core:/app/core:ro
       - ./sources:/app/sources:ro

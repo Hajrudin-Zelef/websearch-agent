@@ -64,6 +64,7 @@
 - `tests/test_routes.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
+- `tests/test_sources_health_api.py`
 - `tests/test_ssrf.py`
 
 ## Points de vigilance

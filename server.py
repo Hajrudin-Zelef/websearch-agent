@@ -36,12 +36,14 @@ from routes.auth import _cleanup_sessions
 from routes.corpus_admin import router as corpus_admin_router
 from routes.oauth import router as oauth_router
 from routes.rag import router as rag_router
+from routes.sources_admin import router as sources_admin_router
 from routes.rate_limit import _cleanup_rate_history
 
 from core.logging_setup import (
     RequestContextMiddleware,
     configure_logging,
     install_exception_hooks,
+    log_event,
     purge_old_logs,
 )
 
@@ -257,6 +259,7 @@ app.include_router(api_router)
 # corpus_admin AVANT admin : le routeur admin termine par un catch-all
 # /admin/{filename:path} qui intercepterait /admin/api/corpus/*.
 app.include_router(corpus_admin_router)
+app.include_router(sources_admin_router)
 app.include_router(admin_router)
 app.include_router(oauth_router)
 app.include_router(rag_router)
@@ -333,6 +336,25 @@ async def startup_event():
         corpus_store.ensure_git()
     except Exception as exc:
         logger.warning("initialisation overlay corpus: %s", exc)
+
+    # Inventaire des sources : trace l'etat attendu au demarrage.
+    try:
+        import os as _os
+
+        from sources.router import TOOL_LEVELS, _has_valid_key, _is_tool_disabled
+
+        tools = sorted({tool for tools in TOOL_LEVELS.values() for tool in tools})
+        active = [
+            tool for tool in tools
+            if not _is_tool_disabled(tool) and _has_valid_key(tool)
+        ]
+        disabled = sorted({s.strip() for s in (_os.getenv("DISABLED_SOURCES", "") or "").split(",") if s.strip()})
+        log_event(
+            logger, "sources.ready", msg="inventaire des sources",
+            active=len(active), total=len(tools), disabled=disabled,
+        )
+    except Exception as exc:
+        logger.warning("inventaire des sources indisponible: %s", exc)
 
     # Prechauffe l'index corpus en arriere-plan : le premier /rag/search ne paie
     # pas les ~3 s de chargement de l'index (fail-open, jamais bloquant).

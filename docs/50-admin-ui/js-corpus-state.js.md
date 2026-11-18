@@ -42,6 +42,7 @@
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_health_selection.py`
+- `tests/test_sources_health_api.py`
 
 ## Points de vigilance
 

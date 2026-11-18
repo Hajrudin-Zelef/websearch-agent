@@ -103,6 +103,7 @@
 - `tests/test_oauth.py`
 - `tests/test_rag_routes.py`
 - `tests/test_routes.py`
+- `tests/test_sources_health_api.py`
 - `tests/test_ssrf.py`
 - `tests/test_systemctl.py`
 

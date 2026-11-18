@@ -81,3 +81,13 @@ def test_service_worker_cache_version_bumped():
     source = (ROOT / "admin" / "service-worker.js").read_text(encoding="utf-8")
     match = re.search(r"SW_VERSION = 'v(\d+)'", source)
     assert match and int(match.group(1)) >= 8
+
+
+def test_sources_page_exposes_health_panel():
+    html = (ROOT / "admin" / "index.html").read_text(encoding="utf-8")
+    assert 'id="sources-health"' in html
+    assert "loadSourceHealth" in html
+    js = (ROOT / "admin" / "js" / "sources.js").read_text(encoding="utf-8")
+    assert "async function loadSourceHealth" in js
+    assert "/admin/api/sources/health" in js
+    assert "catch (e) {}" not in js

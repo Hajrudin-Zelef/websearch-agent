@@ -1,6 +1,6 @@
 # Plan — Fiabilité des sources de recherche
 
-État : **en exécution**
+État : **terminé** (lots 0 à 4)
 Date : 2026-11-18
 Origine : audit live des sources (clés Exa/Brave/Tavily/Jina fournies par l'utilisateur)
 
@@ -76,3 +76,25 @@ Origine : audit live des sources (clés Exa/Brave/Tavily/Jina fournies par l'uti
 - Tests : adaptateurs simulés + résolveur + budget + RRF + santé ; suite complète sans
   nouvelle régression.
 - `/search` renvoie des résultats même si une source tombe (dégradation partielle).
+
+## État d'exécution (2026-11-18)
+
+| Lot | État | Preuve |
+|---|---|---|
+| 0 Réparations | **fait** | DDG `html` + repli (3 résultats), SearXNG healthy, 59 résultats / 0 moteur muet, vide≠succès |
+| 1 Secrets | **fait** | `core/secrets.py`, 8 sources actives (Exa+Brave récupérés), admin réellement effectif |
+| 2 Registre | **fait** | `sources/registry.py` (22 outils), `sources/_base.py` |
+| 3 Politique | **fait** | `selection.py`, `budget.py` (quota/jour), `merge.py` (RRF), 2 payantes max/requête |
+| 4 Supervision | **fait** | `core/source_health.py`, `scripts/check_sources.py --live`, `/admin/api/sources/health`, UI « Sante et budget » |
+
+Vérifications finales :
+- `scripts/check_sources.py --live --min-ok 5` : 6/8 sources productives.
+- `/search` réel : 200 en 4,3 s, 5 résultats, événement `search.sources` (par source).
+- Suite de tests : **425 passed, 0 échec** (isolation runtime ajoutée au conftest).
+- Logs et données sur l'hote (`./data`) : une seule source de verite.
+
+Reste à faire (hors périmètre) :
+- Token GitHub invalide (401) : fournir un token valide ou laisser `github` desactive.
+- `youtube` : installer `yt-dlp` avant reactivation.
+- Jina : active en mode profond (niveau 3) ; verifier le cout/latence en production.
+- Regenerer les cles partagees en clair (bonne pratique).

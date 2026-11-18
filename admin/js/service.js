@@ -9,7 +9,7 @@ async function loadServiceStatus() {
             </span>
         `;
         initIcons();
-    } catch (e) {}
+    } catch (e) { console.error('[service.js]', e); }
 }
 
 async function serviceAction(action) {

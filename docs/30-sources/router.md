@@ -40,6 +40,7 @@
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`
 - `tests/test_secrets.py`
+- `tests/test_sources_health_api.py`
 - `tests/test_sources_registry.py`
 - `tests/test_systemctl.py`
 

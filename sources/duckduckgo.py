@@ -9,6 +9,7 @@ et la region via DDG_REGION.
 
 import logging
 import os
+import time
 
 logger = logging.getLogger("websearch-agent.duckduckgo")
 
@@ -42,19 +43,27 @@ def duckduckgo_search(query: str, max_results: int = 5, time_range: str | None =
     if time_range in _TIME_MAP:
         kwargs["timelimit"] = _TIME_MAP[time_range]
 
-    try:
-        rows = list(client.text(query, max_results=max_results, **kwargs))
-    except Exception as exc:
-        if backend != _BACKEND_DEFAULT:
-            logger.warning(
-                "DuckDuckGo backend %s en echec (%s), repli sur %s",
-                backend, type(exc).__name__, _BACKEND_DEFAULT,
-            )
-            kwargs["backend"] = _BACKEND_DEFAULT
+    attempts = [backend] + [b for b in ("html", "lite") if b != backend]
+    rows: list = []
+    last_exc: Exception | None = None
+    for attempt, current in enumerate(attempts):
+        try:
+            kwargs["backend"] = current
             rows = list(client.text(query, max_results=max_results, **kwargs))
-        else:
-            logger.warning("Erreur DuckDuckGo: %s", exc)
-            raise
+            if rows:
+                break
+        except Exception as exc:
+            last_exc = exc
+            logger.warning(
+                "DuckDuckGo backend %s en echec (%s)%s",
+                current, type(exc).__name__,
+                ", nouvel essai" if attempt + 1 < len(attempts) else "",
+            )
+            if attempt + 1 < len(attempts):
+                time.sleep(0.4)
+    if not rows and last_exc is not None:
+        logger.warning("Erreur DuckDuckGo (tous backends): %s", last_exc)
+        raise last_exc
 
     results: list[dict[str, str]] = []
     for r in rows:

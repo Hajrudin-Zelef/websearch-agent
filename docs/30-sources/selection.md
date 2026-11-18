@@ -7,7 +7,7 @@
 
 ## API publique
 
-- `def select(tools: Iterable[str], level: int, max_n: int, *, key_ok: Callable[[str], bool], disabled: Callable[[str], bool], circuit_open: Callable[[str], bool], health: Callable[[str], str], budget_left: Callable[[str], bool], slow: Callable[[str], bool])`
+- `def select(tools: Iterable[str], level: int, max_n: int, *, key_ok: Callable[[str], bool], disabled: Callable[[str], bool], circuit_open: Callable[[str], bool], health: Callable[[str], str], budget_left: Callable[[str], bool], slow: Callable[[str], bool], paid: Callable[[str], bool] | None=None, max_paid: int | None=MAX_PAID_PER_QUERY)`
 
 ## Dépendances
 

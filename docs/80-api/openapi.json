@@ -1511,6 +1511,25 @@
         ]
       }
     },
+    "/admin/api/sources/health": {
+      "get": {
+        "operationId": "sources_health_admin_api_sources_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sante et budget des sources",
+        "tags": [
+          "admin-sources"
+        ]
+      }
+    },
     "/admin/cache/clear": {
       "post": {
         "description": "Vide le cache LRU.",

@@ -33,6 +33,7 @@
 - `tests/test_rag_auth.py`
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`
+- `tests/test_sources_health_api.py`
 
 ## Points de vigilance
 

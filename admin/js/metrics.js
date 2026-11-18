@@ -64,7 +64,7 @@ async function fetchMetrics() {
         metricsBuffer.push(point);
         if (metricsBuffer.length > METRICS_MAX_POINTS) metricsBuffer.shift();
         renderMetricsDashboard(point);
-    } catch (e) {}
+    } catch (e) { console.error('[metrics.js]', e); }
 }
 
 function renderMetricsDashboard(point) {

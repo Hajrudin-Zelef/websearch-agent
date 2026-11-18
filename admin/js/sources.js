@@ -16,7 +16,8 @@ async function loadSources() {
             </div>
         `).join('');
         initIcons();
-    } catch (e) {}
+        loadSourceHealth();
+    } catch (e) { console.error('[sources.js]', e); }
 }
 
 async function toggleSource(name, el) {
@@ -48,9 +49,50 @@ async function loadModels() {
                 <div class="toggle on" role="switch" aria-checked="true" tabindex="0"></div>
             </div>
         `).join('');
-    } catch (e) {}
+    } catch (e) { console.error('[sources.js]', e); }
 }
 
 async function saveModelConfig() {
     toast('Configuration modeles sauvegardee', 'success');
+}
+
+
+const SOURCE_STATE_BADGE = {
+    ok: 'badge-success',
+    degraded: 'badge-warning',
+    down: 'badge-danger',
+    unknown: 'badge-neutral',
+};
+
+async function loadSourceHealth() {
+    const node = $('#sources-health');
+    if (!node) return;
+    try {
+        const data = await api('/admin/api/sources/health');
+        const rows = data.sources.map(s => {
+            const quota = s.quota === null || s.quota === undefined
+                ? ''
+                : ` · quota ${s.quota_remaining}/${s.quota}`;
+            const detail = s.last_error
+                ? escapeHtml(s.last_error)
+                : `${s.cost}${quota}`;
+            return `
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <div class="toggle-name">
+                            ${escapeHtml(s.tool)}
+                            <span class="badge ${SOURCE_STATE_BADGE[s.state] || 'badge-neutral'}">${escapeHtml(s.state)}</span>
+                            <span class="badge ${s.cost === 'paid' ? 'badge-warning' : 'badge-success'}">${escapeHtml(s.cost)}</span>
+                        </div>
+                        <div class="toggle-desc">${detail}</div>
+                    </div>
+                    <div class="toggle-desc">${s.latency}</div>
+                </div>`;
+        }).join('');
+        node.innerHTML = rows || '<div class="corpus-empty">Aucune donnee.</div>';
+        initIcons();
+    } catch (e) {
+        console.error('[sources.js] sante', e);
+        node.innerHTML = '<div class="corpus-empty">Sante indisponible.</div>';
+    }
 }

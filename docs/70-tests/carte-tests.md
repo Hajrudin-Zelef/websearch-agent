@@ -17,14 +17,14 @@
 | `tests/test_corpus_overlay.py` | 5 | test_parse_chunk_reads_every_frontmatter_field |
 | `tests/test_corpus_store.py` | 20 | test_rejects_escaping_paths |
 | `tests/test_corpus_sync.py` | 5 | test_skips_without_git_repo |
-| `tests/test_corpus_ui.py` | 5 | test_inline_handlers_are_defined |
+| `tests/test_corpus_ui.py` | 6 | test_inline_handlers_are_defined |
 | `tests/test_corpus_verify.py` | 8 | test_clean_corpus_has_no_error |
 | `tests/test_csrf.py` | 17 | test_generate_csrf_token_returns_string |
 | `tests/test_docs.py` | 2 | Vérifie que le code de server.py gère correctement docs_url. |
 | `tests/test_docs_coverage.py` | 3 | test_docs_cover_every_source |
 | `tests/test_docs_quality.py` | 2 | test_every_generated_doc_has_filled_sections |
 | `tests/test_events.py` | 10 | test_webhook_enabled |
-| `tests/test_health_selection.py` | 11 | test_unknown_source_is_unknown |
+| `tests/test_health_selection.py` | 12 | test_unknown_source_is_unknown |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
 | `tests/test_logging.py` | 8 | test_json_formatter_emits_expected_fields |
 | `tests/test_logging_instrumentation.py` | 4 | test_corpus_index_event |
@@ -44,6 +44,7 @@
 | `tests/test_settings.py` | 4 | Recupere une cle existante. |
 | `tests/test_source_telemetry.py` | 5 | test_results_are_a_success |
 | `tests/test_sources_adapters.py` | 8 | test_duckduckgo_uses_html_backend_by_default |
+| `tests/test_sources_health_api.py` | 6 | test_health_endpoint_shape |
 | `tests/test_sources_registry.py` | 7 | test_registry_covers_every_routed_tool |
 | `tests/test_ssrf.py` | 48 | test_file_scheme_blocked |
 | `tests/test_systemctl.py` | 8 | service_restart doit écrire dans le fichier d'audit. |

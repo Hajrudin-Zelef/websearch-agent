@@ -27,7 +27,7 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_corpus_ui.py`
 
 ## Points de vigilance
 

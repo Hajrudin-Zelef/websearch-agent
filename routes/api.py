@@ -514,6 +514,15 @@ async def search(
             }
             unique_results = rrf_merge(filtered, limit=max(max_results * 3, 10))
 
+            from core.logging_setup import log_event
+            log_event(
+                logger, "search.sources", msg="sources consultees",
+                query_len=len(q),
+                per_source={name: len(rows) for name, rows in filtered.items()},
+                candidates=len(tools),
+                merged=len(unique_results),
+            )
+
             sources = [
                 SearchSource(
                     url=r.get("url", ""),

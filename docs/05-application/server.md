@@ -28,8 +28,10 @@
 - `routes.oauth`
 - `routes.rag`
 - `routes.rate_limit`
+- `routes.sources_admin`
 - `sources`
 - `sources.content_extractor`
+- `sources.router`
 
 ## Données et effets de bord
 
@@ -39,6 +41,7 @@
 ## Événements loggés
 
 - `exception.suppressed`
+- `sources.ready`
 
 ## Tests associés
 
@@ -52,4 +55,4 @@
 
 ## Points de vigilance
 
-- 5 bloc(s) `except Exception` (chacun est journalise).
+- 6 bloc(s) `except Exception` (chacun est journalise).

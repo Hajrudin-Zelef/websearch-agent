@@ -61,7 +61,7 @@ async function fetchLogs() {
 
         filterLogs();
         initIcons();
-    } catch (e) {}
+    } catch (e) { console.error('[logs.js]', e); }
 }
 
 function stopLogs() {

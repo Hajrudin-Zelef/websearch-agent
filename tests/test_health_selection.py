@@ -62,6 +62,7 @@ def _select(tools, level=1, max_n=4, **overrides):
         "health": lambda tool: "ok",
         "budget_left": lambda tool: True,
         "slow": is_slow,
+        "paid": None,
     }
     options.update(overrides)
     return select(tools, level, max_n, **options)
@@ -109,3 +110,11 @@ def test_select_degrades_gracefully_when_everything_is_down():
     tools = ["tavily_search", "exa_search"]
     result = _select(tools, max_n=2, health=lambda tool: "down")
     assert result == []
+
+
+def test_select_caps_paid_sources_per_query():
+    from sources.registry import is_paid
+
+    tools = ["tavily_search", "exa_search", "brave_search", "searxng_search"]
+    result = _select(tools, max_n=4, paid=is_paid)
+    assert result == ["tavily_search", "exa_search", "searxng_search"]

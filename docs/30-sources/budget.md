@@ -28,6 +28,7 @@
 
 - `tests/test_budget.py`
 - `tests/test_health_selection.py`
+- `tests/test_sources_health_api.py`
 
 ## Points de vigilance
 

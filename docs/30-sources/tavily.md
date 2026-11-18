@@ -28,6 +28,7 @@
 - `tests/test_merge.py`
 - `tests/test_router.py`
 - `tests/test_source_telemetry.py`
+- `tests/test_sources_health_api.py`
 - `tests/test_sources_registry.py`
 
 ## Points de vigilance

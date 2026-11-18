@@ -25,11 +25,13 @@ Index genere par `scripts/gen_docs.py`.
 - [docs/90-adr/0004-dedup.md](90-adr/0004-dedup.md)
 - [docs/90-adr/0005-bm25.md](90-adr/0005-bm25.md)
 - [docs/90-adr/0006-limites-memoire.md](90-adr/0006-limites-memoire.md)
+- [docs/90-adr/0007-politique-sources.md](90-adr/0007-politique-sources.md)
 - [docs/95-runbooks/corpus-corrompu.md](95-runbooks/corpus-corrompu.md)
 - [docs/95-runbooks/incident.md](95-runbooks/incident.md)
 - [docs/95-runbooks/oom.md](95-runbooks/oom.md)
 - [docs/95-runbooks/restauration.md](95-runbooks/restauration.md)
 - [docs/95-runbooks/rotation-logs.md](95-runbooks/rotation-logs.md)
+- [docs/95-runbooks/source-indisponible.md](95-runbooks/source-indisponible.md)
 - [docs/95-runbooks/sync-echec.md](95-runbooks/sync-echec.md)
 
 ## 05-application
@@ -68,6 +70,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`routes/oauth.py`](20-routes/oauth.md)
 - [`routes/rag.py`](20-routes/rag.md)
 - [`routes/rate_limit.py`](20-routes/rate_limit.md)
+- [`routes/sources_admin.py`](20-routes/sources_admin.md)
 
 ## 30-sources
 
@@ -174,6 +177,7 @@ Index genere par `scripts/gen_docs.py`.
 ## 60-operations/scripts
 
 - [`scripts/build_datasets_index.py`](60-operations/scripts/build_datasets_index.md)
+- [`scripts/check_sources.py`](60-operations/scripts/check_sources.md)
 - [`scripts/configure_mcporter.py`](60-operations/scripts/configure_mcporter.md)
 - [`scripts/corpus_repo_export.py`](60-operations/scripts/corpus_repo_export.md)
 - [`scripts/corpus_sync.py`](60-operations/scripts/corpus_sync.md)

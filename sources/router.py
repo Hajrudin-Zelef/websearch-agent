@@ -1094,7 +1094,7 @@ def _select_top_sources(tools: list[str], level: int) -> list[str]:
     """
     from core.source_health import health
     from sources import budget
-    from sources.registry import is_slow
+    from sources.registry import is_paid, is_slow
     from sources.selection import select
 
     available = select(
@@ -1107,6 +1107,7 @@ def _select_top_sources(tools: list[str], level: int) -> list[str]:
         health=health.state,
         budget_left=lambda tool: not budget.exhausted(tool),
         slow=is_slow,
+        paid=is_paid,
     )
     if not available:
         # Fallback: ignore circuit breaker mais garde les clés valides
