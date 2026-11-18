@@ -1,0 +1,19 @@
+# Override local : monte le code source en bind (read-only) pour eviter un
+# rebuild Docker (le daemon ne peut pas pull l'image de base sur ce reseau).
+# A supprimer si le build Docker redevient possible.
+services:
+  websearch-agent:
+    volumes:
+      - websearch-data:/app/data
+      - websearch-logs:/app/data/logs
+      - ./data/corpus-overlay:/app/data/corpus-overlay
+      - ./sources:/app/sources:ro
+      - ./routes:/app/routes:ro
+      - ./admin:/app/admin:ro
+      - ./server.py:/app/server.py:ro
+      - /home/sam/corpus:/corpus:ro
+    environment:
+      - CORPUS_DIR=/corpus
+      - CORPUS_OVERLAY_DIR=/app/data/corpus-overlay
+      - CORPUS_INDEX_PATH=/app/data/corpus.sqlite
+      - RAG_MIN_RATIO=0.5

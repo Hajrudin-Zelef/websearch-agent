@@ -1,0 +1,1032 @@
+"""
+Source Corpus — index local FTS5 sur les chunks Markdown du corpus RAG.
+
+Contrat (voir OffLineFork/nevadots-rag-corpus-plan.md) :
+  - le corpus est une connaissance supplementaire, jamais une dependance ;
+  - toute erreur est fail-open : on renvoie un resultat vide, jamais une 500 ;
+  - l'index est construit depuis un dossier de chunks (frontmatter YAML + corps) ;
+  - reindex incremental par sha256 : seuls les fichiers modifies sont retouches.
+
+Variables d'environnement :
+  CORPUS_DIR           dossier racine du corpus, lecture seule (defaut: <repo>/corpus)
+  CORPUS_OVERLAY_DIR   couche modifiable (ajouts, surcharges, tombstones)
+                       (defaut: <repo>/data/corpus-overlay)
+  CORPUS_INDEX_PATH    fichier SQLite de l'index (defaut: <repo>/data/corpus.sqlite)
+  RAG_BM25_MIN       seuil de couverture lexicale (defaut: 1.0)
+  RAG_RERANK_URL     endpoint /rerank (optionnel)
+  RAG_RERANK_KEY     cle Bearer du reranker (optionnel)
+  RAG_RERANK_MIN     veto de couverture si rerank < seuil (defaut: 0.2)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import os
+import re
+import sqlite3
+import threading
+import time
+import unicodedata
+from pathlib import Path
+from typing import Any
+
+logger = logging.getLogger("websearch-agent.corpus")
+
+_REPO = Path(__file__).resolve().parent.parent
+
+CORPUS_DIR = Path(os.getenv("CORPUS_DIR", str(_REPO / "corpus"))).expanduser()
+CORPUS_OVERLAY_DIR = Path(
+    os.getenv("CORPUS_OVERLAY_DIR", str(_REPO / "data" / "corpus-overlay"))
+).expanduser()
+INDEX_PATH = Path(os.getenv("CORPUS_INDEX_PATH", str(_REPO / "data" / "corpus.sqlite"))).expanduser()
+
+SCHEMA_VERSION = 2
+
+BM25_MIN = float(os.getenv("RAG_BM25_MIN", "1.0"))
+RAG_MIN_RATIO = float(os.getenv("RAG_MIN_RATIO", "0.5"))
+RERANK_URL = os.getenv("RAG_RERANK_URL", "").strip().rstrip("/")
+RERANK_KEY = os.getenv("RAG_RERANK_KEY", "").strip()
+RERANK_MIN = float(os.getenv("RAG_RERANK_MIN", "0.2"))
+RERANK_TOP = int(os.getenv("RAG_RERANK_TOP", "20"))
+
+# Petits mots-outils FR/EN : ils polluent le MATCH sans rien apporter.
+_STOPWORDS = {
+    "le", "la", "les", "un", "une", "des", "du", "de", "d", "l", "et", "ou",
+    "a", "au", "aux", "en", "dans", "sur", "pour", "par", "avec", "sans",
+    "ce", "cet", "cette", "ces", "qui", "que", "quoi", "dont", "est", "sont",
+    "il", "elle", "ils", "elles", "on", "nous", "vous", "je", "tu", "se",
+    "quel", "quelle", "quels", "quelles", "comment", "combien", "pourquoi",
+    "quand", "ou", "fait", "faire", "peux", "peut", "veux", "veut", "dire",
+    "donner", "sais", "savoir", "connais", "connaitre", "parle", "parler",
+    "explique", "expliquer", "merci", "bonjour", "salut", "stp", "svp",
+    "aujourd", "hui", "hier", "demain",
+    # fragments d'elision FR (qu'est-ce, c'est, n'est, s'il, j'ai, m'a, t-il)
+    "qu", "c", "s", "n", "j", "m", "t",
+    "the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with",
+    "is", "are", "was", "were", "be", "been", "it", "this", "that", "these",
+    "those", "what", "which", "who", "how", "why", "when", "where",
+}
+
+# Chunks artefacts produits par le scraper : titre de navigation, corps vide.
+_JUNK_TITLE_MARKERS = ("recherche", "🧠")
+_MIN_BODY_CHARS = 200
+
+
+_lock = threading.Lock()
+_ready = False
+_last_build: float | None = None
+_build_seconds: float | None = None
+_chunks = 0
+_version = "unknown"
+
+
+# ---------------------------------------------------------------------------
+# Parsing
+# ---------------------------------------------------------------------------
+
+_FM_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
+_SCALAR_RE = re.compile(r"^%s:\s*(.+)$", re.MULTILINE)
+
+
+def _clean_scalar(raw: str) -> str:
+    value = raw.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        value = value[1:-1]
+    return value.replace("\\\"", '"').strip()
+
+
+def _parse_list(front: str, key: str) -> str:
+    pattern = re.compile(r"^%s:\s*\[(.*?)\]" % re.escape(key), re.MULTILINE)
+    match = pattern.search(front)
+    if not match:
+        return ""
+    raw = match.group(1)
+    items = [_clean_scalar(part) for part in raw.split(",")]
+    return ", ".join(item for item in items if item)
+
+
+def _parse_scalar(front: str, key: str) -> str:
+    pattern = re.compile(r"^%s:\s*(.+)$" % re.escape(key), re.MULTILINE)
+    match = pattern.search(front)
+    return _clean_scalar(match.group(1)) if match else ""
+
+
+def _parse_int_list(front: str, key: str) -> list[int]:
+    raw = _parse_list(front, key)
+    out: list[int] = []
+    for part in raw.split(","):
+        try:
+            out.append(int(part.strip()))
+        except ValueError:
+            continue
+    return out
+
+
+def parse_chunk(text: str) -> dict[str, Any]:
+    """Extrait frontmatter + corps d'un chunk. Ne leve jamais.
+
+    Tous les champs du frontmatter sont conserves : la provenance
+    (source, ancrage, lignes) et les axes de filtrage (role, section,
+    acteurs, dates) ne doivent pas etre perdus a l'indexation.
+    """
+    front = ""
+    body = text
+    match = _FM_RE.match(text)
+    if match:
+        front = match.group(1)
+        body = text[match.end():]
+    return {
+        "id": _parse_scalar(front, "id"),
+        "title": _parse_scalar(front, "title"),
+        "keywords": _parse_list(front, "keywords"),
+        "domain": _parse_scalar(front, "domain"),
+        "task": _parse_scalar(front, "task"),
+        "role": _parse_scalar(front, "role"),
+        "section": _parse_scalar(front, "section"),
+        "actors": _parse_list(front, "actors"),
+        "dates": _parse_list(front, "dates"),
+        "source": _parse_scalar(front, "source"),
+        "source_anchor": _parse_scalar(front, "source_anchor"),
+        "source_lines": _parse_int_list(front, "source_lines"),
+        "body": body.strip(),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Requete
+# ---------------------------------------------------------------------------
+
+def _normalize(text: str) -> str:
+    text = unicodedata.normalize("NFD", text.lower())
+    return "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
+
+
+def _query_terms(query: str, max_terms: int = 6) -> list[str]:
+    """Termes informatifs de la requete (minuscule, sans accents, sans stopwords)."""
+    terms: list[str] = []
+    for raw in re.findall(r"[\w]+", _normalize(query)):
+        if len(raw) < 2 or raw in _STOPWORDS:
+            continue
+        if raw not in terms:
+            terms.append(raw)
+        if len(terms) >= max_terms:
+            break
+    return terms
+
+
+def build_match_query(query: str) -> str:
+    """Expression FTS5 de recuperation (OR), ensuite filtree par ancrage + ratio.
+
+    Mesure sur le corpus reel (2026-11-18, 16 099 chunks) :
+      OR seul                         -> 0/8 hors sujet rejetes
+      AND seul                        -> 7/10 reelles, 8/8 hors sujet rejetes
+      OR + ancrage + ratio >= 0.5     -> 10/10 reelles, 8/8 hors sujet rejetes
+    Un faux negatif est gratuit (le modele repond seul), un faux positif non.
+    """
+    terms = _query_terms(query)
+    if not terms:
+        return ""
+    return " OR ".join('"%s"' % term.replace('"', '""') for term in terms)
+
+
+def _anchored(title: str, keywords: str, terms: list[str]) -> bool:
+    """Au moins un terme de la requete doit figurer dans le titre ou les mots-cles."""
+    hay = _normalize(f"{title or ''} {keywords or ''}")
+    return any(term in hay for term in terms)
+
+
+def _ratio(title: str, keywords: str, body: str, terms: list[str]) -> float:
+    """Part des termes de la requete presents dans le chunk (titre + corps)."""
+    if not terms:
+        return 0.0
+    head = _normalize(f"{title or ''} {keywords or ''}")
+    text = _normalize(body or "")
+    matched = sum(1 for term in terms if term in head or term in text)
+    return matched / len(terms)
+
+
+# ---------------------------------------------------------------------------
+# Index
+# ---------------------------------------------------------------------------
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS collections (
+  corpus TEXT PRIMARY KEY,
+  title TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  version TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT '',
+  relationship TEXT NOT NULL DEFAULT '',
+  delta_of TEXT NOT NULL DEFAULT '',
+  tags TEXT NOT NULL DEFAULT '',
+  manifest_path TEXT NOT NULL DEFAULT '',
+  chunk_count INTEGER NOT NULL DEFAULT 0,
+  layer TEXT NOT NULL DEFAULT 'base',
+  updated_at REAL NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS index_runs (
+  id INTEGER PRIMARY KEY,
+  trigger TEXT NOT NULL DEFAULT 'manual',
+  started_at REAL NOT NULL,
+  seconds REAL NOT NULL DEFAULT 0,
+  added INTEGER NOT NULL DEFAULT 0,
+  updated INTEGER NOT NULL DEFAULT 0,
+  removed INTEGER NOT NULL DEFAULT 0,
+  chunks INTEGER NOT NULL DEFAULT 0,
+  error TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS chunk_issues (
+  path TEXT NOT NULL,
+  severity TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  fixable INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (path, kind)
+);
+CREATE TABLE IF NOT EXISTS chunks (
+  id INTEGER PRIMARY KEY,
+  path TEXT UNIQUE NOT NULL,
+  corpus TEXT NOT NULL,
+  doc_id TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL DEFAULT '',
+  keywords TEXT NOT NULL DEFAULT '',
+  domain TEXT NOT NULL DEFAULT '',
+  task TEXT NOT NULL DEFAULT '',
+  role TEXT NOT NULL DEFAULT '',
+  section TEXT NOT NULL DEFAULT '',
+  actors TEXT NOT NULL DEFAULT '',
+  dates TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT '',
+  source_anchor TEXT NOT NULL DEFAULT '',
+  source_lines TEXT NOT NULL DEFAULT '[]',
+  sha256 TEXT NOT NULL,
+  base_sha TEXT NOT NULL DEFAULT '',
+  layer TEXT NOT NULL DEFAULT 'base',
+  body TEXT NOT NULL,
+  body_len INTEGER NOT NULL DEFAULT 0,
+  tokens_est INTEGER NOT NULL DEFAULT 0,
+  created_at REAL NOT NULL DEFAULT 0,
+  updated_at REAL NOT NULL DEFAULT 0
+);
+CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(
+  title, keywords, body, domain, actors, section,
+  content='chunks', content_rowid='id',
+  tokenize="unicode61 remove_diacritics 2"
+);
+CREATE TRIGGER IF NOT EXISTS chunks_ai AFTER INSERT ON chunks BEGIN
+  INSERT INTO chunks_fts(rowid, title, keywords, body, domain, actors, section)
+  VALUES (new.id, new.title, new.keywords, new.body, new.domain, new.actors, new.section);
+END;
+CREATE TRIGGER IF NOT EXISTS chunks_ad AFTER DELETE ON chunks BEGIN
+  INSERT INTO chunks_fts(chunks_fts, rowid, title, keywords, body, domain, actors, section)
+  VALUES ('delete', old.id, old.title, old.keywords, old.body, old.domain, old.actors, old.section);
+END;
+CREATE TRIGGER IF NOT EXISTS chunks_au AFTER UPDATE ON chunks BEGIN
+  INSERT INTO chunks_fts(chunks_fts, rowid, title, keywords, body, domain, actors, section)
+  VALUES ('delete', old.id, old.title, old.keywords, old.body, old.domain, old.actors, old.section);
+  INSERT INTO chunks_fts(rowid, title, keywords, body, domain, actors, section)
+  VALUES (new.id, new.title, new.keywords, new.body, new.domain, new.actors, new.section);
+END;
+"""
+
+_V1_TABLES = ("chunks_fts", "chunks", "collections", "index_runs", "chunk_issues")
+_DROP_TRIGGERS = """
+DROP TRIGGER IF EXISTS chunks_ai;
+DROP TRIGGER IF EXISTS chunks_ad;
+DROP TRIGGER IF EXISTS chunks_au;
+"""
+
+
+def _connect() -> sqlite3.Connection:
+    INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(INDEX_PATH), timeout=10)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=5000")
+    return conn
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Amene l'index au schema courant. Reconstruction complete si v1."""
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    if version >= SCHEMA_VERSION:
+        return
+    conn.executescript(_DROP_TRIGGERS)
+    for table in _V1_TABLES:
+        conn.execute("DROP TABLE IF EXISTS %s" % table)
+    conn.executescript(_SCHEMA)
+    conn.execute("PRAGMA user_version=%d" % SCHEMA_VERSION)
+    conn.commit()
+    logger.info("index corpus migre vers le schema v%d", SCHEMA_VERSION)
+
+
+def _sha_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _read_version() -> str:
+    for name in ("VERSION", ".version"):
+        candidate = CORPUS_DIR / name
+        try:
+            if candidate.is_file():
+                return candidate.read_text(encoding="utf-8").strip()[:64] or "local"
+        except OSError:
+            pass
+    manifest = CORPUS_DIR / "manifest.json"
+    try:
+        if manifest.is_file():
+            stamp = int(manifest.stat().st_mtime)
+            return time.strftime("%Y-%m-%d", time.gmtime(stamp))
+    except OSError:
+        pass
+    return "local"
+
+
+def _iter_base_chunks() -> list[Path]:
+    if not CORPUS_DIR.is_dir():
+        return []
+    out: list[Path] = []
+    for path in CORPUS_DIR.rglob("*.md"):
+        name = path.name
+        if name in ("INDEX.md", "NOTES.md"):
+            continue
+        if ".vectors" in path.parts or ".git" in path.parts:
+            continue
+        if path.parent == CORPUS_DIR:
+            # Fichiers racine (README...) : pas un corpus.
+            continue
+        out.append(path)
+    return out
+
+
+def _iter_overlay_chunks() -> list[Path]:
+    if not CORPUS_OVERLAY_DIR.is_dir():
+        return []
+    out: list[Path] = []
+    for path in CORPUS_OVERLAY_DIR.rglob("*.md"):
+        try:
+            parts = path.relative_to(CORPUS_OVERLAY_DIR).parts
+        except ValueError:
+            continue
+        if not parts or parts[0] in ("_overlay", ".git"):
+            continue
+        if path.name in ("INDEX.md", "NOTES.md"):
+            continue
+        if len(parts) < 2:
+            # Fichiers racine de l'overlay : pas un chunk.
+            continue
+        out.append(path)
+    return out
+
+
+def _rel(path: Path, root: Path) -> str:
+    return str(path.relative_to(root)).replace(os.sep, "/")
+
+
+def read_deletions() -> dict[str, dict[str, Any]]:
+    """Tombstones de l'overlay indexes par chemin relatif. Ne leve jamais."""
+    marker = CORPUS_OVERLAY_DIR / "_overlay" / "deletions.json"
+    try:
+        data = json.loads(marker.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        return {}
+    entries = data.get("deleted", []) if isinstance(data, dict) else data
+    if not isinstance(entries, list):
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    for entry in entries:
+        if isinstance(entry, dict) and isinstance(entry.get("path"), str):
+            out[entry["path"]] = entry
+    return out
+
+
+def _read_overlay_collections() -> dict[str, dict[str, Any]]:
+    marker = CORPUS_OVERLAY_DIR / "_overlay" / "collections.json"
+    try:
+        data = json.loads(marker.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        return {}
+    collections = data.get("collections", {}) if isinstance(data, dict) else {}
+    return collections if isinstance(collections, dict) else {}
+
+
+def _load_manifests() -> dict[str, dict[str, Any]]:
+    """Metadonnees de collections : manifeste racine puis par collection."""
+    meta: dict[str, dict[str, Any]] = {}
+    root_manifest = CORPUS_DIR / "manifest.json"
+    if root_manifest.is_file():
+        try:
+            data = json.loads(root_manifest.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            data = {}
+        for item in data.get("corpora", []) if isinstance(data, dict) else []:
+            if isinstance(item, dict) and item.get("corpus"):
+                meta[str(item["corpus"])] = item
+    if CORPUS_DIR.is_dir():
+        for child in CORPUS_DIR.iterdir():
+            manifest = child / "manifest.json"
+            if not child.is_dir() or not manifest.is_file():
+                continue
+            try:
+                data = json.loads(manifest.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+                continue
+            if not isinstance(data, dict):
+                continue
+            name = str(data.get("corpus") or child.name)
+            meta[name] = data
+    return meta
+
+
+def effective_files() -> list[dict[str, Any]]:
+    """Fusion base + overlay : un enregistrement par chunk effectif.
+
+    Ordre de resolution : tombstone > overlay (override/add) > base.
+    `base_sha` est le sha du fichier de base surcharge, pour detecter
+    une derive si l'amont change.
+    """
+    base_files = {_rel(path, CORPUS_DIR): path for path in _iter_base_chunks()}
+    overlay_files = {_rel(path, CORPUS_OVERLAY_DIR): path for path in _iter_overlay_chunks()}
+    deletions = read_deletions()
+
+    out: list[dict[str, Any]] = []
+    for rel, base_path in base_files.items():
+        if rel in deletions:
+            continue
+        if rel in overlay_files:
+            try:
+                base_sha = _sha_text(base_path.read_text(encoding="utf-8", errors="replace"))
+            except OSError:
+                base_sha = ""
+            out.append({
+                "rel": rel,
+                "path": overlay_files[rel],
+                "layer": "override",
+                "base_sha": base_sha,
+                "base_path": str(base_path),
+            })
+        else:
+            out.append({
+                "rel": rel,
+                "path": base_path,
+                "layer": "base",
+                "base_sha": "",
+                "base_path": str(base_path),
+            })
+    for rel, overlay_path in overlay_files.items():
+        if rel in base_files or rel in deletions:
+            continue
+        out.append({
+            "rel": rel,
+            "path": overlay_path,
+            "layer": "add",
+            "base_sha": "",
+            "base_path": "",
+        })
+    return out
+
+
+def _entry_for(rel: str) -> dict[str, Any] | None:
+    """Entree effective d'un seul chemin (sans scanner tout le corpus)."""
+    rel = str(rel or "").replace("\\", "/").lstrip("/")
+    parts = [part for part in rel.split("/") if part not in ("", ".")]
+    if not parts or any(part == ".." for part in parts):
+        return None
+    rel = "/".join(parts)
+    if rel in read_deletions():
+        return None
+    base_root = CORPUS_DIR.resolve()
+    for root, target in ((CORPUS_OVERLAY_DIR, CORPUS_OVERLAY_DIR / rel), (base_root, base_root / rel)):
+        try:
+            resolved = target.resolve()
+        except OSError:
+            continue
+        if resolved != root.resolve() and root.resolve() not in resolved.parents:
+            return None
+    overlay_file = CORPUS_OVERLAY_DIR / rel
+    base_file = CORPUS_DIR / rel
+    try:
+        if overlay_file.is_file():
+            base_exists = base_file.is_file()
+            return {
+                "rel": rel,
+                "path": overlay_file,
+                "layer": "override" if base_exists else "add",
+                "base_sha": _sha_text(base_file.read_text(encoding="utf-8", errors="replace")) if base_exists else "",
+                "base_path": str(base_file),
+            }
+        if base_file.is_file():
+            return {"rel": rel, "path": base_file, "layer": "base", "base_sha": "", "base_path": str(base_file)}
+    except OSError:
+        return None
+    return None
+
+
+def _build_values(rel: str, entry: dict[str, Any]) -> tuple[tuple[Any, ...], str] | None:
+    """Valeurs de ligne pour un chunk, ou None s'il doit etre ignore."""
+    try:
+        raw = entry["path"].read_text(encoding="utf-8", errors="replace")
+    except (OSError, AttributeError):
+        return None
+    parsed = parse_chunk(raw)
+    title_lc = parsed["title"].lower()
+    if len(parsed["body"]) < _MIN_BODY_CHARS or any(
+        marker in title_lc for marker in _JUNK_TITLE_MARKERS
+    ):
+        return None
+    digest = _sha_text(raw)
+    values = (
+        rel,
+        rel.split("/", 1)[0],
+        parsed["id"],
+        parsed["title"],
+        parsed["keywords"],
+        parsed["domain"],
+        parsed["task"],
+        parsed["role"],
+        parsed["section"],
+        parsed["actors"],
+        parsed["dates"],
+        parsed["source"],
+        parsed["source_anchor"],
+        json.dumps(parsed["source_lines"]),
+        digest,
+        entry["base_sha"],
+        entry["layer"],
+        parsed["body"],
+        len(parsed["body"]),
+        len(parsed["body"]) // 4,
+    )
+    return values, digest
+
+
+def _upsert_values(
+    conn: sqlite3.Connection,
+    rel: str,
+    values: tuple[Any, ...],
+    digest: str,
+    now: float,
+    force: bool = False,
+) -> str:
+    row = conn.execute(
+        "SELECT sha256, layer, base_sha FROM chunks WHERE path=?", (rel,)
+    ).fetchone()
+    if row is None:
+        conn.execute(
+            "INSERT INTO chunks(path, corpus, doc_id, title, keywords, domain, task, "
+            "role, section, actors, dates, source, source_anchor, source_lines, sha256, "
+            "base_sha, layer, body, body_len, tokens_est, created_at, updated_at) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            values + (now, now),
+        )
+        return "added"
+    if not force and (row["sha256"], row["layer"], row["base_sha"]) == (digest, values[16], values[15]):
+        return "skipped"
+    conn.execute(
+        "UPDATE chunks SET corpus=?, doc_id=?, title=?, keywords=?, domain=?, "
+        "task=?, role=?, section=?, actors=?, dates=?, source=?, source_anchor=?, "
+        "source_lines=?, sha256=?, base_sha=?, layer=?, body=?, body_len=?, "
+        "tokens_est=?, updated_at=? WHERE path=?",
+        values[1:] + (now, rel),
+    )
+    return "updated"
+
+
+def index_path(rel: str, trigger: str = "mutation") -> dict[str, Any]:
+    """Met a jour l'index pour un seul chunk (ajout, edition, suppression).
+
+    Evite une relecture complete du corpus (~12 s sur 425 Mo) apres chaque
+    mutation. Les compteurs de collection sont rafraichis dans la foulee.
+    """
+    global _chunks, _ready, _last_build, _build_seconds, _version
+
+    with _lock:
+        try:
+            conn = _connect()
+        except Exception as exc:
+            return {"ok": False, "error": str(exc), "chunks": _chunks}
+        try:
+            _migrate(conn)
+            conn.executescript(_SCHEMA)
+            entry = _entry_for(rel)
+            built = _build_values(entry["rel"], entry) if entry else None
+            now = time.time()
+            if built is None:
+                cursor = conn.execute("DELETE FROM chunks WHERE path=?", (entry["rel"] if entry else rel,))
+                action = "removed" if cursor.rowcount else "none"
+                if entry is None:
+                    action = "removed"
+            else:
+                action = _upsert_values(conn, entry["rel"], built[0], built[1], now, force=True)
+            _upsert_collections(conn)
+            _chunks = conn.execute("SELECT COUNT(*) AS n FROM chunks").fetchone()["n"]
+            _ready = _chunks > 0
+            _last_build = now
+            _build_seconds = 0.0
+            _version = _read_version()
+            conn.commit()
+            return {"ok": True, "action": action, "chunks": _chunks, "trigger": trigger}
+        except Exception as exc:
+            logger.warning("index_path %s echoue: %s", rel, exc)
+            return {"ok": False, "error": str(exc), "chunks": _chunks}
+        finally:
+            conn.close()
+
+
+def _upsert_collections(conn: sqlite3.Connection) -> None:
+    manifests = _load_manifests()
+    overlay_collections = _read_overlay_collections()
+    now = time.time()
+    rows = conn.execute(
+        "SELECT corpus, COUNT(*) AS n, "
+        "SUM(CASE WHEN layer='base' THEN 1 ELSE 0 END) AS base_n "
+        "FROM chunks GROUP BY corpus"
+    ).fetchall()
+    for row in rows:
+        name = row["corpus"]
+        meta = manifests.get(name, {})
+        patch = overlay_collections.get(name, {}) if isinstance(overlay_collections.get(name), dict) else {}
+        merged = {**meta, **patch}
+        tags = merged.get("tags", [])
+        if isinstance(tags, list):
+            tags = ", ".join(str(tag) for tag in tags)
+        conn.execute(
+            "INSERT INTO collections(corpus, title, description, version, source, "
+            "relationship, delta_of, tags, manifest_path, chunk_count, layer, updated_at) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?) "
+            "ON CONFLICT(corpus) DO UPDATE SET "
+            "title=excluded.title, description=excluded.description, version=excluded.version, "
+            "source=excluded.source, relationship=excluded.relationship, delta_of=excluded.delta_of, "
+            "tags=excluded.tags, manifest_path=excluded.manifest_path, chunk_count=excluded.chunk_count, "
+            "layer=excluded.layer, updated_at=excluded.updated_at",
+            (
+                name,
+                str(merged.get("title") or ""),
+                str(merged.get("description") or ""),
+                str(merged.get("version") or ""),
+                str(merged.get("source") or ""),
+                str(merged.get("relationship") or ""),
+                str(merged.get("delta_of") or ""),
+                tags,
+                str(merged.get("manifest_path") or ""),
+                row["n"],
+                "base" if (row["base_n"] or 0) == row["n"] else "mixed",
+                now,
+            ),
+        )
+    known = {row["corpus"] for row in rows}
+    for name in list(manifests) + list(overlay_collections):
+        if name in known:
+            continue
+        meta = manifests.get(name, {})
+        patch = overlay_collections.get(name, {}) if isinstance(overlay_collections.get(name), dict) else {}
+        merged = {**meta, **patch}
+        tags = merged.get("tags", [])
+        if isinstance(tags, list):
+            tags = ", ".join(str(tag) for tag in tags)
+        conn.execute(
+            "INSERT OR IGNORE INTO collections(corpus, title, description, version, source, "
+            "relationship, delta_of, tags, manifest_path, chunk_count, layer, updated_at) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                name,
+                str(merged.get("title") or ""),
+                str(merged.get("description") or ""),
+                str(merged.get("version") or ""),
+                str(merged.get("source") or ""),
+                str(merged.get("relationship") or ""),
+                str(merged.get("delta_of") or ""),
+                tags,
+                str(merged.get("manifest_path") or ""),
+                0,
+                "empty",
+                now,
+            ),
+        )
+
+
+def _layer_counts(conn: sqlite3.Connection, deletions: dict[str, Any]) -> dict[str, int]:
+    counts = {"base": 0, "add": 0, "override": 0, "tombstones": len(deletions)}
+    for row in conn.execute("SELECT layer, COUNT(*) AS n FROM chunks GROUP BY layer"):
+        if row["layer"] in counts:
+            counts[row["layer"]] = row["n"]
+    return counts
+
+
+def build_index(force: bool = False, trigger: str = "manual") -> dict[str, Any]:
+    """Construit/actualise l'index. Fail-open : retourne l'etat, jamais d'exception."""
+    global _ready, _last_build, _chunks, _version, _build_seconds
+
+    started = time.time()
+    with _lock:
+        try:
+            conn = _connect()
+        except Exception as exc:  # pragma: no cover - disque indisponible
+            logger.warning("index corpus indisponible: %s", exc)
+            return {"ok": False, "error": str(exc), "chunks": _chunks}
+
+        try:
+            _migrate(conn)
+            conn.executescript(_SCHEMA)
+            existing = {
+                row["path"]: (row["sha256"], row["layer"], row["base_sha"])
+                for row in conn.execute("SELECT path, sha256, layer, base_sha FROM chunks")
+            }
+            seen: set[str] = set()
+            added = updated = 0
+            now = time.time()
+
+            for entry in effective_files():
+                rel = entry["rel"]
+                built = _build_values(rel, entry)
+                if built is None:
+                    # Artefact de collecte : ignore et retire de l'index s'il y etait.
+                    continue
+                seen.add(rel)
+                values, digest = built
+                if rel in existing:
+                    if not force and existing[rel] == (digest, entry["layer"], entry["base_sha"]):
+                        continue
+                    conn.execute(
+                        "UPDATE chunks SET corpus=?, doc_id=?, title=?, keywords=?, domain=?, "
+                        "task=?, role=?, section=?, actors=?, dates=?, source=?, source_anchor=?, "
+                        "source_lines=?, sha256=?, base_sha=?, layer=?, body=?, body_len=?, "
+                        "tokens_est=?, updated_at=? WHERE path=?",
+                        values[1:] + (now, rel),
+                    )
+                    updated += 1
+                else:
+                    conn.execute(
+                        "INSERT INTO chunks(path, corpus, doc_id, title, keywords, domain, task, "
+                        "role, section, actors, dates, source, source_anchor, source_lines, sha256, "
+                        "base_sha, layer, body, body_len, tokens_est, created_at, updated_at) "
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        values + (now, now),
+                    )
+                    added += 1
+
+            removed = 0
+            for rel in existing:
+                if rel not in seen:
+                    conn.execute("DELETE FROM chunks WHERE path=?", (rel,))
+                    removed += 1
+
+            _upsert_collections(conn)
+            _chunks = conn.execute("SELECT COUNT(*) AS n FROM chunks").fetchone()["n"]
+            _last_build = time.time()
+            _build_seconds = round(_last_build - started, 2)
+            _version = _read_version()
+            _ready = _chunks > 0
+            layers = _layer_counts(conn, read_deletions())
+            conn.execute(
+                "INSERT INTO index_runs(trigger, started_at, seconds, added, updated, removed, chunks) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (trigger, started, _build_seconds, added, updated, removed, _chunks),
+            )
+            conn.commit()
+            logger.info(
+                "index corpus: %d chunks (+%d, ~%d, -%d) en %.1fs (base=%d add=%d override=%d tomb=%d)",
+                _chunks, added, updated, removed, _build_seconds,
+                layers["base"], layers["add"], layers["override"], layers["tombstones"],
+            )
+            return {
+                "ok": True,
+                "chunks": _chunks,
+                "added": added,
+                "updated": updated,
+                "removed": removed,
+                "seconds": _build_seconds,
+                "version": _version,
+                "layers": layers,
+            }
+        except Exception as exc:
+            logger.warning("construction de l'index corpus echouee: %s", exc)
+            try:
+                conn.execute(
+                    "INSERT INTO index_runs(trigger, started_at, seconds, error) VALUES (?,?,?,?)",
+                    (trigger, started, round(time.time() - started, 2), str(exc)),
+                )
+                conn.commit()
+            except Exception:
+                pass
+            return {"ok": False, "error": str(exc), "chunks": _chunks}
+        finally:
+            conn.close()
+
+
+def ensure_index() -> None:
+    """Construit l'index au premier usage (idempotent)."""
+    if _ready:
+        return
+    build_index()
+
+
+# ---------------------------------------------------------------------------
+# Recherche
+# ---------------------------------------------------------------------------
+
+def _rerank(query: str, texts: list[str]) -> tuple[list[int] | None, float | None]:
+    """Reordonne via /rerank. Retourne (ordre, meilleur score) ou (None, None)."""
+    if not RERANK_URL or not RERANK_KEY or not texts:
+        return None, None
+    try:
+        import requests
+
+        response = requests.post(
+            RERANK_URL + "/rerank",
+            json={"query": query, "texts": texts[:RERANK_TOP]},
+            headers={"Authorization": f"Bearer {RERANK_KEY}"},
+            timeout=4.0,
+        )
+        if response.status_code != 200:
+            logger.warning("rerank: statut %s", response.status_code)
+            return None, None
+        data = response.json()
+        if not isinstance(data, list) or not data:
+            return None, None
+        ranked = sorted(
+            (item for item in data if isinstance(item.get("index"), int)),
+            key=lambda item: item.get("score", 0.0),
+            reverse=True,
+        )
+        if not ranked:
+            return None, None
+        return [item["index"] for item in ranked], float(ranked[0].get("score", 0.0))
+    except Exception as exc:
+        logger.warning("rerank indisponible: %s", exc)
+        return None, None
+
+
+def _clean_snippet(text: str, limit: int = 400) -> str:
+    """Nettoie un extrait Markdown pour l'affichage et l'injection prompt."""
+    value = re.sub(r"^\s{0,3}#{1,6}\s*", "", text or "", flags=re.MULTILINE)
+    value = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", value)
+    value = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", value)
+    value = re.sub(r"(\*\*|__|`)", "", value)
+    value = re.sub(r"^\s*[-*+]\s+", "• ", value, flags=re.MULTILINE)
+    value = re.sub(r"\s+", " ", value).strip()
+    if len(value) > limit:
+        value = value[: limit - 1].rstrip() + "…"
+    return value
+
+
+def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, Any]:
+    """Recherche dans le corpus. Fail-open : resultat vide si tout echoue."""
+    ensure_index()
+    match = build_match_query(query)
+    if not match or not _ready:
+        return {
+            "corpusVersion": _version,
+            "covered": False,
+            "bm25Top": 0.0,
+            "rerankTop": None,
+            "hits": [],
+        }
+
+    try:
+        conn = _connect()
+        conn.row_factory = sqlite3.Row
+        sql = (
+            "SELECT c.path, c.corpus, c.title, c.keywords, c.body, "
+            "snippet(chunks_fts, 2, '', '', '…', 14) AS snippet, "
+            "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
+            "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
+            "WHERE chunks_fts MATCH ?"
+        )
+        params: list[Any] = [match]
+        if corpus:
+            sql += " AND c.corpus = ?"
+            params.append(corpus)
+        sql += " ORDER BY score LIMIT ?"
+        params.append(20)
+        rows = conn.execute(sql, params).fetchall()
+        conn.close()
+    except Exception as exc:
+        logger.warning("recherche corpus echouee: %s", exc)
+        return {
+            "corpusVersion": _version,
+            "covered": False,
+            "bm25Top": 0.0,
+            "rerankTop": None,
+            "hits": [],
+        }
+
+    # Porte de couverture : ancrage titre/mots-cles + ratio de termes.
+    # Mesure : 10/10 requetes reelles, 8/8 hors sujet rejetees.
+    terms = _query_terms(query)
+    scored: list[tuple[float, sqlite3.Row]] = []
+    for row in rows:
+        if not _anchored(row["title"], row["keywords"], terms):
+            continue
+        ratio = _ratio(row["title"], row["keywords"], row["body"], terms)
+        if ratio < RAG_MIN_RATIO:
+            continue
+        scored.append((ratio, row))
+
+    if not scored:
+        return {
+            "corpusVersion": _version,
+            "covered": False,
+            "bm25Top": 0.0,
+            "rerankTop": None,
+            "hits": [],
+        }
+
+    scored.sort(key=lambda item: (-item[0], item[1]["score"]))
+    rows = [row for _, row in scored]
+
+    # FTS5 bm25() est negatif : on expose une valeur positive (plus grand = mieux).
+    bm25_top = max(0.0, -float(rows[0]["score"]))
+
+    candidates = [
+        {
+            "title": row["title"] or row["path"],
+            "path": row["path"],
+            "corpus": row["corpus"],
+            "snippet": _clean_snippet(row["snippet"] or ""),
+        }
+        for row in rows
+    ]
+
+    rerank_top: float | None = None
+    order, best = _rerank(query, [f"{c['title']}\n{c['snippet']}" for c in candidates])
+    if order is not None:
+        rerank_top = best
+        candidates = [candidates[i] for i in order if 0 <= i < len(candidates)]
+
+    # Porte : requete OR en recuperation, puis ancrage titre/mots-cles
+    # et ratio de termes (cf. plus haut). bm25 ne sert qu'au classement.
+    covered = bool(rows)
+    if rerank_top is not None and rerank_top < RERANK_MIN:
+        covered = False
+
+    return {
+        "corpusVersion": _version,
+        "covered": covered,
+        "bm25Top": round(bm25_top, 3),
+        "rerankTop": None if rerank_top is None else round(rerank_top, 4),
+        "hits": candidates[: max(1, min(limit, 10))],
+    }
+
+
+def corpora() -> list[dict[str, Any]]:
+    """Liste des corpus indexes avec leur nombre de chunks."""
+    ensure_index()
+    try:
+        conn = _connect()
+        rows = conn.execute(
+            "SELECT corpus, COUNT(*) AS chunks FROM chunks GROUP BY corpus ORDER BY corpus"
+        ).fetchall()
+        conn.close()
+    except Exception as exc:
+        logger.warning("liste des corpus echouee: %s", exc)
+        return []
+    return [{"corpus": row["corpus"], "chunks": row["chunks"]} for row in rows]
+
+
+def status() -> dict[str, Any]:
+    """Etat de l'index pour la supervision."""
+    ensure_index()
+    age_days = None
+    if _last_build is not None:
+        age_days = round((time.time() - _last_build) / 86400, 2)
+    size_bytes = 0
+    try:
+        if INDEX_PATH.is_file():
+            size_bytes = INDEX_PATH.stat().st_size
+    except OSError:
+        pass
+    try:
+        conn = _connect()
+        corpora_count = conn.execute(
+            "SELECT COUNT(DISTINCT corpus) AS n FROM chunks"
+        ).fetchone()["n"]
+        layers = _layer_counts(conn, read_deletions())
+        conn.close()
+    except Exception:
+        corpora_count = 0
+        layers = {"base": 0, "add": 0, "override": 0, "tombstones": 0}
+    return {
+        "corpusVersion": _version,
+        "chunks": _chunks,
+        "corpora": corpora_count,
+        "corpusDir": str(CORPUS_DIR),
+        "overlayDir": str(CORPUS_OVERLAY_DIR),
+        "indexPath": str(INDEX_PATH),
+        "indexSizeBytes": size_bytes,
+        "lastBuild": _last_build,
+        "buildSeconds": _build_seconds,
+        "ageDays": age_days,
+        "minRatio": RAG_MIN_RATIO,
+        "rerank": bool(RERANK_URL and RERANK_KEY),
+        "rerankMin": RERANK_MIN,
+        "schemaVersion": SCHEMA_VERSION,
+        "layers": layers,
+    }
+
+
+if __name__ == "__main__":  # pragma: no cover - outil manuel
+    print(json.dumps(build_index(force=True), ensure_ascii=False, indent=2))
+    print(json.dumps(status(), ensure_ascii=False, indent=2))
