@@ -93,12 +93,6 @@ SOURCES: dict[str, dict] = {
         "description": "Wikipedia anglais — sujets techniques, scientifiques",
         "requires_key": False,
     },
-    "github": {
-        "lang": "en",
-        "type": "code",
-        "description": "GitHub — repositories, code, frameworks, outils open-source",
-        "requires_key": False,
-    },
     "news": {
         "lang": "multi",
         "type": "actualites",
@@ -202,12 +196,6 @@ SOURCES: dict[str, dict] = {
         "description": "Brightdata — recherche web via MCP avec proxy anti-bot",
         "requires_key": True,
     },
-    "youtube": {
-        "lang": "multi",
-        "type": "video",
-        "description": "YouTube — recherche de videos via yt-dlp",
-        "requires_key": False,
-    },
     "exa": {
         "lang": "multi",
         "type": "web",
@@ -256,14 +244,6 @@ def search(source_name: str, query: str, **kwargs):
 
 # Mots-cles -> sources pertinentes (ordre de pertinence)
 _KEYWORD_ROUTING: dict[str, list[str]] = {
-    "github": ["github"],
-    "repo": ["github"],
-    "library": ["github"],
-    "framework": ["github"],
-    "open source": ["github"],
-    "npm": ["github"],
-    "pip": ["github"],
-    "crate": ["github"],
     "dataset": ["datasets"],
     "data": ["datasets"],
     "csv": ["datasets"],

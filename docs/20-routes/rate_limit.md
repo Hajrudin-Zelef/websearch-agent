@@ -23,6 +23,7 @@
 
 ## Tests associés
 
+- `tests/test_apikeys.py`
 - `tests/test_integration.py`
 - `tests/test_oauth.py`
 - `tests/test_rate_limit.py`

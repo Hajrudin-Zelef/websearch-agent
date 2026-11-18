@@ -123,3 +123,19 @@ class TestMigrationScript(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestUnlimitedClientKey(unittest.TestCase):
+    def test_create_client_accepts_zero_rate_limit(self):
+        from clients import create_client, delete_client
+        c = create_client("unlimited-test", "illimite", rate_limit=0)
+        try:
+            self.assertEqual(c["rate_limit"], 0)
+            self.assertTrue(c["api_key"].startswith("ws_") or len(c["api_key"]) > 20)
+        finally:
+            delete_client(c["id"])
+
+    def test_negative_rate_limit_rejected(self):
+        from clients import create_client
+        with self.assertRaises(ValueError):
+            create_client("bad-rate", "x", rate_limit=-1)

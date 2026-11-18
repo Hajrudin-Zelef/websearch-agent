@@ -155,8 +155,8 @@ def create_client(name: str, description: str = "", scopes: list[str] | None = N
         raise ValueError("Le nom doit faire entre 1 et 80 caractères")
     if description and len(description) > 500:
         raise ValueError("La description ne doit pas dépasser 500 caractères")
-    if rate_limit < 1 or rate_limit > 10000:
-        raise ValueError("Le rate limit doit être entre 1 et 10000")
+    if rate_limit < 0 or rate_limit > 10000:
+        raise ValueError("Le rate limit doit être 0 (illimite) ou entre 1 et 10000")
 
     db = _get_db()
     client_id = str(uuid.uuid4())
@@ -319,8 +319,8 @@ def update_client_rate_limit(client_id: str, rate_limit: int) -> dict | None:
     if not client:
         return None
 
-    if rate_limit < 1 or rate_limit > 10000:
-        raise ValueError("Rate limit doit etre entre 1 et 10000")
+    if rate_limit < 0 or rate_limit > 10000:
+        raise ValueError("Rate limit doit etre 0 (illimite) ou entre 1 et 10000")
 
     with _write_lock:
         db.execute(

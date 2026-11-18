@@ -23,13 +23,13 @@ def client():
 
 def test_health_endpoint_shape(client):
     health.record("searxng_search", "ok", duration=0.2)
-    health.record("github_search", "error", error_type="auth")
+    health.record("langsearch_search", "error", error_type="auth")
     payload = client.get("/admin/api/sources/health").json()
 
     tools = {row["tool"]: row for row in payload["sources"]}
     assert tools["searxng_search"]["state"] == "ok"
-    assert tools["github_search"]["state"] == "degraded"
-    assert tools["github_search"]["last_error"] == "auth"
+    assert tools["langsearch_search"]["state"] == "degraded"
+    assert tools["langsearch_search"]["last_error"] == "auth"
     assert tools["tavily_search"]["cost"] == "paid"
     assert "date" in payload["budget"]
     assert registry.meta("tavily_search").quota_per_day == payload["budget"]["sources"]["tavily_search"]["quota"]

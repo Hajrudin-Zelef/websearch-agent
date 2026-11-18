@@ -30,6 +30,10 @@ def _check_rate(key: str, max_requests: int = _RATE_MAX) -> tuple[bool, int]:
     Returns:
         Tuple (allowed: bool, retry_after: int seconds)
     """
+    if max_requests <= 0:
+        # Limite 0 = illimite (client de confiance) : aucun comptage, aucune
+        # entree memoire, donc aucun risque de fuite.
+        return True, 0
     max_requests = max(1, min(max_requests, _RATE_MAX_ABSOLUTE))
     now = time.time()
     window_start = now - _RATE_WINDOW

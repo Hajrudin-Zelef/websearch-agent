@@ -5,7 +5,7 @@
 | Fichier | Tests | Premiere intention |
 |---|---|---|
 | `tests/test_admin_keys.py` | 5 | test_api_key_goes_to_secret_store_not_dotenv |
-| `tests/test_apikeys.py` | 9 | La table clients ne doit plus avoir de colonne api_key en clair. |
+| `tests/test_apikeys.py` | 11 | La table clients ne doit plus avoir de colonne api_key en clair. |
 | `tests/test_auth.py` | 5 | Cree une session et retourne un token. |
 | `tests/test_auth_security.py` | 13 | Le code de login doit importer et utiliser secrets.compare_digest. |
 | `tests/test_budget.py` | 5 | test_free_source_is_unlimited |
@@ -37,7 +37,7 @@
 | `tests/test_parser.py` | 8 | Retourne [] pour texte vide. |
 | `tests/test_rag_auth.py` | 1 | test_rag_routes_require_client_key |
 | `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |
-| `tests/test_rate_limit.py` | 4 | Premiere requete autorisee. |
+| `tests/test_rate_limit.py` | 6 | Premiere requete autorisee. |
 | `tests/test_router.py` | 28 | Requête simple 'python' → niveau 1, domaine tech. |
 | `tests/test_routes.py` | 5 | Endpoint /health repond 200. |
 | `tests/test_secrets.py` | 9 | test_env_has_priority_over_settings |

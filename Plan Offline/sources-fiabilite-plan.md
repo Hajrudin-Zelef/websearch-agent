@@ -98,3 +98,12 @@ Reste à faire (hors périmètre) :
 - `youtube` : installer `yt-dlp` avant reactivation.
 - Jina : active en mode profond (niveau 3) ; verifier le cout/latence en production.
 - Regenerer les cles partagees en clair (bonne pratique).
+
+## Suite (2026-11-18, apres livraison)
+
+- Sources `github` et `youtube` retirees du produit (modules conserves sur disque) :
+  token GitHub invalide (401), `yt-dlp` absent. 20 sources declarees, 19 routables.
+- Token GitHub invalide efface du magasin de secrets.
+- Limite de debit 0 = **illimite** (`routes/rate_limit.py`, `clients.py`).
+- Cle personnelle `perso-illimite` creee (scopes read+write, 0 = illimite).
+  Verifiee : 40 appels consecutifs sans 429, `/search` OK.

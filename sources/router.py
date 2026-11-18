@@ -28,7 +28,6 @@ TOOL_LEVELS: dict[int, list[str]] = {
         "perplexity_search",
         "querit_search",
         "langsearch_search",
-        "youtube_search",
         "exa_search",
     ],
     2: [
@@ -44,7 +43,6 @@ TOOL_LEVELS: dict[int, list[str]] = {
         "querit_search",
         "langsearch_search",
         "brightdata_search",
-        "youtube_search",
         "exa_search",
     ],
     3: [
@@ -57,7 +55,6 @@ TOOL_LEVELS: dict[int, list[str]] = {
         "just_scrape_search",
         "wikipedia_search",
         "wikipedia_en_search",
-        "github_search",
         "news_search",
         "datasets_search",
         "brave_search",
@@ -67,7 +64,6 @@ TOOL_LEVELS: dict[int, list[str]] = {
         "querit_search",
         "langsearch_search",
         "brightdata_search",
-        "youtube_search",
         "exa_search",
     ],
 }
@@ -127,7 +123,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(exemple|example|template|boilerplate)\b",
         ],
         "weight": 15,
-        "tools_boost": ["github_search", "perplexity_search", "agent_reach_github_search"],
+        "tools_boost": ["perplexity_search", "agent_reach_github_search"],
     },
 
     "data": {
@@ -137,7 +133,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(api|endpoint|streaming|temps r[ée]el|real-time)\b",
         ],
         "weight": 15,
-        "tools_boost": ["datasets_search", "github_search"],
+        "tools_boost": ["datasets_search"],
     },
 
     "recommend": {
@@ -187,7 +183,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(microservice|api|rest|graphql|grpc)\b",
         ],
         "weight": 20,
-        "tools_boost": ["perplexity_search", "github_search"],
+        "tools_boost": ["perplexity_search"],
     },
 
     "finance": {
@@ -224,7 +220,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "html", "css", "sql", "nosql", "mongodb", "postgres",
             "redis", "kafka", "nginx", "apache", "webpack", "vite",
         ],
-        "tools_boost": ["github_search", "agent_reach_github_search"],
+        "tools_boost": ["agent_reach_github_search"],
     },
     "science": {
         "keywords": [
@@ -271,7 +267,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "compil", "debug", "code", "developpeur", "ide", "editor",
             "bug", "refactor", "test", "unitaire", "module", "package",
         ],
-        "tools_boost": ["github_search", "agent_reach_github_search", "searxng_search"],
+        "tools_boost": ["agent_reach_github_search", "searxng_search"],
     },
     "info": {
         "keywords": [
@@ -319,7 +315,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "ecole", "universite", "diplome", "examen", "exercice",
             "professeur", "eleve", "matiere", "programme",
         ],
-        "tools_boost": ["searxng_search", "youtube_search", "research_search"],
+        "tools_boost": ["searxng_search", "research_search"],
     },
     "sport": {
         "keywords": [
@@ -327,7 +323,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "championnat", "olympique", "joueur", "equipe", "entraineur",
             "coupe", "liga", "premier league", "nba", "atp",
         ],
-        "tools_boost": ["news_search", "agent_reach_rss_search", "youtube_search"],
+        "tools_boost": ["news_search", "agent_reach_rss_search"],
     },
     "cuisine": {
         "keywords": [
@@ -335,7 +331,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "four", "cuisine", "mijoter", "griller",
             "dessert", "entree", "menu", "chef",
         ],
-        "tools_boost": ["searxng_search", "youtube_search"],
+        "tools_boost": ["searxng_search"],
     },
     "mode": {
         "keywords": [
@@ -351,7 +347,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "guitare", "piano", "batterie", "melodie", "rythme",
             "rap", "rock", "jazz", "classique", "electro",
         ],
-        "tools_boost": ["searxng_search", "youtube_search"],
+        "tools_boost": ["searxng_search"],
     },
     "cinema": {
         "keywords": [
@@ -367,7 +363,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "rpg", "fps", "mmo", "gaming", "console",
             "joueur", "partie", "niveau", "boss",
         ],
-        "tools_boost": ["searxng_search", "youtube_search"],
+        "tools_boost": ["searxng_search"],
     },
     "voyage": {
         "keywords": [
@@ -391,7 +387,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "permis", "entretien", "pneu", "moteur", "cote",
             "marque", "conso", "garage",
         ],
-        "tools_boost": ["searxng_search", "youtube_search"],
+        "tools_boost": ["searxng_search"],
     },
     "juridique": {
         "keywords": [
@@ -407,7 +403,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "race", "nourriture",
             "poisson", "oiseau", "hamster", "cheval",
         ],
-        "tools_boost": ["searxng_search", "youtube_search"],
+        "tools_boost": ["searxng_search"],
     },
     "jardinage": {
         "keywords": [
@@ -415,7 +411,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "potager", "taille", "semis", "recolte", "compost",
             "arbuste", "gazon", "roseraie", "serre",
         ],
-        "tools_boost": ["searxng_search", "youtube_search"],
+        "tools_boost": ["searxng_search"],
     },
     "maison": {
         "keywords": [
@@ -423,7 +419,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "peinture", "carrelage", "plomberie", "electricite",
             "salle de bain", "salon", "chambre",
         ],
-        "tools_boost": ["searxng_search", "youtube_search"],
+        "tools_boost": ["searxng_search"],
     },
 }
 
@@ -529,11 +525,6 @@ _COMPILED_SIMPLIFICATION: list[tuple[re.Pattern, int]] = [
 # ============================================================================
 
 TOOL_KEYWORD_INDEX: dict[str, dict] = {
-    "github_search": {
-        "primary": ["github", "repo", "repository", "code", "library", "framework", "package"],
-        "secondary": ["npm", "pip", "cargo", "install", "setup", "open source", "python", "javascript", "typescript"],
-        "boost": 20,
-    },
     "news_search": {
         "primary": ["actualit", "news", "breaking", "headline"],
         "secondary": ["dernier", "récent", "aujourd'hui", "hier", "sujet du jour", "flash"],
@@ -613,11 +604,6 @@ TOOL_KEYWORD_INDEX: dict[str, dict] = {
         "primary": ["recherche", "search", "trouver", "chercher", "info"],
         "secondary": ["moteur", "privé", "gratuit", "rapide"],
         "boost": 10,
-    },
-    "youtube_search": {
-        "primary": ["video", "youtube", "tutoriel", "tutorial", "démonstration"],
-        "secondary": ["apprendre", "cours", "formation", "vidéo", "watch"],
-        "boost": 20,
     },
 }
 
@@ -699,7 +685,6 @@ _FRESH_SOURCES: list[str] = [
     "news_search",
     "agent_reach_web_search",
     "agent_reach_rss_search",
-    "youtube_search",
 ]
 
 
@@ -743,8 +728,8 @@ MODULE_SOURCE_BOOSTS: dict[str, list[str]] = {
     "productivity": ["perplexity_search", "searxng_search"],
     "design": ["perplexity_search", "firecrawl_search", "research_search"],
     "marketing": ["perplexity_search", "news_search", "searxng_search", "tavily_search"],
-    "engineering": ["github_search", "perplexity_search", "searxng_search"],
-    "data": ["datasets_search", "perplexity_search", "github_search"],
+    "engineering": ["perplexity_search", "searxng_search"],
+    "data": ["datasets_search", "perplexity_search"],
     "finance": ["perplexity_search", "news_search", "tavily_search"],
     "product_management": ["perplexity_search", "tavily_search", "research_search"],
     "pdf_viewer": ["perplexity_search", "searxng_search"],
@@ -829,12 +814,10 @@ _SOURCE_TYPE_MAP: dict[str, str] = {
     "research_search": "research",
     "wikipedia_search": "encyclopedie",
     "wikipedia_en_search": "encyclopedie",
-    "github_search": "code",
     "agent_reach_github_search": "code",
     "news_search": "news",
     "agent_reach_rss_search": "news",
     "datasets_search": "data",
-    "youtube_search": "video",
 }
 
 
@@ -1048,7 +1031,6 @@ _SOURCE_API_KEYS: dict[str, str | None] = {
     "firecrawl_search": "FIRECRAWL_API_KEY",
     "just_scrape_search": "SGAI_API_KEY",
     "tavily_search": "TAVILY_API_KEY",
-    "github_search": "GITHUB_TOKEN",
     "querit_search": "QUERIT_API_KEY",
     "langsearch_search": "LANGSEARCH_API_KEY",
     "brightdata_search": "BRIGHTDATA_API_KEY",

@@ -1,6 +1,8 @@
 async function loadSources() {
     try {
         const data = await api('/admin/sources');
+        const count = $('#sources-count');
+        if (count) count.textContent = data.length + ' sources disponibles';
         $('#sources-list').innerHTML = data.map(s => `
             <div class="toggle-row">
                 <div class="toggle-info">

@@ -51,3 +51,22 @@ class TestRateLimit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestUnlimitedRateLimit(unittest.TestCase):
+    """Limite 0 = illimite (client de confiance)."""
+
+    def setUp(self):
+        with _rate_lock:
+            _rate_history.clear()
+
+    def test_zero_means_unlimited(self):
+        for _ in range(500):
+            allowed, retry_after = _check_rate("client:unlimited", max_requests=0)
+            assert allowed is True
+            assert retry_after == 0
+
+    def test_unlimited_does_not_consume_window(self):
+        _check_rate("client:other", max_requests=0)
+        with _rate_lock:
+            assert "client:other" not in _rate_history
