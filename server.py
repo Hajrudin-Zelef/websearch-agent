@@ -38,25 +38,17 @@ from routes.oauth import router as oauth_router
 from routes.rag import router as rag_router
 from routes.rate_limit import _cleanup_rate_history
 
-LOG_FORMAT = "%(asctime)s [%(levelname)s] %(message)s"
-LOG_FILE = Path(__file__).parent / "data" / "websearch-agent.log"
-AUDIT_LOG_FILE = Path(__file__).parent / "data" / "audit.log"
-LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+from core.logging_setup import (
+    RequestContextMiddleware,
+    configure_logging,
+    install_exception_hooks,
+    purge_old_logs,
+)
 
-logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)
-from logging.handlers import RotatingFileHandler
-
-file_handler = RotatingFileHandler(LOG_FILE, maxBytes=5*1024*1024, backupCount=3, encoding="utf-8")
-file_handler.setFormatter(logging.Formatter(LOG_FORMAT))
-logging.getLogger().addHandler(file_handler)
+LOG_DIR = Path(__file__).parent / "data" / "logs"
+LOG_PATHS = configure_logging(log_dir=LOG_DIR)
 logger = logging.getLogger("websearch-agent")
-
-# Audit logger — fichier séparé append-only pour les actions sensibles
 audit_logger = logging.getLogger("websearch-agent.audit")
-audit_handler = RotatingFileHandler(AUDIT_LOG_FILE, maxBytes=5*1024*1024, backupCount=10, encoding="utf-8")
-audit_handler.setFormatter(logging.Formatter(LOG_FORMAT))
-audit_logger.addHandler(audit_handler)
-audit_logger.setLevel(logging.WARNING)
 
 _docs_url = "/docs"
 _redoc_url = "/redoc"
@@ -71,6 +63,8 @@ app = FastAPI(
     docs_url=_docs_url,
     redoc_url=_redoc_url,
 )
+
+install_exception_hooks(app)
 
 # --- Proxy headers (X-Forwarded-For derriere Nginx) ---
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=["127.0.0.1", "localhost"])
@@ -255,6 +249,8 @@ async def csrf_protection(request: Request, call_next):
     return response
 
 
+app.add_middleware(RequestContextMiddleware)
+
 # --- Montage des routes ---
 app.include_router(api_router)
 # corpus_admin AVANT admin : le routeur admin termine par un catch-all
@@ -311,6 +307,11 @@ async def startup_event():
             "Refusing to start."
         )
         raise SystemExit(1)
+
+    try:
+        purge_old_logs(log_dir=LOG_DIR)
+    except Exception as exc:
+        logger.warning("purge des logs impossible: %s", exc)
 
     async def _periodic_cleanup():
         while _cleanup_running:
