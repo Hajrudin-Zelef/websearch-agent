@@ -74,6 +74,7 @@ _STOPWORDS = {
     # listicles TV au lieu de la fiche du modèle demandé).
     "parmi", "meilleur", "meilleurs", "meilleure", "meilleures", "mieux", "pire", "pires",
     "vaut", "valent", "valeur", "valeurs",
+    "niveau", "niveaux",
     "puissant", "puissante", "puissants", "puissantes", "fort", "forte", "faible", "faibles",
     "bon", "bonne", "bons", "bonnes", "grand", "grande", "petit", "petite",
     "oui", "non", "mais", "donc", "alors", "aussi", "encore", "toujours", "jamais", "rien",
@@ -204,6 +205,105 @@ def _query_terms(query: str, max_terms: int = 6) -> list[str]:
 _VERSION_NAME_RE = re.compile(r"[a-z]{2,}(?:[\s\-.]*[a-z])?(?:[\s\-.]*\d+)+")
 
 
+def _version_tokens(query: str) -> list[list[str]]:
+    """Tokens des noms versionnés de la requete (« Fable 5.1 » → [fable, 5, 1])."""
+    found: list[list[str]] = []
+    for match in _VERSION_NAME_RE.finditer(_normalize(query)):
+        tokens = re.findall(r"[a-z]+|\d+", match.group(0))
+        if len(tokens) < 2 or tokens[0] in _STOPWORDS:
+            continue
+        found.append(tokens)
+    return found
+
+
+def _query_entities(query: str) -> list[list[str]]:
+    """Entites versionnees de la requete, dans l'ordre d'apparition.
+
+    Sert au classement : un document qui nomme *les deux* entites demandees
+    (« Fable 5.1 » et « Kimi K3 ») repond mieux qu'un document qui n'en nomme
+    qu'une, meme si ce dernier couvre plus de mots generiques.
+    """
+    return _version_tokens(query)
+
+
+def _entity_pattern(tokens: list[str]) -> re.Pattern[str]:
+    """Regex du nom versionne, tolerante au separateur (« Fable 5.1 », « Fable-5.1 »)."""
+    body = r"[^a-z0-9]{0,2}".join(re.escape(token) for token in tokens)
+    return re.compile(r"(?<![a-z0-9])" + body + r"(?!\d)")
+
+
+_DATE_PATTERN = (
+    r"(?:(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre"
+    r"|january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}\b"
+    r"|\b20\d{2}-\d{2}-\d{2}\b)"
+)
+_DATE_RE = re.compile(_DATE_PATTERN)
+
+# Date de *sortie* seulement : « Released 2026-09-01 », « sorti le 2 septembre 2026 ».
+# Une date de knowledge cutoff ou de tarif ne repond pas a « il est sorti quand ? ».
+_RELEASE_DATE_RE = re.compile(
+    r"(?:sorti|sortie|sortir|lance|lancement|disponible|released|release|launched|shipped|available)"
+    r"[^.\n]{0,80}?" + _DATE_PATTERN
+)
+
+# Une date de connaissance (« knowledge cutoff », « date de connaissance »)
+# n'est pas une date de sortie : elle ne doit pas repondre a « il est sorti quand ? ».
+_CUTOFF_RE = re.compile(
+    r"(knowledge cutoff|cutoff|date de connaissance|coupure documentaire|donnees jusqu)"
+)
+
+
+def _has_release_date(text: str) -> bool:
+    """Une phrase du texte annonce-t-elle une date de sortie ?"""
+    if not text:
+        return False
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", text):
+        norm = _normalize(sentence)
+        if _CUTOFF_RE.search(norm):
+            continue
+        if _RELEASE_DATE_RE.search(norm):
+            return True
+    return False
+
+# Question de calendrier (« quand est-il sorti ? ») : une date proche du nom
+# vaut mieux qu'une fiche de benchmarks sans date.
+_TEMPORAL_RE = re.compile(
+    r"\b(quand|date|datee|sorti|sortie|sortir|lancement|lance|paru|parution|released|release|when)\b"
+)
+
+
+def _date_near_entity(
+    body: str, patterns: list[re.Pattern[str]], window: int = 250
+) -> bool:
+    """Une date de sortie figure-t-elle a proximite du nom demande ?"""
+    if not body or not patterns:
+        return False
+    norm = _normalize(body)
+    for pattern in patterns:
+        for match in pattern.finditer(norm):
+            window_text = norm[max(0, match.start() - window) : match.end() + window]
+            if _has_release_date(window_text):
+                return True
+    return False
+
+
+def _release_line(body: str, patterns: list[re.Pattern[str]]) -> bool:
+    """Une meme ligne porte-t-elle le nom demande et sa date de sortie ?
+
+    Signal fort (« Claude Fable 5.1 — released 1 September 2026 ») : contrairement
+    a une date voisine, il ne peut pas s'agir d'un knowledge cutoff ou d'un tarif.
+    """
+    if not body or not patterns:
+        return False
+    for line in body.splitlines():
+        norm = _normalize(line)
+        if _has_release_date(norm) and any(
+            pattern.search(norm) for pattern in patterns
+        ):
+            return True
+    return False
+
+
 def _query_phrases(query: str) -> list[str]:
     """Phrases pour les noms versionnés (« GLM-5.3 » → `"glm 5 3"`, « Kimi K3 » → `"kimi k 3"`).
 
@@ -212,10 +312,7 @@ def _query_phrases(query: str) -> list[str]:
     """
     phrases: list[str] = []
     seen: set[str] = set()
-    for match in _VERSION_NAME_RE.finditer(_normalize(query)):
-        tokens = re.findall(r"[a-z]+|\d+", match.group(0))
-        if len(tokens) < 2 or tokens[0] in _STOPWORDS:
-            continue
+    for tokens in _version_tokens(query):
         phrase = " ".join(tokens)
         if phrase not in seen:
             seen.add(phrase)
@@ -948,25 +1045,88 @@ def _clean_snippet(text: str, limit: int = 400) -> str:
     return value
 
 
-def _best_excerpt(body: str, terms: list[str], limit: int = 600) -> str:
+def _release_sentence(
+    line: str, patterns: list[re.Pattern[str]] | None = None
+) -> str | None:
+    """Phrase de la ligne qui annonce la date de sortie (hors knowledge cutoff).
+
+    A plusieurs phrases datees, celle qui nomme le modele demande gagne : dans un
+    paragraphe qui cite Opus 5 puis Fable 5.1, « Opus 5 est sorti le 24 juillet »
+    ne repond pas a la question sur Fable 5.1.
+    """
+    best: str | None = None
+    best_score = -1.0
+    for sentence in re.split(r"(?<=[.!?])\s+", line):
+        norm = _normalize(sentence)
+        if _CUTOFF_RE.search(norm):
+            continue
+        if not _RELEASE_DATE_RE.search(norm):
+            continue
+        score = 2.0 * sum(1 for p in patterns or [] if p.search(norm))
+        if score > best_score:
+            best, best_score = sentence.strip(), score
+    return best
+
+
+def _line_block(lines: list[str], idx: int) -> str:
+    """Ligne seule, ou ligne de tableau precedee de son en-tete.
+
+    Un snippet FTS5 par fenetre de tokens peut couper une ligne de tableau et
+    melanger deux lignes (ex. attribuer les specs du modele precedent au suivant).
+    """
+    if not lines[idx].strip().startswith("|"):
+        return lines[idx]
+    sep = -1
+    for j in range(idx - 1, max(-1, idx - 200), -1):
+        cand = lines[j].strip()
+        if not cand.startswith("|"):
+            break
+        cells = cand.replace("|", "").strip()
+        if cells and not (set(cells) - set("-: ")):
+            sep = j
+            break
+    block: list[str] = []
+    if sep > 0 and lines[sep - 1].strip().startswith("|"):
+        block.append(lines[sep - 1])
+    block.append(lines[idx])
+    return "\n".join(block)
+
+
+def _best_excerpt(
+    body: str,
+    terms: list[str],
+    limit: int = 600,
+    entities: list[list[str]] | None = None,
+    prefer_dates: bool = False,
+) -> str:
     """Extrait les lignes les plus pertinentes (tableau + en-tete + prose).
 
     Un snippet FTS5 par fenetre de tokens peut couper une ligne de tableau et
     melanger deux lignes (ex. attribuer les specs du modele precedent au suivant).
     On prefere la ligne entiere qui contient le plus de termes, avec l'en-tete du
-    tableau, puis la meilleure ligne de prose pour le contexte.
+    tableau, puis la meilleure ligne de prose pour le contexte. Les entites
+    versionnees (« Fable 5.1 ») pesent plus lourd que les termes generiques :
+    l'extrait doit contenir la version demandee, pas seulement le nom de famille.
     """
     if not body:
         return ""
     lines = body.splitlines()
     norm_terms = [t for t in terms if t]
+    patterns = [_entity_pattern(tokens) for tokens in (entities or [])]
     table_idx = -1
     table_score = -1.0
     prose_idx = -1
     prose_score = -1.0
+    date_idx = -1
+    date_score = -1.0
     for i, line in enumerate(lines):
         norm = _normalize(line)
-        hits = sum(1 for t in norm_terms if t in norm)
+        entity_hits = sum(1 for pattern in patterns if pattern.search(norm))
+        hits = sum(1 for t in norm_terms if t in norm) + 2.0 * entity_hits
+        if prefer_dates and _has_release_date(norm):
+            score = 2.0 * entity_hits + 1.0 - min(len(line) / 4000.0, 0.4)
+            if score > date_score:
+                date_score, date_idx = score, i
         if hits == 0:
             continue
         if line.strip().startswith("|"):
@@ -978,22 +1138,22 @@ def _best_excerpt(body: str, terms: list[str], limit: int = 600) -> str:
             if score > prose_score:
                 prose_score, prose_idx = score, i
     parts: list[str] = []
-    if table_idx >= 0:
-        block: list[str] = []
-        sep = -1
-        for j in range(table_idx - 1, max(-1, table_idx - 200), -1):
-            cand = lines[j].strip()
-            if not cand.startswith("|"):
-                break
-            cells = cand.replace("|", "").strip()
-            if cells and not (set(cells) - set("-: ")):
-                sep = j
-                break
-        if sep > 0 and lines[sep - 1].strip().startswith("|"):
-            block.append(lines[sep - 1])
-        block.append(lines[table_idx])
-        parts.append("\n".join(block))
-    if prose_idx >= 0:
+    covered: set[int] = set()
+    # Pour une question de calendrier, la date de sortie passe en tete : c'est
+    # la reponse demandee, et le budget de 600 caracteres couperait la fin.
+    if date_idx >= 0:
+        date_line = lines[date_idx]
+        if date_line.strip().startswith("|"):
+            parts.append(_line_block(lines, date_idx))
+        else:
+            # Phrase datee seulement : un paragraphe entier noierait la date sous
+            # des phrases sans rapport (« au 2 septembre 2026 » d'une intro).
+            parts.append(_release_sentence(date_line, patterns) or date_line)
+        covered.add(date_idx)
+    if table_idx >= 0 and table_idx not in covered:
+        parts.append(_line_block(lines, table_idx))
+        covered.add(table_idx)
+    if prose_idx >= 0 and prose_idx not in covered:
         parts.append(lines[prose_idx])
     if not parts:
         return _clean_snippet(body, limit)
@@ -1041,19 +1201,42 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "hits": [],
         }
 
-    # Porte de couverture : ancrage titre/mots-cles + ratio de termes.
+    # Porte de couverture : ancrage titre/mots-cles + ratio de termes, plus
+    # exigeance sur les entites versionnees (cf. classement ci-dessous).
     # Mesure : 10/10 requetes reelles, 8/8 hors sujet rejetees.
     terms = _query_terms(query)
-    scored: list[tuple[float, sqlite3.Row]] = []
+    entities = _query_entities(query)
+    patterns = [_entity_pattern(tokens) for tokens in entities]
+    temporal = bool(_TEMPORAL_RE.search(_normalize(query)))
+    scored: list[tuple[int, int, float, sqlite3.Row]] = []
     for row in rows:
-        if not _anchored(row["title"], row["keywords"], terms):
+        haystack = _normalize(
+            f'{row["title"] or ""} {row["keywords"] or ""} {row["body"] or ""}'
+        )
+        entity_hits = sum(1 for pattern in patterns if pattern.search(haystack))
+        # Une entite versionnee exacte vaut ancrage : un titre de tableau
+        # (« Figures and metrics ») ne repete pas le nom du modele.
+        if not entity_hits and not _anchored(row["title"], row["keywords"], terms):
             continue
         ratio = _ratio(row["title"], row["keywords"], row["body"], terms)
-        if ratio < RAG_MIN_RATIO:
+        if ratio < RAG_MIN_RATIO and not entity_hits:
             continue
-        scored.append((ratio, row))
+        dated = int(
+            temporal
+            and entity_hits > 0
+            and _date_near_entity(row["body"] or "", patterns)
+        )
+        released = int(
+            temporal
+            and entity_hits > 0
+            and _release_line(row["body"] or "", patterns)
+        )
+        scored.append((entity_hits, released, dated, ratio, row))
 
-    if not scored:
+    # Aucune entite versionnee trouvee : le corpus ne couvre pas la version
+    # demandee (« Fable 5.1 » absent, seul « Fable 5 » existe). Mieux vaut ne
+    # rien injecter que servir la fiche de la version precedente.
+    if not scored or (patterns and not any(item[0] for item in scored)):
         return {
             "corpusVersion": _version,
             "covered": False,
@@ -1062,8 +1245,20 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "hits": [],
         }
 
-    scored.sort(key=lambda item: (-item[0], item[1]["score"]))
-    rows = [row for _, row in scored]
+    # Classement : entites couvertes d'abord (un document qui nomme les deux
+    # modeles demandes repond mieux qu'un document qui n'en nomme qu'un), puis
+    # date de sortie sur la meme ligne que le nom, puis date voisine, puis
+    # ratio, puis bm25.
+    scored.sort(
+        key=lambda item: (
+            -item[0],
+            -item[1],
+            -item[2],
+            -item[3],
+            item[4]["score"],
+        )
+    )
+    rows = [item[4] for item in scored]
 
     # FTS5 bm25() est negatif : on expose une valeur positive (plus grand = mieux).
     bm25_top = max(0.0, -float(rows[0]["score"]))
@@ -1093,7 +1288,9 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
 
     hits = candidates[: max(1, min(limit, 10))]
     for hit in hits:
-        hit["snippet"] = _best_excerpt(hit.pop("_body", ""), terms)
+        hit["snippet"] = _best_excerpt(
+            hit.pop("_body", ""), terms, entities=entities, prefer_dates=temporal
+        )
     return {
         "corpusVersion": _version,
         "covered": covered,

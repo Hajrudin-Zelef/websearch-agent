@@ -217,3 +217,156 @@ def test_query_terms_ignore_versions_et_chiffres():
     terms = corpus._query_terms("GLM-5.3 benchmark 42")
     assert "glm" in terms and "benchmark" in terms
     assert "5" not in terms and "3" not in terms and "42" not in terms
+
+
+CHUNK_ANCIENNE_VERSION = """---
+id: demo/ancienne
+title: "LMArena — Kimi K3 vs Fable 5"
+domain: modeles-ia
+task: reference
+keywords: ["lmarena", "kimi", "fable"]
+---
+
+Sur LMArena, Kimi K3 atteint environ 1500 points et Fable 5 environ 1525
+points en preference humaine. Le classement de septembre 2026 compare ces deux
+modeles au meme niveau de preference, avec un ecart de vingt-cinq points
+documente par les releves publics de la plateforme et repris par plusieurs
+analystes independants du secteur.
+"""
+
+CHUNK_COMPARAISON = """---
+id: demo/comparaison
+title: "Benchmarks — Kimi K3 et Fable 5.1"
+domain: modeles-ia
+task: reference
+keywords: ["benchmark", "kimi", "fable"]
+---
+
+Sur l'index Artificial Analysis v4.3, Claude Fable 5.1 et GPT-6 Astra sont a
+53 points, tandis que Kimi K3 est a 43,8. La comparaison directe entre Kimi K3
+et Fable 5.1 montre un ecart net sur le meme referentiel de raisonnement, et le
+cout par tache reste plus eleve chez Anthropic que chez Moonshot pour un score
+inferieur sur les evaluations de codage agentique publiees en septembre 2026.
+"""
+
+
+def _build_index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chunks: dict[str, str]):
+    root = tmp_path / "corpus"
+    (root / "demo").mkdir(parents=True)
+    for name, text in chunks.items():
+        (root / "demo" / name).write_text(text, encoding="utf-8")
+    monkeypatch.setattr(corpus, "CORPUS_DIR", root)
+    monkeypatch.setattr(corpus, "INDEX_PATH", tmp_path / "index.sqlite")
+    monkeypatch.setattr(corpus, "RERANK_URL", "")
+    monkeypatch.setattr(corpus, "RERANK_KEY", "")
+    monkeypatch.setattr(corpus, "_ready", False)
+    monkeypatch.setattr(corpus, "_chunks", 0)
+    corpus.build_index(force=True)
+    return corpus
+
+
+@pytest.fixture()
+def index_versions(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    return _build_index(
+        tmp_path,
+        monkeypatch,
+        {"ancienne.md": CHUNK_ANCIENNE_VERSION, "comparaison.md": CHUNK_COMPARAISON},
+    )
+
+
+@pytest.fixture()
+def index_ancienne_seulement(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    return _build_index(tmp_path, monkeypatch, {"ancienne.md": CHUNK_ANCIENNE_VERSION})
+
+
+def test_query_entities_versionnees():
+    assert corpus._query_entities("Kimi-K3 est au niveau de Fable 5.1") == [
+        ["kimi", "k", "3"],
+        ["fable", "5", "1"],
+    ]
+    assert corpus._query_entities("est-il parmi les meilleurs") == []
+
+
+def test_ranking_prefere_le_document_qui_couvre_la_version(index_versions):
+    result = index_versions.search("Kimi-K3 est au niveau de fable 5.1?", limit=2)
+    assert result["covered"] is True
+    assert result["hits"], "aucun extrait"
+    assert "comparaison.md" in result["hits"][0]["path"]
+
+
+def test_version_absente_du_corpus_non_couvert(index_ancienne_seulement):
+    result = index_ancienne_seulement.search("Fable 5.1 sort quand?", limit=2)
+    assert result["covered"] is False
+    assert result["hits"] == []
+
+
+CHUNK_FICHE_DATE = """---
+id: demo/fiche
+title: "Claude Fable 5.1 — fiche"
+domain: modeles-ia
+task: reference
+keywords: ["fable", "fiche"]
+---
+
+Claude Fable 5.1 / Mythos 5.1 — full spec sheet. Released 2026-09-01. Meme
+architecture que Mythos 5.1 avec des garde-fous differents, positionne sur le
+codage agentique, l'analyse documentaire et le controle d'ordinateur. Les tarifs
+publics suivent la grille Anthropic de septembre 2026.
+"""
+
+CHUNK_BENCH_SANS_DATE = """---
+id: demo/bench
+title: "Fable 5.1 benchmarks"
+domain: modeles-ia
+task: reference
+keywords: ["fable", "benchmark"]
+---
+
+Fable 5.1 atteint 53 points sur l'index composite et 57,9 % sur Terminal-Bench
+4.0. Les evaluations couvrent le codage agentique, le raisonnement generaliste
+et la resolution de problemes, avec des ecarts serres face aux modeles ouverts
+recents et un cout par tache nettement plus eleve que la moyenne du marche.
+"""
+
+
+CHUNK_CUTOFF_DATE = """---
+id: demo/cutoff
+title: "Fable 5.1 contexte et limites"
+domain: modeles-ia
+task: reference
+keywords: ["fable", "contexte"]
+---
+
+Claude Fable 5.1 propose une fenetre de contexte d'un million de tokens et une
+sortie maximale de 128K. Le modele est generalement disponible chez Anthropic,
+et sa date de connaissance est fixee a juin 2026, alors que celle de GPT-6 Astra
+remonte a avril 2026. Ces dates de coupure documentaire n'indiquent pas la date
+de commercialisation du modele.
+"""
+
+
+@pytest.fixture()
+def index_date(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    return _build_index(
+        tmp_path,
+        monkeypatch,
+        {
+            "fiche.md": CHUNK_FICHE_DATE,
+            "bench.md": CHUNK_BENCH_SANS_DATE,
+            "cutoff.md": CHUNK_CUTOFF_DATE,
+        },
+    )
+
+
+def test_question_de_calendrier_prefere_la_date(index_date):
+    result = index_date.search("Fable 5.1 sort quand?", limit=2)
+    assert result["covered"] is True
+    assert "fiche.md" in result["hits"][0]["path"]
+    assert "2026-09-01" in result["hits"][0]["snippet"]
+
+
+def test_knowledge_cutoff_n_est_pas_une_date_de_sortie(index_date):
+    result = index_date.search("Fable 5.1 sort quand?", limit=3)
+    snippets = " ".join(hit["snippet"] for hit in result["hits"])
+    assert "juin 2026" not in result["hits"][0]["snippet"]
+    assert "2026-09-01" in snippets
