@@ -12,6 +12,7 @@ Refactore : les routes ont ete extraites dans routes/
 import asyncio
 import logging
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -38,6 +39,21 @@ from routes.oauth import router as oauth_router
 from routes.rag import router as rag_router
 from routes.sources_admin import router as sources_admin_router
 from routes.rate_limit import _cleanup_rate_history
+
+# Secret 2FA runtime : l'UI admin l'ecrit dans data/.env (persistant, inscriptible
+# meme quand le .env de deploiement est monte en lecture seule). On l'applique
+# apres les imports — routes/auth.py lit ADMIN_TOTP_SECRET au chargement — sans
+# passer par load_dotenv(override=True), pour ne pas ecraser l'environnement de
+# test (pytest) ni les autres variables.
+if "pytest" not in sys.modules:
+    _runtime_env = Path(__file__).resolve().parent / "data" / ".env"
+    if _runtime_env.is_file():
+        for _line in _runtime_env.read_text(encoding="utf-8").splitlines():
+            if _line.startswith("ADMIN_TOTP_SECRET="):
+                from routes import auth as _auth
+                _auth.ADMIN_TOTP_SECRET = _line.partition("=")[2].strip()
+                break
+
 
 from core.logging_setup import (
     RequestContextMiddleware,

@@ -46,7 +46,7 @@ router = APIRouter(tags=["Admin"])
 # --- Paths ---
 BASE_DIR = Path(__file__).parent.parent
 ADMIN_DIR = BASE_DIR / "admin"
-ENV_FILE = BASE_DIR / ".env"
+ENV_FILE = BASE_DIR / "data" / ".env"
 
 
 
@@ -67,7 +67,12 @@ def _read_env() -> dict[str, str]:
 
 
 def _write_env(data: dict[str, str]):
-    """Ecrit les cles dans le fichier .env de maniere atomique."""
+    """Ecrit les cles dans le fichier .env runtime (data/.env) de maniere atomique.
+
+    Le .env de deploiement est souvent monte en lecture seule (image read_only) :
+    le secret 2FA et les valeurs modifiees depuis l'UI vivent donc dans data/,
+    qui est persistent et accessible en ecriture.
+    """
     import tempfile
     existing = _read_env()
     existing.update(data)
@@ -77,6 +82,7 @@ def _write_env(data: dict[str, str]):
     content = "\n".join(lines) + "\n"
     # Atomic write: temp file + os.replace
     try:
+        ENV_FILE.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp_path = tempfile.mkstemp(dir=ENV_FILE.parent, suffix=".tmp")
         os.chmod(tmp_path, 0o600)
         with os.fdopen(fd, "w") as tmp:
@@ -795,13 +801,21 @@ async def toggle_2fa(request: Request):
     if enabled:
         import pyotp
         secret = pyotp.random_base32()
-        auth_mod.ADMIN_TOTP_SECRET = secret
-        # Persist to .env
+        # Persister AVANT de muter l'etat memoire : si l'ecriture echoue, le
+        # serveur ne doit pas afficher un secret qui disparaitra au redemarrage.
         _write_env({"ADMIN_TOTP_SECRET": secret})
-        return {"status": "ok"}
+        auth_mod.ADMIN_TOTP_SECRET = secret
+        totp = pyotp.TOTP(secret)
+        return {
+            "status": "ok",
+            "secret": secret,
+            "otpauth": totp.provisioning_uri(
+                name=auth_mod.ADMIN_USER, issuer_name="WebSearch Agent"
+            ),
+        }
     else:
-        auth_mod.ADMIN_TOTP_SECRET = ""
         _write_env({"ADMIN_TOTP_SECRET": ""})
+        auth_mod.ADMIN_TOTP_SECRET = ""
         return {"status": "ok"}
 
 
