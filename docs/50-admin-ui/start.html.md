@@ -34,6 +34,7 @@
 - `tests/test_docs_quality.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
+- `tests/test_memory_tokens.py`
 - `tests/test_no_prints.py`
 - `tests/test_oauth.py`
 - `tests/test_secrets.py`

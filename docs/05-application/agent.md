@@ -32,7 +32,7 @@
 
 ## Événements loggés
 
-- `exception.suppressed`
+- Aucun evenement dedie (erreurs via `exception.suppressed`).
 
 ## Tests associés
 

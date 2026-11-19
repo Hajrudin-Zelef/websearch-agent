@@ -53,7 +53,7 @@ le plan `unlimited` dispose de 100 % de la capacité.
 | P0 ✅ | LiteLLM + clé OpenCode + catalogues modèles + rebuild image | `import litellm` conteneur ; 2 catalogues 200 |
 | P1 ✅ | Paliers clients (migration `plan`), sémaphores, backpressure 429 | unlimited=0 ; saturation → 429 `Retry-After` |
 | P2 ✅ | Streaming SSE `/chat` (+ nginx dédié) | tokens fluides, zéro 504 |
-| P3 ⏳ | Longues sessions (tokens, résumé glissant, sources persistées) | **restant** |
+| P3 ✅ | Longues sessions : budget tokens, résumé glissant, sources persistées | 467 tests, live OK |
 | P4 ✅ | `/deepsearch` + catalogue + repli + budget mensuel | 10-14 sources, réponse citée, coût ~0,0009 $ |
 | P5 ✅ | Module UI Deepsearch (5 onglets) | page servie, 7 tests UI |
 | P6 ⏳ | VPS : CORS, `/health` public, rate-limit IP, docs | **restant** |
@@ -101,3 +101,22 @@ le plan `unlimited` dispose de 100 % de la capacité.
 3. **P7** : ADR 0009, runbook, `scripts/bench.py`, doc d'endpoint.
 4. Réglage : la porte de couverture RAG renvoie 0 sur certaines formulations
    longues (« Qu est-ce que Kimi K3 ? ») alors que « Kimi K3 » renvoie 3 hits.
+
+## P3 — décisions (2026-11-19)
+
+- Catalogue : **exclusion des modèles dont l'output dépasse 1,20 $/1M** (37 exclus, 40 gardés).
+- Raisonnement : si le modèle permet `none`/`minimal` -> desactive ; sinon -> **low**.
+- Résumé glissant exécuté **apres** la reponse (arriere-plan) : aucune latence ajoutee.
+- Budget d'historique : 16k tokens (tiktoken), comptage incluant les tokens de raisonnement.
+- Sources des outils persistées dans `messages.metadata`.
+
+## P3 — livré (2026-11-19)
+
+- Catalogue filtré : **40 modèles** (output ≤ 1,20 $/1M), tiers `free 16 / eco 19 / standard 5 / high 0`.
+- Politique de raisonnement : `none` quand le modèle le permet (14 modèles), sinon `low` (26).
+  Vérifié : `deepseek-v4.1-flash` → `low`, `gpt-6-luna` → `none`.
+- `core/tokens.py` : comptage tiktoken + fenêtrage 16k (system conservé).
+- `threads.py` : colonne `summary`, `get_thread_context_tokens`, helpers de résumé.
+- `core/memory.py` : résumé glissant **asynchrone** (planifié après la réponse, zéro latence).
+- Sources des outils persistées dans `messages.metadata`.
+- Live : `/chat` 200 (10,9 s / 15,5 s avec recherche), `/deepsearch` 200 (20,3 s, 10 sources, 0,00084 $).

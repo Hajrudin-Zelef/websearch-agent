@@ -38,6 +38,7 @@
 - `tests/test_corpus_dedup.py`
 - `tests/test_deepsearch.py`
 - `tests/test_logging_instrumentation.py`
+- `tests/test_memory_tokens.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`

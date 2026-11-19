@@ -50,6 +50,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`core/events.py`](10-core/events.md)
 - [`core/llm_budget.py`](10-core/llm_budget.md)
 - [`core/logging_setup.py`](10-core/logging_setup.md)
+- [`core/memory.py`](10-core/memory.md)
 - [`core/model_catalog.py`](10-core/model_catalog.md)
 - [`core/models.py`](10-core/models.md)
 - [`core/monitoring.py`](10-core/monitoring.md)
@@ -63,6 +64,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`core/source_health.py`](10-core/source_health.md)
 - [`core/source_telemetry.py`](10-core/source_telemetry.md)
 - [`core/ssrf.py`](10-core/ssrf.md)
+- [`core/tokens.py`](10-core/tokens.md)
 - [`core/tools.py`](10-core/tools.md)
 
 ## 20-routes

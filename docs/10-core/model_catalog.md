@@ -29,7 +29,7 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_memory_tokens.py`
 
 ## Points de vigilance
 

@@ -12,7 +12,7 @@ import logging
 import re
 
 from core import model_catalog
-from core.opencode import client_for, session_id
+from core.opencode import client_for, reasoning_kwargs, session_id
 from core.secrets import get_secret
 
 logger = logging.getLogger("websearch-agent.deepsearch")
@@ -107,6 +107,7 @@ async def synthesize(question: str, sources: list[dict], model_id: str | None = 
             messages=_prompt(question, sources),
             max_tokens=1200,
             timeout=45,
+            **reasoning_kwargs(meta["id"]),
         )
         text = (response.choices[0].message.content or "").strip()
         if not text:

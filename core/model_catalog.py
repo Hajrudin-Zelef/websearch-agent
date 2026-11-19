@@ -34,6 +34,7 @@ CACHE_PATH = Path(os.getenv("MODELS_CACHE_PATH", str(_REPO / "data" / "models_ca
 TTL = 6 * 3600
 DEFAULT_MODEL = "deepseek-v4.1-flash"
 DEFAULT_PROVIDER = "go"
+MAX_OUTPUT_PRICE = 1.20  # $/1M : au-dela, le modele est ecarte du catalogue
 
 
 def _price(model: dict) -> tuple[float, float]:
@@ -54,6 +55,20 @@ def tier_for(input_price: float, output_price: float) -> str:
     return "high"
 
 
+def _reasoning_mode(raw: dict) -> str | None:
+    cap = (raw.get("capabilities") or {}).get("reasoning") or {}
+    if not cap.get("supported"):
+        return None
+    efforts = cap.get("efforts") or cap.get("effort") or []
+    if isinstance(efforts, str):
+        efforts = [efforts]
+    if "none" in efforts:
+        return "none"
+    if "minimal" in efforts:
+        return "minimal"
+    return "low"
+
+
 def _normalize(provider: str, raw: dict) -> dict:
     cin, cout = _price(raw)
     tier = tier_for(cin, cout)
@@ -68,6 +83,8 @@ def _normalize(provider: str, raw: dict) -> dict:
         "tools": bool(((raw.get("capabilities") or {}).get("tools") or {}).get("supported")),
         "available": tier != "free",
         "reason": "gratuit refuse hors OpenCode" if tier == "free" else "",
+        "reasoning": _reasoning_mode(raw) is not None,
+        "reasoning_mode": _reasoning_mode(raw),
     }
 
 
@@ -82,7 +99,10 @@ def refresh(timeout: float = 20.0) -> dict:
         for raw in resp.json().get("data", []):
             if raw.get("type", "chat") != "chat":
                 continue
-            models.append(_normalize(provider, raw))
+            item = _normalize(provider, raw)
+            if item["output_price"] > MAX_OUTPUT_PRICE:
+                continue
+            models.append(item)
     payload = {"fetched_at": time.time(), "models": models}
     CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(CACHE_PATH.parent), suffix=".tmp")

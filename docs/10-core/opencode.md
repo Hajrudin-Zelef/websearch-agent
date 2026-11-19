@@ -10,6 +10,7 @@
 - `def session_id(client_id: str='', thread_id: str='')` — Identifiant de session stable (routage OpenCode + continuite).
 - `def base_url(provider: str)`
 - `def client_for(model_id: str, timeout: float=30.0, session: str | None=None)`
+- `def reasoning_kwargs(model_id: str)` — Parametres de raisonnement selon la politique du catalogue.
 
 ## Dépendances
 
@@ -26,6 +27,7 @@
 
 ## Tests associés
 
+- `tests/test_memory_tokens.py`
 - `tests/test_no_silent_errors.py`
 
 ## Points de vigilance

@@ -33,6 +33,7 @@
 - `core.circuit_breaker`
 - `core.events`
 - `core.logging_setup`
+- `core.memory`
 - `core.monitoring`
 - `core.opencode`
 - `core.prompts`

@@ -59,6 +59,7 @@ def _get_db() -> sqlite3.Connection:
         _db.execute("PRAGMA mmap_size=268435456")
         _db.execute("PRAGMA wal_autocheckpoint=1000")
         _init_schema(_db)
+        _ensure_summary_column(_db)
     return _db
 
 
@@ -70,7 +71,8 @@ def _init_schema(db: sqlite3.Connection):
             client_id TEXT NOT NULL DEFAULT '',
             title TEXT NOT NULL,
             created_at REAL NOT NULL,
-            updated_at REAL NOT NULL
+            updated_at REAL NOT NULL,
+            summary TEXT NOT NULL DEFAULT ''
         );
 
         CREATE TABLE IF NOT EXISTS messages (
@@ -99,6 +101,47 @@ def _init_schema(db: sqlite3.Connection):
 # ============================================================================
 # API
 # ============================================================================
+
+def _ensure_summary_column(db: sqlite3.Connection) -> None:
+    columns = [row[1] for row in db.execute("PRAGMA table_info(threads)").fetchall()]
+    if columns and "summary" not in columns:
+        db.execute("ALTER TABLE threads ADD COLUMN summary TEXT NOT NULL DEFAULT ''")
+        db.commit()
+        logger.info("colonne threads.summary ajoutee")
+
+
+def get_thread_summary(thread_id: str) -> str:
+    db = _get_db()
+    row = db.execute("SELECT summary FROM threads WHERE id = ?", (thread_id,)).fetchone()
+    return (row["summary"] if row and "summary" in row.keys() else "") or ""
+
+
+def set_thread_summary(thread_id: str, summary: str) -> None:
+    db = _get_db()
+    with _write_lock:
+        db.execute("UPDATE threads SET summary = ? WHERE id = ?", (summary, thread_id))
+        db.commit()
+
+
+def get_thread_context_tokens(thread_id: str, max_tokens: int = 16000, client_id: str = "") -> tuple[str, list[dict]]:
+    """Retourne (resume, messages) en respectant un budget de tokens."""
+    from core.tokens import fit_messages
+
+    db = _get_db()
+    if client_id:
+        thread = db.execute("SELECT id FROM threads WHERE id = ? AND client_id = ?", (thread_id, client_id)).fetchone()
+        if not thread:
+            return "", []
+    rows = db.execute(
+        "SELECT role, content FROM messages WHERE thread_id = ? ORDER BY created_at ASC",
+        (thread_id,),
+    ).fetchall()
+    messages = [{"role": r["role"], "content": r["content"]} for r in rows]
+    summary = get_thread_summary(thread_id)
+    if summary:
+        messages = [{"role": "user", "content": f"Resume des echanges precedents:\n{summary}"}] + messages
+    return summary, fit_messages(messages, max_tokens)
+
 
 def create_thread(first_question: str, client_id: str = "") -> str:
     """Cree un nouveau thread avec la premiere question. Retourne le thread_id."""

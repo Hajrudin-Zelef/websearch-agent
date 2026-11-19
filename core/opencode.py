@@ -54,3 +54,18 @@ def client_for(model_id: str, timeout: float = 30.0, session: str | None = None)
     if len(_clients) > 20:
         _clients.pop(next(iter(_clients)))
     return client
+
+
+def reasoning_kwargs(model_id: str) -> dict:
+    """Parametres de raisonnement selon la politique du catalogue.
+
+    - `none` / `minimal` quand le modele sait desactiver sa reflexion
+    - `low` sinon (modele qui raisonne toujours)
+    """
+    meta = resolve(model_id)
+    if meta.get("provider") not in ("go", "zen"):
+        return {}
+    mode = meta.get("reasoning_mode")
+    if not mode:
+        return {}
+    return {"extra_body": {"reasoning": {"effort": mode}}}

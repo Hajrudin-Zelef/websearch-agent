@@ -305,9 +305,14 @@ async def chat(req: ChatRequest, request: Request) -> ChatResponse:
 
         request.state.agent_metadata = agent_metadata
 
+        sources = (agent_metadata or {}).get("sources") or []
         asyncio.create_task(asyncio.to_thread(
-            add_message, thread_id, "assistant", answer, {"refused": refused}
+            add_message, thread_id, "assistant", answer,
+            {"refused": refused, "sources": sources},
         ))
+        from core.memory import maybe_summarize
+
+        asyncio.create_task(maybe_summarize(thread_id))
 
         model_used = agent_metadata.get("model", "unknown")
         logger.info("[%s] Réponse envoyée en %.1fs (modèle: %s, refusé: %s)", req_id, duration, model_used, refused)

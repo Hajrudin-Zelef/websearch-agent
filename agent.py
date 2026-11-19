@@ -13,6 +13,7 @@ Refactore : les modules suivants ont ete extraits :
 """
 
 import asyncio
+import contextvars
 import json
 import logging
 import time
@@ -21,6 +22,7 @@ from dotenv import load_dotenv
 
 from core.cache import _get_cached, _set_cached
 from core.logging_setup import log_event
+from core.opencode import reasoning_kwargs
 from core.models import (
     _get_async_client,
     _get_client,
@@ -43,11 +45,14 @@ from core.tools import (
     _filter_tools,
 )
 from sources.router import route_query
-from threads import get_thread_context
+from threads import get_thread_context_tokens
 
 load_dotenv()
 
 logger = logging.getLogger("websearch-agent")
+
+# Sources vues pendant l'execution des outils (par requete).
+_LAST_SOURCES = contextvars.ContextVar("last_sources", default=None)
 
 # ============================================================================
 # TOOL EXECUTION — parallele
@@ -217,6 +222,32 @@ def _execute_single_tool(tc, request_id: str = "") -> dict:
     }
 
 
+def _extract_sources(tool_results: list[dict]) -> list[dict]:
+    sources: list[dict] = []
+    seen: set[str] = set()
+    for message in tool_results:
+        try:
+            payload = json.loads(message.get("content") or "[]")
+        except (json.JSONDecodeError, TypeError):
+            logger.debug("resultat d'outil non JSON, ignore pour les sources")
+            continue
+        if not isinstance(payload, list):
+            continue
+        for row in payload:
+            if not isinstance(row, dict):
+                continue
+            url = str(row.get("url") or "")
+            title = str(row.get("title") or "")
+            key = url or title
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            sources.append({"url": url, "title": title})
+            if len(sources) >= 10:
+                return sources
+    return sources
+
+
 def _execute_tools_parallel(tool_calls: list, request_id: str = "") -> list[dict]:
     """Execute les tool calls en parallele."""
     import concurrent.futures
@@ -232,6 +263,7 @@ def _execute_tools_parallel(tool_calls: list, request_id: str = "") -> list[dict
                 results.append(future.result())
             except Exception as e:
                 logger.error("[%s] Erreur execution outil: %s", request_id, e)
+    _LAST_SOURCES.set(_extract_sources(results))
     return results
 
 
@@ -433,6 +465,7 @@ async def _try_model_async(model_info: dict, messages: list[dict], routed_tools:
             messages=messages,
             tools=tools if tools else None,
             max_tokens=_get_max_tokens_tool(),
+            **reasoning_kwargs(model),
         )
         _llm_log("llm.call.end", "tools", model, provider, llm_started, response)
 
@@ -503,6 +536,7 @@ async def _synthesize_async(client, model: str, messages: list[dict], timeout: f
             model=model,
             messages=messages,
             max_tokens=_get_max_tokens_synthesis(),
+            **reasoning_kwargs(model),
         )
         _llm_log("llm.call.end", "synthesis", model, None, llm_started, final_response)
         final_content = final_response.choices[0].message.content or ""
@@ -535,10 +569,10 @@ async def run_agent_async(user_message: str, thread_id: str = None, request_id: 
     thread_context = ""
     if thread_id:
         try:
-            thread_context = get_thread_context(thread_id)
-        except Exception:
-            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "agent.py:491"}})
-            pass
+            _summary, _history = get_thread_context_tokens(thread_id, max_tokens=16000)
+            thread_context = "\n".join(f"{m['role']}: {m['content']}" for m in _history)
+        except Exception as exc:
+            logger.warning("contexte thread indisponible: %s", exc)
 
     messages: list[dict] = [
         {"role": "system", "content": _get_system_prompt()},
@@ -576,6 +610,7 @@ async def run_agent_async(user_message: str, thread_id: str = None, request_id: 
                 "metadata": {
                     "model": model_info["model"],
                     "cached": False,
+                    "sources": _LAST_SOURCES.get() or [],
                     "route": {
                         "level": route["level"],
                         "intents": route["intents"],
@@ -632,6 +667,7 @@ async def _stream_synthesis(client, model: str, messages: list[dict], timeout: f
         messages=messages,
         max_tokens=_get_max_tokens_synthesis(),
         stream=True,
+        **reasoning_kwargs(model),
     )
     async for chunk in stream:
         if not chunk.choices:
@@ -650,7 +686,8 @@ async def run_agent_stream(user_message: str, thread_id: str | None = None, requ
     thread_context = ""
     if thread_id:
         try:
-            thread_context = await asyncio.to_thread(get_thread_context, thread_id)
+            _summary, _history = await asyncio.to_thread(get_thread_context_tokens, thread_id, 16000)
+            thread_context = "\n".join(f"{m['role']}: {m['content']}" for m in _history)
         except Exception as exc:
             logger.warning("[%s] contexte thread indisponible: %s", request_id, exc)
 
@@ -688,6 +725,7 @@ async def run_agent_stream(user_message: str, thread_id: str | None = None, requ
                 tools=tools if tools else None,
                 max_tokens=_get_max_tokens_tool(),
                 stream=True,
+                **reasoning_kwargs(model),
             )
             content_parts: list[str] = []
             tool_acc: dict[int, dict] = {}

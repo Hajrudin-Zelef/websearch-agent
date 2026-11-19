@@ -28,6 +28,7 @@
 
 - `tests/test_client_plans.py`
 - `tests/test_integration.py`
+- `tests/test_memory_tokens.py`
 - `tests/test_no_prints.py`
 - `tests/test_routes.py`
 

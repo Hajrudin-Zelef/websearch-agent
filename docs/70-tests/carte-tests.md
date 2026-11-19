@@ -32,6 +32,7 @@
 | `tests/test_logging.py` | 8 | test_json_formatter_emits_expected_fields |
 | `tests/test_logging_instrumentation.py` | 4 | test_corpus_index_event |
 | `tests/test_logging_redaction.py` | 5 | test_github_token_is_redacted |
+| `tests/test_memory_tokens.py` | 8 | test_count_and_fit_keep_system_and_recent |
 | `tests/test_merge.py` | 7 | test_canonical_url_strips_tracking_and_fragment |
 | `tests/test_models.py` | 9 | Le pool contient au moins 1 modele. |
 | `tests/test_no_prints.py` | 1 | test_no_runtime_prints |
