@@ -279,6 +279,35 @@ async def admin_root():
     return RedirectResponse(url="/admin/login.html", status_code=302)
 
 
+# --- Digital Asset Links (coquille Android TWA) ---
+@app.get("/.well-known/assetlinks.json", include_in_schema=False)
+async def assetlinks():
+    """Statement list pour la Trusted Web Activity.
+
+    Source unique : data/assetlinks.json (volume monte en ecriture), pour
+    pouvoir faire tourner l'empreinte de signature sans reconstruire l'image.
+    """
+    import json
+    from fastapi.responses import Response
+
+    path = Path(__file__).resolve().parent / "data" / "assetlinks.json"
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        logger.warning("assetlinks.json absent: %s", path)
+        return JSONResponse({"error": "assetlinks not configured"}, status_code=404)
+    try:
+        json.loads(raw)
+    except ValueError:
+        logger.error("assetlinks.json invalide: %s", path)
+        return JSONResponse({"error": "assetlinks invalid"}, status_code=500)
+    return Response(
+        content=raw,
+        media_type="application/json",
+        headers={"Cache-Control": "public, max-age=300"},
+    )
+
+
 # --- Lifecycle events ---
 @app.on_event("shutdown")
 async def shutdown_event():

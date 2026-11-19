@@ -2175,5 +2175,15 @@
     <script src="/admin/js/deepsearch.js"></script>
     <script src="/admin/js/init.js?v=1787087314"></script>
 
+    <script>
+      // Coquille PWA / TWA : le dashboard est le point d'entree installable.
+      // Le service worker (scope /admin/) sert aussi de cache statique hors-ligne.
+      if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/admin/service-worker.js').catch(() => {});
+        });
+      }
+    </script>
+
 </body>
 </html>
