@@ -10,6 +10,7 @@
 | `tests/test_auth_security.py` | 13 | Le code de login doit importer et utiliser secrets.compare_digest. |
 | `tests/test_budget.py` | 5 | test_free_source_is_unlimited |
 | `tests/test_cache.py` | 6 | Met en cache et recupere. |
+| `tests/test_client_plans.py` | 8 | test_create_client_defaults_to_basic |
 | `tests/test_corpus.py` | 18 | test_match_query_drops_stopwords |
 | `tests/test_corpus_admin.py` | 17 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
@@ -35,6 +36,7 @@
 | `tests/test_no_silent_errors.py` | 1 | test_no_silent_except_handlers |
 | `tests/test_oauth.py` | 37 | JWT créé puis vérifié avec succès. |
 | `tests/test_parser.py` | 8 | Retourne [] pour texte vide. |
+| `tests/test_plans_concurrency.py` | 13 | test_plans_have_expected_limits |
 | `tests/test_rag_auth.py` | 1 | test_rag_routes_require_client_key |
 | `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |
 | `tests/test_rate_limit.py` | 6 | Premiere requete autorisee. |

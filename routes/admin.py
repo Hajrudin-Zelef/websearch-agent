@@ -451,13 +451,26 @@ async def get_clients():
 async def create_new_client(request: Request):
     data = await request.json()
     name = data.get("name", "Unnamed")
-    client = await run_in_threadpool(create_client, name)
+    plan = data.get("plan", "basic")
+    client = await run_in_threadpool(lambda: create_client(name, plan=plan))
     return client
 
 
 @router.get("/admin/clients/{client_id}")
 async def get_client_detail(client_id: str):
     client = await run_in_threadpool(get_client, client_id)
+    if not client:
+        raise HTTPException(status_code=404, detail="Client non trouve.")
+    return client
+
+
+@router.post("/admin/clients/{client_id}/plan")
+async def set_client_plan(client_id: str, request: Request):
+    from clients import update_client_plan
+
+    data = await request.json()
+    plan = str(data.get("plan", "")).strip().lower()
+    client = await run_in_threadpool(update_client_plan, client_id, plan)
     if not client:
         raise HTTPException(status_code=404, detail="Client non trouve.")
     return client

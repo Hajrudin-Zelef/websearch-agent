@@ -24,8 +24,10 @@
 ## Tests associés
 
 - `tests/test_apikeys.py`
+- `tests/test_client_plans.py`
 - `tests/test_integration.py`
 - `tests/test_oauth.py`
+- `tests/test_plans_concurrency.py`
 - `tests/test_rate_limit.py`
 - `tests/test_systemctl.py`
 

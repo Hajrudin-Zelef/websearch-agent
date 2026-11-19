@@ -46,12 +46,14 @@ Index genere par `scripts/gen_docs.py`.
 - [`core/__init__.py`](10-core/__init__.md)
 - [`core/cache.py`](10-core/cache.md)
 - [`core/circuit_breaker.py`](10-core/circuit_breaker.md)
+- [`core/concurrency.py`](10-core/concurrency.md)
 - [`core/events.py`](10-core/events.md)
 - [`core/logging_setup.py`](10-core/logging_setup.md)
 - [`core/models.py`](10-core/models.md)
 - [`core/monitoring.py`](10-core/monitoring.md)
 - [`core/parser.py`](10-core/parser.md)
 - [`core/password.py`](10-core/password.md)
+- [`core/plans.py`](10-core/plans.md)
 - [`core/prompts.py`](10-core/prompts.md)
 - [`core/secrets.py`](10-core/secrets.md)
 - [`core/settings.py`](10-core/settings.md)
@@ -67,6 +69,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`routes/api.py`](20-routes/api.md)
 - [`routes/auth.py`](20-routes/auth.md)
 - [`routes/corpus_admin.py`](20-routes/corpus_admin.md)
+- [`routes/guards.py`](20-routes/guards.md)
 - [`routes/oauth.py`](20-routes/oauth.md)
 - [`routes/rag.py`](20-routes/rag.md)
 - [`routes/rate_limit.py`](20-routes/rate_limit.md)
@@ -172,6 +175,7 @@ Index genere par `scripts/gen_docs.py`.
 ## 60-operations/migrations
 
 - [`migrations/002_drop_plaintext_keys.py`](60-operations/migrations/002_drop_plaintext_keys.md)
+- [`migrations/003_client_plan.py`](60-operations/migrations/003_client_plan.md)
 - [`migrations/__init__.py`](60-operations/migrations/__init__.md)
 
 ## 60-operations/scripts

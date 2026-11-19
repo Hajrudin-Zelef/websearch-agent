@@ -9,6 +9,7 @@
 
 - `activateClient()`
 - `buildClientLogsContent()`
+- `changeClientPlan()`
 - `closeLogsPanel()`
 - `copyClientKey()`
 - `createClient()`
@@ -37,9 +38,11 @@
 ## Tests associés
 
 - `tests/test_apikeys.py`
+- `tests/test_client_plans.py`
 - `tests/test_integration.py`
 - `tests/test_no_prints.py`
 - `tests/test_oauth.py`
+- `tests/test_plans_concurrency.py`
 
 ## Points de vigilance
 

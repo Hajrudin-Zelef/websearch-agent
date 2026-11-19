@@ -2,7 +2,7 @@
 
 > Document généré par `scripts/gen_api_docs.py`. Ne pas éditer à la main.
 
-84 operations.
+85 operations.
 
 | Methode | Chemin | Resume | Tags |
 |---|---|---|---|
@@ -45,6 +45,7 @@
 | POST | `/admin/clients/{client_id}/activate` | Activate | Admin |
 | POST | `/admin/clients/{client_id}/deactivate` | Deactivate | Admin |
 | GET | `/admin/clients/{client_id}/logs` | Get Client Logs | Admin |
+| POST | `/admin/clients/{client_id}/plan` | Set Client Plan | Admin |
 | PUT | `/admin/clients/{client_id}/rate-limit` | Update Rate Limit | Admin |
 | POST | `/admin/clients/{client_id}/regenerate` | Regenerate | Admin |
 | PUT | `/admin/clients/{client_id}/scopes` | Update Scopes | Admin |

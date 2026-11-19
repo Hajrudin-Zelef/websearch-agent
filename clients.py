@@ -90,7 +90,8 @@ def _init_schema(db: sqlite3.Connection):
             active INTEGER DEFAULT 1,
             request_count INTEGER DEFAULT 0,
             scopes TEXT NOT NULL DEFAULT '[]',
-            rate_limit INTEGER NOT NULL DEFAULT 30
+            rate_limit INTEGER NOT NULL DEFAULT 30,
+            plan TEXT NOT NULL DEFAULT 'basic'
         );
 
         CREATE TABLE IF NOT EXISTS client_logs (
@@ -115,6 +116,11 @@ def _init_schema(db: sqlite3.Connection):
         CREATE INDEX IF NOT EXISTS idx_client_logs_client_time ON client_logs(client_id, timestamp DESC);
         CREATE UNIQUE INDEX IF NOT EXISTS idx_clients_api_key_hash ON clients(api_key_hash);
     """)
+    # Colonne ajoutee apres coup (migration 003) : garantir sa presence.
+    columns = [row[1] for row in db.execute("PRAGMA table_info(clients)").fetchall()]
+    if columns and "plan" not in columns:
+        db.execute("ALTER TABLE clients ADD COLUMN plan TEXT NOT NULL DEFAULT 'basic'")
+        logger.info("colonne clients.plan ajoutee")
     db.commit()
 
 
@@ -148,13 +154,20 @@ def _hash_api_key(api_key: str) -> str:
 # CLIENT CRUD
 # ============================================================================
 
-def create_client(name: str, description: str = "", scopes: list[str] | None = None, rate_limit: int = DEFAULT_RATE_LIMIT) -> dict:
+def create_client(name: str, description: str = "", scopes: list[str] | None = None, rate_limit: int | None = None, plan: str = "basic") -> dict:
     """Crée un nouveau client avec une clé d'API et un client_secret. Retourne le client avec les credentials."""
     # Validate inputs
     if not name or len(name) > 80:
         raise ValueError("Le nom doit faire entre 1 et 80 caractères")
     if description and len(description) > 500:
         raise ValueError("La description ne doit pas dépasser 500 caractères")
+    from core.plans import PLANS, get as get_plan
+
+    plan_spec = get_plan(plan)
+    if plan_spec.name not in PLANS:
+        raise ValueError("Plan inconnu")
+    if rate_limit is None:
+        rate_limit = plan_spec.rate_limit
     if rate_limit < 0 or rate_limit > 10000:
         raise ValueError("Le rate limit doit être 0 (illimite) ou entre 1 et 10000")
 
@@ -169,8 +182,8 @@ def create_client(name: str, description: str = "", scopes: list[str] | None = N
 
     with _write_lock:
         db.execute(
-            "INSERT INTO clients (id, name, api_key_hash, client_secret_hash, description, scopes, rate_limit, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (client_id, name, api_key_hash, client_secret_hash, description, json.dumps(scopes), rate_limit, now),
+            "INSERT INTO clients (id, name, api_key_hash, client_secret_hash, description, scopes, rate_limit, created_at, plan) VALUES (?, ?, ?, ?, ?,  ?, ?, ?, ?)",
+            (client_id, name, api_key_hash, client_secret_hash, description, json.dumps(scopes), rate_limit, now, plan_spec.name),
         )
         db.commit()
 
@@ -184,6 +197,7 @@ def create_client(name: str, description: str = "", scopes: list[str] | None = N
         "description": description,
         "scopes": scopes,
         "rate_limit": rate_limit,
+        "plan": plan_spec.name,
         "created_at": now,
         "active": True,
         "request_count": 0,
@@ -309,6 +323,24 @@ def update_client_scopes(client_id: str, scopes: list[str]) -> dict | None:
         db.commit()
 
     logger.info("Scopes mis à jour pour client %s: %s", client_id, scopes)
+    return get_client(client_id)
+
+
+def update_client_plan(client_id: str, plan: str) -> dict | None:
+    """Change le plan d'un client et aligne son rate_limit sur celui du plan."""
+    from core.plans import get as get_plan
+
+    db = _get_db()
+    if not get_client(client_id):
+        return None
+    spec = get_plan(plan)
+    with _write_lock:
+        db.execute(
+            "UPDATE clients SET plan = ?, rate_limit = ? WHERE id = ?",
+            (spec.name, spec.rate_limit, client_id),
+        )
+        db.commit()
+    logger.info("Plan mis a jour pour client %s: %s", client_id, spec.name)
     return get_client(client_id)
 
 
@@ -451,4 +483,5 @@ def _row_to_dict(row) -> dict:
         "request_count": row["request_count"],
         "scopes": scopes,
         "rate_limit": rate_limit,
+        "plan": (row["plan"] if "plan" in row.keys() else "basic") or "basic",
     }

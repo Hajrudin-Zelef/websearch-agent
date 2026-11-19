@@ -53,12 +53,16 @@ async function loadClients() {
                     </div>
                     <div class="client-card-stats">
                         <span class="client-card-requests">${c.request_count} requetes</span>
+                        <span class="badge ${c.plan === 'unlimited' ? 'badge-success' : (c.plan === 'standard' ? 'badge-warning' : 'badge-neutral')}">${escapeHtml(c.plan || 'basic')}</span>
                         <span class="client-card-status ${c.active ? 'active' : 'inactive'}">${c.active ? 'Active' : 'Desactivee'}</span>
                     </div>
                 </div>
                 <div class="client-card-actions">
                     <button onclick="showClientLogs('${c.id}', '${escapeHtml(c.name)}')" class="btn btn-sm btn-primary" title="Voir les logs">
                         <i data-lucide="activity" style="width:14px;height:14px"></i> Logs
+                    </button>
+                    <button onclick="changeClientPlan('${c.id}')" class="btn btn-sm btn-ghost" title="Changer de plan">
+                        <i data-lucide="gauge" style="width:14px;height:14px"></i>
                     </button>
                     <button onclick="copyClientKey('${c.id}')" class="btn btn-sm btn-ghost" title="Cle securisee (non recuperable)">
                         <i data-lucide="eye" style="width:14px;height:14px"></i>
@@ -478,4 +482,26 @@ curl -H "Authorization: Bearer eyJ..." http://localhost:4500/chat \\
         document.querySelector('.page[id="page-clients"]')?.prepend(card);
     }
     initIcons();
+}
+
+
+async function changeClientPlan(clientId) {
+    const plan = prompt('Plan du client (basic, standard, unlimited) :', 'standard');
+    if (!plan) return;
+    const value = plan.trim().toLowerCase();
+    if (!['basic', 'standard', 'unlimited'].includes(value)) {
+        toast('Plan invalide', 'error');
+        return;
+    }
+    try {
+        await api('/admin/clients/' + clientId + '/plan', {
+            method: 'POST',
+            body: JSON.stringify({ plan: value }),
+        });
+        toast('Plan mis a jour : ' + value, 'success');
+        loadClients();
+    } catch (e) {
+        console.error('[clients.js] plan', e);
+        toast('Erreur : ' + e.message, 'error');
+    }
 }

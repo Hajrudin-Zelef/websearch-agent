@@ -23,6 +23,7 @@ from core.events import fire_webhook
 from core.monitoring import agent_stats, rate_limit_stats
 from core.prompts import _get_refusal_markers
 from routes.oauth import extract_and_verify_client, require_scope
+from routes.guards import concurrency_slot
 from routes.rate_limit import _check_rate
 from sources.datasets import datasets_search
 from threads import (
@@ -206,7 +207,8 @@ async def chat(req: ChatRequest, request: Request) -> ChatResponse:
 
     start = time.time()
     try:
-        result = await run_agent_async(req.message, thread_id=thread_id, request_id=req_id)
+        async with concurrency_slot(client, client_ip):
+            result = await run_agent_async(req.message, thread_id=thread_id, request_id=req_id)
         answer = result["response"]
         agent_metadata = result["metadata"]
         refused = _is_refusal(answer)
@@ -417,156 +419,157 @@ async def search(
             headers={"X-Cache": "HIT"},
         )
 
-    # Miss cache → acquire lock pour single-flight
-    lock = await search_cache.acquire(cache_key_full)
-    async with lock:
-        # Double-check après acquisition du lock
-        hit, cached_data = search_cache.get(cache_key_full)
-        if hit:
-            search_cache.hits += 1
-            logger.debug("[Cache HIT post-lock] %s", q[:60])
-            return JSONResponse(
-                content=cached_data,
-                status_code=200,
-                headers={"X-Cache": "HIT"},
-            )
-
-        search_cache.misses += 1
-        logger.info("[Cache MISS] %s", q[:60])
-
-        try:
-            import concurrent.futures
-
-            from sources import get_source
-            from sources.router import _select_top_sources, route_query
-
-            routing = route_query(q)
-            tools = _select_top_sources(routing["tools"], routing["level"])
-            logger.info("Search filtered: candidates=%d -> selected=%d: %s", len(routing["tools"]), len(tools), tools)
-
-            by_source: dict[str, list[dict]] = {}
-            from core.circuit_breaker import circuit_breaker
-            from core.source_telemetry import record_call
-            from sources import budget
-            from sources._base import validate_results
-
-            def _run_source(tool_name: str) -> list[dict]:
-                # Circuit breaker : skip si trop d'echecs recents
-                if not circuit_breaker.allow_request(tool_name):
-                    logger.info("Circuit breaker: %s skip (trop d'echecs)", tool_name)
-                    return []
-                # Budget : ne jamais depasser le quota quotidien d'une source payante
-                if not budget.try_consume(tool_name):
-                    logger.warning("Budget epuise: %s ignoree", tool_name)
-                    return []
-
-                start = time.time()
-                try:
-                    func = get_source(tool_name.replace("_search", "") if tool_name.endswith("_search") else tool_name)
-                    # Params de base pour toutes les sources
-                    call_kwargs: dict = {"query": q, "max_results": min(max_results, 5)}
-                    if time_range:
-                        call_kwargs["time_range"] = time_range
-                    # Tavily : support natif des filtres domaine
-                    if tool_name == "tavily_search":
-                        if parsed_include:
-                            call_kwargs["include_domains"] = parsed_include
-                        if parsed_exclude:
-                            call_kwargs["exclude_domains"] = parsed_exclude
-                    result = validate_results(func(**call_kwargs))
-                    record_call(tool_name, result, time.time() - start, origin="search")
-                    return result
-                except Exception as e:
-                    record_call(
-                        tool_name, [], time.time() - start,
-                        origin="search", error=True, exc=e,
-                    )
-                    logger.warning("Search source %s failed: %s", tool_name, e)
-                    return []
-
-            executor = concurrent.futures.ThreadPoolExecutor(max_workers=6)
-            futures = {executor.submit(_run_source, t): t for t in tools}
-            try:
-                for future in concurrent.futures.as_completed(futures, timeout=12):
-                    try:
-                        results = future.result(timeout=10)
-                        source_name = futures[future]
-                        if results:
-                            rows = [dict(r, _source=source_name) for r in results]
-                            by_source[source_name] = rows
-                    except concurrent.futures.TimeoutError:
-                        logger.warning("Source timeout (10s), skipping")
-                    except Exception:
-                        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "routes/api.py:490"}})
-                        pass
-            except TimeoutError:
-                logger.warning("Overall search timeout (12s), returning partial results")
-            finally:
-                executor.shutdown(wait=False, cancel_futures=True)
-
-            # Filtrage par domaine (centralise), puis fusion RRF multi-sources
-            from core.tools import _filter_by_domains
-            from sources.merge import rrf_merge
-
-            filtered = {
-                source: _filter_by_domains(rows, parsed_include, parsed_exclude)
-                for source, rows in by_source.items()
-            }
-            unique_results = rrf_merge(filtered, limit=max(max_results * 3, 10))
-
-            from core.logging_setup import log_event
-            log_event(
-                logger, "search.sources", msg="sources consultees",
-                query_len=len(q),
-                per_source={name: len(rows) for name, rows in filtered.items()},
-                candidates=len(tools),
-                merged=len(unique_results),
-            )
-
-            sources = [
-                SearchSource(
-                    url=r.get("url", ""),
-                    title=r.get("title", ""),
-                    snippet=r.get("snippet", "")[:300],
+    # Miss cache → slot de concurrence + single-flight
+    async with concurrency_slot(client, client_ip):
+        lock = await search_cache.acquire(cache_key_full)
+        async with lock:
+            # Double-check après acquisition du lock
+            hit, cached_data = search_cache.get(cache_key_full)
+            if hit:
+                search_cache.hits += 1
+                logger.debug("[Cache HIT post-lock] %s", q[:60])
+                return JSONResponse(
+                    content=cached_data,
+                    status_code=200,
+                    headers={"X-Cache": "HIT"},
                 )
-                for r in unique_results[:max_results]
-            ]
 
-            search_cache.set(cache_key_full, {
-                "sources": [s.model_dump() for s in sources],
-                "query": q,
-                "count": len(sources),
-                "truncated": len(unique_results) > max_results,
-            })
+            search_cache.misses += 1
+            logger.info("[Cache MISS] %s", q[:60])
 
-            asyncio.create_task(fire_webhook("search.completed", {
-                "query": q,
-                "result_count": len(sources),
-                "truncated": len(unique_results) > max_results,
-            }))
+            try:
+                import concurrent.futures
 
-            if client_id:
-                asyncio.create_task(asyncio.to_thread(
-                    log_request, client_id, "/search", "GET", 200,
-                    ip_address=client_ip,
-                    user_agent=request.headers.get("user-agent", "") if request else "",
-                    metadata={"query": q[:100], "response_time_ms": 0},
-                ))
+                from sources import get_source
+                from sources.router import _select_top_sources, route_query
 
-            return JSONResponse(
-                content={
+                routing = route_query(q)
+                tools = _select_top_sources(routing["tools"], routing["level"])
+                logger.info("Search filtered: candidates=%d -> selected=%d: %s", len(routing["tools"]), len(tools), tools)
+
+                by_source: dict[str, list[dict]] = {}
+                from core.circuit_breaker import circuit_breaker
+                from core.source_telemetry import record_call
+                from sources import budget
+                from sources._base import validate_results
+
+                def _run_source(tool_name: str) -> list[dict]:
+                    # Circuit breaker : skip si trop d'echecs recents
+                    if not circuit_breaker.allow_request(tool_name):
+                        logger.info("Circuit breaker: %s skip (trop d'echecs)", tool_name)
+                        return []
+                    # Budget : ne jamais depasser le quota quotidien d'une source payante
+                    if not budget.try_consume(tool_name):
+                        logger.warning("Budget epuise: %s ignoree", tool_name)
+                        return []
+
+                    start = time.time()
+                    try:
+                        func = get_source(tool_name.replace("_search", "") if tool_name.endswith("_search") else tool_name)
+                        # Params de base pour toutes les sources
+                        call_kwargs: dict = {"query": q, "max_results": min(max_results, 5)}
+                        if time_range:
+                            call_kwargs["time_range"] = time_range
+                        # Tavily : support natif des filtres domaine
+                        if tool_name == "tavily_search":
+                            if parsed_include:
+                                call_kwargs["include_domains"] = parsed_include
+                            if parsed_exclude:
+                                call_kwargs["exclude_domains"] = parsed_exclude
+                        result = validate_results(func(**call_kwargs))
+                        record_call(tool_name, result, time.time() - start, origin="search")
+                        return result
+                    except Exception as e:
+                        record_call(
+                            tool_name, [], time.time() - start,
+                            origin="search", error=True, exc=e,
+                        )
+                        logger.warning("Search source %s failed: %s", tool_name, e)
+                        return []
+
+                executor = concurrent.futures.ThreadPoolExecutor(max_workers=6)
+                futures = {executor.submit(_run_source, t): t for t in tools}
+                try:
+                    for future in concurrent.futures.as_completed(futures, timeout=12):
+                        try:
+                            results = future.result(timeout=10)
+                            source_name = futures[future]
+                            if results:
+                                rows = [dict(r, _source=source_name) for r in results]
+                                by_source[source_name] = rows
+                        except concurrent.futures.TimeoutError:
+                            logger.warning("Source timeout (10s), skipping")
+                        except Exception:
+                            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "routes/api.py:490"}})
+                            pass
+                except TimeoutError:
+                    logger.warning("Overall search timeout (12s), returning partial results")
+                finally:
+                    executor.shutdown(wait=False, cancel_futures=True)
+
+                # Filtrage par domaine (centralise), puis fusion RRF multi-sources
+                from core.tools import _filter_by_domains
+                from sources.merge import rrf_merge
+
+                filtered = {
+                    source: _filter_by_domains(rows, parsed_include, parsed_exclude)
+                    for source, rows in by_source.items()
+                }
+                unique_results = rrf_merge(filtered, limit=max(max_results * 3, 10))
+
+                from core.logging_setup import log_event
+                log_event(
+                    logger, "search.sources", msg="sources consultees",
+                    query_len=len(q),
+                    per_source={name: len(rows) for name, rows in filtered.items()},
+                    candidates=len(tools),
+                    merged=len(unique_results),
+                )
+
+                sources = [
+                    SearchSource(
+                        url=r.get("url", ""),
+                        title=r.get("title", ""),
+                        snippet=r.get("snippet", "")[:300],
+                    )
+                    for r in unique_results[:max_results]
+                ]
+
+                search_cache.set(cache_key_full, {
                     "sources": [s.model_dump() for s in sources],
                     "query": q,
                     "count": len(sources),
                     "truncated": len(unique_results) > max_results,
-                },
-                headers={"X-Cache": "MISS"},
-            )
-        except HTTPException:
-            raise
-        except Exception as e:
-            logger.error("Search error: %s: %s", type(e).__name__, e, exc_info=True)
-            raise HTTPException(status_code=500, detail="Erreur interne du serveur.")
+                })
+
+                asyncio.create_task(fire_webhook("search.completed", {
+                    "query": q,
+                    "result_count": len(sources),
+                    "truncated": len(unique_results) > max_results,
+                }))
+
+                if client_id:
+                    asyncio.create_task(asyncio.to_thread(
+                        log_request, client_id, "/search", "GET", 200,
+                        ip_address=client_ip,
+                        user_agent=request.headers.get("user-agent", "") if request else "",
+                        metadata={"query": q[:100], "response_time_ms": 0},
+                    ))
+
+                return JSONResponse(
+                    content={
+                        "sources": [s.model_dump() for s in sources],
+                        "query": q,
+                        "count": len(sources),
+                        "truncated": len(unique_results) > max_results,
+                    },
+                    headers={"X-Cache": "MISS"},
+                )
+            except HTTPException:
+                raise
+            except Exception as e:
+                logger.error("Search error: %s: %s", type(e).__name__, e, exc_info=True)
+                raise HTTPException(status_code=500, detail="Erreur interne du serveur.")
 
 
 # ============================================================================

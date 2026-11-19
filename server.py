@@ -313,6 +313,18 @@ async def startup_event():
         raise SystemExit(1)
 
     try:
+        import importlib.util as _ilu
+        _mig3_spec = _ilu.spec_from_file_location(
+            "migration_003",
+            Path(__file__).parent / "migrations" / "003_client_plan.py"
+        )
+        _mig3_mod = _ilu.module_from_spec(_mig3_spec)
+        _mig3_spec.loader.exec_module(_mig3_mod)
+        _mig3_mod.migrate_003_client_plan()
+    except Exception as exc:
+        logger.error("migration 003 (plan client) echouee: %s", exc)
+
+    try:
         purge_old_logs(log_dir=LOG_DIR)
     except Exception as exc:
         logger.warning("purge des logs impossible: %s", exc)

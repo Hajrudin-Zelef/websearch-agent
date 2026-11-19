@@ -1798,6 +1798,46 @@
         ]
       }
     },
+    "/admin/clients/{client_id}/plan": {
+      "post": {
+        "operationId": "set_client_plan_admin_clients__client_id__plan_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Client Plan",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/admin/clients/{client_id}/rate-limit": {
       "put": {
         "description": "Met à jour le rate limit d'un client (requests par minute).",

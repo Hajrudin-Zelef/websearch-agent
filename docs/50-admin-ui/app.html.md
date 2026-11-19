@@ -59,6 +59,7 @@
 - `tests/test_no_prints.py`
 - `tests/test_no_silent_errors.py`
 - `tests/test_oauth.py`
+- `tests/test_plans_concurrency.py`
 - `tests/test_rag_auth.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`

@@ -48,6 +48,7 @@
 - `tests/test_merge.py`
 - `tests/test_oauth.py`
 - `tests/test_parser.py`
+- `tests/test_plans_concurrency.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`

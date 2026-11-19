@@ -24,6 +24,7 @@
 - `async def get_clients()`
 - `async def create_new_client(request: Request)`
 - `async def get_client_detail(client_id: str)`
+- `async def set_client_plan(client_id: str, request: Request)`
 - `async def deactivate(client_id: str)`
 - `async def activate(client_id: str)`
 - `async def remove_client(client_id: str)`
