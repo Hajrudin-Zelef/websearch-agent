@@ -25,6 +25,7 @@
 
 - `tests/test_cache.py`
 - `tests/test_corpus_export.py`
+- `tests/test_deepsearch.py`
 - `tests/test_health_selection.py`
 - `tests/test_parser.py`
 - `tests/test_plans_concurrency.py`

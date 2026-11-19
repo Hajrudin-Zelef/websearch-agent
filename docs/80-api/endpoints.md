@@ -2,7 +2,7 @@
 
 > Document généré par `scripts/gen_api_docs.py`. Ne pas éditer à la main.
 
-85 operations.
+91 operations.
 
 | Methode | Chemin | Resume | Tags |
 |---|---|---|---|
@@ -33,9 +33,14 @@
 | GET | `/admin/api/corpus/stats` | Etat de l'index corpus | Corpus admin |
 | GET | `/admin/api/corpus/verify` | Verifier la qualite du corpus | Corpus admin |
 | POST | `/admin/api/corpus/verify` | Verifier et corriger | Corpus admin |
+| POST | `/admin/api/deepsearch/run` | Deepsearch depuis l'interface admin | Deepsearch |
+| GET | `/admin/api/deepsearch/settings` | Reglages deepsearch | Deepsearch |
+| POST | `/admin/api/deepsearch/settings` | Mettre a jour les reglages deepsearch | Deepsearch |
+| GET | `/admin/api/deepsearch/usage` | Usage et couts deepsearch | Deepsearch |
 | POST | `/admin/api/login` | Connexion admin | Admin |
 | GET | `/admin/api/login-info` | Infos de connexion | Admin |
 | POST | `/admin/api/logout` | Deconnexion admin | Admin |
+| GET | `/admin/api/models/catalog` | Catalogue des modeles OpenCode | Deepsearch |
 | GET | `/admin/api/sources/health` | Sante et budget des sources | admin-sources |
 | POST | `/admin/cache/clear` | Clear Cache | Admin |
 | GET | `/admin/clients` | Lister les clients API | Admin |
@@ -79,6 +84,7 @@
 | GET | `/admin/{filename}` | Serve Admin Static | Admin |
 | POST | `/chat` | Envoyer un message | API |
 | GET | `/datasets` | Rechercher des datasets | API |
+| POST | `/deepsearch` | Recherche consolidee corpus + web avec synthese citee | Deepsearch |
 | GET | `/health` | Health check | API |
 | GET | `/metrics` | Metriques detaillees | API |
 | POST | `/oauth/token` | Obtenir un access token | OAuth2 |

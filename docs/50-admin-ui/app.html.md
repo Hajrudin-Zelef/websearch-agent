@@ -51,6 +51,7 @@
 - `tests/test_corpus_overlay.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_ui.py`
+- `tests/test_deepsearch.py`
 - `tests/test_docs_quality.py`
 - `tests/test_health_selection.py`
 - `tests/test_integration.py`

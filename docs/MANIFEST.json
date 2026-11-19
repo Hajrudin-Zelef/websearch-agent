@@ -7,6 +7,7 @@
     "core/circuit_breaker.py": "docs/10-core/circuit_breaker.md",
     "core/concurrency.py": "docs/10-core/concurrency.md",
     "core/events.py": "docs/10-core/events.md",
+    "core/llm_budget.py": "docs/10-core/llm_budget.md",
     "core/logging_setup.py": "docs/10-core/logging_setup.md",
     "core/model_catalog.py": "docs/10-core/model_catalog.md",
     "core/models.py": "docs/10-core/models.md",
@@ -30,6 +31,7 @@
     "routes/api.py": "docs/20-routes/api.md",
     "routes/auth.py": "docs/20-routes/auth.md",
     "routes/corpus_admin.py": "docs/20-routes/corpus_admin.md",
+    "routes/deepsearch.py": "docs/20-routes/deepsearch.md",
     "routes/guards.py": "docs/20-routes/guards.md",
     "routes/oauth.py": "docs/20-routes/oauth.md",
     "routes/rag.py": "docs/20-routes/rag.md",
@@ -60,6 +62,7 @@
     "sources/corpus_sync.py": "docs/30-sources/corpus_sync.md",
     "sources/corpus_verify.py": "docs/30-sources/corpus_verify.md",
     "sources/datasets.py": "docs/30-sources/datasets.md",
+    "sources/deepsearch_answer.py": "docs/30-sources/deepsearch_answer.md",
     "sources/duckduckgo.py": "docs/30-sources/duckduckgo.md",
     "sources/exa.py": "docs/30-sources/exa.md",
     "sources/firecrawl_search.py": "docs/30-sources/firecrawl_search.md",
@@ -69,6 +72,7 @@
     "sources/merge.py": "docs/30-sources/merge.md",
     "sources/news_rss.py": "docs/30-sources/news_rss.md",
     "sources/perplexity.py": "docs/30-sources/perplexity.md",
+    "sources/pipeline.py": "docs/30-sources/pipeline.md",
     "sources/querit.py": "docs/30-sources/querit.md",
     "sources/registry.py": "docs/30-sources/registry.md",
     "sources/research.py": "docs/30-sources/research.md",
@@ -135,5 +139,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 134
+  "count": 138
 }

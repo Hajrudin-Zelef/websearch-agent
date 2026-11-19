@@ -34,6 +34,7 @@ from routes.admin import router as admin_router
 from routes.api import router as api_router
 from routes.auth import _cleanup_sessions
 from routes.corpus_admin import router as corpus_admin_router
+from routes.deepsearch import router as deepsearch_router
 from routes.oauth import router as oauth_router
 from routes.rag import router as rag_router
 from routes.sources_admin import router as sources_admin_router
@@ -260,6 +261,7 @@ app.include_router(api_router)
 # /admin/{filename:path} qui intercepterait /admin/api/corpus/*.
 app.include_router(corpus_admin_router)
 app.include_router(sources_admin_router)
+app.include_router(deepsearch_router)
 app.include_router(admin_router)
 app.include_router(oauth_router)
 app.include_router(rag_router)

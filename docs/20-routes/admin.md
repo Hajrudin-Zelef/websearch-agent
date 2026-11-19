@@ -98,6 +98,7 @@
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_csrf.py`
+- `tests/test_deepsearch.py`
 - `tests/test_docs.py`
 - `tests/test_integration.py`
 - `tests/test_logging_instrumentation.py`

@@ -33,6 +33,7 @@
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_corpus_verify.py`
+- `tests/test_deepsearch.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_rag_routes.py`

@@ -1,0 +1,46 @@
+# routes/deepsearch.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : /deepsearch — recherche consolidee (corpus + web) avec synthese LLM citee.
+**Emplacement** : `routes/deepsearch.py`
+
+## API publique
+
+- `class DeepSearchRequest`
+- `async def deepsearch(payload: DeepSearchRequest, request: Request)`
+- `async def deepsearch_admin(payload: DeepSearchRequest, request: Request)`
+- `async def get_settings(request: Request)`
+- `async def update_settings(request: Request)`
+- `async def models_catalog(request: Request, refresh: bool=False)`
+- `async def usage(request: Request, limit: int=50)`
+
+## Dépendances
+
+- `core`
+- `core.concurrency`
+- `core.logging_setup`
+- `core.settings`
+- `routes.guards`
+- `routes.oauth`
+- `sources`
+- `sources.deepsearch_answer`
+- `sources.pipeline`
+
+## Données et effets de bord
+
+- Lit ou ecrit des fichiers sur disque.
+- Traite des requetes HTTP.
+
+## Événements loggés
+
+- `deepsearch.end`
+
+## Tests associés
+
+- `tests/test_deepsearch.py`
+- `tests/test_plans_concurrency.py`
+
+## Points de vigilance
+
+- Aucun point de vigilance automatique.

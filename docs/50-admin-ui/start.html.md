@@ -30,6 +30,7 @@
 - `tests/test_corpus_export.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_csrf.py`
+- `tests/test_deepsearch.py`
 - `tests/test_docs_quality.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`

@@ -25,6 +25,7 @@
 - `routes.api`
 - `routes.auth`
 - `routes.corpus_admin`
+- `routes.deepsearch`
 - `routes.oauth`
 - `routes.rag`
 - `routes.rate_limit`

@@ -126,6 +126,120 @@
         "title": "DedupApply",
         "type": "object"
       },
+      "DeepSearchRequest": {
+        "properties": {
+          "corpus_limit": {
+            "default": 6,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Corpus Limit",
+            "type": "integer"
+          },
+          "exclude_domains": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exclude Domains"
+          },
+          "include_answer": {
+            "default": true,
+            "title": "Include Answer",
+            "type": "boolean"
+          },
+          "include_domains": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include Domains"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "max_sources": {
+            "default": 8,
+            "maximum": 15.0,
+            "minimum": 3.0,
+            "title": "Max Sources",
+            "type": "integer"
+          },
+          "mode": {
+            "default": "fast",
+            "pattern": "^(fast|deep)$",
+            "title": "Mode",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "question": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Question",
+            "type": "string"
+          },
+          "time_range": {
+            "anyOf": [
+              {
+                "pattern": "^(day|week|month|year)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Range"
+          },
+          "use_corpus": {
+            "default": true,
+            "title": "Use Corpus",
+            "type": "boolean"
+          },
+          "use_web": {
+            "default": true,
+            "title": "Use Web",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "DeepSearchRequest",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1447,6 +1561,122 @@
         ]
       }
     },
+    "/admin/api/deepsearch/run": {
+      "post": {
+        "operationId": "deepsearch_admin_admin_api_deepsearch_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeepSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Deepsearch depuis l'interface admin",
+        "tags": [
+          "Deepsearch"
+        ]
+      }
+    },
+    "/admin/api/deepsearch/settings": {
+      "get": {
+        "operationId": "get_settings_admin_api_deepsearch_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reglages deepsearch",
+        "tags": [
+          "Deepsearch"
+        ]
+      },
+      "post": {
+        "operationId": "update_settings_admin_api_deepsearch_settings_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Mettre a jour les reglages deepsearch",
+        "tags": [
+          "Deepsearch"
+        ]
+      }
+    },
+    "/admin/api/deepsearch/usage": {
+      "get": {
+        "operationId": "usage_admin_api_deepsearch_usage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Usage et couts deepsearch",
+        "tags": [
+          "Deepsearch"
+        ]
+      }
+    },
     "/admin/api/login": {
       "post": {
         "description": "Authentifie l'admin avec username/password et 2FA, cree une session.",
@@ -1524,6 +1754,47 @@
         "summary": "Deconnexion admin",
         "tags": [
           "Admin"
+        ]
+      }
+    },
+    "/admin/api/models/catalog": {
+      "get": {
+        "operationId": "models_catalog_admin_api_models_catalog_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Catalogue des modeles OpenCode",
+        "tags": [
+          "Deepsearch"
         ]
       }
     },
@@ -2790,6 +3061,45 @@
         "summary": "Rechercher des datasets",
         "tags": [
           "API"
+        ]
+      }
+    },
+    "/deepsearch": {
+      "post": {
+        "operationId": "deepsearch_deepsearch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeepSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recherche consolidee corpus + web avec synthese citee",
+        "tags": [
+          "Deepsearch"
         ]
       }
     },

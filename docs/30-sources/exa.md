@@ -29,6 +29,7 @@
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_verify.py`
+- `tests/test_deepsearch.py`
 - `tests/test_events.py`
 - `tests/test_health_selection.py`
 - `tests/test_merge.py`

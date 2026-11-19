@@ -36,6 +36,7 @@
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
+- `tests/test_deepsearch.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_routes.py`
