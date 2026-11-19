@@ -12,7 +12,6 @@ Refactore : les routes ont ete extraites dans routes/
 import asyncio
 import logging
 import os
-import threading
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -370,17 +369,15 @@ async def startup_event():
     except Exception as exc:
         logger.warning("inventaire des sources indisponible: %s", exc)
 
-    # Prechauffe l'index corpus en arriere-plan : le premier /rag/search ne paie
-    # pas les ~3 s de chargement de l'index (fail-open, jamais bloquant).
-    def _warm_corpus() -> None:
-        try:
-            from sources import corpus
-            corpus.ensure_index()
-            logger.info("index corpus prechauffe (%s chunks)", corpus.status().get("chunks"))
-        except Exception as exc:
-            logger.warning("prechauffage corpus: %s", exc)
-
-    threading.Thread(target=_warm_corpus, daemon=True, name="corpus-warmup").start()
+    # Prechauffe l'index corpus de facon BLOQUANTE : le service ne sert aucune
+    # requete tant que l'index n'est pas pret. Evite la fenetre « corpus vide »
+    # apres un restart ou un rebuild (les premieres questions perdaient le corpus).
+    try:
+        from sources import corpus
+        corpus.ensure_index()
+        logger.info("index corpus pret (%s chunks)", corpus.status().get("chunks"))
+    except Exception as exc:
+        logger.warning("prechauffage corpus: %s", exc)
 
 
 # --- Main ---
