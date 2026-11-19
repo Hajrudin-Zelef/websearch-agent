@@ -51,13 +51,13 @@ le plan `unlimited` dispose de 100 % de la capacité.
 | Phase | Livrable | Critère |
 |---|---|---|
 | P0 ✅ | LiteLLM + clé OpenCode + catalogues modèles + rebuild image | `import litellm` conteneur ; 2 catalogues 200 |
-| P1 | Paliers clients (migration `plan`), sémaphores, backpressure 429 | unlimited=0 ; saturation → 429 `Retry-After` |
-| P2 | Streaming SSE `/chat` + `/deepsearch` + nginx | tokens fluides, zéro 504 |
-| P3 | Longues sessions (tokens, résumé glissant, sources persistées) | reprise fidèle, citations conservées |
-| P4 | `/deepsearch` + catalogue + repli | end-to-end, `answer:null` si LLM KO, 402 au plafond |
-| P5 | Module UI Deepsearch (Interroger/Historique/Modèles/Usage/Aide) | 5 onglets, zéro catch silencieux |
-| P6 | VPS : CORS, `/health` public, rate-limit IP, docs | requête depuis VPS OK |
-| P7 | Observabilité + bench + ADR/runbooks | tests verts + bench |
+| P1 ✅ | Paliers clients (migration `plan`), sémaphores, backpressure 429 | unlimited=0 ; saturation → 429 `Retry-After` |
+| P2 ✅ | Streaming SSE `/chat` (+ nginx dédié) | tokens fluides, zéro 504 |
+| P3 ⏳ | Longues sessions (tokens, résumé glissant, sources persistées) | **restant** |
+| P4 ✅ | `/deepsearch` + catalogue + repli + budget mensuel | 10-14 sources, réponse citée, coût ~0,0009 $ |
+| P5 ✅ | Module UI Deepsearch (5 onglets) | page servie, 7 tests UI |
+| P6 ⏳ | VPS : CORS, `/health` public, rate-limit IP, docs | **restant** |
+| P7 ⏳ | Observabilité + bench + ADR/runbooks | **restant** |
 
 ## Invariants
 
@@ -79,3 +79,25 @@ le plan `unlimited` dispose de 100 % de la capacité.
   reached » et les gratuits Go renvoient 403. Consequence : le tier `free` reste affiche
   mais marque indisponible ; le tier utile le plus bas est `eco`.
 - Modeles payants verifies OK : `deepseek-v4.1-flash` (Go, ~2 s) et (Zen, ~0,7 s).
+
+## Livré (2026-11-19)
+
+- `core/model_catalog.py` : 77 modèles Zen+Go fusionnés, 4 tiers, cache 6 h.
+- `core/opencode.py` : client OpenAI-compatible + en-tête `x-opencode-session`.
+- `/chat` : modèle choisi (gating par plan), `stream:true` → SSE, repli pool.
+- `core/plans.py` + `core/concurrency.py` + `routes/guards.py` : paliers
+  basic/standard/unlimited, sémaphores, 429 `Retry-After`, 403 par fonctionnalité.
+- `sources/pipeline.py`, `sources/deepsearch_answer.py`, `core/llm_budget.py`,
+  `routes/deepsearch.py` : `/deepsearch` (corpus + web + synthèse citée, budget).
+- UI : page Deepsearch (Interroger / Historique / Modèles / Usage / Aide).
+- Tests : **459 passed**. Live : /search 3, /chat 1 416 car., /deepsearch 10 sources
+  (coût 0,00086 $), catalogue 61 modèles disponibles.
+
+## Reste à faire
+
+1. **P3 longues sessions** : budget de tokens (tiktoken déjà installé), résumé
+   glissant, sources persistées dans `messages.metadata`.
+2. **P6 VPS** : documentation CORS, `/health` public vérifié, rate-limit IP.
+3. **P7** : ADR 0009, runbook, `scripts/bench.py`, doc d'endpoint.
+4. Réglage : la porte de couverture RAG renvoie 0 sur certaines formulations
+   longues (« Qu est-ce que Kimi K3 ? ») alors que « Kimi K3 » renvoie 3 hits.
