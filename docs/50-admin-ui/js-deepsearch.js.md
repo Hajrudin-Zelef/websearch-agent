@@ -1,0 +1,48 @@
+# admin/js/deepsearch.js
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Fichier d'interface admin.
+**Emplacement** : `admin/js/deepsearch.js`
+
+## API publique
+
+- `_dsAsMarkdown()`
+- `_dsPayload()`
+- `dsCancel()`
+- `dsClearHistory()`
+- `dsCopyAnswer()`
+- `dsExport()`
+- `dsHistory()`
+- `dsInit()`
+- `dsLoadModels()`
+- `dsLoadUsage()`
+- `dsPushHistory()`
+- `dsRenderHelp()`
+- `dsRenderHistory()`
+- `dsRenderResult()`
+- `dsReplay()`
+- `dsRun()`
+- `dsSwitchTab()`
+
+## Dépendances
+
+- Voir les imports/scripts de la page (`admin/index.html`).
+
+## Données et effets de bord
+
+- Aucun element DOM statique.
+
+## Événements loggés
+
+- Les actions passent par l'API admin journalisee.
+
+## Tests associés
+
+- `tests/test_corpus_ui.py`
+- `tests/test_deepsearch.py`
+- `tests/test_plans_concurrency.py`
+
+## Points de vigilance
+
+- Aucun point de vigilance automatique.

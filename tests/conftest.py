@@ -44,4 +44,9 @@ def _isolate_runtime_state(tmp_path, monkeypatch):
     monkeypatch.setattr(health, "_failures", defaultdict(int))
     monkeypatch.setattr(health, "_empties", defaultdict(int))
     monkeypatch.setattr(health, "_down_since", {})
+    from core import models as core_models
+
+    pool_snapshot = list(core_models.MODEL_POOL)
     yield
+    core_models.MODEL_POOL[:] = pool_snapshot
+    core_models._async_clients.clear()

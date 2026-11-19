@@ -38,6 +38,7 @@
 
 ## Tests associés
 
+- `tests/test_corpus_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_plans_concurrency.py`
 

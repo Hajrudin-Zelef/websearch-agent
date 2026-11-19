@@ -16,6 +16,7 @@ function initNavigation() {
             }
             if (page === 'threads') loadThreads();
             if (page === 'corpus') loadCorpus();
+            if (page === 'deepsearch' && typeof dsInit === 'function') dsInit();
             if (page === 'logs') startLogs();
             if (page === 'metrics') startMetricsPolling();
             if (page === 'settings') loadSettings();

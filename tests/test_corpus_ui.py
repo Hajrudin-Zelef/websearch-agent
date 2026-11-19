@@ -91,3 +91,17 @@ def test_sources_page_exposes_health_panel():
     assert "async function loadSourceHealth" in js
     assert "/admin/api/sources/health" in js
     assert "catch (e) {}" not in js
+
+
+def test_deepsearch_ui_is_present():
+    html = (ROOT / "admin" / "index.html").read_text(encoding="utf-8")
+    assert 'id="page-deepsearch"' in html
+    for tab in ("ask", "history", "models", "usage", "help"):
+        assert f'data-ds-tab="{tab}"' in html, tab
+        assert f'data-ds-panel="{tab}"' in html, tab
+    js = (ROOT / "admin" / "js" / "deepsearch.js").read_text(encoding="utf-8")
+    for fn in ("dsRun", "dsLoadModels", "dsLoadUsage", "dsRenderHistory", "dsRenderHelp"):
+        assert f"function {fn}" in js, fn
+    assert "catch (e) {}" not in js
+    assert "/admin/api/deepsearch/run" in js
+    assert "marked.parse(escapeHtml(" in js

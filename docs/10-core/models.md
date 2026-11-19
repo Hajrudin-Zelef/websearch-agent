@@ -23,6 +23,7 @@
 
 ## Tests associés
 
+- `tests/test_corpus_ui.py`
 - `tests/test_models.py`
 - `tests/test_settings.py`
 

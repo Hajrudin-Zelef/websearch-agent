@@ -19,7 +19,7 @@
 | `tests/test_corpus_overlay.py` | 5 | test_parse_chunk_reads_every_frontmatter_field |
 | `tests/test_corpus_store.py` | 20 | test_rejects_escaping_paths |
 | `tests/test_corpus_sync.py` | 5 | test_skips_without_git_repo |
-| `tests/test_corpus_ui.py` | 6 | test_inline_handlers_are_defined |
+| `tests/test_corpus_ui.py` | 7 | test_inline_handlers_are_defined |
 | `tests/test_corpus_verify.py` | 8 | test_clean_corpus_has_no_error |
 | `tests/test_csrf.py` | 17 | test_generate_csrf_token_returns_string |
 | `tests/test_deepsearch.py` | 5 | test_deepsearch_returns_cited_answer |
