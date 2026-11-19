@@ -18,6 +18,25 @@ from core.concurrency import TooBusy, limiter
 logger = logging.getLogger("websearch-agent.guards")
 
 
+def is_admin_request(request) -> bool:
+    """Vrai si la requete porte une session admin valide (interface integree)."""
+    try:
+        from routes.auth import _validate_session
+
+        token = request.cookies.get("admin_session") if request is not None else None
+        return bool(token and _validate_session(token))
+    except Exception as exc:
+        logger.debug("verification session admin impossible: %s", exc)
+        return False
+
+
+def admin_as_client(request) -> dict | None:
+    """Client virtuel illimite pour l'interface d'administration."""
+    if request is not None and is_admin_request(request):
+        return {"id": "admin", "plan": "unlimited", "scopes": ["read", "write"], "rate_limit": 0}
+    return None
+
+
 @contextlib.asynccontextmanager
 async def concurrency_slot(client: dict | None, client_ip: str):
     plan = plans.for_client(client)

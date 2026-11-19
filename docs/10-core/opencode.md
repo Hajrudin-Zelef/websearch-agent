@@ -1,0 +1,33 @@
+# core/opencode.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Client OpenCode (Zen / Go), compatible OpenAI.
+**Emplacement** : `core/opencode.py`
+
+## API publique
+
+- `def session_id(client_id: str='', thread_id: str='')` — Identifiant de session stable (routage OpenCode + continuite).
+- `def base_url(provider: str)`
+- `def client_for(model_id: str, timeout: float=30.0, session: str | None=None)`
+
+## Dépendances
+
+- `core.model_catalog`
+- `core.secrets`
+
+## Données et effets de bord
+
+- Aucun effet de bord persistant identifie par l'analyse statique.
+
+## Événements loggés
+
+- Aucun evenement dedie (erreurs via `exception.suppressed`).
+
+## Tests associés
+
+- `tests/test_no_silent_errors.py`
+
+## Points de vigilance
+
+- Aucun point de vigilance automatique.

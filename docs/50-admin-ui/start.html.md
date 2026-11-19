@@ -25,6 +25,7 @@
 
 - `tests/test_apikeys.py`
 - `tests/test_auth_security.py`
+- `tests/test_chat_stream.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_export.py`
 - `tests/test_corpus_ui.py`

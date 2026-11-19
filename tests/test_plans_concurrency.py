@@ -161,3 +161,16 @@ def test_require_feature_blocks_deepsearch_on_basic():
     require_feature({"plan": "standard"}, "streaming")
     with pytest.raises(HTTPException):
         require_feature({"plan": "basic"}, "streaming")
+
+
+def test_all_tools_failed_handles_list_results():
+    import json
+
+    from agent import _all_tools_failed
+
+    success = [{"role": "tool", "content": json.dumps([{"url": "https://a"}])}]
+    empty = [{"role": "tool", "content": "[]"}]
+    error = [{"role": "tool", "content": json.dumps({"error": "boom"})}]
+    assert _all_tools_failed(success) is False
+    assert _all_tools_failed(empty) is True
+    assert _all_tools_failed(error) is True

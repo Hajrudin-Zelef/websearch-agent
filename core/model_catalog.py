@@ -1,0 +1,138 @@
+"""
+Catalogue des modeles OpenCode (Zen + Go).
+
+Fusionne les deux catalogues OpenAI-compatibles, calcule un tier a partir du
+prix, marque les modeles gratuits comme indisponibles hors OpenCode (constat
+mesure : 429/403) et met le resultat en cache 6 h.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import tempfile
+import time
+from pathlib import Path
+
+import requests
+
+from core.secrets import get_secret
+
+logger = logging.getLogger("websearch-agent.model_catalog")
+
+PROVIDERS = {
+    "zen": "https://opencode.ai/inference/openai/v1",
+    "go": "https://opencode.ai/inference/go/openai/v1",
+}
+LIST_URLS = {
+    "zen": "https://opencode.ai/inference/v1/models",
+    "go": "https://opencode.ai/inference/go/v1/models",
+}
+_REPO = Path(__file__).resolve().parent.parent
+CACHE_PATH = Path(os.getenv("MODELS_CACHE_PATH", str(_REPO / "data" / "models_catalog.json")))
+TTL = 6 * 3600
+DEFAULT_MODEL = "deepseek-v4.1-flash"
+DEFAULT_PROVIDER = "go"
+
+
+def _price(model: dict) -> tuple[float, float]:
+    text = (model.get("cost") or {}).get("text") or {}
+    return (
+        float((text.get("input") or {}).get("price") or 0.0),
+        float((text.get("output") or {}).get("price") or 0.0),
+    )
+
+
+def tier_for(input_price: float, output_price: float) -> str:
+    if input_price <= 0 and output_price <= 0:
+        return "free"
+    if input_price <= 0.20:
+        return "eco"
+    if input_price <= 1.50:
+        return "standard"
+    return "high"
+
+
+def _normalize(provider: str, raw: dict) -> dict:
+    cin, cout = _price(raw)
+    tier = tier_for(cin, cout)
+    return {
+        "id": raw.get("id", ""),
+        "name": raw.get("name") or raw.get("id", ""),
+        "provider": provider,
+        "tier": tier,
+        "context": (raw.get("limit") or {}).get("context"),
+        "input_price": cin,
+        "output_price": cout,
+        "tools": bool(((raw.get("capabilities") or {}).get("tools") or {}).get("supported")),
+        "available": tier != "free",
+        "reason": "gratuit refuse hors OpenCode" if tier == "free" else "",
+    }
+
+
+def refresh(timeout: float = 20.0) -> dict:
+    key = get_secret("OPENCODE_API_KEY")
+    if not key:
+        raise RuntimeError("OPENCODE_API_KEY absente")
+    models: list[dict] = []
+    for provider, url in LIST_URLS.items():
+        resp = requests.get(url, headers={"Authorization": f"Bearer {key}"}, timeout=timeout)
+        resp.raise_for_status()
+        for raw in resp.json().get("data", []):
+            if raw.get("type", "chat") != "chat":
+                continue
+            models.append(_normalize(provider, raw))
+    payload = {"fetched_at": time.time(), "models": models}
+    CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(CACHE_PATH.parent), suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp, CACHE_PATH)
+    logger.info("catalogue modeles: %d modeles", len(models))
+    return payload
+
+
+def load() -> dict:
+    try:
+        return json.loads(CACHE_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        logger.info("catalogue modeles absent, rafraichissement")
+        return refresh()
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("catalogue illisible, rafraichissement: %s", exc)
+        return refresh()
+
+
+def models(ensure_fresh: bool = True) -> list[dict]:
+    payload = load()
+    if ensure_fresh and time.time() - payload.get("fetched_at", 0) > TTL:
+        try:
+            payload = refresh()
+        except Exception as exc:
+            logger.warning("rafraichissement catalogue echoue, cache conserve: %s", exc)
+    return payload.get("models", [])
+
+
+def find(model_id: str, provider: str | None = None) -> dict | None:
+    for item in models():
+        if item["id"] == model_id and (provider is None or item["provider"] == provider):
+            return item
+    return None
+
+
+def resolve(model_id: str | None) -> dict:
+    """Modele + provider a utiliser (defaut: Go deepseek-v4.1-flash)."""
+    if not model_id:
+        found = find(DEFAULT_MODEL, DEFAULT_PROVIDER) or find(DEFAULT_MODEL)
+        return found or {"id": DEFAULT_MODEL, "provider": DEFAULT_PROVIDER, "tier": "eco", "context": 1_000_000}
+    if ":" in model_id:
+        provider, _, bare = model_id.partition(":")
+        found = find(bare, provider)
+        if found:
+            return found
+        return {"id": bare, "provider": provider, "tier": "eco", "context": 1_000_000}
+    found = find(model_id, DEFAULT_PROVIDER) or find(model_id)
+    return found or {"id": model_id, "provider": DEFAULT_PROVIDER, "tier": "eco", "context": 1_000_000}

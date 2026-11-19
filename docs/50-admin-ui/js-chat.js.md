@@ -31,6 +31,7 @@
 
 ## Tests associés
 
+- `tests/test_chat_stream.py`
 - `tests/test_events.py`
 - `tests/test_oauth.py`
 

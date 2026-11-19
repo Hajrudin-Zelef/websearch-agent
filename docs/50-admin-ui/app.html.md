@@ -45,6 +45,7 @@
 - `tests/test_admin_keys.py`
 - `tests/test_auth_security.py`
 - `tests/test_budget.py`
+- `tests/test_chat_stream.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_overlay.py`

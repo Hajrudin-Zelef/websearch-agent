@@ -12,6 +12,7 @@ Refactore : les modules suivants ont ete extraits :
 - tools.py : registry des outils de recherche
 """
 
+import asyncio
 import json
 import logging
 import time
@@ -91,10 +92,19 @@ def _all_tools_failed(tool_results: list[dict]) -> bool:
         if r.get("role") == "tool":
             try:
                 content = json.loads(r.get("content", "{}"))
+            except (json.JSONDecodeError, TypeError):
+                logger.debug("contenu d'outil illisible, considere non vide")
+                return False
+            # Les outils de recherche renvoient une liste de resultats ;
+            # seuls les dicts portant `error` (ou les listes vides) comptent
+            # comme echec.
+            if isinstance(content, dict):
                 if not content.get("error"):
                     return False
-            except (json.JSONDecodeError, TypeError):
-                logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "agent.py:95"}})
+            elif isinstance(content, list):
+                if content:
+                    return False
+            elif content:
                 return False
     return True
 
@@ -406,7 +416,7 @@ def run_agent(user_message: str, request_id: str = "") -> str:
 # AGENT ASYNC — version async pour FastAPI
 # ============================================================================
 
-async def _try_model_async(model_info: dict, messages: list[dict], routed_tools: list[str], request_id: str = "") -> str | None:
+async def _try_model_async(model_info: dict, messages: list[dict], routed_tools: list[str], request_id: str = "", client=None) -> str | None:
     """Essaie un modele asynchrone avec tool-calling."""
     model = model_info["model"]
     timeout = model_info["timeout"]
@@ -415,7 +425,8 @@ async def _try_model_async(model_info: dict, messages: list[dict], routed_tools:
 
     llm_started = time.perf_counter()
     try:
-        client = _get_async_client(model, timeout=timeout, provider=provider)
+        if client is None:
+            client = _get_async_client(model, timeout=timeout, provider=provider)
 
         response = await client.chat.completions.create(
             model=model,
@@ -478,7 +489,7 @@ async def _try_model_async(model_info: dict, messages: list[dict], routed_tools:
         return await _synthesize_async(client, model, messages, timeout)
 
     except Exception as e:
-        logger.warning("[%s] Modèle %s échoué async (%.1fs): %s", request_id, model, timeout, e)
+        logger.warning("[%s] Modèle %s échoué async (%.1fs): %s", request_id, model, timeout, e, exc_info=True)
         _llm_log("llm.call.error", "tools", model, provider, llm_started, error=True)
         return None
 
@@ -499,12 +510,12 @@ async def _synthesize_async(client, model: str, messages: list[dict], timeout: f
             return None
         return final_content
     except Exception as e:
-        logger.warning("Synthese async echoue: %s", e)
+        logger.warning("Synthese async echoue: %s", e, exc_info=True)
         _llm_log("llm.call.error", "synthesis", model, None, llm_started, error=True)
         return None
 
 
-async def run_agent_async(user_message: str, thread_id: str = None, request_id: str = "") -> dict:
+async def run_agent_async(user_message: str, thread_id: str = None, request_id: str = "", model_override: str | None = None, session: str | None = None) -> dict:
     """Version async — fast path (1 appel LLM) + fallback agent complet (2 appels)."""
     route = route_query(user_message)
     routed_tools = route["tools"]
@@ -539,14 +550,24 @@ async def run_agent_async(user_message: str, thread_id: str = None, request_id: 
     # Selection des modeles selon le tier de complexite
     tier = route["level"]  # 1=simple, 2=moyen, 3=complexe
     speed_config = _get_search_speed_config()
-    models = _pick_random_models(count=speed_config["model_count"], tier=tier)
+    forced_client = None
+    if model_override:
+        from core import model_catalog
+        from core.opencode import client_for
+
+        meta = model_catalog.resolve(model_override)
+        forced_client = client_for(meta["id"], 30.0, session)
+        models = [{"model": meta["id"], "timeout": 30.0, "tier": tier,
+                   "provider": f"opencode-{meta.get('provider', 'go')}"}]
+    else:
+        models = _pick_random_models(count=speed_config["model_count"], tier=tier)
     logger.info("[%s] Tier %d sélectionné, %d modèles à essayer (vitesse: %s)", request_id, tier, len(models), _get_setting("ai", "search_speed", "normal"))
 
     for model_info in models:
         adjusted_timeout = model_info["timeout"] * speed_config["timeout_multiplier"]
         adjusted_info = {**model_info, "timeout": adjusted_timeout}
         logger.info("[%s] Essai async: %s (timeout: %.0fs, tier: %s)", request_id, adjusted_info["model"], adjusted_timeout, adjusted_info["tier"])
-        result = await _try_model_async(adjusted_info, list(messages), routed_tools, request_id)
+        result = await _try_model_async(adjusted_info, list(messages), routed_tools, request_id, client=forced_client)
         if result is not None:
             logger.info("[%s] Modèle gagnant: %s (tier %s)", request_id, model_info["model"], model_info["tier"])
             _set_cached(user_message, routed_tools, result)
@@ -565,3 +586,149 @@ async def run_agent_async(user_message: str, thread_id: str = None, request_id: 
 
     logger.warning("[%s] Tous les modèles ont échoué (async)", request_id)
     return {"response": _ALL_MODELS_FAILED, "metadata": {"error": "all_models_failed"}}
+
+
+# ============================================================================
+# STREAMING — reponse token par token (SSE)
+# ============================================================================
+
+def _delta_tool_calls(acc: dict[int, dict], deltas) -> None:
+    """Accumule les tool calls diffuses en flux (index -> nom/arguments)."""
+    for tc in deltas or []:
+        idx = getattr(tc, "index", 0) or 0
+        slot = acc.setdefault(idx, {"id": "", "type": "function", "name": "", "arguments": ""})
+        if getattr(tc, "id", None):
+            slot["id"] = tc.id
+        fn = getattr(tc, "function", None)
+        if fn is not None:
+            if getattr(fn, "name", None):
+                slot["name"] = fn.name
+            if getattr(fn, "arguments", None):
+                slot["arguments"] += fn.arguments
+
+
+def _materialize_tool_calls(acc: dict[int, dict]) -> list:
+    calls = []
+    for idx in sorted(acc):
+        slot = acc[idx]
+        if not slot.get("name"):
+            continue
+        calls.append(type("TC", (), {
+            "id": slot.get("id") or f"call_{idx}",
+            "type": "function",
+            "function": type("F", (), {
+                "name": slot["name"],
+                "arguments": slot.get("arguments") or "{}",
+            })(),
+        })())
+    return calls
+
+
+async def _stream_synthesis(client, model: str, messages: list[dict], timeout: float):
+    """Diffuse la synthese finale en flux et retourne le texte complet."""
+    messages.append({"role": "user", "content": _get_synthesis_prompt()})
+    stream = await client.chat.completions.create(
+        model=model,
+        messages=messages,
+        max_tokens=_get_max_tokens_synthesis(),
+        stream=True,
+    )
+    async for chunk in stream:
+        if not chunk.choices:
+            continue
+        delta = chunk.choices[0].delta
+        text = getattr(delta, "content", None)
+        if text:
+            yield text
+
+
+async def run_agent_stream(user_message: str, thread_id: str | None = None, request_id: str = "", model_override: str | None = None, session: str | None = None):
+    """Genere la reponse en flux : events `meta`, `delta`, `done`, `error`."""
+    route = route_query(user_message)
+    routed_tools = route["tools"]
+
+    thread_context = ""
+    if thread_id:
+        try:
+            thread_context = await asyncio.to_thread(get_thread_context, thread_id)
+        except Exception as exc:
+            logger.warning("[%s] contexte thread indisponible: %s", request_id, exc)
+
+    messages: list[dict] = [{"role": "system", "content": _get_system_prompt()}]
+    if thread_context:
+        messages.append({"role": "user", "content": f"Contexte de la conversation precedente:\n{thread_context}"})
+    messages.append({"role": "user", "content": user_message})
+
+    tier = route["level"]
+    speed_config = _get_search_speed_config()
+    forced_client = None
+    if model_override:
+        from core import model_catalog
+        from core.opencode import client_for
+
+        meta = model_catalog.resolve(model_override)
+        forced_client = client_for(meta["id"], 30.0, session)
+        models = [{"model": meta["id"], "timeout": 30.0,
+                   "provider": f"opencode-{meta.get('provider', 'go')}"}]
+    else:
+        models = _pick_random_models(count=speed_config["model_count"], tier=tier)
+
+    for model_info in models:
+        model = model_info["model"]
+        timeout = model_info["timeout"] * speed_config["timeout_multiplier"]
+        provider = model_info.get("provider")
+        try:
+            client = forced_client or _get_async_client(model, timeout=timeout, provider=provider)
+            tools = _filter_tools(routed_tools)
+            yield {"type": "meta", "model": model, "level": tier, "tools": routed_tools}
+
+            stream = await client.chat.completions.create(
+                model=model,
+                messages=messages,
+                tools=tools if tools else None,
+                max_tokens=_get_max_tokens_tool(),
+                stream=True,
+            )
+            content_parts: list[str] = []
+            tool_acc: dict[int, dict] = {}
+            async for chunk in stream:
+                if not chunk.choices:
+                    continue
+                delta = chunk.choices[0].delta
+                text = getattr(delta, "content", None)
+                if text:
+                    content_parts.append(text)
+                    yield {"type": "delta", "text": text}
+                if getattr(delta, "tool_calls", None):
+                    _delta_tool_calls(tool_acc, delta.tool_calls)
+
+            calls = _materialize_tool_calls(tool_acc)
+            if calls:
+                messages.append(_build_tool_call_message(type("M", (), {
+                    "role": "assistant",
+                    "content": "".join(content_parts) or None,
+                    "tool_calls": calls,
+                })()))
+                tool_results = await asyncio.to_thread(
+                    _execute_tools_parallel, _deduplicate_tool_calls(calls), request_id
+                )
+                messages.extend(tool_results)
+                full = ""
+                async for piece in _stream_synthesis(client, model, messages, timeout):
+                    full += piece
+                    yield {"type": "delta", "text": piece}
+                _set_cached(user_message, routed_tools, full)
+                yield {"type": "done", "response": full, "metadata": {"model": model, "cached": False}}
+                return
+
+            content = "".join(content_parts)
+            if content:
+                _set_cached(user_message, routed_tools, content)
+                yield {"type": "done", "response": content, "metadata": {"model": model, "cached": False}}
+                return
+            logger.warning("[%s] flux vide pour %s", request_id, model)
+        except Exception as exc:
+            logger.warning("[%s] streaming %s echoue: %s", request_id, model, exc)
+            _llm_log("llm.call.error", "stream", model, provider, time.perf_counter(), error=True)
+
+    yield {"type": "done", "response": _ALL_MODELS_FAILED, "metadata": {"error": "all_models_failed"}}

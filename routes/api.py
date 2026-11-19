@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 import logging
 import os
 import time
@@ -14,16 +15,19 @@ import unicodedata
 import uuid
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from agent import run_agent_async
 from clients import log_request
+from core import model_catalog, plans
 from core.events import fire_webhook
+from core.opencode import session_id as opencode_session
+from core.settings import _get_setting
 from core.monitoring import agent_stats, rate_limit_stats
 from core.prompts import _get_refusal_markers
 from routes.oauth import extract_and_verify_client, require_scope
-from routes.guards import concurrency_slot
+from routes.guards import admin_as_client, concurrency_slot, require_feature
 from routes.rate_limit import _check_rate
 from sources.datasets import datasets_search
 from threads import (
@@ -153,12 +157,76 @@ def _is_refusal(text: str) -> bool:
 class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=500)
     thread_id: str | None = None
+    stream: bool = False
+    model: str | None = None
 
 
 class ChatResponse(BaseModel):
     response: str
     refused: bool = False
     thread_id: str
+
+
+def _sse(event: str, payload: dict) -> str:
+    return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+
+def _chat_stream(req, client, client_id: str, client_ip: str, thread_id: str, req_id: str,
+                 model: str | None = None, session: str | None = None):
+    """Reponse en flux (SSE) : meta, delta..., done. Persiste le message a la fin."""
+    from agent import run_agent_stream
+
+    chosen_model = model
+
+    async def generator():
+        parts: list[str] = []
+        model = "unknown"
+        async with concurrency_slot(client, client_ip):
+            try:
+                async for event in run_agent_stream(
+                    req.message, thread_id=thread_id, request_id=req_id,
+                    model_override=chosen_model, session=session,
+                ):
+                    kind = event.get("type")
+                    if kind == "meta":
+                        model = event.get("model", model)
+                        yield _sse("meta", event)
+                    elif kind == "delta":
+                        parts.append(event.get("text", ""))
+                        yield _sse("delta", {"text": event.get("text", "")})
+                    elif kind == "done":
+                        answer = event.get("response") or "".join(parts)
+                        refused = _is_refusal(answer)
+                        model = (event.get("metadata") or {}).get("model", model)
+                        await asyncio.to_thread(add_message, thread_id, "assistant", answer, {"refused": refused})
+                        if client_id:
+                            await asyncio.to_thread(
+                                log_request, client_id, "/chat", "POST", 200,
+                                ip_address=client_ip, user_agent="",
+                                metadata={"query": req.message[:100], "stream": True, "models_used": [model]},
+                            )
+                        yield _sse("done", {
+                            "response": answer,
+                            "refused": refused,
+                            "thread_id": thread_id,
+                            "model": model,
+                        })
+            except asyncio.CancelledError:
+                logger.info("[%s] flux interrompu par le client", req_id)
+                raise
+            except Exception as exc:
+                logger.error("[%s] flux en erreur: %s", req_id, exc, exc_info=True)
+                yield _sse("error", {"error": type(exc).__name__})
+
+    return StreamingResponse(
+        generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @router.post("/chat", response_model=ChatResponse, summary="Envoyer un message", description="Envoie un message a l'agent et retourne la reponse. Cree automatiquement un thread.")
@@ -205,10 +273,31 @@ async def chat(req: ChatRequest, request: Request) -> ChatResponse:
         if not existing:
             raise HTTPException(status_code=404, detail="Thread non trouve.")
 
+    plan_client = client or admin_as_client(request)
+    plan = plans.for_client(plan_client)
+    chosen_model = (req.model or _get_setting("chat", "model", None) or model_catalog.DEFAULT_MODEL).strip()
+    meta = model_catalog.resolve(chosen_model)
+    if not plans.allows_model(plan, meta.get("tier", "eco")):
+        raise HTTPException(
+            status_code=403,
+            detail=f"Modele '{meta['id']}' (tier {meta.get('tier')}) non autorise par le plan {plan.name}.",
+        )
+    session = opencode_session(client_id or "admin", thread_id)
+
+    if req.stream:
+        require_feature(plan_client, "streaming")
+        return _chat_stream(req, plan_client, client_id, client_ip, thread_id, req_id, chosen_model, session)
+
     start = time.time()
     try:
-        async with concurrency_slot(client, client_ip):
-            result = await run_agent_async(req.message, thread_id=thread_id, request_id=req_id)
+        async with concurrency_slot(plan_client, client_ip):
+            result = await run_agent_async(
+                req.message, thread_id=thread_id, request_id=req_id,
+                model_override=chosen_model, session=session,
+            )
+            if (result.get("metadata") or {}).get("error") == "all_models_failed":
+                logger.warning("[%s] modele %s indisponible, repli sur le pool", req_id, chosen_model)
+                result = await run_agent_async(req.message, thread_id=thread_id, request_id=req_id)
         answer = result["response"]
         agent_metadata = result["metadata"]
         refused = _is_refusal(answer)

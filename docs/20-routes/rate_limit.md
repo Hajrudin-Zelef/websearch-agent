@@ -24,6 +24,7 @@
 ## Tests associés
 
 - `tests/test_apikeys.py`
+- `tests/test_chat_stream.py`
 - `tests/test_client_plans.py`
 - `tests/test_integration.py`
 - `tests/test_oauth.py`

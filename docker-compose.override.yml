@@ -8,8 +8,12 @@ services:
       - ./core:/app/core:ro
       - ./sources:/app/sources:ro
       - ./routes:/app/routes:ro
+      - ./migrations:/app/migrations:ro
       - ./admin:/app/admin:ro
       - ./server.py:/app/server.py:ro
+      - ./agent.py:/app/agent.py:ro
+      - ./clients.py:/app/clients.py:ro
+      - ./threads.py:/app/threads.py:ro
       - /home/sam/corpus:/corpus:ro
     environment:
       - CORPUS_DIR=/corpus

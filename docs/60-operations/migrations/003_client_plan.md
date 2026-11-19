@@ -11,7 +11,7 @@
 
 ## Dépendances
 
-- Aucune dependance interne.
+- `core.plans`
 
 ## Données et effets de bord
 

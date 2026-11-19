@@ -8,14 +8,17 @@
 ## API publique
 
 - `def run_agent(user_message: str, request_id: str='')` — Version synchrone — selection aleatoire + fallback rapide.
-- `async def run_agent_async(user_message: str, thread_id: str=None, request_id: str='')` — Version async — fast path (1 appel LLM) + fallback agent complet (2 appels).
+- `async def run_agent_async(user_message: str, thread_id: str=None, request_id: str='', model_override: str | None=None, session: str | None=None)` — Version async — fast path (1 appel LLM) + fallback agent complet (2 appels).
+- `async def run_agent_stream(user_message: str, thread_id: str | None=None, request_id: str='', model_override: str | None=None, session: str | None=None)` — Genere la reponse en flux : events `meta`, `delta`, `done`, `error`.
 
 ## Dépendances
 
+- `core`
 - `core.cache`
 - `core.logging_setup`
 - `core.models`
 - `core.monitoring`
+- `core.opencode`
 - `core.parser`
 - `core.prompts`
 - `core.settings`
@@ -33,6 +36,7 @@
 
 ## Tests associés
 
+- `tests/test_chat_stream.py`
 - `tests/test_health_selection.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
@@ -41,6 +45,7 @@
 - `tests/test_no_prints.py`
 - `tests/test_no_silent_errors.py`
 - `tests/test_oauth.py`
+- `tests/test_plans_concurrency.py`
 - `tests/test_router.py`
 - `tests/test_settings.py`
 - `tests/test_sources_registry.py`
@@ -48,4 +53,4 @@
 
 ## Points de vigilance
 
-- 9 bloc(s) `except Exception` (chacun est journalise).
+- 11 bloc(s) `except Exception` (chacun est journalise).

@@ -28,12 +28,15 @@
 
 - `agent`
 - `clients`
+- `core`
 - `core.cache`
 - `core.circuit_breaker`
 - `core.events`
 - `core.logging_setup`
 - `core.monitoring`
+- `core.opencode`
 - `core.prompts`
+- `core.settings`
 - `core.source_telemetry`
 - `core.tools`
 - `routes.auth`
@@ -61,6 +64,7 @@
 - `tests/test_admin_keys.py`
 - `tests/test_apikeys.py`
 - `tests/test_auth_security.py`
+- `tests/test_chat_stream.py`
 - `tests/test_client_plans.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
@@ -82,4 +86,4 @@
 
 ## Points de vigilance
 
-- 6 bloc(s) `except Exception` (chacun est journalise).
+- 7 bloc(s) `except Exception` (chacun est journalise).

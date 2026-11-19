@@ -7,6 +7,8 @@
 
 ## API publique
 
+- `def is_admin_request(request)` — Vrai si la requete porte une session admin valide (interface integree).
+- `def admin_as_client(request)` — Client virtuel illimite pour l'interface d'administration.
 - `async def concurrency_slot(client: dict | None, client_ip: str)`
 - `def require_feature(client: dict | None, feature: str)` — Refuse une fonctionnalite non incluse dans le plan du client.
 
@@ -14,10 +16,11 @@
 
 - `core`
 - `core.concurrency`
+- `routes.auth`
 
 ## Données et effets de bord
 
-- Aucun effet de bord persistant identifie par l'analyse statique.
+- Traite des requetes HTTP.
 
 ## Événements loggés
 
@@ -29,4 +32,4 @@
 
 ## Points de vigilance
 
-- Aucun point de vigilance automatique.
+- 1 bloc(s) `except Exception` (chacun est journalise).

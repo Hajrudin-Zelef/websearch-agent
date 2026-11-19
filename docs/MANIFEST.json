@@ -8,8 +8,10 @@
     "core/concurrency.py": "docs/10-core/concurrency.md",
     "core/events.py": "docs/10-core/events.md",
     "core/logging_setup.py": "docs/10-core/logging_setup.md",
+    "core/model_catalog.py": "docs/10-core/model_catalog.md",
     "core/models.py": "docs/10-core/models.md",
     "core/monitoring.py": "docs/10-core/monitoring.md",
+    "core/opencode.py": "docs/10-core/opencode.md",
     "core/parser.py": "docs/10-core/parser.md",
     "core/password.py": "docs/10-core/password.md",
     "core/plans.py": "docs/10-core/plans.md",
@@ -133,5 +135,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 132
+  "count": 134
 }
