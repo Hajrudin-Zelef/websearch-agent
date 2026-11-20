@@ -40,22 +40,56 @@ async function toggleSource(name, el) {
 async function loadModels() {
     try {
         const data = await api('/admin/models');
-        $('#models-per-request').value = data.models_per_request;
-        $('#cache-ttl').value = data.cache_ttl;
-        $('#models-list').innerHTML = data.pool.map((m, i) => `
-            <div class="toggle-row">
-                <div class="toggle-info">
-                    <div class="toggle-name">${escapeHtml(m.model)}</div>
-                    <div class="toggle-desc">Timeout: ${m.timeout}s — Poids: ${m.weight}</div>
-                </div>
-                <div class="toggle on" role="switch" aria-checked="true" tabindex="0"></div>
-            </div>
-        `).join('');
+        const select = $('#models-current');
+        if (!select) return;
+        const catalog = data.catalog || [];
+        select.innerHTML = catalog.map(m => {
+            const price = typeof m.output_price === 'number'
+                ? ` — ${m.output_price.toFixed(2)} $/M sortie`
+                : '';
+            const reasoning = m.reasoning ? ' · raisonneur' : '';
+            return `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}${price}${reasoning}</option>`;
+        }).join('');
+        if (data.current && !catalog.some(m => m.id === data.current)) {
+            select.insertAdjacentHTML(
+                'afterbegin',
+                `<option value="${escapeHtml(data.current)}">${escapeHtml(data.current)} (hors catalogue)</option>`
+            );
+        }
+        if (data.current) select.value = data.current;
+        const hint = $('#models-current-hint');
+        if (hint) {
+            hint.textContent = catalog.length
+                ? `${catalog.length} modeles disponibles dans le catalogue.`
+                : 'Catalogue indisponible : le modele actuel est conserve.';
+        }
+        const s = data.settings || {};
+        if ($('#set-max-tokens-tool')) $('#set-max-tokens-tool').value = s.max_tokens_tool_selection ?? 300;
+        if ($('#set-max-tokens-synthesis')) $('#set-max-tokens-synthesis').value = s.max_tokens_synthesis ?? 500;
+        if ($('#set-reasoning-headroom')) $('#set-reasoning-headroom').value = s.reasoning_headroom ?? 1200;
+        if ($('#set-tool-timeout')) $('#set-tool-timeout').value = s.tool_timeout ?? 5;
+        if ($('#set-synthesis-timeout')) $('#set-synthesis-timeout').value = s.synthesis_timeout ?? 6;
     } catch (e) { console.error('[sources.js]', e); }
 }
 
 async function saveModelConfig() {
-    toast('Configuration modeles sauvegardee', 'success');
+    try {
+        await api('/admin/models', {
+            method: 'POST',
+            body: JSON.stringify({
+                model: $('#models-current')?.value || undefined,
+                settings: {
+                    max_tokens_tool_selection: Number($('#set-max-tokens-tool')?.value || 0) || undefined,
+                    max_tokens_synthesis: Number($('#set-max-tokens-synthesis')?.value || 0) || undefined,
+                    reasoning_headroom: Number($('#set-reasoning-headroom')?.value ?? 0),
+                    tool_timeout: Number($('#set-tool-timeout')?.value || 0) || undefined,
+                    synthesis_timeout: Number($('#set-synthesis-timeout')?.value || 0) || undefined,
+                },
+            }),
+        });
+        toast('Configuration des modeles sauvegardee', 'success');
+        loadModels();
+    } catch (e) { toast(e.message || 'Erreur', 'error'); }
 }
 
 

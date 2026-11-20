@@ -83,7 +83,6 @@ async function loadSettings() {
         toast('Erreur de chargement des parametres', 'error');
     }
 
-    loadAccount();
     loadSessions();
     loadSecurity();
     loadPlugins();
@@ -92,10 +91,7 @@ async function loadSettings() {
 }
 
 async function loadAccount() {
-    try {
-        const data = await api('/admin/account');
-        $('#set-email').value = data.email || '';
-    } catch (e) { console.error('[settings.js]', e); }
+    // L'email n'est plus expose : il n'etait lu par aucune fonctionnalite.
 }
 
 async function loadSecurity() {
@@ -161,8 +157,6 @@ async function loadDeveloper() {
     try {
         const data = await api('/admin/developer');
         if ($('#set-webhooks')) $('#set-webhooks').checked = data.webhooks_enabled;
-        if ($('#set-streaming')) $('#set-streaming').checked = data.streaming;
-        if ($('#set-rag')) $('#set-rag').checked = data.rag;
         if ($('#set-log-level')) $('#set-log-level').value = data.log_level || 'INFO';
         if ($('#set-webhook-url')) $('#set-webhook-url').value = data.webhook_url || '';
     } catch (e) { console.error('[settings.js]', e); }
@@ -224,6 +218,7 @@ function applyAppearance(appearance) {
     document.documentElement.style.fontSize = FONT_SIZES[fontSize];
     const wide = appearance?.wide_messages ?? false;
     document.documentElement.classList.toggle('wide-messages', wide);
+    document.documentElement.classList.toggle('no-animations', appearance?.animations === false);
 }
 
 function renderRefusalTags() {
@@ -283,15 +278,12 @@ async function saveSettings() {
         },
         ai: {
             name: $('#set-ai-name')?.value || 'WebSearch Agent',
-            system_prompt: $('#set-system-prompt')?.value || '',
-            refusal_markers: refusalTags.join(','),
             response_style: getSelected('#response-style-selector') || 'balanced',
             search_speed: getSelected('#search-speed-selector') || 'normal',
         },
         agent: {
             system_prompt: $('#set-system-prompt')?.value || '',
             refusal_markers: refusalTags.join(','),
-            max_context_length: 6000,
         },
     };
 
@@ -320,18 +312,6 @@ async function saveSettings() {
     }
 }
 
-async function saveAccountEmail() {
-    try {
-        await api('/admin/account/email', {
-            method: 'POST',
-            body: JSON.stringify({ email: $('#set-email')?.value || '' }),
-        });
-        toast('Email sauvegarde', 'success');
-    } catch (e) {
-        toast('Erreur', 'error');
-    }
-}
-
 async function changePassword() {
     const current = $('#pw-current')?.value;
     const newPw = $('#pw-new')?.value;
@@ -344,7 +324,7 @@ async function changePassword() {
             method: 'POST',
             body: JSON.stringify({ current, new: newPw }),
         });
-        toast('Mot de passe mis a jour. Redmarrez le service.', 'success');
+        toast('Mot de passe mis a jour. Les autres sessions ont ete deconnectees.', 'success');
         $('#pw-current').value = '';
         $('#pw-new').value = '';
         $('#pw-confirm').value = '';
@@ -392,12 +372,25 @@ async function toggle2FA(enabled) {
             badge.textContent = enabled ? 'Activee' : 'Non activee';
             badge.className = `status-badge ${enabled ? 'success' : 'warning'}`;
         }
+        const box = $('#twofa-setup');
+        if (box) box.remove();
         if (enabled && data.secret) {
-            toast(`2FA activee. Secret: ${data.secret}`, 'success');
+            const panel = document.createElement('div');
+            panel.id = 'twofa-setup';
+            panel.className = 'settings-form-hint';
+            panel.style.marginTop = 'var(--sp-3)';
+            panel.innerHTML = `
+                <div>Secret TOTP : <code>${escapeHtml(data.secret)}</code></div>
+                <div style="margin-top:6px;word-break:break-all">URI :
+                    <code>${escapeHtml(data.otpauth || '')}</code></div>
+                <div style="margin-top:6px">Ajoute ce secret dans ton application
+                    d'authentification, puis reconnecte-toi avec le code a 6 chiffres.</div>`;
+            document.querySelector('#settings-security .settings-card')?.appendChild(panel);
+            toast('2FA activee', 'success');
         } else {
             toast(enabled ? '2FA activee' : '2FA desactivee', 'success');
         }
-    } catch (e) { toast('Erreur', 'error'); }
+    } catch (e) { toast(e.message || 'Erreur', 'error'); }
 }
 
 async function saveDeveloper() {
@@ -406,14 +399,12 @@ async function saveDeveloper() {
             method: 'POST',
             body: JSON.stringify({
                 log_level: $('#set-log-level')?.value || 'INFO',
-                streaming: $('#set-streaming')?.checked ?? false,
-                rag: $('#set-rag')?.checked ?? false,
                 webhooks_enabled: $('#set-webhooks')?.checked ?? false,
                 webhook_url: $('#set-webhook-url')?.value || '',
             }),
         });
         toast('Parametres developpeur sauvegardes', 'success');
-    } catch (e) { toast('Erreur', 'error'); }
+    } catch (e) { toast(e.message || 'Erreur', 'error'); }
 }
 
 async function loadApiClientsList() {

@@ -27,7 +27,12 @@ from core.settings import _get_setting
 from core.monitoring import agent_stats, rate_limit_stats
 from core.prompts import _get_refusal_markers
 from routes.oauth import extract_and_verify_client, require_scope
-from routes.guards import admin_as_client, concurrency_slot, require_feature
+from routes.guards import (
+    admin_as_client,
+    concurrency_slot,
+    is_admin_request,
+    require_feature,
+)
 from routes.rate_limit import _check_rate
 from sources.datasets import datasets_search
 from threads import (
@@ -249,14 +254,17 @@ async def chat(req: ChatRequest, request: Request) -> ChatResponse:
     elif has_credentials:
         raise HTTPException(status_code=401, detail="Cle d'API ou token invalide.")
     else:
-        # Pas de credentials — vérifier si l'accès anonyme est autorisé
-        if ENVIRONMENT == "production" and not PUBLIC_API_ANONYMOUS:
+        # Pas de credentials — l'interface admin (cookie de session) reste
+        # autorisee meme quand l'acces anonyme est ferme.
+        admin_session = is_admin_request(request)
+        if not admin_session and ENVIRONMENT == "production" and not PUBLIC_API_ANONYMOUS:
             raise HTTPException(status_code=401, detail="Authentification requise en production.")
-        rate_limit_ok, retry_after = _check_rate(f"ip:{client_ip}")
-        if not rate_limit_ok:
-            rate_limit_stats.record(client_ip)
-            logger.warning("[%s] Rate limit atteint pour %s", req_id, client_ip)
-            raise HTTPException(status_code=429, detail=f"Trop de requetes. Retry dans {retry_after}s.")
+        if not admin_session:
+            rate_limit_ok, retry_after = _check_rate(f"ip:{client_ip}")
+            if not rate_limit_ok:
+                rate_limit_stats.record(client_ip)
+                logger.warning("[%s] Rate limit atteint pour %s", req_id, client_ip)
+                raise HTTPException(status_code=429, detail=f"Trop de requetes. Retry dans {retry_after}s.")
 
     logger.info("[%s] Requête reçue: %d chars", req_id, len(req.message[:100]))
 
@@ -481,13 +489,16 @@ async def search(
     elif has_credentials:
         raise HTTPException(status_code=401, detail="Cle d'API ou token invalide.")
     else:
-        # Pas de credentials — vérifier si l'accès anonyme est autorisé
-        if ENVIRONMENT == "production" and not PUBLIC_API_ANONYMOUS:
+        # Pas de credentials — l'interface admin (cookie de session) reste
+        # autorisee meme quand l'acces anonyme est ferme.
+        admin_session = is_admin_request(request)
+        if not admin_session and ENVIRONMENT == "production" and not PUBLIC_API_ANONYMOUS:
             raise HTTPException(status_code=401, detail="Authentification requise en production.")
-        rate_limit_ok, retry_after = _check_rate(f"ip:{client_ip}")
-        if not rate_limit_ok:
-            rate_limit_stats.record(client_ip)
-            raise HTTPException(status_code=429, detail=f"Trop de requetes. Retry dans {retry_after}s.")
+        if not admin_session:
+            rate_limit_ok, retry_after = _check_rate(f"ip:{client_ip}")
+            if not rate_limit_ok:
+                rate_limit_stats.record(client_ip)
+                raise HTTPException(status_code=429, detail=f"Trop de requetes. Retry dans {retry_after}s.")
 
     logger.info("Search query (%d chars): %.100s", len(q), q)
 

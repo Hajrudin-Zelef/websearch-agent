@@ -18,6 +18,36 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
+
+# Environnement runtime ecrit par l'UI admin (data/.env). Il prime sur le .env
+# de deploiement pour que mot de passe, 2FA et sources survivent au redemarrage,
+# et il est charge AVANT les imports qui lisent os.getenv (routes/auth.py).
+if "pytest" not in sys.modules:
+    _runtime_env = Path(__file__).resolve().parent / "data" / ".env"
+    if _runtime_env.is_file():
+        for _line in _runtime_env.read_text(encoding="utf-8").splitlines():
+            _line = _line.strip()
+            if not _line or _line.startswith("#") or "=" not in _line:
+                continue
+            _key, _, _value = _line.partition("=")
+            os.environ[_key.strip()] = _value.strip()
+
+# JWT_SECRET stable : sans lui, chaque redemarrage invalide les tokens OAuth.
+if "pytest" not in sys.modules and not os.getenv("JWT_SECRET"):
+    import secrets as _secrets
+
+    _jwt_secret = _secrets.token_hex(32)
+    _runtime_env = Path(__file__).resolve().parent / "data" / ".env"
+    _runtime_env.parent.mkdir(parents=True, exist_ok=True)
+    _existing = _runtime_env.read_text(encoding="utf-8") if _runtime_env.is_file() else ""
+    _runtime_env.write_text(
+        _existing.rstrip("\n") + f"\nJWT_SECRET={_jwt_secret}\n", encoding="utf-8"
+    )
+    try:
+        os.chmod(_runtime_env, 0o600)
+    except OSError:  # silent-ok: le fichier existe deja en 600 sur ce deploiement
+        pass
+    os.environ["JWT_SECRET"] = _jwt_secret
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -40,20 +70,6 @@ from routes.rag import router as rag_router
 from routes.sources_admin import router as sources_admin_router
 from routes.rate_limit import _cleanup_rate_history
 
-# Secret 2FA runtime : l'UI admin l'ecrit dans data/.env (persistant, inscriptible
-# meme quand le .env de deploiement est monte en lecture seule). On l'applique
-# apres les imports — routes/auth.py lit ADMIN_TOTP_SECRET au chargement — sans
-# passer par load_dotenv(override=True), pour ne pas ecraser l'environnement de
-# test (pytest) ni les autres variables.
-if "pytest" not in sys.modules:
-    _runtime_env = Path(__file__).resolve().parent / "data" / ".env"
-    if _runtime_env.is_file():
-        for _line in _runtime_env.read_text(encoding="utf-8").splitlines():
-            if _line.startswith("ADMIN_TOTP_SECRET="):
-                from routes import auth as _auth
-                _auth.ADMIN_TOTP_SECRET = _line.partition("=")[2].strip()
-                break
-
 
 from core.logging_setup import (
     RequestContextMiddleware,
@@ -67,6 +83,15 @@ LOG_DIR = Path(__file__).parent / "data" / "logs"
 LOG_PATHS = configure_logging(log_dir=LOG_DIR)
 logger = logging.getLogger("websearch-agent")
 audit_logger = logging.getLogger("websearch-agent.audit")
+
+# Le niveau de log est une preference persistante : on la reapplique au boot.
+try:
+    from core.settings import _get_setting
+
+    _log_level = str(_get_setting("developer", "log_level", "INFO") or "INFO").upper()
+    logging.getLogger().setLevel(getattr(logging, _log_level, logging.INFO))
+except Exception as exc:  # une config illisible ne doit pas empecher le demarrage
+    logger.debug("niveau de log non applique: %s", exc)
 
 _docs_url = "/docs"
 _redoc_url = "/redoc"

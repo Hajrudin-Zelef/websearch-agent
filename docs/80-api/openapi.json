@@ -2308,6 +2308,7 @@
     },
     "/admin/danger/reset": {
       "post": {
+        "description": "Remet les preferences a zero sans detruire les secrets du compte.\n\n`api_keys` et `security` sont conserves : les effacer coupait l'acces aux\nmodeles (OPENCODE_API_KEY) et pouvait laisser la 2FA dans un etat incoherent.",
         "operationId": "reset_settings_admin_danger_reset_post",
         "responses": {
           "200": {
@@ -2614,6 +2615,7 @@
     },
     "/admin/models": {
       "get": {
+        "description": "Modele de chat courant, budgets reels et catalogue disponible.",
         "operationId": "get_models_admin_models_get",
         "responses": {
           "200": {
@@ -2626,6 +2628,24 @@
           }
         },
         "summary": "Get Models",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "post": {
+        "description": "Enregistre le modele de chat et les budgets (valides et bornes).",
+        "operationId": "update_models_admin_models_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Update Models",
         "tags": [
           "Admin"
         ]
@@ -2831,7 +2851,7 @@
     },
     "/admin/settings": {
       "get": {
-        "description": "Retourne toutes les settings du panel admin (general, appearance, ai, etc.).",
+        "description": "Retourne les settings du panel admin, sans les secrets.",
         "operationId": "get_settings_admin_settings_get",
         "responses": {
           "200": {
@@ -2849,7 +2869,7 @@
         ]
       },
       "post": {
-        "description": "Ecrit les settings dans data/settings.json.",
+        "description": "Fusionne section par section les settings autorisees dans data/settings.json.",
         "operationId": "update_settings_admin_settings_post",
         "responses": {
           "200": {

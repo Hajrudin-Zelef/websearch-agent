@@ -4,7 +4,14 @@ Extrait de agent.py lors du refactoring.
 Ameliore : guide de selection d'outils par specialite.
 """
 
+from __future__ import annotations
+
+import logging
+import os
+
 from core.settings import _get_setting
+
+logger = logging.getLogger("websearch-agent.prompts")
 
 _REFUSAL_MARKERS_DEFAULT = [
     # Francais
@@ -83,6 +90,65 @@ _SYSTEM_PROMPT_DEFAULT = (
 )
 
 
+def _user_context() -> str:
+    """Contexte utilisateur reel : nom, langue, date, outils coupes.
+
+    Ces reglages etaient enregistres mais jamais lus : l'agent ne connaissait ni
+    le nom de l'utilisateur, ni sa langue, ni la date du jour.
+    """
+    display = str(_get_setting("general", "displayname", "") or "").strip()
+    fullname = str(_get_setting("general", "fullname", "") or "").strip()
+    language = str(_get_setting("general", "language", "fr") or "fr").lower()
+    timezone = str(_get_setting("general", "timezone", "Europe/Paris") or "Europe/Paris")
+    assistant = str(_get_setting("ai", "name", "") or "").strip()
+
+    lines: list[str] = []
+    if assistant:
+        lines.append(f"Ton nom est {assistant}.")
+    if display:
+        who = f"{display} ({fullname})" if fullname and fullname != display else display
+        lines.append(f"Tu parles a {who}.")
+    lines.append(
+        {
+            "en": "LANGUAGE: always answer in English.",
+            "es": "LANGUAGE: responde siempre en espanol.",
+        }.get(language, "LANGUE : reponds toujours en francais.")
+    )
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        now = datetime.now(ZoneInfo(timezone))
+        lines.append(
+            f"Date du jour : {now.date().isoformat()} ({timezone}) — "
+            "utilise-la, ne l'invente jamais."
+        )
+    except Exception as exc:
+        from datetime import date
+
+        logger.debug("fuseau horaire invalide (%s): %s", timezone, exc)
+        lines.append(
+            f"Date du jour : {date.today().isoformat()} — "
+            "utilise-la, ne l'invente jamais."
+        )
+
+    disabled = {
+        str(name).strip()
+        for name in (_get_setting("plugins", "disabled_sources", []) or [])
+        if str(name).strip()
+    }
+    disabled.update(
+        s.strip() for s in (os.getenv("DISABLED_SOURCES", "") or "").split(",") if s.strip()
+    )
+    if disabled:
+        lines.append(
+            "OUTILS DESACTIVES — ne les appelle pas et ne les annonce pas : "
+            + ", ".join(sorted(disabled))
+            + "."
+        )
+    return "\n".join(lines)
+
+
 def _get_system_prompt() -> str:
     custom = _get_setting("agent", "system_prompt", "")
     base = custom if custom else _SYSTEM_PROMPT_DEFAULT
@@ -95,6 +161,9 @@ def _get_system_prompt() -> str:
                 module_instructions.append(MODULE_PROMPTS[m])
         if module_instructions:
             base += "\n\n## MODULES ACTIFS\n" + "\n\n".join(module_instructions)
+    context = _user_context()
+    if context:
+        base += "\n\n## CONTEXTE UTILISATEUR\n" + context
     return base
 
 

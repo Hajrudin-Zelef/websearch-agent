@@ -37,7 +37,12 @@ from clients import (
 from core.logging_setup import log_event
 from core.settings import _load_settings, _save_settings
 from sources import SOURCES
-from sources.router import DOMAIN_INDEX, INTENT_INDEX, TOOL_LEVELS
+from sources.router import (
+    DOMAIN_INDEX,
+    INTENT_INDEX,
+    TOOL_LEVELS,
+    _disabled_source_names,
+)
 
 logger = logging.getLogger("websearch-agent")
 _audit_logger = logging.getLogger("websearch-agent.audit")
@@ -91,6 +96,9 @@ def _write_env(data: dict[str, str]):
             os.fsync(fd)
         os.replace(tmp_path, ENV_FILE)
         os.chmod(ENV_FILE, 0o600)
+        # Applique a chaud : sans ca, un reglage ecrit dans data/.env n'a d'effet
+        # qu'apres un redemarrage (sources, mot de passe, 2FA).
+        os.environ.update({k: str(v) for k, v in data.items()})
     except Exception as e:
         logger.error("Failed to write .env: %s", type(e).__name__)
         if os.path.exists(tmp_path):
@@ -290,13 +298,13 @@ async def set_env(request: Request):
 
 @router.get("/admin/sources")
 async def get_sources():
-    enabled = os.getenv("DISABLED_SOURCES", "").split(",")
+    disabled = _disabled_source_names()
     return [
         {
             "name": name,
             "description": meta["description"],
             "requires_key": meta["requires_key"],
-            "enabled": name not in enabled,
+            "enabled": name not in disabled,
         }
         for name, meta in SOURCES.items()
     ]
@@ -308,23 +316,101 @@ async def toggle_source(name: str, request: Request):
         raise HTTPException(status_code=404, detail=f"Source '{name}' inconnue")
     data = await request.json()
     enabled = data.get("enabled", True)
-    current = os.getenv("DISABLED_SOURCES", "").split(",")
-    current = [s for s in current if s]
-    if enabled and name in current:
-        current.remove(name)
-    elif not enabled and name not in current:
-        current.append(name)
-    _write_env({"DISABLED_SOURCES": ",".join(current)})
-    return {"name": name, "enabled": enabled}
+    current = _disabled_source_names()
+    if enabled:
+        current.discard(name)
+    else:
+        current.add(name)
+    ordered = sorted(current)
+    # Une seule source de verite, synchronisee : env runtime (effet immediat +
+    # survie au redemarrage) et settings (visible par l'API).
+    _write_env({"DISABLED_SOURCES": ",".join(ordered)})
+    settings = _load_settings()
+    settings.setdefault("plugins", {})["disabled_sources"] = ordered
+    _save_settings(settings)
+    return {"name": name, "enabled": enabled, "disabled_sources": ordered}
 
 
 @router.get("/admin/models")
 async def get_models():
+    """Modele de chat courant, budgets reels et catalogue disponible."""
+    from core import model_catalog
+    from core.models import (
+        _get_max_tokens_synthesis,
+        _get_max_tokens_tool,
+        _get_reasoning_headroom,
+        _get_synthesis_timeout,
+        _get_tool_timeout,
+    )
+
+    settings = _load_settings()
+    chat_model = settings.get("chat", {}).get("model") or model_catalog.DEFAULT_MODEL
+    try:
+        catalog = [
+            {
+                "id": m["id"],
+                "name": m.get("name") or m["id"],
+                "provider": m.get("provider"),
+                "tier": m.get("tier"),
+                "input_price": m.get("input_price"),
+                "output_price": m.get("output_price"),
+                "reasoning": bool(m.get("reasoning")),
+                "tools": bool(m.get("tools")),
+            }
+            for m in model_catalog.models(ensure_fresh=False)
+            if m.get("available", True) and m.get("tools")
+        ]
+    except Exception as exc:  # catalogue indisponible : on garde le reste
+        logger.warning("catalogue modeles indisponible: %s", exc)
+        catalog = []
     return {
-        "pool": MODEL_POOL,
-        "models_per_request": 3,
-        "cache_ttl": 300,
+        "current": chat_model,
+        "default": model_catalog.DEFAULT_MODEL,
+        "catalog": sorted(catalog, key=lambda m: (m["tier"] or "", m["id"])),
+        "settings": {
+            "max_tokens_tool_selection": _get_max_tokens_tool(),
+            "max_tokens_synthesis": _get_max_tokens_synthesis(),
+            "reasoning_headroom": _get_reasoning_headroom(),
+            "tool_timeout": _get_tool_timeout(),
+            "synthesis_timeout": _get_synthesis_timeout(),
+        },
     }
+
+
+@router.post("/admin/models")
+async def update_models(request: Request):
+    """Enregistre le modele de chat et les budgets (valides et bornes)."""
+    from core import model_catalog
+
+    data = await request.json()
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=400, detail="Payload invalide")
+
+    settings = _load_settings()
+
+    model = data.get("model")
+    if model:
+        if not isinstance(model, str):
+            raise HTTPException(status_code=400, detail="Modele invalide")
+        try:
+            found = model_catalog.find(model)
+        except Exception as exc:
+            logger.debug("catalogue modeles indisponible: %s", exc)
+            found = None
+        if not found or not found.get("available", True) or not found.get("tools"):
+            raise HTTPException(
+                status_code=400,
+                detail="Modele inconnu, indisponible ou sans support des outils",
+            )
+        settings.setdefault("chat", {})["model"] = model
+
+    models_section = data.get("settings") or {}
+    clean = _clean_section("models", models_section) if isinstance(models_section, dict) else {}
+    if clean:
+        settings["models"] = {**settings.get("models", {}), **clean}
+
+    _save_settings(settings)
+    return {"status": "ok", "model": settings.get("chat", {}).get("model")}
 
 
 @router.get("/admin/router")
@@ -677,18 +763,164 @@ async def clear_cache():
 # SETTINGS
 # ============================================================================
 
-@router.get("/admin/settings", summary="Lire les settings", description="Retourne toutes les settings du panel admin (general, appearance, ai, etc.).")
+# Seules ces cles sont modifiables par l'API : le reste (api_keys, secrets) ne
+# transite jamais par /admin/settings.
+_SETTINGS_SCHEMA: dict[str, dict[str, type]] = {
+    "general": {
+        "fullname": str,
+        "displayname": str,
+        "language": str,
+        "timezone": str,
+    },
+    "appearance": {
+        "theme": str,
+        "font_size": object,
+        "animations": bool,
+        "wide_messages": bool,
+    },
+    "ai": {"name": str, "response_style": str, "search_speed": str},
+    "agent": {"system_prompt": str, "refusal_markers": str},
+    "security": {"two_factor_enabled": bool},
+    "plugins": {"disabled_sources": list, "enabled_modules": list},
+    "developer": {
+        "webhooks_enabled": bool,
+        "webhook_url": str,
+        "log_level": str,
+    },
+    "models": {
+        "max_tokens_tool_selection": int,
+        "max_tokens_synthesis": int,
+        "reasoning_headroom": int,
+        "tool_timeout": float,
+        "synthesis_timeout": float,
+    },
+    "chat": {"model": str},
+}
+_SENSITIVE_SECTIONS = {"api_keys"}
+_LANGUAGES = {"fr", "en", "es"}
+_THEMES = {"dark", "light"}
+_FONT_SIZES = {"small", "medium", "large", 14, 16, 18, "14px", "16px", "18px"}
+_STYLES = {"balanced", "concise", "detailed"}
+_SPEEDS = {"fast", "normal", "deep"}
+_LOG_LEVELS = {"DEBUG", "INFO", "WARNING", "ERROR"}
+_BOUNDS = {
+    ("models", "max_tokens_tool_selection"): (100, 8000),
+    ("models", "max_tokens_synthesis"): (100, 8000),
+    ("models", "reasoning_headroom"): (0, 4000),
+    ("models", "tool_timeout"): (1.0, 120.0),
+    ("models", "synthesis_timeout"): (1.0, 120.0),
+}
+_MAX_STRING = {"system_prompt": 8000, "refusal_markers": 2000, "webhook_url": 500}
+
+
+def _valid_type(value, expected: type) -> bool:
+    if expected is bool:
+        return isinstance(value, bool)
+    if expected is int:
+        return isinstance(value, int) and not isinstance(value, bool)
+    if expected is float:
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if expected is object:  # champ libre (font_size accepte str ou int)
+        return isinstance(value, (str, int)) and not isinstance(value, bool)
+    return isinstance(value, expected)
+
+
+def _clean_section(section: str, payload: dict) -> dict | None:
+    """Valide et borne une section. Retourne None si la section est inconnue."""
+    allowed = _SETTINGS_SCHEMA.get(section)
+    if allowed is None:
+        return None
+    clean: dict = {}
+    for key, value in payload.items():
+        expected = allowed.get(key)
+        if expected is None:
+            continue
+        if not _valid_type(value, expected):
+            raise HTTPException(
+                status_code=400, detail=f"Type invalide pour {section}.{key}"
+            )
+        if isinstance(value, str):
+            value = value.strip()
+            limit = _MAX_STRING.get(key)
+            if limit and len(value) > limit:
+                raise HTTPException(
+                    status_code=400, detail=f"{section}.{key} trop long (max {limit})"
+                )
+        if (section, key) in _BOUNDS:
+            low, high = _BOUNDS[(section, key)]
+            value = max(low, min(high, value))
+        if section == "general" and key == "language" and value not in _LANGUAGES:
+            raise HTTPException(status_code=400, detail="Langue non supportee")
+        if section == "appearance" and key == "theme" and value not in _THEMES:
+            raise HTTPException(status_code=400, detail="Theme non supporte")
+        if (
+            section == "appearance"
+            and key == "font_size"
+            and value not in _FONT_SIZES
+        ):
+            raise HTTPException(status_code=400, detail="Taille de police invalide")
+        if section == "ai" and key == "response_style" and value not in _STYLES:
+            raise HTTPException(status_code=400, detail="Style de reponse invalide")
+        if section == "ai" and key == "search_speed" and value not in _SPEEDS:
+            raise HTTPException(status_code=400, detail="Vitesse invalide")
+        if (
+            section == "developer"
+            and key == "log_level"
+            and str(value).upper() not in _LOG_LEVELS
+        ):
+            raise HTTPException(status_code=400, detail="Niveau de log invalide")
+        clean[key] = value
+    return clean
+
+
+@router.get(
+    "/admin/settings",
+    summary="Lire les settings",
+    description="Retourne les settings du panel admin, sans les secrets.",
+)
 async def get_settings():
-    return _load_settings()
+    settings = _load_settings()
+    return {k: v for k, v in settings.items() if k not in _SENSITIVE_SECTIONS}
 
 
-@router.post("/admin/settings", summary="Mettre a jour les settings", description="Ecrit les settings dans data/settings.json.")
+@router.post(
+    "/admin/settings",
+    summary="Mettre a jour les settings",
+    description="Fusionne section par section les settings autorisees dans data/settings.json.",
+)
 async def update_settings(request: Request):
     data = await request.json()
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=400, detail="Payload invalide")
     existing = _load_settings()
-    existing.update(data)
-    _save_settings(existing)
-    return {"status": "ok"}
+    updated = {k: dict(v) if isinstance(v, dict) else v for k, v in existing.items()}
+    changed: list[str] = []
+    for section, payload in data.items():
+        if not isinstance(payload, dict):
+            raise HTTPException(status_code=400, detail=f"Section {section} invalide")
+        clean = _clean_section(section, payload)
+        if clean is None:
+            continue
+        merged = {**updated.get(section, {}), **clean}
+        if merged != updated.get(section):
+            updated[section] = merged
+            changed.append(section)
+    # SSRF : une URL de webhook est verifiee avant toute ecriture.
+    webhook = updated.get("developer", {}).get("webhook_url") or ""
+    if "developer" in changed and webhook:
+        from core.ssrf import validate_url_for_fetch
+
+        validation = validate_url_for_fetch(webhook)
+        if not validation["safe"]:
+            raise HTTPException(
+                status_code=400,
+                detail=f"URL webhook non autorisee: {validation.get('reason', 'URL non sure')}",
+            )
+    _save_settings(updated)
+    if "developer" in changed and "log_level" in data.get("developer", {}):
+        level = getattr(logging, str(data["developer"]["log_level"]).upper(), logging.INFO)
+        logging.getLogger().setLevel(level)
+    return {"status": "ok", "sections": changed}
 
 
 # ============================================================================
@@ -783,10 +1015,11 @@ async def disconnect_session(token_prefix: str):
 
 @router.get("/admin/security")
 async def get_security():
-    settings = _load_settings()
-    security = settings.get("security", {})
+    # Source de verite : le secret TOTP effectivement charge par le serveur.
+    # `settings.security.two_factor_enabled` n'est qu'un miroir et peut diverger
+    # (reset, edition manuelle de l'env).
     return {
-        "two_factor_enabled": security.get("two_factor_enabled", False),
+        "two_factor_enabled": bool(auth_mod.ADMIN_TOTP_SECRET),
         "active_sessions": len([t for t, exp in auth_mod._sessions.items() if exp > time.time()]),
     }
 
@@ -800,11 +1033,16 @@ async def toggle_2fa(request: Request):
     _save_settings(settings)
     if enabled:
         import pyotp
-        secret = pyotp.random_base32()
-        # Persister AVANT de muter l'etat memoire : si l'ecriture echoue, le
-        # serveur ne doit pas afficher un secret qui disparaitra au redemarrage.
-        _write_env({"ADMIN_TOTP_SECRET": secret})
-        auth_mod.ADMIN_TOTP_SECRET = secret
+
+        # Ne pas regenerer un secret deja actif : cela invaliderait l'application
+        # d'authentification de l'utilisateur a chaque clic.
+        secret = auth_mod.ADMIN_TOTP_SECRET
+        if not secret:
+            secret = pyotp.random_base32()
+            # Persister AVANT de muter l'etat memoire : si l'ecriture echoue, le
+            # serveur ne doit pas afficher un secret qui disparaitra au redemarrage.
+            _write_env({"ADMIN_TOTP_SECRET": secret})
+            auth_mod.ADMIN_TOTP_SECRET = secret
         totp = pyotp.TOTP(secret)
         return {
             "status": "ok",
@@ -827,7 +1065,7 @@ async def toggle_2fa(request: Request):
 async def get_plugins():
     from sources import SOURCES
     settings = _load_settings()
-    disabled = settings.get("plugins", {}).get("disabled_sources", [])
+    disabled = _disabled_source_names()
     enabled_modules = settings.get("plugins", {}).get("enabled_modules", [])
     plugins = []
     for name, info in SOURCES.items():
@@ -856,11 +1094,15 @@ async def toggle_plugin(name: str, request: Request):
 
     # Handle source toggles (existing)
     if name in SOURCES:
-        disabled = plugins.setdefault("disabled_sources", [])
-        if enabled and name in disabled:
-            disabled.remove(name)
-        elif not enabled and name not in disabled:
-            disabled.append(name)
+        current = _disabled_source_names()
+        if enabled:
+            current.discard(name)
+        else:
+            current.add(name)
+        ordered = sorted(current)
+        # Sync env runtime (effet immediat + survie au redemarrage) et settings.
+        _write_env({"DISABLED_SOURCES": ",".join(ordered)})
+        plugins["disabled_sources"] = ordered
         _save_settings(settings)
         return {"status": "ok", "enabled": enabled}
 
@@ -897,8 +1139,6 @@ async def get_developer():
         "log_level": dev.get("log_level", "INFO"),
         "webhook_url": dev.get("webhook_url", ""),
         "webhooks_enabled": dev.get("webhooks_enabled", False),
-        "streaming": dev.get("streaming", False),
-        "rag": dev.get("rag", False),
         "api_keys": {
             key: bool(get_secret(key)) for key in sorted(KNOWN_KEYS)
         },
@@ -919,7 +1159,7 @@ async def update_developer(request: Request):
                 status_code=400,
                 detail=f"URL webhook non autorisee: {validation.get('reason', 'URL non sure')}"
             )
-    for key in ["log_level", "webhook_url", "webhooks_enabled", "streaming", "rag"]:
+    for key in ["log_level", "webhook_url", "webhooks_enabled"]:
         if key in data:
             dev[key] = data[key]
     # Apply log level change
@@ -1026,9 +1266,25 @@ async def disconnect_all(request: Request):
 
 @router.post("/admin/danger/reset")
 async def reset_settings():
+    """Remet les preferences a zero sans detruire les secrets du compte.
+
+    `api_keys` et `security` sont conserves : les effacer coupait l'acces aux
+    modeles (OPENCODE_API_KEY) et pouvait laisser la 2FA dans un etat incoherent.
+    """
     settings_file = BASE_DIR / "data" / "settings.json"
+    preserved: dict = {}
     if settings_file.exists():
-        settings_file.unlink()
+        try:
+            current = _load_settings()
+            preserved = {
+                key: current[key]
+                for key in ("api_keys", "security")
+                if key in current
+            }
+        except Exception as exc:
+            logger.warning("reset: settings illisibles, secrets non conserves: %s", exc)
+            preserved = {}
+    _save_settings(preserved)
     return {"status": "ok", "message": "Paramètres réinitialisés"}
 
 

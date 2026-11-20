@@ -1047,9 +1047,20 @@ _SOURCE_API_KEYS: dict[str, str | None] = {
 # ============================================================================
 
 def _disabled_source_names() -> set[str]:
-    """Retourne l'ensemble des noms de sources desactivees (DISABLED_SOURCES)."""
+    """Noms des sources desactivees.
+
+    Deux sources de verite, unies : `DISABLED_SOURCES` (env de deploiement) et
+    `plugins.disabled_sources` (reglage admin, modifiable a chaud).
+    """
     raw = os.getenv("DISABLED_SOURCES", "") or ""
-    return {s.strip() for s in raw.split(",") if s.strip()}
+    names = {s.strip() for s in raw.split(",") if s.strip()}
+    try:
+        from core.settings import _get_setting
+
+        names.update(str(s).strip() for s in _get_setting("plugins", "disabled_sources", []) if str(s).strip())
+    except Exception as exc:  # settings illisibles : on garde l'env
+        logger.debug("sources desactivees: settings illisibles (%s)", exc)
+    return names
 
 
 def _is_tool_disabled(tool: str) -> bool:

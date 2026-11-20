@@ -91,6 +91,15 @@ initIcons();
 // Charge le dashboard en priorite (visible)
 loadDashboard();
 
+// Apparence persistante : appliquee des l'ouverture du dashboard, pas seulement
+// quand on visite les parametres.
+(async () => {
+    try {
+        const data = await api('/admin/settings');
+        if (typeof applyAppearance === 'function') applyAppearance(data.appearance || {});
+    } catch (e) { /* non bloquant */ }
+})();
+
 // Charge les autres pages en differe (non visibles)
 setTimeout(() => {
     if (typeof renderAPIKeysForm === 'function') renderAPIKeysForm();

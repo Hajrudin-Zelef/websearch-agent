@@ -5,6 +5,8 @@ Extrait de server.py lors du refactoring.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import logging
 import os
 import secrets
@@ -115,27 +117,22 @@ class LoginRequest(BaseModel):
 
 
 # --- CSRF protection ---
-_csrf_tokens: dict[str, float] = {}  # token -> expiry
-_CSRF_TTL = 3600  # 1 hour
+# Jeton derive de la session (HMAC) : stable et multi-usage, sans stockage.
+# Un jeton a usage unique avec TTL 1 h cassait toutes les sauvegardes apres un
+# redemarrage, apres une heure d'inactivite, ou des mutations concurrentes.
+_CSRF_KEY = secrets.token_bytes(32)
 
 
 def generate_csrf_token(session_token: str) -> str:
-    """Genere un token CSRF lie a la session."""
-    token = secrets.token_hex(16)
-    _csrf_tokens[f"{session_token}:{token}"] = time.time() + _CSRF_TTL
-    return token
+    """Jeton CSRF stable, lie a la session."""
+    return hmac.new(_CSRF_KEY, session_token.encode(), hashlib.sha256).hexdigest()
 
 
 def validate_csrf_token(session_token: str, csrf_token: str) -> bool:
-    """Valide un token CSRF pour une session donnee."""
-    key = f"{session_token}:{csrf_token}"
-    if key not in _csrf_tokens:
+    """Verifie le jeton CSRF d'une session (comparaison a temps constant)."""
+    if not session_token or not csrf_token:
         return False
-    if time.time() > _csrf_tokens[key]:
-        del _csrf_tokens[key]
-        return False
-    del _csrf_tokens[key]  # Single use
-    return True
+    return hmac.compare_digest(generate_csrf_token(session_token), csrf_token)
 
 
 def require_admin_session(request) -> str | None:

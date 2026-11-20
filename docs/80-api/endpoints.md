@@ -2,7 +2,7 @@
 
 > Document généré par `scripts/gen_api_docs.py`. Ne pas éditer à la main.
 
-91 operations.
+92 operations.
 
 | Methode | Chemin | Resume | Tags |
 |---|---|---|---|
@@ -68,6 +68,7 @@
 | GET | `/admin/logs` | Logs du serveur | Admin |
 | GET | `/admin/metrics/history` | Historique des metriques | Admin |
 | GET | `/admin/models` | Get Models | Admin |
+| POST | `/admin/models` | Update Models | Admin |
 | GET | `/admin/plugins` | Lister les plugins | Admin |
 | POST | `/admin/plugins/{name}/toggle` | Activer/Desactiver un plugin | Admin |
 | GET | `/admin/router` | Get Router | Admin |
