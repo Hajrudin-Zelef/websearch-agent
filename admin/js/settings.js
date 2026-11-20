@@ -213,6 +213,11 @@ function normalizeFontSize(v) {
 }
 
 function applyAppearance(appearance) {
+    // Source unique : admin/js/appearance.js (theme + variables --chat-*).
+    if (typeof applyAppearancePrefs === 'function') {
+        applyAppearancePrefs(appearance);
+        return;
+    }
     applyTheme(appearance?.theme || 'dark');
     const fontSize = normalizeFontSize(appearance?.font_size);
     document.documentElement.style.fontSize = FONT_SIZES[fontSize];
