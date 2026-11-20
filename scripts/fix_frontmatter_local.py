@@ -24,7 +24,10 @@ def build(rel, content):
     if lines and lines[0].strip() == '---':
         end = next((i for i in range(1, len(lines)) if lines[i].strip() == '---'), None)
         if end is None:
-            return None
+            # Frontmatter ouvert mais jamais ferme : on reconstruit un bloc
+            # valide et on retire le --- parasite (4 fichiers de 02_mindstudio).
+            block = ['---'] + [f'{k}: {json.dumps(v, ensure_ascii=False)}' for k, v in new.items()] + ['---']
+            return '\n'.join(block + lines[1:])
         fm = lines[1:end]
         have = {}
         for i, l in enumerate(fm):
@@ -54,11 +57,9 @@ d = base / a.dir
 if not d.is_dir():
     raise SystemExit(f'Dossier introuvable: {d}')
 files = sorted(p.name for p in d.iterdir() if p.suffix == '.md')
-if a.limit:
-    files = files[:a.limit]
 print(f'base={base} | {a.dir} | {len(files)} fichiers | domaine={a.domain} role={a.role} | {"APPLY" if a.apply else "DRY-RUN"}')
 
-todo = ok = err = shown = 0
+todo = ok = tomb = err = shown = 0
 for f in files:
     rel = f'{a.dir}/{f}'
     try:
@@ -68,13 +69,16 @@ for f in files:
         print('LECTURE KO', rel, e)
         continue
     if text is None:
-        err += 1
-        print('ABSENT', rel)
+        tomb += 1
+        print('TOMBSTONE', rel)
         continue
     new = build(rel, text)
     if new is None:
         ok += 1
         continue
+    # --limit borne le nombre de fichiers A CORRIGER (pas les tombstones).
+    if a.limit and todo >= a.limit:
+        break
     todo += 1
     if not a.apply:
         if shown < 2:
@@ -89,6 +93,6 @@ for f in files:
         err += 1
         print('ECRITURE KO', rel, e)
 
-print(f'\nà corriger: {todo} | déjà bon: {ok} | erreurs: {err}')
+print(f'\nà corriger: {todo} | déjà bons: {ok} | tombstones: {tomb} | erreurs: {err}')
 if not a.apply and todo:
     print('→ relance avec --apply pour écrire')
