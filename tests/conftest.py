@@ -26,6 +26,23 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def _isolate_settings(tmp_path, monkeypatch):
+    """Chaque test part d'un settings.json vide.
+
+    Sans isolation, le fichier local du poste (sources desactivees, modele de
+    chat, prompt custom) change le resultat des tests du routeur et du prompt.
+    """
+    from core import settings as core_settings
+
+    path = tmp_path / "settings.json"
+    path.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(core_settings, "_SETTINGS_FILE", str(path))
+    monkeypatch.setattr(core_settings, "_settings_cache", {})
+    monkeypatch.setattr(core_settings, "_settings_mtime", 0)
+    monkeypatch.setattr(core_settings, "_settings_last_check", 0.0)
+
+
+@pytest.fixture(autouse=True)
 def _isolate_runtime_state(tmp_path, monkeypatch):
     """Chaque test demarre sans etat runtime herite (env, circuits, sante, budget).
 
