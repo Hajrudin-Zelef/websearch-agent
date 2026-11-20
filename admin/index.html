@@ -18,6 +18,7 @@
     <title>WebSearch Agent — Administration</title>
     <link rel="icon" type="image/svg+xml" href="/admin/img/web.svg">
     <link rel="stylesheet" href="/admin/styles.css?v=1787087488">
+    <link rel="stylesheet" href="/admin/premium.css?v=10">
     <script src="/admin/vendor/lucide.js"></script>
     <script src="/admin/vendor/marked.min.js"></script>
     <style>
@@ -769,7 +770,7 @@
                             <div class="corpus-hint" id="cx-count" style="margin-bottom:6px">—</div>
                             <div class="corpus-table-wrap">
                                 <table class="corpus-table">
-                                    <thead><tr><th class="truncate">Chemin</th><th>Titre</th><th>Domaine</th><th>Couche</th><th>Taille</th></tr></thead>
+                                    <thead><tr><th>Chunk</th><th>Domaine</th><th>Couche</th><th>Taille</th></tr></thead>
                                     <tbody id="cx-body"><tr><td colspan="5"><div class="corpus-empty">Chargement…</div></td></tr></tbody>
                                 </table>
                             </div>
@@ -844,15 +845,12 @@
                         <div class="card-header">
                             <div class="card-title"><i data-lucide="shield-check"></i> Rapport de vérification</div>
                             <div style="margin-left:auto;display:flex;gap:var(--sp-2);flex-wrap:wrap">
-                                <button class="btn btn-secondary btn-sm" onclick="corpusHealthFilter('all')">Tout</button>
-                                <button class="btn btn-secondary btn-sm" onclick="corpusHealthFilter('error')">Erreurs</button>
-                                <button class="btn btn-secondary btn-sm" onclick="corpusHealthFilter('warn')">Alertes</button>
-                                <button class="btn btn-secondary btn-sm" onclick="corpusHealthFilter('info')">Infos</button>
+                                <div id="ch-filters" class="ch-filters"></div>
                                 <button class="btn btn-primary btn-sm" id="btn-corpus-fix" onclick="corpusRunFix()"><i data-lucide="wrench"></i> Corriger</button>
                             </div>
                         </div>
                         <div id="ch-badges" style="display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-3)"></div>
-                        <div id="ch-issues"><div class="corpus-empty">Lance une vérification pour voir les anomalies.</div></div>
+                        <div id="ch-issues"><div class="corpus-empty"><button class="btn btn-primary btn-sm" onclick="corpusRunVerify()"><i data-lucide="shield-check"></i> Lancer la vérification</button></div></div>
                     </div>
 
                     <div class="card-static">
@@ -2147,11 +2145,11 @@
     <script src="/admin/js/clients.js"></script>
     <script src="/admin/js/metrics.js?v=2"></script>
     <script src="/admin/js/corpus/state.js"></script>
-    <script src="/admin/js/corpus/overview.js"></script>
-    <script src="/admin/js/corpus/collections.js"></script>
-    <script src="/admin/js/corpus/explorer.js"></script>
+    <script src="/admin/js/corpus/overview.js?v=2"></script>
+    <script src="/admin/js/corpus/collections.js?v=2"></script>
+    <script src="/admin/js/corpus/explorer.js?v=2"></script>
     <script src="/admin/js/corpus/search.js"></script>
-    <script src="/admin/js/corpus/health.js"></script>
+    <script src="/admin/js/corpus/health.js?v=3"></script>
     <script src="/admin/js/corpus.js"></script>
     <script src="/admin/js/deepsearch.js"></script>
     <script src="/admin/js/init.js?v=1787087314"></script>

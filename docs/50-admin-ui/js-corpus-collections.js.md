@@ -7,10 +7,16 @@
 
 ## API publique
 
+- `corpusColPrefix()`
+- `corpusColSet()`
+- `corpusColSetup()`
+- `corpusColSort()`
+- `corpusColToggle()`
 - `corpusCopyText()`
 - `corpusExploreCollection()`
 - `corpusLoadCollections()`
 - `corpusOpenCollection()`
+- `corpusRenderCollections()`
 - `corpusRenderDistribution()`
 - `corpusShowCollection()`
 
@@ -20,7 +26,10 @@
 
 ## Données et effets de bord
 
-- Aucun element DOM statique.
+- Element DOM `#cc-chips`
+- Element DOM `#cc-count`
+- Element DOM `#cc-group`
+- Element DOM `#cc-q`
 
 ## Événements loggés
 

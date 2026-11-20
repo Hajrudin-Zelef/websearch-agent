@@ -10,9 +10,11 @@
 - `corpusCancelEdit()`
 - `corpusDeleteChunk()`
 - `corpusEnterEdit()`
+- `corpusExplorerLive()`
 - `corpusExplorerLoad()`
 - `corpusExplorerPage()`
 - `corpusExplorerReset()`
+- `corpusKv()`
 - `corpusLoadHistory()`
 - `corpusNewChunk()`
 - `corpusOpenChunk()`
@@ -27,6 +29,7 @@
 
 ## Données et effets de bord
 
+- Element DOM `#cx-ed-meta`
 - Element DOM `#cx-editor`
 - Element DOM `#cx-history`
 - Element DOM `#cx-preview`

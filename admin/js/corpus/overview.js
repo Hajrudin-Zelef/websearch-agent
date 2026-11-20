@@ -32,28 +32,32 @@ async function corpusLoadOverview() {
 function corpusRenderOverviewCollections(collections) {
     const container = document.getElementById('cv-collections-list');
     if (!container) return;
-    const sorted = [...collections].sort((a, b) => (b.chunks || 0) - (a.chunks || 0)).slice(0, 8);
-    if (!sorted.length) {
+    if (!collections.length) {
         container.innerHTML = corpusEmpty('Aucune collection indexée.');
         return;
     }
-    const total = sorted.reduce((sum, c) => sum + (c.chunks || 0), 0) || 1;
+    const total = collections.reduce((sum, c) => sum + (c.chunks || 0), 0) || 1;
+    const sorted = [...collections].sort((a, b) => (b.chunks || 0) - (a.chunks || 0)).slice(0, 8);
+    const max = sorted[0].chunks || 1;
+    const pct = (n) => ((n / total) * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
     container.innerHTML = `
         <table class="corpus-table">
-            <thead><tr><th>Collection</th><th>Chunks</th><th>Part</th><th>Relation</th><th>Couche</th></tr></thead>
+            <thead><tr><th>Collection</th><th>Chunks</th><th>Part du corpus</th><th>Relation</th><th>Couche</th></tr></thead>
             <tbody>
             ${sorted.map((c) => `
                 <tr data-collection="${corpusAttr(c.corpus)}" onclick="corpusOpenCollection(this.dataset.collection)">
                     <td><strong>${escapeHtml(c.corpus)}</strong><div class="corpus-hint">${escapeHtml(c.title || '')}</div></td>
                     <td class="mono">${formatNumber(c.chunks)}</td>
-                    <td style="min-width:120px">
-                        <div style="height:6px;background:var(--bg-elevated);border-radius:9999px;overflow:hidden">
-                            <div style="height:100%;width:${Math.round((c.chunks / total) * 100)}%;background:var(--primary)"></div>
+                    <td>
+                        <div class="cv-share">
+                            <div class="cv-share-bar"><div class="cv-share-fill" style="width:${Math.max(2, Math.round(((c.chunks || 0) / max) * 100))}%"></div></div>
+                            <span class="cv-share-pct">${pct(c.chunks || 0)}</span>
                         </div>
                     </td>
                     <td>${escapeHtml(c.relationship || '—')}</td>
                     <td>${corpusBadge(c.layer || 'base', c.layer === 'mixed' ? 'badge-warning' : 'badge-neutral')}</td>
                 </tr>`).join('')}
             </tbody>
-        </table>`;
+        </table>
+        <div class="corpus-hint" style="margin-top:var(--sp-3)">Top ${sorted.length} sur ${collections.length} collections · ${formatNumber(total)} chunks au total</div>`;
 }

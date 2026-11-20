@@ -44,6 +44,8 @@
     "scripts/configure_mcporter.py": "docs/60-operations/scripts/configure_mcporter.md",
     "scripts/corpus_repo_export.py": "docs/60-operations/scripts/corpus_repo_export.md",
     "scripts/corpus_sync.py": "docs/60-operations/scripts/corpus_sync.md",
+    "scripts/fix_frontmatter.py": "docs/60-operations/scripts/fix_frontmatter.md",
+    "scripts/fix_frontmatter_local.py": "docs/60-operations/scripts/fix_frontmatter_local.md",
     "scripts/gen_api_docs.py": "docs/60-operations/scripts/gen_api_docs.md",
     "scripts/gen_config_docs.py": "docs/60-operations/scripts/gen_config_docs.md",
     "scripts/gen_docs.py": "docs/60-operations/scripts/gen_docs.md",
@@ -122,6 +124,7 @@
     "admin/js/threads.js": "docs/50-admin-ui/js-threads.js.md",
     "admin/login.html": "docs/50-admin-ui/login.html.md",
     "admin/manifest.json": "docs/50-admin-ui/manifest.json.md",
+    "admin/premium.css": "docs/50-admin-ui/premium.css.md",
     "admin/pwa.css": "docs/50-admin-ui/pwa.css.md",
     "admin/pwa.js": "docs/50-admin-ui/pwa.js.md",
     "admin/service-worker.js": "docs/50-admin-ui/service-worker.js.md",
@@ -143,5 +146,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 142
+  "count": 145
 }

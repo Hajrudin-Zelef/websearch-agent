@@ -37,44 +37,72 @@ function corpusHealthFilter(kind) {
 }
 
 function corpusRenderHealth(report) {
-    const filter = window.CorpusState.healthFilter;
+    const st = window.CorpusState;
     const badges = document.getElementById('ch-badges');
     const issuesNode = document.getElementById('ch-issues');
+    const filtersNode = document.getElementById('ch-filters');
     if (!badges || !issuesNode) return;
     const counts = report.counts || {};
+    if (!st.healthSeen) {
+        st.healthFilter = counts.error ? 'error' : 'all';
+        st.healthSeen = true;
+    }
+    const filter = st.healthFilter || 'all';
 
     badges.innerHTML = [
         report.ok ? corpusBadge('sain', 'badge-success') : corpusBadge('erreurs', 'badge-danger'),
-        corpusBadge((counts.error || 0) + ' erreurs', counts.error ? 'badge-danger' : 'badge-neutral'),
-        corpusBadge((counts.warn || 0) + ' alertes', counts.warn ? 'badge-warning' : 'badge-neutral'),
-        corpusBadge((counts.info || 0) + ' infos'),
         corpusBadge(formatNumber(report.checked || 0) + ' chunks vérifiés'),
     ].join('');
 
-    const issues = (report.issues || []).filter((issue) => filter === 'all' || issue.severity === filter);
+    if (filtersNode) {
+        const total = (counts.error || 0) + (counts.warn || 0) + (counts.info || 0);
+        const chips = [['all', 'Tout', total], ['error', 'Erreurs', counts.error || 0], ['warn', 'Alertes', counts.warn || 0], ['info', 'Infos', counts.info || 0]];
+        filtersNode.innerHTML = chips.map(([k, label, n]) =>
+            `<button class="ch-chip ${k}${filter === k ? ' active' : ''}" onclick="corpusHealthFilter('${k}')">${label}<span>${formatNumber(n)}</span></button>`
+        ).join('');
+    }
+
+    const issues = (report.issues || []).filter((i) => filter === 'all' || i.severity === filter);
     if (!issues.length) {
-        issuesNode.innerHTML = corpusEmpty(filter === 'all'
-            ? 'Aucune anomalie détectée.'
-            : 'Aucune anomalie pour ce filtre.');
+        issuesNode.innerHTML = corpusEmpty(filter === 'all' ? 'Aucune anomalie détectée.' : 'Aucune anomalie pour ce filtre.');
         corpusInitIcons();
         return;
     }
 
-    const ordered = issues.slice().sort((a, b) => {
-        const rank = { error: 0, warn: 1, info: 2 };
-        return (rank[a.severity] ?? 3) - (rank[b.severity] ?? 3);
-    });
-    issuesNode.innerHTML = ordered.slice(0, 400).map((issue) => `
-        <div class="corpus-issue sev-${corpusAttr(issue.severity)}">
-            <div style="min-width:0;flex:1">
-                <div class="path">${escapeHtml(issue.path || '—')}</div>
-                <div class="detail">${escapeHtml(issue.kind)}${issue.detail ? ' · ' + escapeHtml(issue.detail) : ''}</div>
+    const rank = { error: 0, warn: 1, info: 2 };
+    const map = new Map();
+    for (const i of issues) {
+        const k = i.kind || 'inconnu';
+        if (!map.has(k)) map.set(k, { kind: k, sev: i.severity, items: [], fixable: 0 });
+        const g = map.get(k);
+        g.items.push(i);
+        if (i.fixable) g.fixable++;
+        if ((rank[i.severity] ?? 3) < (rank[g.sev] ?? 3)) g.sev = i.severity;
+    }
+    const groups = [...map.values()].sort((a, b) =>
+        ((rank[a.sev] ?? 3) - (rank[b.sev] ?? 3)) || (b.items.length - a.items.length));
+
+    issuesNode.innerHTML = groups.map((g) => `
+        <details class="ch-group sev-${corpusAttr(g.sev)}" ${g.sev === 'error' ? 'open' : ''}>
+            <summary>
+                <span class="ch-kind">${escapeHtml(g.kind)}</span>
+                <span class="ch-count">${formatNumber(g.items.length)}</span>
+                ${corpusSeverityBadge(g.sev)}
+                ${g.fixable ? corpusBadge(formatNumber(g.fixable) + ' réparables', 'badge-neutral') : ''}
+                <i data-lucide="chevron-down" class="ch-chev"></i>
+            </summary>
+            <div class="ch-items">
+                ${g.items.slice(0, 50).map((i) => `
+                    <div class="ch-item">
+                        <div class="ch-item-main">
+                            <div class="path">${escapeHtml(i.path || '—')}</div>
+                            ${i.detail ? `<div class="detail">${escapeHtml(i.detail)}</div>` : ''}
+                        </div>
+                        ${i.path ? `<button class="btn btn-ghost btn-sm" title="Ouvrir dans l'Explorateur" data-path="${corpusAttr(i.path)}" onclick="corpusOpenFromSearch(this.dataset.path)"><i data-lucide="arrow-right"></i></button>` : ''}
+                    </div>`).join('')}
+                ${g.items.length > 50 ? `<div class="ch-more">+ ${formatNumber(g.items.length - 50)} autres de ce type</div>` : ''}
             </div>
-            ${corpusSeverityBadge(issue.severity)}
-            ${issue.fixable ? corpusBadge('réparable', 'badge-neutral') : ''}
-        </div>`).join('') + (ordered.length > 400
-        ? `<div class="corpus-hint" style="margin-top:var(--sp-3)">Affichage limité à 400 anomalies sur ${formatNumber(ordered.length)}.</div>`
-        : '');
+        </details>`).join('');
     corpusInitIcons();
 }
 
@@ -165,3 +193,15 @@ async function corpusApplyDedup(token) {
         corpusToast('Suppression impossible : ' + error.message, 'error');
     }
 }
+
+
+// Vérification automatique à la première ouverture de l'onglet Santé
+window.addEventListener('load', () => {
+    const original = window.corpusSwitchTab;
+    if (typeof original !== 'function') return;
+    window.corpusSwitchTab = function (tab) {
+        const result = original.apply(this, arguments);
+        if (tab === 'health' && !window.CorpusState.health) corpusRunVerify();
+        return result;
+    };
+});
