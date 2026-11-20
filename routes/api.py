@@ -116,7 +116,12 @@ PUBLIC_API_ANONYMOUS = os.getenv("PUBLIC_API_ANONYMOUS", "true").lower() == "tru
 
 
 def _is_refusal(text: str) -> bool:
-    """Detecte si la reponse est un refus — markers + heuristiques."""
+    """Detecte si la reponse est un refus — texte vide, markers, amorces.
+
+    Pas d'heuristique de longueur : une reponse courte et juste ("Oui, c'est
+    exact.") n'est pas un refus, et le badge "Reponse refusee" s'affichait sur
+    des reponses valides.
+    """
     if not text or len(text.strip()) < 10:
         return True  # Trop court = refus implicite
 
@@ -128,17 +133,7 @@ def _is_refusal(text: str) -> bool:
     if any(marker.lower() in normalized for marker in markers):
         return True
 
-    # 2. Heuristiques
-    # Pas de source citee ([1], [2], etc.)
-    import re
-    has_citation = bool(re.search(r'\[\d+\]', text))
-    word_count = len(text.split())
-
-    # Reponse tres courte sans citation = probable refus
-    if word_count < 15 and not has_citation:
-        return True
-
-    # Reponse qui commence par des mots de refus implicite
+    # 2. Reponse qui commence par une amorce de refus
     refusal_starts = [
         "desole", "desolé", "pardonnez", "excusez",
         "sorry", "apologies", "unfortunately",

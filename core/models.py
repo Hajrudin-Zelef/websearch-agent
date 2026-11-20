@@ -3,6 +3,7 @@ Modeles LLM — pool, selection aleatoire, clients OpenAI.
 Extrait de agent.py lors du refactoring.
 """
 
+import logging
 import os
 import random
 import threading
@@ -11,6 +12,8 @@ import time
 from openai import AsyncOpenAI, OpenAI
 
 from core.settings import _get_setting
+
+logger = logging.getLogger("websearch-agent.models")
 
 # ============================================================================
 # CONFIG — provider et pool de modeles
@@ -69,6 +72,29 @@ def _get_max_tokens_tool() -> int:
 
 def _get_max_tokens_synthesis() -> int:
     return _get_setting("models", "max_tokens_synthesis", 500)
+
+
+def _get_reasoning_headroom() -> int:
+    """Marge de tokens accordee aux modeles qui raisonnent."""
+    return int(_get_setting("models", "reasoning_headroom", 1200))
+
+
+def completion_budget(base: int, model_id: str | None) -> int:
+    """Budget de completion reel pour un modele donne.
+
+    Un modele qui raisonne consomme sa reflexion dans le meme budget que la
+    reponse : avec 300 tokens, deepseek-v4.1-flash part entierement en
+    raisonnement et rend un contenu vide (`finish_reason=length`). On ajoute
+    donc une marge, sans jamais reduire le budget demande.
+    """
+    try:
+        from core.model_catalog import resolve
+
+        if resolve(model_id or "").get("reasoning"):
+            return max(base, base + max(0, _get_reasoning_headroom()))
+    except Exception as exc:  # catalogue indisponible : on garde le budget nu
+        logger.debug("marge de raisonnement indisponible: %s", exc)
+    return base
 
 
 def _get_search_speed_config() -> dict:

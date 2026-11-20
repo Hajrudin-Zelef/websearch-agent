@@ -43,6 +43,11 @@ def _load_settings() -> dict:
         except json.JSONDecodeError as e:
             logger.error("Failed to parse settings.json: %s", e)
             _settings_cache = {}
+        except OSError as e:
+            # Fichier present mais illisible (droits, disque, montage) : on
+            # conserve le cache precedent au lieu de tuer la requete. Constate
+            # le 2026-11-20 : settings.json passe en root:600 => 500 sur /chat.
+            logger.error("settings.json illisible (%s): %s", type(e).__name__, e)
         return copy.deepcopy(_settings_cache)
 
 

@@ -30,6 +30,7 @@ from core.models import (
     _get_max_tokens_tool,
     _get_search_speed_config,
     _pick_random_models,
+    completion_budget,
 )
 from core.parser import _parse_dsml_tool_calls, _parse_json_tool_calls
 from core.prompts import (
@@ -53,6 +54,9 @@ logger = logging.getLogger("websearch-agent")
 
 # Sources vues pendant l'execution des outils (par requete).
 _LAST_SOURCES = contextvars.ContextVar("last_sources", default=None)
+
+# Plafond absolu d'un nouvel essai quand une reponse revient vide.
+_MAX_COMPLETION_BUDGET = 4000
 
 # ============================================================================
 # TOOL EXECUTION — parallele
@@ -282,16 +286,28 @@ def _try_model_sync(model_info: dict, messages: list[dict], routed_tools: list[s
     try:
         client = _get_client(model, timeout=timeout, provider=provider)
 
-        response = client.chat.completions.create(
-            model=model,
-            messages=messages,
-            tools=tools if tools else None,
-            max_tokens=_get_max_tokens_tool(),
-        )
-        _llm_log("llm.call.end", "tools", model, provider, llm_started, response)
+        budget = completion_budget(_get_max_tokens_tool(), model)
+        for attempt in range(2):
+            response = client.chat.completions.create(
+                model=model,
+                messages=messages,
+                tools=tools if tools else None,
+                max_tokens=budget,
+                **reasoning_kwargs(model),
+            )
+            _llm_log("llm.call.end", "tools", model, provider, llm_started, response)
 
-        choice = response.choices[0]
-        message = choice.message
+            message = response.choices[0].message
+            if message.tool_calls or (message.content or "").strip():
+                break
+            # Contenu vide : le budget est parti en raisonnement (finish=length)
+            # ou le modele a rendu une reponse vide. Un essai avec plus de marge.
+            if attempt == 0 and budget < _MAX_COMPLETION_BUDGET:
+                budget = min(budget * 2, _MAX_COMPLETION_BUDGET)
+                logger.warning("[%s] Reponse vide de %s: nouvel essai (max_tokens=%d)", request_id, model, budget)
+                continue
+            logger.warning("[%s] Reponse vide de %s: modele ecarte", request_id, model)
+            return None
 
         # Si pas de tool calls, retourner directement
         if not message.tool_calls:
@@ -356,10 +372,14 @@ def _synthesize(client, model: str, messages: list[dict], timeout: float) -> str
         final_response = client.chat.completions.create(
             model=model,
             messages=messages,
-            max_tokens=_get_max_tokens_synthesis(),
+            max_tokens=completion_budget(_get_max_tokens_synthesis(), model),
+            **reasoning_kwargs(model),
         )
         _llm_log("llm.call.end", "synthesis", model, None, llm_started, final_response)
-        final_content = final_response.choices[0].message.content or ""
+        final_content = (final_response.choices[0].message.content or "").strip()
+        if not final_content:
+            logger.warning("Synthese vide pour %s: modele ecarte", model)
+            return None
         if "DSML" in final_content and "invoke" in final_content:
             return None
         return final_content
@@ -460,17 +480,27 @@ async def _try_model_async(model_info: dict, messages: list[dict], routed_tools:
         if client is None:
             client = _get_async_client(model, timeout=timeout, provider=provider)
 
-        response = await client.chat.completions.create(
-            model=model,
-            messages=messages,
-            tools=tools if tools else None,
-            max_tokens=_get_max_tokens_tool(),
-            **reasoning_kwargs(model),
-        )
-        _llm_log("llm.call.end", "tools", model, provider, llm_started, response)
+        budget = completion_budget(_get_max_tokens_tool(), model)
+        for attempt in range(2):
+            response = await client.chat.completions.create(
+                model=model,
+                messages=messages,
+                tools=tools if tools else None,
+                max_tokens=budget,
+                **reasoning_kwargs(model),
+            )
+            _llm_log("llm.call.end", "tools", model, provider, llm_started, response)
 
-        choice = response.choices[0]
-        message = choice.message
+            message = response.choices[0].message
+            if message.tool_calls or (message.content or "").strip():
+                break
+            # Contenu vide : budget consomme par le raisonnement. Un essai de plus.
+            if attempt == 0 and budget < _MAX_COMPLETION_BUDGET:
+                budget = min(budget * 2, _MAX_COMPLETION_BUDGET)
+                logger.warning("[%s] Reponse vide de %s: nouvel essai (max_tokens=%d)", request_id, model, budget)
+                continue
+            logger.warning("[%s] Reponse vide de %s: modele ecarte", request_id, model)
+            return None
 
         if not message.tool_calls:
             content = message.content or ""
@@ -535,11 +565,14 @@ async def _synthesize_async(client, model: str, messages: list[dict], timeout: f
         final_response = await client.chat.completions.create(
             model=model,
             messages=messages,
-            max_tokens=_get_max_tokens_synthesis(),
+            max_tokens=completion_budget(_get_max_tokens_synthesis(), model),
             **reasoning_kwargs(model),
         )
         _llm_log("llm.call.end", "synthesis", model, None, llm_started, final_response)
-        final_content = final_response.choices[0].message.content or ""
+        final_content = (final_response.choices[0].message.content or "").strip()
+        if not final_content:
+            logger.warning("Synthese async vide pour %s: modele ecarte", model)
+            return None
         if "DSML" in final_content and "invoke" in final_content:
             return None
         return final_content
@@ -665,7 +698,7 @@ async def _stream_synthesis(client, model: str, messages: list[dict], timeout: f
     stream = await client.chat.completions.create(
         model=model,
         messages=messages,
-        max_tokens=_get_max_tokens_synthesis(),
+        max_tokens=completion_budget(_get_max_tokens_synthesis(), model),
         stream=True,
         **reasoning_kwargs(model),
     )
@@ -719,28 +752,39 @@ async def run_agent_stream(user_message: str, thread_id: str | None = None, requ
             tools = _filter_tools(routed_tools)
             yield {"type": "meta", "model": model, "level": tier, "tools": routed_tools}
 
-            stream = await client.chat.completions.create(
-                model=model,
-                messages=messages,
-                tools=tools if tools else None,
-                max_tokens=_get_max_tokens_tool(),
-                stream=True,
-                **reasoning_kwargs(model),
-            )
-            content_parts: list[str] = []
-            tool_acc: dict[int, dict] = {}
-            async for chunk in stream:
-                if not chunk.choices:
-                    continue
-                delta = chunk.choices[0].delta
-                text = getattr(delta, "content", None)
-                if text:
-                    content_parts.append(text)
-                    yield {"type": "delta", "text": text}
-                if getattr(delta, "tool_calls", None):
-                    _delta_tool_calls(tool_acc, delta.tool_calls)
+            budget = completion_budget(_get_max_tokens_tool(), model)
+            for attempt in range(2):
+                stream = await client.chat.completions.create(
+                    model=model,
+                    messages=messages,
+                    tools=tools if tools else None,
+                    max_tokens=budget,
+                    stream=True,
+                    **reasoning_kwargs(model),
+                )
+                content_parts: list[str] = []
+                tool_acc: dict[int, dict] = {}
+                async for chunk in stream:
+                    if not chunk.choices:
+                        continue
+                    delta = chunk.choices[0].delta
+                    text = getattr(delta, "content", None)
+                    if text:
+                        content_parts.append(text)
+                        yield {"type": "delta", "text": text}
+                    if getattr(delta, "tool_calls", None):
+                        _delta_tool_calls(tool_acc, delta.tool_calls)
 
-            calls = _materialize_tool_calls(tool_acc)
+                calls = _materialize_tool_calls(tool_acc)
+                if calls or content_parts:
+                    break
+                # Rien n'a ete emis : budget consomme par le raisonnement.
+                if attempt == 0 and budget < _MAX_COMPLETION_BUDGET:
+                    budget = min(budget * 2, _MAX_COMPLETION_BUDGET)
+                    logger.warning("[%s] flux vide pour %s: nouvel essai (max_tokens=%d)", request_id, model, budget)
+                    continue
+                break
+
             if calls:
                 messages.append(_build_tool_call_message(type("M", (), {
                     "role": "assistant",
@@ -755,9 +799,11 @@ async def run_agent_stream(user_message: str, thread_id: str | None = None, requ
                 async for piece in _stream_synthesis(client, model, messages, timeout):
                     full += piece
                     yield {"type": "delta", "text": piece}
-                _set_cached(user_message, routed_tools, full)
-                yield {"type": "done", "response": full, "metadata": {"model": model, "cached": False}}
-                return
+                if full.strip():
+                    _set_cached(user_message, routed_tools, full)
+                    yield {"type": "done", "response": full, "metadata": {"model": model, "cached": False}}
+                    return
+                logger.warning("[%s] synthese vide pour %s", request_id, model)
 
             content = "".join(content_parts)
             if content:

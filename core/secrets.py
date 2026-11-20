@@ -61,10 +61,9 @@ def _load_store() -> dict[str, str]:
     try:
         mtime = _SETTINGS_PATH.stat().st_mtime
     except OSError:
-        logger.debug("settings.json illisible (absent ou permissions)", exc_info=True)
-        _cache = {}
-        _cache_mtime = 0.0
-        return {}
+        # Fichier absent ou inaccessible : on garde les secrets deja charges.
+        logger.warning("settings.json inaccessible, secrets en cache conserves")
+        return _cache
     if mtime != _cache_mtime:
         try:
             data = json.loads(_SETTINGS_PATH.read_text(encoding="utf-8"))
@@ -72,8 +71,9 @@ def _load_store() -> dict[str, str]:
             _cache = {k: v for k, v in raw.items() if isinstance(v, str)}
             _cache_mtime = mtime
         except (OSError, json.JSONDecodeError) as exc:
-            logger.warning("settings.json invalide, secrets ignores: %s", exc)
-            _cache = {}
+            # Idem : une lecture transitoire ratee ne doit pas vider les cles
+            # (sinon /chat repond 500 alors que la cle etait deja en memoire).
+            logger.warning("settings.json invalide, secrets en cache conserves: %s", exc)
     return _cache
 
 
