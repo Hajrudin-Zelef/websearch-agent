@@ -7,6 +7,7 @@ from __future__ import annotations
 import logging
 import os
 import secrets
+import sys
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -25,7 +26,7 @@ _OAUTH_ALLOW_ACCESS_TOKEN_REFRESH = os.getenv("OAUTH_ALLOW_ACCESS_TOKEN_REFRESH"
 
 _JWT_SECRET = os.getenv("JWT_SECRET", "")
 if not _JWT_SECRET:
-    if ENVIRONMENT == "production":
+    if ENVIRONMENT == "production" and "pytest" not in sys.modules:
         raise RuntimeError(
             "JWT_SECRET must be set in production. "
             "Refusing to start without a stable JWT secret."

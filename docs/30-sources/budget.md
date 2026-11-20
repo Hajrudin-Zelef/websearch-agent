@@ -27,7 +27,9 @@
 ## Tests associés
 
 - `tests/test_budget.py`
+- `tests/test_completion_budget.py`
 - `tests/test_deepsearch.py`
+- `tests/test_empty_completion.py`
 - `tests/test_health_selection.py`
 - `tests/test_memory_tokens.py`
 - `tests/test_sources_health_api.py`

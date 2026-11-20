@@ -15,26 +15,7 @@
 
 ## Données et effets de bord
 
-- Element DOM `#ak-connected`
-- Element DOM `#ak-llm`
-- Element DOM `#ak-status`
-- Element DOM `#ak-web`
-- Element DOM `#apikeys-groups`
-- Element DOM `#app-display`
-- Element DOM `#app-scope`
-- Element DOM `#chat-empty`
-- Element DOM `#chat-input`
-- Element DOM `#chat-messages`
-- Element DOM `#chat-send`
-- Element DOM `#clients-list`
-- Element DOM `#current-pwd`
-- Element DOM `#install-hint`
-- Element DOM `#install-row`
-- Element DOM `#installBtn`
-- Element DOM `#logs-list`
-- Element DOM `#logs-search`
-- Element DOM `#metrics-cache`
-- Element DOM `#metrics-grid`
+- Aucun element DOM statique.
 
 ## Événements loggés
 
@@ -53,6 +34,7 @@
 - `tests/test_corpus_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs_quality.py`
+- `tests/test_empty_completion.py`
 - `tests/test_health_selection.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
@@ -63,8 +45,10 @@
 - `tests/test_oauth.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_rag_auth.py`
+- `tests/test_refusal.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
+- `tests/test_settings_contract.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_health_api.py`

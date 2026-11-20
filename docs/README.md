@@ -136,6 +136,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`admin/index.html`](50-admin-ui/index.html.md)
 - [`admin/install.html`](50-admin-ui/install.html.md)
 - [`admin/js/apikeys.js`](50-admin-ui/js-apikeys.js.md)
+- [`admin/js/appearance.js`](50-admin-ui/js-appearance.js.md)
 - [`admin/js/chat.js`](50-admin-ui/js-chat.js.md)
 - [`admin/js/clients.js`](50-admin-ui/js-clients.js.md)
 - [`admin/js/corpus.js`](50-admin-ui/js-corpus.js.md)

@@ -18,7 +18,8 @@
 - `async def set_env(request: Request)`
 - `async def get_sources()`
 - `async def toggle_source(name: str, request: Request)`
-- `async def get_models()`
+- `async def get_models()` — Modele de chat courant, budgets reels et catalogue disponible.
+- `async def update_models(request: Request)` — Enregistre le modele de chat et les budgets (valides et bornes).
 - `async def get_router()`
 - `async def get_logs(lines: int=Query(200, ge=1, le=1000))`
 - `async def get_clients()`
@@ -56,13 +57,14 @@
 - `async def export_data(format: str=Query('json', pattern='^(json|csv)$'))`
 - `async def delete_history()`
 - `async def disconnect_all(request: Request)`
-- `async def reset_settings()`
+- `async def reset_settings()` — Remet les preferences a zero sans detruire les secrets du compte.
 - `async def docs_ui()` — Sert la documentation interactive.
 - `async def serve_admin_static(filename: str)` — Sert les fichiers statiques du dossier admin (CSS, JS, images, etc.).
 
 ## Dépendances
 
 - `clients`
+- `core`
 - `core.cache`
 - `core.logging_setup`
 - `core.models`
@@ -105,10 +107,12 @@
 - `tests/test_oauth.py`
 - `tests/test_rag_routes.py`
 - `tests/test_routes.py`
+- `tests/test_settings_contract.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_ssrf.py`
 - `tests/test_systemctl.py`
+- `tests/test_totp_persistence.py`
 
 ## Points de vigilance
 
-- 4 bloc(s) `except Exception` (chacun est journalise).
+- 7 bloc(s) `except Exception` (chacun est journalise).

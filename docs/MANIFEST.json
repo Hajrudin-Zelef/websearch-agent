@@ -100,6 +100,7 @@
     "admin/index.html": "docs/50-admin-ui/index.html.md",
     "admin/install.html": "docs/50-admin-ui/install.html.md",
     "admin/js/apikeys.js": "docs/50-admin-ui/js-apikeys.js.md",
+    "admin/js/appearance.js": "docs/50-admin-ui/js-appearance.js.md",
     "admin/js/chat.js": "docs/50-admin-ui/js-chat.js.md",
     "admin/js/clients.js": "docs/50-admin-ui/js-clients.js.md",
     "admin/js/corpus/collections.js": "docs/50-admin-ui/js-corpus-collections.js.md",
@@ -142,5 +143,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 141
+  "count": 142
 }

@@ -63,6 +63,12 @@ async function loadModels() {
                 ? `${catalog.length} modeles disponibles dans le catalogue.`
                 : 'Catalogue indisponible : le modele actuel est conserve.';
         }
+        const last = data.last_served;
+        if ($('#models-last-served')) {
+            $('#models-last-served').textContent = last && last.model
+                ? `Dernier modele servi : ${last.model}${last.ts ? ' — ' + timeAgo(Date.parse(last.ts)) : ''}`
+                : 'Aucun appel modele enregistre pour le moment.';
+        }
         const s = data.settings || {};
         if ($('#set-max-tokens-tool')) $('#set-max-tokens-tool').value = s.max_tokens_tool_selection ?? 300;
         if ($('#set-max-tokens-synthesis')) $('#set-max-tokens-synthesis').value = s.max_tokens_synthesis ?? 500;

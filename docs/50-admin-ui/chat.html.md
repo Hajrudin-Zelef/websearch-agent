@@ -48,8 +48,13 @@
 ## Tests associés
 
 - `tests/test_chat_stream.py`
+- `tests/test_completion_budget.py`
+- `tests/test_empty_completion.py`
 - `tests/test_events.py`
 - `tests/test_oauth.py`
+- `tests/test_secrets_resilience.py`
+- `tests/test_settings_contract.py`
+- `tests/test_settings_resilience.py`
 
 ## Points de vigilance
 

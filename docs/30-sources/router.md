@@ -43,11 +43,12 @@
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`
 - `tests/test_secrets.py`
+- `tests/test_settings_contract.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_sources_registry.py`
 - `tests/test_systemctl.py`
 
 ## Points de vigilance
 
-- 2 bloc(s) `except Exception` (chacun est journalise).
+- 3 bloc(s) `except Exception` (chacun est journalise).
 - Contient des `print()` (verifier qu'ils sont dans `__main__`).

@@ -26,13 +26,16 @@
 
 ## Tests associés
 
+- `tests/test_completion_budget.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_overlay.py`
 - `tests/test_csrf.py`
 - `tests/test_deepsearch.py`
+- `tests/test_empty_completion.py`
 - `tests/test_memory_tokens.py`
 - `tests/test_models.py`
 - `tests/test_settings.py`
+- `tests/test_settings_contract.py`
 
 ## Points de vigilance
 

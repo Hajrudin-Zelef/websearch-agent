@@ -25,6 +25,7 @@
 ## Tests associés
 
 - `tests/test_merge.py`
+- `tests/test_settings_contract.py`
 
 ## Points de vigilance
 

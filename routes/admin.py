@@ -6,6 +6,7 @@ Extrait de server.py lors du refactoring.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import os
 import re
@@ -331,6 +332,38 @@ async def toggle_source(name: str, request: Request):
     return {"name": name, "enabled": enabled, "disabled_sources": ordered}
 
 
+def _last_served_model() -> dict | None:
+    """Dernier modele reellement appele, lu dans le journal applicatif.
+
+    Le journal JSONL survit aux redemarrages : c'est plus fiable qu'un etat en
+    memoire pour repondre a « quel modele a servi le dernier tour ? ».
+    """
+    path = BASE_DIR / "data" / "logs" / "app.jsonl"
+    try:
+        with path.open("rb") as handle:
+            handle.seek(0, os.SEEK_END)
+            size = handle.tell()
+            window = min(size, 200_000)
+            handle.seek(size - window)
+            lines = handle.read().decode("utf-8", "ignore").splitlines()
+    except OSError as exc:
+        logger.debug("journal applicatif indisponible: %s", exc)
+        return None
+    for line in reversed(lines):
+        try:
+            entry = json.loads(line)
+        except json.JSONDecodeError as exc:
+            logger.debug("ligne de journal invalide ignoree: %s", exc)
+            continue
+        if entry.get("event") == "llm.call.end" and entry.get("model"):
+            return {
+                "model": entry["model"],
+                "kind": entry.get("kind"),
+                "ts": entry.get("ts"),
+            }
+    return None
+
+
 @router.get("/admin/models")
 async def get_models():
     """Modele de chat courant, budgets reels et catalogue disponible."""
@@ -366,6 +399,7 @@ async def get_models():
     return {
         "current": chat_model,
         "default": model_catalog.DEFAULT_MODEL,
+        "last_served": _last_served_model(),
         "catalog": sorted(catalog, key=lambda m: (m["tier"] or "", m["id"])),
         "settings": {
             "max_tokens_tool_selection": _get_max_tokens_tool(),

@@ -44,6 +44,7 @@
 - `tests/test_no_prints.py`
 - `tests/test_parser.py`
 - `tests/test_router.py`
+- `tests/test_settings_contract.py`
 
 ## Points de vigilance
 

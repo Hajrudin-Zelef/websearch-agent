@@ -45,9 +45,11 @@
 - `tests/test_merge.py`
 - `tests/test_no_prints.py`
 - `tests/test_plans_concurrency.py`
+- `tests/test_refusal.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
 - `tests/test_secrets.py`
+- `tests/test_settings_contract.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_sources_registry.py`

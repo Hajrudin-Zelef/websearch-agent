@@ -29,6 +29,7 @@
 
 ## Tests associés
 
+- `tests/test_completion_budget.py`
 - `tests/test_memory_tokens.py`
 
 ## Points de vigilance

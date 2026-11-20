@@ -33,6 +33,7 @@
 - `tests/test_events.py`
 - `tests/test_health_selection.py`
 - `tests/test_merge.py`
+- `tests/test_refusal.py`
 - `tests/test_secrets.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`

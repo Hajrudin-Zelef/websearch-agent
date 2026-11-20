@@ -8,8 +8,8 @@
 ## API publique
 
 - `class LoginRequest`
-- `def generate_csrf_token(session_token: str)` — Genere un token CSRF lie a la session.
-- `def validate_csrf_token(session_token: str, csrf_token: str)` — Valide un token CSRF pour une session donnee.
+- `def generate_csrf_token(session_token: str)` — Jeton CSRF stable, lie a la session.
+- `def validate_csrf_token(session_token: str, csrf_token: str)` — Verifie le jeton CSRF d'une session (comparaison a temps constant).
 - `def require_admin_session(request)` — Exige une session admin valide. Retourne le token ou None.
 
 ## Dépendances
@@ -40,6 +40,7 @@
 - `tests/test_oauth.py`
 - `tests/test_rag_auth.py`
 - `tests/test_routes.py`
+- `tests/test_settings_contract.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_sources_registry.py`
 

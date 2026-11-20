@@ -26,6 +26,7 @@
 - `tests/test_health_selection.py`
 - `tests/test_router.py`
 - `tests/test_settings.py`
+- `tests/test_settings_contract.py`
 
 ## Points de vigilance
 

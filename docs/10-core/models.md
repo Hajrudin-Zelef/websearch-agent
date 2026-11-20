@@ -7,10 +7,11 @@
 
 ## API publique
 
-- Aucune API publique (module interne).
+- `def completion_budget(base: int, model_id: str | None)` — Budget de completion reel pour un modele donne.
 
 ## Dépendances
 
+- `core.model_catalog`
 - `core.settings`
 
 ## Données et effets de bord
@@ -23,11 +24,13 @@
 
 ## Tests associés
 
+- `tests/test_completion_budget.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_memory_tokens.py`
 - `tests/test_models.py`
 - `tests/test_settings.py`
+- `tests/test_settings_contract.py`
 
 ## Points de vigilance
 
-- Aucun point de vigilance automatique.
+- 1 bloc(s) `except Exception` (chacun est journalise).

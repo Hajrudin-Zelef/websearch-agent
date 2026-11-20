@@ -14,6 +14,7 @@
 - `async def csrf_protection(request: Request, call_next)` — Vérifie le token CSRF sur les routes admin mutantes (POST/PUT/DELETE).
 - `async def root()`
 - `async def admin_root()`
+- `async def assetlinks()` — Statement list pour la Trusted Web Activity.
 - `async def shutdown_event()`
 - `async def startup_event()` — Start background cleanup task.
 
@@ -21,6 +22,7 @@
 
 - `core.logging_setup`
 - `core.monitoring`
+- `core.settings`
 - `routes.admin`
 - `routes.api`
 - `routes.auth`
@@ -37,6 +39,7 @@
 ## Données et effets de bord
 
 - Acces a une base SQLite locale.
+- Lit ou ecrit des fichiers sur disque.
 - Traite des requetes HTTP.
 
 ## Événements loggés
@@ -53,7 +56,8 @@
 - `tests/test_no_prints.py`
 - `tests/test_oauth.py`
 - `tests/test_routes.py`
+- `tests/test_settings_contract.py`
 
 ## Points de vigilance
 
-- 7 bloc(s) `except Exception` (chacun est journalise).
+- 8 bloc(s) `except Exception` (chacun est journalise).

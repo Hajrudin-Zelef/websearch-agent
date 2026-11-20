@@ -12,7 +12,8 @@
 | `tests/test_cache.py` | 6 | Met en cache et recupere. |
 | `tests/test_chat_stream.py` | 2 | test_stream_returns_sse_frames |
 | `tests/test_client_plans.py` | 8 | test_create_client_defaults_to_basic |
-| `tests/test_corpus.py` | 18 | test_match_query_drops_stopwords |
+| `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |
+| `tests/test_corpus.py` | 23 | test_match_query_drops_stopwords |
 | `tests/test_corpus_admin.py` | 17 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
 | `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |
@@ -21,11 +22,12 @@
 | `tests/test_corpus_sync.py` | 5 | test_skips_without_git_repo |
 | `tests/test_corpus_ui.py` | 7 | test_inline_handlers_are_defined |
 | `tests/test_corpus_verify.py` | 8 | test_clean_corpus_has_no_error |
-| `tests/test_csrf.py` | 17 | test_generate_csrf_token_returns_string |
+| `tests/test_csrf.py` | 16 | test_generate_csrf_token_returns_string |
 | `tests/test_deepsearch.py` | 5 | test_deepsearch_returns_cited_answer |
 | `tests/test_docs.py` | 2 | Vérifie que le code de server.py gère correctement docs_url. |
 | `tests/test_docs_coverage.py` | 3 | test_docs_cover_every_source |
 | `tests/test_docs_quality.py` | 2 | test_every_generated_doc_has_filled_sections |
+| `tests/test_empty_completion.py` | 4 | test_empty_then_content_retries_with_more_room |
 | `tests/test_events.py` | 10 | test_webhook_enabled |
 | `tests/test_health_selection.py` | 12 | test_unknown_source_is_unknown |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
@@ -43,13 +45,18 @@
 | `tests/test_rag_auth.py` | 1 | test_rag_routes_require_client_key |
 | `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |
 | `tests/test_rate_limit.py` | 6 | Premiere requete autorisee. |
+| `tests/test_refusal.py` | 4 | test_short_valid_answer_is_not_a_refusal |
 | `tests/test_router.py` | 28 | Requête simple 'python' → niveau 1, domaine tech. |
 | `tests/test_routes.py` | 5 | Endpoint /health repond 200. |
 | `tests/test_secrets.py` | 9 | test_env_has_priority_over_settings |
+| `tests/test_secrets_resilience.py` | 2 | test_stat_failure_keeps_cache |
 | `tests/test_settings.py` | 4 | Recupere une cle existante. |
+| `tests/test_settings_contract.py` | 12 | test_csrf_token_is_stable_and_reusable |
+| `tests/test_settings_resilience.py` | 3 | Un fichier illisible ne remonte pas : on repart des valeurs par defaut. |
 | `tests/test_source_telemetry.py` | 5 | test_results_are_a_success |
 | `tests/test_sources_adapters.py` | 8 | test_duckduckgo_uses_html_backend_by_default |
 | `tests/test_sources_health_api.py` | 6 | test_health_endpoint_shape |
 | `tests/test_sources_registry.py` | 7 | test_registry_covers_every_routed_tool |
 | `tests/test_ssrf.py` | 48 | test_file_scheme_blocked |
 | `tests/test_systemctl.py` | 8 | service_restart doit écrire dans le fichier d'audit. |
+| `tests/test_totp_persistence.py` | 3 | test_runtime_env_lives_in_data_dir |

@@ -81,9 +81,11 @@
 - `tests/test_plans_concurrency.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_routes.py`
+- `tests/test_refusal.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
 - `tests/test_secrets.py`
+- `tests/test_settings_contract.py`
 - `tests/test_sources_health_api.py`
 
 ## Points de vigilance

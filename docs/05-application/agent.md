@@ -37,6 +37,8 @@
 ## Tests associés
 
 - `tests/test_chat_stream.py`
+- `tests/test_corpus.py`
+- `tests/test_empty_completion.py`
 - `tests/test_health_selection.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
@@ -48,6 +50,7 @@
 - `tests/test_plans_concurrency.py`
 - `tests/test_router.py`
 - `tests/test_settings.py`
+- `tests/test_settings_contract.py`
 - `tests/test_sources_registry.py`
 - `tests/test_ssrf.py`
 

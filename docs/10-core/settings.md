@@ -26,7 +26,10 @@
 - `tests/test_admin_keys.py`
 - `tests/test_integration.py`
 - `tests/test_secrets.py`
+- `tests/test_secrets_resilience.py`
 - `tests/test_settings.py`
+- `tests/test_settings_contract.py`
+- `tests/test_settings_resilience.py`
 
 ## Points de vigilance
 

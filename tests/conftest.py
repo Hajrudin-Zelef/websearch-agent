@@ -5,6 +5,13 @@ setdefault ne ecrase pas les vraies valeurs si un .env local est charge.
 
 import os
 
+# Les tests ne doivent jamais heriter de la configuration de production du
+# poste (.env local) : sans ca, ENVIRONMENT=production fait echouer les tests
+# qui exercent l'acces anonyme.
+os.environ["ENVIRONMENT"] = "development"
+os.environ.pop("PUBLIC_API_ANONYMOUS", None)
+os.environ.pop("JWT_SECRET", None)
+
 os.environ.setdefault("ADMIN_USER", "admin")
 os.environ.setdefault("ADMIN_TOTP_SECRET", "JBSWY3DPEHPK3PXP")
 

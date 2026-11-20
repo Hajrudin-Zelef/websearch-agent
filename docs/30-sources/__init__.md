@@ -30,6 +30,8 @@
 
 ## Tests associés
 
+- `tests/test_empty_completion.py`
+- `tests/test_settings_contract.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
 

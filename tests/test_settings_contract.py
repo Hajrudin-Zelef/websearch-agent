@@ -220,3 +220,21 @@ def test_prompt_uses_agent_section_and_modules(monkeypatch):
     text = prompts._get_system_prompt()
     assert text.startswith("PROMPT CUSTOM")
     assert "MODULES ACTIFS" in text
+
+
+# ---------------------------------------------------------------------------
+# Acces : production ferme l'anonyme, la session admin reste acceptee
+# ---------------------------------------------------------------------------
+
+def test_chat_requires_auth_in_production(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    import routes.api as api_mod
+    import server
+
+    monkeypatch.setattr(api_mod, "ENVIRONMENT", "production")
+    monkeypatch.setattr(api_mod, "PUBLIC_API_ANONYMOUS", False)
+
+    client = TestClient(server.app, raise_server_exceptions=False)
+    response = client.post("/chat", json={"message": "bonjour"})
+    assert response.status_code == 401

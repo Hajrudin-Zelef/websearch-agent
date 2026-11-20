@@ -23,8 +23,8 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_settings_contract.py`
 
 ## Points de vigilance
 
-- Aucun point de vigilance automatique.
+- 1 bloc(s) `except Exception` (chacun est journalise).
