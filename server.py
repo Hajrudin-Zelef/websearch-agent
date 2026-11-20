@@ -234,9 +234,8 @@ async def admin_auth(request: Request, call_next):
     if any(path == p or path.startswith(p + "/") for p in ADMIN_STATIC_PATHS):
         return await call_next(request)
 
-    # Racine /admin — redirect vers login
-    if path in ("/admin", "/admin/"):
-        return RedirectResponse(url="/admin/login.html", status_code=302)
+    # Racine /admin : sert le dashboard si la session est valide (le controle
+    # ci-dessous redirige vers login sinon).
 
     # Documentation — protégée en production
     if path == "/admin/docs":

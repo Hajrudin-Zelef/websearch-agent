@@ -145,7 +145,8 @@ def require_admin_session(request) -> str | None:
 
 # --- Admin routes config ---
 ADMIN_STATIC_PATHS = [
-    "/admin/login.html", "/admin/styles.css", "/admin/utils.js",
+    "/admin/login.html", "/admin/styles.css", "/admin/premium.css",
+    "/admin/utils.js",
     "/admin/vendor", "/admin/img", "/admin/js",
     "/admin/service-worker.js", "/admin/manifest.json",
     "/admin/pwa.css", "/admin/pwa.js",
