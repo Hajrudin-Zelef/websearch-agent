@@ -182,6 +182,7 @@ def _execute_fallback_tools(
             result = func(query=query, max_results=5)
             tool_duration = time.time() - tool_start
             logger.info("[%s] Fallback %s terminé en %.1fs (%d resultats)", request_id, tool_name, tool_duration, len(result))
+            _tool_log("tool.call.end", tool_name, tool_start, request_id, results=len(result) if isinstance(result, (list, tuple, dict)) else None, fallback=True)
             from core.monitoring import source_stats
             source_stats.record(tool_name, True, tool_duration, origin="chat")
             return {
@@ -192,6 +193,7 @@ def _execute_fallback_tools(
         except Exception as e:
             tool_duration = time.time() - tool_start
             logger.warning("[%s] Fallback %s échoué: %s", request_id, tool_name, e)
+            _tool_log("tool.call.error", tool_name, tool_start, request_id, level=logging.WARNING, error_type=type(e).__name__, reason=str(e)[:200], fallback=True)
             from core.monitoring import source_stats
             source_stats.record(tool_name, False, tool_duration, origin="chat")
             return {
@@ -212,6 +214,22 @@ def _execute_fallback_tools(
     return fallback_results
 
 
+def _tool_log(event, name, started, request_id="", level=logging.INFO, **extra):
+    """Evenement structure pour un appel d'outil (sans contenu des requetes)."""
+    from core.logging_setup import log_event, request_id_var
+    token = None
+    if request_id and request_id_var.get() is None:
+        token = request_id_var.set(request_id)
+    try:
+        log_event(
+            logger, event, level=level, msg="outil %s" % name,
+            tool=name, duration_ms=round((time.time() - started) * 1000, 1), **extra,
+        )
+    finally:
+        if token is not None:
+            request_id_var.reset(token)
+
+
 def _execute_single_tool(tc, request_id: str = "") -> dict:
     from core.monitoring import source_stats
     func_name = tc.function.name
@@ -226,11 +244,13 @@ def _execute_single_tool(tc, request_id: str = "") -> dict:
             result = func(**args)
             tool_duration = time.time() - tool_start
             logger.info("[%s] Outil %s terminé en %.1fs", request_id, func_name, tool_duration)
+            _tool_log("tool.call.end", func_name, tool_start, request_id, results=len(result) if isinstance(result, (list, tuple, dict)) else None)
             tool_result = json.dumps(result, ensure_ascii=False, default=str)
             source_stats.record(func_name, True, tool_duration, origin="chat")
         except Exception as e:
             tool_duration = time.time() - tool_start
             logger.warning("[%s] Outil %s échoué: %s", request_id, func_name, e)
+            _tool_log("tool.call.error", func_name, tool_start, request_id, level=logging.WARNING, error_type=type(e).__name__, reason=str(e)[:200])
             tool_result = json.dumps({"error": str(e)})
             source_stats.record(func_name, False, tool_duration, origin="chat")
 

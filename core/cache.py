@@ -3,6 +3,7 @@ Cache LRU en memoire — resultats de recherche avec TTL.
 Extrait de agent.py lors du refactoring.
 """
 
+import logging
 import threading
 import time
 from collections import OrderedDict
@@ -13,6 +14,15 @@ _cache: OrderedDict[str, tuple[float, str]] = OrderedDict()
 _CACHE_TTL = 300  # 5 minutes
 _CACHE_MAX_SIZE = 200
 _cache_lock = threading.Lock()
+
+
+def _cache_log(event: str, query: str, tools) -> None:
+    try:
+        from core.logging_setup import log_event
+        log_event(logging.getLogger("websearch-agent"), event, msg=event.replace(".", " "),
+                  tools=list(tools), query_len=len(query or ""))
+    except Exception:  # silent-ok: la journalisation ne doit jamais casser le cache
+        pass
 
 
 def _get_cache_ttl() -> int:
@@ -36,10 +46,12 @@ def _get_cached(query: str, tools: list[str]) -> str | None:
                 _cache.move_to_end(key)
                 from core.monitoring import cache_stats
                 cache_stats.hit()
+                _cache_log("cache.hit", query, tools)
                 return result
             del _cache[key]
     from core.monitoring import cache_stats
     cache_stats.miss()
+    _cache_log("cache.miss", query, tools)
     return None
 
 

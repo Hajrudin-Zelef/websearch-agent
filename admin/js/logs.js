@@ -10,6 +10,10 @@ let logsSig = '';
 let logsTimer = null;
 let logsKeyBound = false;
 let logsMode = 'system';
+let logsWin = null;
+let logsChartSig = '';
+let lgBuckets = [];
+let lgBucketSec = 0;
 
 (function injectLogsCss() {
     if (document.getElementById('lg-css')) return;
@@ -46,6 +50,14 @@ let logsMode = 'system';
 .lg-card span{font-size:11.5px;color:#94a3b8}
 .lg-sub{padding:2px 14px 6px;font-size:12px;font-weight:600;color:#0f172a}
 .lg-ok{color:#16a34a;background:#f0fdf4}
+.lg-chart{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.lg-ch-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#64748b;margin-bottom:8px}
+.lg-bars{display:flex;align-items:flex-end;gap:2px;height:64px}
+.lg-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;min-width:2px;border-radius:2px;overflow:hidden;background:#f8fafc}
+.lg-bar:hover{opacity:.65}
+.lg-bar.on{outline:2px solid #0f172a;outline-offset:1px}
+.lg-bar i{display:block;width:100%}
+.lg-ax{display:flex;justify-content:space-between;font-size:10.5px;color:#94a3b8;margin-top:4px}
 .lg-empty{padding:56px 20px;text-align:center;color:#94a3b8;font-size:13px}
 #lg-overlay{position:fixed;inset:0;background:rgba(15,23,42,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:900}
 #lg-overlay.open{opacity:1;pointer-events:auto}
@@ -140,12 +152,14 @@ async function fetchLogs(force) {
     const q = ($('#logs-search')?.value || '').trim();
     if (q) p.set('q', q);
     if ($('#logs-noise')?.checked) p.set('noise', '1');
+    if (logsWin) { p.set('ts_from', logsWin.from); p.set('ts_to', logsWin.to); }
     const r = $('#logs-range')?.value;
     if (r && r !== '0') p.set('minutes', r);
     try {
         const data = await api('/admin/logs/v2?' + p.toString());
         logsData = data.logs || [];
         logsFiltered = logsData;
+        renderChart(data.buckets || [], data.bucket_s || 0);
         const st = data.stats || {};
         $('#logs-count-total').textContent = st.total || 0;
         $('#logs-count-error').textContent = st.error || 0;
@@ -363,6 +377,7 @@ function setLogsMode(m) {
     logsMode = m;
     logsSig = '';
     const _st = $('#logs-stats'); if (_st) _st.style.display = m === 'inference' ? 'none' : '';
+    const _ch = $('#lg-chart'); if (_ch) _ch.style.display = m === 'inference' ? 'none' : '';
     document.querySelectorAll('#lg-tabs .lg-tab').forEach(b => b.classList.toggle('active', b.dataset.m === m));
     document.querySelectorAll('#page-logs .logs-filter-group').forEach(g => { g.style.display = m === 'inference' ? 'none' : ''; });
     if (logsCurrent) closeLogDetail();
@@ -440,4 +455,52 @@ function renderInference(box) {
     <table class="lg-table"><thead><tr><th>Heure</th><th>Statut</th><th>Modele</th><th>Provider</th><th style="text-align:right">Entree</th><th style="text-align:right">Sortie</th><th style="text-align:right">Cout</th><th style="text-align:right">Duree</th><th>Request</th></tr></thead><tbody>${trs}</tbody></table>`;
 
     box.innerHTML = cards + byModel + main;
+}
+
+
+/* ───────── Graphe d'activite ───────── */
+function renderChart(b, sec) {
+    let c = document.getElementById('lg-chart');
+    if (!c) {
+        const t = document.getElementById('lg-tabs');
+        if (!t) return;
+        c = document.createElement('div');
+        c.id = 'lg-chart';
+        c.className = 'lg-chart';
+        t.parentNode.insertBefore(c, t.nextSibling);
+    }
+    if (logsMode === 'inference') { c.style.display = 'none'; return; }
+    c.style.display = '';
+    const sig = JSON.stringify([sec, b.map(x => x.e + ',' + x.w + ',' + x.i).join(';'), logsWin && logsWin.from]);
+    if (sig === logsChartSig) return;
+    logsChartSig = sig;
+    lgBuckets = b; lgBucketSec = sec;
+    if (!b.length) { c.innerHTML = ''; return; }
+    const max = Math.max(...b.map(x => x.e + x.w + x.i), 1);
+    const seg = (n, col) => n ? `<i style="height:${Math.max(2, Math.round(n / max * 64))}px;background:${col}"></i>` : '';
+    const bars = b.map((x, i) => {
+        const on = logsWin && logsWin.from === x.t ? ' on' : '';
+        const tip = `${lgTime(x.t)} — ${x.e} erreur(s), ${x.w} warning(s), ${x.i} info`;
+        return `<div class="lg-bar${on}" title="${tip}" onclick="lgPickBar(${i})">${seg(x.e, '#ef4444')}${seg(x.w, '#f59e0b')}${seg(x.i, '#93c5fd')}</div>`;
+    }).join('');
+    const reset = logsWin ? '<button class="lg-btn" onclick="lgResetWin()">Toute la periode ×</button>' : '';
+    const step = sec >= 3600 ? Math.round(sec / 3600) + ' h' : sec >= 60 ? Math.round(sec / 60) + ' min' : sec + ' s';
+    c.innerHTML = `<div class="lg-ch-h"><span>Activite · 1 barre = ${step}${logsWin ? ' · periode filtree' : ' · clic pour filtrer'}</span>${reset}</div>
+        <div class="lg-bars">${bars}</div>
+        <div class="lg-ax"><span>${lgFull(b[0].t)}</span><span>${lgFull(b[b.length - 1].t)}</span></div>`;
+}
+
+function lgPickBar(i) {
+    const x = lgBuckets[i];
+    if (!x) return;
+    if (logsWin && logsWin.from === x.t) return lgResetWin();
+    logsWin = { from: x.t, to: new Date(new Date(x.t).getTime() + lgBucketSec * 1000).toISOString().replace('Z', '+00:00') };
+    logsSig = ''; logsChartSig = '';
+    fetchLogs(true);
+}
+
+function lgResetWin() {
+    logsWin = null;
+    logsSig = ''; logsChartSig = '';
+    fetchLogs(true);
 }

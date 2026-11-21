@@ -493,7 +493,9 @@ def _lg_category(stream: str, event: str, msg: str) -> str:
         return "auth"
     if e.startswith("llm."):
         return "llm"
-    if e.startswith(("source.", "search.", "sources.", "circuit.", "deepsearch.")):
+    if e.startswith("cache."):
+        return "cache"
+    if e.startswith(("tool.", "source.", "search.", "sources.", "circuit.", "deepsearch.")):
         return "search"
     if e.startswith("corpus.") or stream == "corpus":
         return "corpus"
@@ -531,6 +533,8 @@ def get_logs_v2(
     minutes: int = Query(0, ge=0, le=43200),
     noise: bool = Query(False),
     event_prefix: str = Query(""),
+    ts_from: str = Query(""),
+    ts_to: str = Query(""),
 ):
     log_dir = _LgPath(_lg_os.getenv("LOG_DIR", str(BASE_DIR / "data" / "logs")))
     cutoff = ""
@@ -542,6 +546,7 @@ def get_logs_v2(
 
     stats = {"total": 0, "error": 0, "warning": 0, "info": 0, "debug": 0}
     out = []
+    pts = []
     for stream in _LG_STREAMS:
         for line in _lg_tail(log_dir / f"{stream}.jsonl"):
             if not line.strip():
@@ -575,6 +580,11 @@ def get_logs_v2(
             cat = _lg_category(stream, event, msg)
             if category and cat != category:
                 continue
+            pts.append((ts, lvl))
+            if ts_from and ts < ts_from:
+                continue
+            if ts_to and ts >= ts_to:
+                continue
             stats["total"] += 1
             if lvl in stats:
                 stats[lvl] += 1
@@ -604,7 +614,24 @@ def get_logs_v2(
                 "data": d,
             })
     out.sort(key=lambda x: x["ts"], reverse=True)
-    return {"logs": out[:limit], "stats": stats, "matched": len(out)}
+    buckets, bsec = [], 0
+    try:
+        ep = [(_lg_dt.fromisoformat(t).timestamp(), l) for t, l in pts if t]
+    except ValueError:  # silent-ok: horodatage non ISO ignore pour le graphe
+        ep = []
+    if ep:
+        lo = min(e for e, _ in ep)
+        hi = max(e for e, _ in ep)
+        bsec = max(1, int(-(-max(hi - lo, 60) // 48)))
+        arr = [[0, 0, 0] for _ in range(int((hi - lo) // bsec) + 1)]
+        for e, l in ep:
+            arr[int((e - lo) // bsec)][0 if l == "error" else 1 if l == "warning" else 2] += 1
+        buckets = [
+            {"t": _lg_dt.fromtimestamp(lo + k * bsec, _lg_tz.utc).isoformat(timespec="milliseconds"),
+             "e": a[0], "w": a[1], "i": a[2]}
+            for k, a in enumerate(arr)
+        ]
+    return {"logs": out[:limit], "stats": stats, "matched": len(out), "buckets": buckets, "bucket_s": bsec}
 
 
 @router.get("/admin/logs", summary="Logs du serveur", description="Retourne les dernieres lignes de log avec statistiques (error, warning, info).")

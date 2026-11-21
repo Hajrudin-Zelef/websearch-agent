@@ -24,11 +24,14 @@
 - `lgMoney()`
 - `lgNav()`
 - `lgNum()`
+- `lgPickBar()`
+- `lgResetWin()`
 - `lgSec()`
 - `lgStatusCls()`
 - `lgSummary()`
 - `lgTime()`
 - `openLogDetail()`
+- `renderChart()`
 - `renderInference()`
 - `renderLogDetail()`
 - `renderLogs()`

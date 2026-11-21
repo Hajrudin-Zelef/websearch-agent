@@ -2647,6 +2647,26 @@
               "title": "Event Prefix",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "ts_from",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Ts From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ts_to",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Ts To",
+              "type": "string"
+            }
           }
         ],
         "responses": {

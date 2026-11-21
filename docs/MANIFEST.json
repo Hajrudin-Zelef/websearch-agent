@@ -101,6 +101,7 @@
     "admin/img/web.png": "docs/50-admin-ui/img-web.png.md",
     "admin/img/web.svg": "docs/50-admin-ui/img-web.svg.md",
     "admin/index.html": "docs/50-admin-ui/index.html.md",
+    "admin/index.html.bak-chart": "docs/50-admin-ui/index.html.bak-chart.md",
     "admin/index.html.bak-infer": "docs/50-admin-ui/index.html.bak-infer.md",
     "admin/index.html.bak-logs-v2": "docs/50-admin-ui/index.html.bak-logs-v2.md",
     "admin/index.html.bak-noise": "docs/50-admin-ui/index.html.bak-noise.md",
@@ -120,6 +121,7 @@
     "admin/js/deepsearch.js": "docs/50-admin-ui/js-deepsearch.js.md",
     "admin/js/init.js": "docs/50-admin-ui/js-init.js.md",
     "admin/js/logs.js": "docs/50-admin-ui/js-logs.js.md",
+    "admin/js/logs.js.bak-chart": "docs/50-admin-ui/js-logs.js.bak-chart.md",
     "admin/js/logs.js.bak-infer": "docs/50-admin-ui/js-logs.js.bak-infer.md",
     "admin/js/logs.js.bak-infer2": "docs/50-admin-ui/js-logs.js.bak-infer2.md",
     "admin/js/logs.js.bak-logs-v2": "docs/50-admin-ui/js-logs.js.bak-logs-v2.md",
@@ -154,5 +156,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 153
+  "count": 155
 }
