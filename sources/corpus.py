@@ -258,6 +258,15 @@ _RELEASE_DATE_RE = re.compile(
     r"[^.\n]{0,80}?" + _DATE_PATTERN
 )
 
+# Date au jour présentée (« 9 juin 2026 », « June 9, 2026 », « 2026-06-09 »).
+_FULL_DATE_RE = re.compile(
+    r"\b\d{1,2}\s+(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre"
+    r"|octobre|novembre|decembre)\s+\d{4}\b"
+    r"|\b(?:january|february|march|april|may|june|july|august|september|october"
+    r"|november|december)\s+\d{1,2},?\s+\d{4}\b"
+    r"|\b20\d{2}-\d{2}-\d{2}\b"
+)
+
 # Une date de connaissance (« knowledge cutoff », « date de connaissance »)
 # n'est pas une date de sortie : elle ne doit pas repondre a « il est sorti quand ? ».
 _CUTOFF_RE = re.compile(
@@ -383,21 +392,26 @@ def _date_near_entity(
     return False
 
 
-def _release_line(body: str, patterns: list[re.Pattern[str]]) -> bool:
+def _release_line(body: str, patterns: list[re.Pattern[str]]) -> int:
     """Une meme ligne porte-t-elle le nom demande et sa date de sortie ?
 
     Signal fort (« Claude Fable 5.1 — released 1 September 2026 ») : contrairement
     a une date voisine, il ne peut pas s'agir d'un knowledge cutoff ou d'un tarif.
     """
     if not body or not patterns:
-        return False
+        return 0
+    best = 0
     for line in body.splitlines():
         norm = _normalize(line)
         if _has_release_date(norm) and any(
             pattern.search(norm) for pattern in patterns
         ):
-            return True
-    return False
+            # 2 = la ligne donne le jour, 1 = le mois seulement : a question
+            # egale, la date la plus precise repond mieux (« quand est sorti X »).
+            best = 2 if _FULL_DATE_RE.search(norm) else max(best, 1)
+            if best == 2:
+                break
+    return best
 
 
 def _query_phrases(query: str) -> list[str]:
@@ -1266,7 +1280,12 @@ def _best_excerpt(
         entity_hits = sum(1 for pattern in patterns if pattern.search(norm))
         hits = sum(1 for t in norm_terms if t in norm) + 2.0 * entity_hits
         if prefer_dates and _has_release_date(norm):
-            score = 2.0 * entity_hits + 1.0 - min(len(line) / 4000.0, 0.4)
+            score = (
+                2.0 * entity_hits
+                + 1.0
+                + (0.6 if _FULL_DATE_RE.search(norm) else 0.0)
+                - min(len(line) / 4000.0, 0.4)
+            )
             if score > date_score:
                 date_score, date_idx = score, i
         if hits == 0:
@@ -1376,10 +1395,10 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             and entity_hits > 0
             and _date_near_entity(row["body"] or "", patterns)
         )
-        released = int(
-            temporal
-            and entity_hits > 0
-            and _release_line(row["body"] or "", patterns)
+        released = (
+            _release_line(row["body"] or "", patterns)
+            if temporal and entity_hits
+            else 0
         )
         scored.append((entity_hits, released, dated, ratio, row))
 

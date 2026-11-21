@@ -81,6 +81,11 @@ def _isolate_runtime_state(tmp_path, monkeypatch):
     from core import models as core_models
 
     pool_snapshot = list(core_models.MODEL_POOL)
+    # Le disjoncteur 401 est un etat global : un test qui le declenche (fausse
+    # cle, provider en erreur) ferait echouer _pick_random_models des tests
+    # suivants (constat 2026-11-21 : test_pick_random_models_count en aléatoire).
+    core_models._blocked_until.clear()
     yield
     core_models.MODEL_POOL[:] = pool_snapshot
+    core_models._blocked_until.clear()
     core_models._async_clients.clear()
