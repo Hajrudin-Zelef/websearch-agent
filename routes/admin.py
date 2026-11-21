@@ -530,6 +530,7 @@ def get_logs_v2(
     q: str = Query(""),
     minutes: int = Query(0, ge=0, le=43200),
     noise: bool = Query(False),
+    event_prefix: str = Query(""),
 ):
     log_dir = _LgPath(_lg_os.getenv("LOG_DIR", str(BASE_DIR / "data" / "logs")))
     cutoff = ""
@@ -557,12 +558,14 @@ def get_logs_v2(
             if cutoff and ts < cutoff:
                 continue
             route = d.get("route") or d.get("path") or ""
-            if not noise and stream == "access" and (route.startswith("/admin/logs") or route in ("/health", "/admin/{filename:path}", "/admin/api/auth/check") or route.startswith("/admin/js/")):
+            if not noise and stream == "access" and d.get("method") == "GET" and (d.get("status") or 200) < 400 and (route.startswith("/admin") or route in ("/threads", "/health")):
                 continue
             lvl = str(d.get("level", "INFO")).lower()
             if lvl == "critical":
                 lvl = "error"
             event = d.get("event") or "-"
+            if event_prefix and not event.startswith(event_prefix):
+                continue
             msg = d.get("msg") or ""
             cat = _lg_category(stream, event, msg)
             if category and cat != category:
@@ -862,6 +865,10 @@ def _log_service_audit(action: str, request: Request):
 @router.get("/admin/service/status")
 async def service_status():
     """Etat du service systemd."""
+    import shutil
+    if not shutil.which("systemctl"):
+        # Conteneur sans systemd : si on repond, le service tourne.
+        return {"running": True}
     try:
         proc = await asyncio.create_subprocess_exec(
             "systemctl", "is-active", "websearch-agent",

@@ -9,6 +9,7 @@ let logsCurrent = null;
 let logsSig = '';
 let logsTimer = null;
 let logsKeyBound = false;
+let logsMode = 'system';
 
 (function injectLogsCss() {
     if (document.getElementById('lg-css')) return;
@@ -35,6 +36,16 @@ let logsKeyBound = false;
 .lg-st{font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
 .lg-s2{color:#16a34a}.lg-s3{color:#2563eb}.lg-s4{color:#b45309}.lg-s5{color:#dc2626}
 .lg-slow{color:#b45309!important}.lg-vslow{color:#dc2626!important;font-weight:600}
+.lg-tabs{display:flex;gap:4px;margin:0 0 12px}
+.lg-tab{border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:6px 16px;font-size:13px;cursor:pointer;color:#475569}
+.lg-tab:hover{background:#f8fafc}
+.lg-tab.active{background:#0f172a;color:#fff;border-color:#0f172a}
+.lg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:14px}
+.lg-card{border:1px solid #eef2f7;border-radius:12px;padding:12px 14px;background:#fafbfc}
+.lg-card b{display:block;font-size:20px;color:#0f172a;font-weight:600}
+.lg-card span{font-size:11.5px;color:#94a3b8}
+.lg-sub{padding:2px 14px 6px;font-size:12px;font-weight:600;color:#0f172a}
+.lg-ok{color:#16a34a;background:#f0fdf4}
 .lg-empty{padding:56px 20px;text-align:center;color:#94a3b8;font-size:13px}
 #lg-overlay{position:fixed;inset:0;background:rgba(15,23,42,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:900}
 #lg-overlay.open{opacity:1;pointer-events:auto}
@@ -118,9 +129,14 @@ function startLogs() {
 
 async function fetchLogs(force) {
     if (logsPaused && force !== true) return;
-    const p = new URLSearchParams({ limit: '300' });
-    if (logsCurrentLevel !== 'all') p.set('level', logsCurrentLevel);
-    if (logsCurrentCategory !== 'all') p.set('category', logsCurrentCategory);
+    lgEnsureTabs();
+    const inf = logsMode === 'inference';
+    const p = new URLSearchParams({ limit: inf ? '1000' : '300' });
+    if (inf) p.set('event_prefix', 'llm.');
+    else {
+        if (logsCurrentLevel !== 'all') p.set('level', logsCurrentLevel);
+        if (logsCurrentCategory !== 'all') p.set('category', logsCurrentCategory);
+    }
     const q = ($('#logs-search')?.value || '').trim();
     if (q) p.set('q', q);
     if ($('#logs-noise')?.checked) p.set('noise', '1');
@@ -174,9 +190,10 @@ function renderLogs() {
     const box = $('#log-output');
     if (!box) return;
     box.classList.add('lg-host');
-    const sig = logsData.length + '|' + (logsData[0]?.id || '') + '|' + (logsData[logsData.length - 1]?.id || '') + '|' + (logsCurrent?.id || '');
+    const sig = logsMode + '|' + logsData.length + '|' + (logsData[0]?.id || '') + '|' + (logsData[logsData.length - 1]?.id || '') + '|' + (logsCurrent?.id || '');
     if (sig === logsSig) return;
     logsSig = sig;
+    if (logsMode === 'inference') { renderInference(box); return; }
 
     if (!logsData.length) {
         box.innerHTML = '<div class="lg-empty">Aucun evenement pour ces filtres.</div>';
@@ -326,4 +343,100 @@ function lgFilterRid() {
     if (inp) inp.value = logsCurrent.request_id;
     closeLogDetail();
     fetchLogs(true);
+}
+
+
+/* ───────── Onglets + vue Inference ───────── */
+function lgEnsureTabs() {
+    if (document.getElementById('lg-tabs')) return;
+    const box = $('#log-output');
+    if (!box || !box.parentNode) return;
+    const t = document.createElement('div');
+    t.id = 'lg-tabs';
+    t.className = 'lg-tabs';
+    t.innerHTML = '<button class="lg-tab active" data-m="system" onclick="setLogsMode(\'system\')">Systeme</button>' +
+                  '<button class="lg-tab" data-m="inference" onclick="setLogsMode(\'inference\')">Inference</button>';
+    box.parentNode.insertBefore(t, box);
+}
+
+function setLogsMode(m) {
+    logsMode = m;
+    logsSig = '';
+    document.querySelectorAll('#lg-tabs .lg-tab').forEach(b => b.classList.toggle('active', b.dataset.m === m));
+    document.querySelectorAll('#page-logs .logs-filter-group').forEach(g => { g.style.display = m === 'inference' ? 'none' : ''; });
+    if (logsCurrent) closeLogDetail();
+    fetchLogs(true);
+}
+
+function lgMoney(v) {
+    v = Number(v);
+    if (!v) return '—';
+    return v < 0.0001 ? '<$0.0001' : '$' + v.toFixed(v < 1 ? 4 : 2);
+}
+function lgNum(v) {
+    if (v === null || v === undefined || v === '') return '—';
+    return Number(v).toLocaleString('fr-FR');
+}
+
+function renderInference(box) {
+    const rows = logsData;
+    if (!rows.length) {
+        box.innerHTML = '<div class="lg-empty">Aucun appel IA pour ces filtres.</div>';
+        return;
+    }
+    let ok = 0, err = 0, cost = 0, tin = 0, tout = 0, dsum = 0, dn = 0;
+    const byM = {};
+    rows.forEach(l => {
+        const d = l.data || {};
+        const isErr = l.event === 'llm.call.error';
+        if (isErr) err++; else ok++;
+        cost += Number(d.cost_usd) || 0;
+        tin += Number(d.prompt_tokens) || 0;
+        tout += Number(d.completion_tokens) || 0;
+        if (!isErr && l.duration_ms != null) { dsum += Number(l.duration_ms) || 0; dn++; }
+        const m = d.model || 'inconnu';
+        const o = byM[m] || (byM[m] = { calls: 0, err: 0, cost: 0, tok: 0 });
+        o.calls++; if (isErr) o.err++;
+        o.cost += Number(d.cost_usd) || 0;
+        o.tok += (Number(d.prompt_tokens) || 0) + (Number(d.completion_tokens) || 0);
+    });
+    const avg = dn ? lgDur(dsum / dn) : '—';
+    const cards = `<div class="lg-cards">
+        <div class="lg-card"><b>${rows.length}</b><span>Appels</span></div>
+        <div class="lg-card"><b style="color:${err ? '#dc2626' : '#0f172a'}">${err}</b><span>Erreurs</span></div>
+        <div class="lg-card"><b>${lgMoney(cost)}</b><span>Cout total</span></div>
+        <div class="lg-card"><b>${lgNum(tin)}</b><span>Tokens entree</span></div>
+        <div class="lg-card"><b>${lgNum(tout)}</b><span>Tokens sortie</span></div>
+        <div class="lg-card"><b>${avg}</b><span>Duree moyenne</span></div>
+    </div>`;
+
+    const models = Object.entries(byM).sort((a, b) => b[1].cost - a[1].cost || b[1].calls - a[1].calls);
+    const mrows = models.map(([m, o]) => `<tr class="lg-row" style="cursor:default">
+        <td class="lg-ev">${escapeHtml(m)}</td><td class="lg-num">${o.calls}</td>
+        <td class="lg-num" style="color:${o.err ? '#dc2626' : ''}">${o.err}</td>
+        <td class="lg-num">${lgNum(o.tok)}</td><td class="lg-num">${lgMoney(o.cost)}</td></tr>`).join('');
+    const byModel = `<div class="lg-sub">Par modele</div>
+    <table class="lg-table"><thead><tr><th>Modele</th><th style="text-align:right">Appels</th><th style="text-align:right">Erreurs</th><th style="text-align:right">Tokens</th><th style="text-align:right">Cout</th></tr></thead><tbody>${mrows}</tbody></table>`;
+
+    const trs = rows.map(l => {
+        const d = l.data || {};
+        const isErr = l.event === 'llm.call.error';
+        const sel = logsCurrent && logsCurrent.id === l.id ? ' sel' : '';
+        const rid = l.request_id ? escapeHtml(String(l.request_id).slice(0, 8)) : '—';
+        return `<tr class="lg-row${sel}" onclick="openLogDetail('${l.id}')">
+            <td class="lg-t">${lgTime(l.ts)}</td>
+            <td><span class="lg-lvl ${isErr ? 'lg-error' : 'lg-ok'}">${isErr ? 'erreur' : 'ok'}</span></td>
+            <td class="lg-ev">${escapeHtml(d.model || '—')}</td>
+            <td class="lg-cat">${escapeHtml(d.provider || '')}</td>
+            <td class="lg-num">${lgNum(d.prompt_tokens)}</td>
+            <td class="lg-num">${lgNum(d.completion_tokens)}</td>
+            <td class="lg-num">${lgMoney(d.cost_usd)}</td>
+            <td class="lg-num ${lgDurCls(l.duration_ms)}">${lgDur(l.duration_ms)}</td>
+            <td class="lg-rid">${rid}</td>
+        </tr>`;
+    }).join('');
+    const main = `<div class="lg-sub" style="padding-top:14px">Appels recents</div>
+    <table class="lg-table"><thead><tr><th>Heure</th><th>Statut</th><th>Modele</th><th>Provider</th><th style="text-align:right">Entree</th><th style="text-align:right">Sortie</th><th style="text-align:right">Cout</th><th style="text-align:right">Duree</th><th>Request</th></tr></thead><tbody>${trs}</tbody></table>`;
+
+    box.innerHTML = cards + byModel + main;
 }
