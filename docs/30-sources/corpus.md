@@ -31,6 +31,7 @@
 
 ## Événements loggés
 
+- `corpus.index.blocked`
 - `corpus.index.end`
 - `corpus.index.error`
 - `corpus.mutation.index`
@@ -42,6 +43,7 @@
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_export.py`
+- `tests/test_corpus_guard.py`
 - `tests/test_corpus_overlay.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_sync.py`

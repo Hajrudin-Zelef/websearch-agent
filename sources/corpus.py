@@ -16,6 +16,8 @@ Variables d'environnement :
   RAG_RERANK_URL     endpoint /rerank (optionnel)
   RAG_RERANK_KEY     cle Bearer du reranker (optionnel)
   RAG_RERANK_MIN     veto de couverture si rerank < seuil (defaut: 0.2)
+  RAG_ALLOW_EMPTY_CORPUS  "1" pour autoriser une purge complete de l'index quand
+                       le corpus est vide (defaut: purge refusee)
 """
 
 from __future__ import annotations
@@ -919,6 +921,39 @@ def build_index(force: bool = False, trigger: str = "manual") -> dict[str, Any]:
                 row["path"]: (row["sha256"], row["layer"], row["base_sha"])
                 for row in conn.execute("SELECT path, sha256, layer, base_sha FROM chunks")
             }
+
+            # Garde-fou anti-effacement : un index rempli ne doit jamais etre vide
+            # parce que CORPUS_DIR est absent ou mal monte (process lance hors du
+            # conteneur, test, generation de doc). Sans ce test, la purge des
+            # chunks de base se fait sur un dossier vide et le corpus disparait.
+            base_existing = sum(
+                1 for _sha, layer, _base in existing.values() if layer == "base"
+            )
+            allow_empty = os.getenv("RAG_ALLOW_EMPTY_CORPUS", "").strip().lower() in (
+                "1", "true", "yes",
+            )
+            if base_existing and not allow_empty and not _iter_base_chunks():
+                msg = (
+                    "index preserve: %d chunks de base en index mais aucun fichier "
+                    "trouve dans %s (CORPUS_DIR absent ou vide)"
+                ) % (base_existing, CORPUS_DIR)
+                logger.error(msg)
+                log_event(
+                    logger, "corpus.index.blocked", level=logging.ERROR,
+                    msg="purge de l'index refusee", trigger=trigger,
+                    chunks=len(existing), corpus_dir=str(CORPUS_DIR),
+                )
+                conn.execute(
+                    "INSERT INTO index_runs(trigger, started_at, seconds, added, updated, "
+                    "removed, chunks, error) VALUES (?,?,?,?,?,?,?,?)",
+                    (
+                        trigger, started, round(time.time() - started, 2),
+                        0, 0, 0, len(existing), msg,
+                    ),
+                )
+                conn.commit()
+                return {"ok": False, "blocked": True, "error": msg, "chunks": len(existing)}
+
             seen: set[str] = set()
             added = updated = 0
             now = time.time()

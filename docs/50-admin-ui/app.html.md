@@ -30,6 +30,7 @@
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
+- `tests/test_corpus_guard.py`
 - `tests/test_corpus_overlay.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_ui.py`

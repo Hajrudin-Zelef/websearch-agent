@@ -4,6 +4,7 @@ setdefault ne ecrase pas les vraies valeurs si un .env local est charge.
 """
 
 import os
+import tempfile
 
 # Les tests ne doivent jamais heriter de la configuration de production du
 # poste (.env local) : sans ca, ENVIRONMENT=production fait echouer les tests
@@ -11,6 +12,15 @@ import os
 os.environ["ENVIRONMENT"] = "development"
 os.environ.pop("PUBLIC_API_ANONYMOUS", None)
 os.environ.pop("JWT_SECRET", None)
+
+# L'index du corpus ne doit jamais etre celui de production : sur l'hote
+# CORPUS_DIR vaut <repo>/corpus (inexistant) et CORPUS_INDEX_PATH le vrai
+# data/corpus.sqlite, donc un test qui atteint ensure_index() purgeait l'index
+# de prod (incident du 2026-11-21). Arborescence jetable imposee.
+_CORPUS_PROBE = tempfile.mkdtemp(prefix="corpus-tests-")
+os.environ["CORPUS_DIR"] = os.path.join(_CORPUS_PROBE, "corpus")
+os.environ["CORPUS_INDEX_PATH"] = os.path.join(_CORPUS_PROBE, "corpus.sqlite")
+os.environ["CORPUS_OVERLAY_DIR"] = os.path.join(_CORPUS_PROBE, "overlay")
 
 os.environ.setdefault("ADMIN_USER", "admin")
 os.environ.setdefault("ADMIN_TOTP_SECRET", "JBSWY3DPEHPK3PXP")

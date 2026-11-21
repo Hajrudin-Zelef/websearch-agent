@@ -17,6 +17,7 @@
 | `tests/test_corpus_admin.py` | 18 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
 | `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |
+| `tests/test_corpus_guard.py` | 3 | test_rebuild_refuse_quand_corpus_absent |
 | `tests/test_corpus_overlay.py` | 5 | test_parse_chunk_reads_every_frontmatter_field |
 | `tests/test_corpus_store.py` | 20 | test_rejects_escaping_paths |
 | `tests/test_corpus_sync.py` | 5 | test_skips_without_git_repo |
