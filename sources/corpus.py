@@ -31,6 +31,7 @@ import sqlite3
 import threading
 import time
 import unicodedata
+from datetime import date as _date
 from pathlib import Path
 from typing import Any
 
@@ -281,6 +282,84 @@ def _has_release_date(text: str) -> bool:
 _TEMPORAL_RE = re.compile(
     r"\b(quand|date|datee|sorti|sortie|sortir|lancement|lance|paru|parution|released|release|when)\b"
 )
+
+# Fraicheur : au-dela de ce delai, un extrait « exact » est un instantane
+# ancien. Sur une question temporelle on complete alors avec la fiche la plus
+# recente de la meme famille (meme nom sans numero de version).
+STALE_DAYS = int(os.getenv("RAG_STALE_DAYS", "14"))
+
+
+def _row_date(row) -> str:
+    """Premiere date ISO de la colonne `dates` d'un chunk (vide si absente)."""
+    try:
+        raw = row["dates"]
+    except (IndexError, KeyError):
+        return ""
+    m = re.search(r"20\d{2}-\d{2}-\d{2}", raw or "")
+    return m.group(0) if m else ""
+
+
+def _days_old(iso: str) -> float:
+    try:
+        return (_date.today() - _date.fromisoformat(iso)).days
+    except ValueError:
+        return 1e9
+
+
+_FAMILY_STOP = {
+    "sorti", "sortie", "sortir", "quand", "date", "datee", "prix", "coup",
+    "vaut", "valeur", "disponible", "nouveau", "nouvelle", "latest", "release",
+    "released", "when", "price", "cost", "review", "avis", "test", "comparatif",
+}
+
+
+def _family_words(tokens: list[str], terms: list[str] | None = None) -> list[str]:
+    """Nom de famille sans version : [gpt, 6, 1] + [astra] -> [gpt, astra]."""
+    words: list[str] = []
+    for token in list(tokens) + list(terms or []):
+        if token.isdigit() or len(token) < 3 or token in _FAMILY_STOP:
+            continue
+        if token not in words:
+            words.append(token)
+    return words[:3]
+
+
+def _fresh_family_rows(
+    family: list[str], corpus_name: str | None, exclude: set[str], after_iso: str
+) -> list[Any]:
+    """Fiches de la meme famille publiees apres `after_iso` (les plus recentes)."""
+    try:
+        conn = _connect()
+        expr = " AND ".join('"%s"' % word for word in family)
+        sql = (
+            "SELECT c.path, c.corpus, c.title, c.keywords, c.body, c.dates "
+            "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
+            "WHERE chunks_fts MATCH ? AND c.dates != ''"
+        )
+        params: list[Any] = [expr]
+        if after_iso:
+            sql += " AND c.dates >= ?"
+            params.append(after_iso)
+        if corpus_name:
+            sql += " AND c.corpus = ?"
+            params.append(corpus_name)
+        sql += " ORDER BY c.dates DESC LIMIT 60"
+        rows = conn.execute(sql, params).fetchall()
+        conn.close()
+    except Exception as exc:
+        logger.warning("recherche famille echouee: %s", exc)
+        return []
+    today = _date.today().isoformat()
+    picked: list[tuple[str, Any]] = []
+    for row in rows:
+        if row["path"] in exclude:
+            continue
+        day = _row_date(row)
+        if not day or day <= after_iso or day > today:
+            continue
+        picked.append((day, row))
+    picked.sort(key=lambda item: item[0], reverse=True)
+    return [row for _day, row in picked[:2]]
 
 
 def _date_near_entity(
@@ -1234,7 +1313,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         conn = _connect()
         conn.row_factory = sqlite3.Row
         sql = (
-            "SELECT c.path, c.corpus, c.title, c.keywords, c.body, "
+            "SELECT c.path, c.corpus, c.title, c.keywords, c.body, c.dates, "
             "snippet(chunks_fts, 2, '', '', '…', 80) AS snippet, "
             "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
             "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
@@ -1328,6 +1407,19 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
     # FTS5 bm25() est negatif : on expose une valeur positive (plus grand = mieux).
     bm25_top = max(0.0, -float(rows[0]["score"]))
 
+    # Fraicheur : sur une question temporelle dont le meilleur extrait est un
+    # instantane ancien, on complete avec la fiche la plus recente de la meme
+    # famille. Cas reel (2026-11-21) : « GPT-6.1 Astra est-il sorti ? » servait
+    # un article du 26/10 annoncant le report, sans la sortie du 6.2 le 17/11.
+    fresh: list[Any] = []
+    if temporal and entities:
+        family = _family_words(entities[0], terms)
+        best_date = _row_date(rows[0])
+        if len(family) >= 2 and _days_old(best_date) > STALE_DAYS:
+            fresh = _fresh_family_rows(
+                family, corpus, {row["path"] for row in rows}, best_date
+            )
+
     candidates = [
         {
             "title": row["title"] or row["path"],
@@ -1335,9 +1427,22 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "corpus": row["corpus"],
             "snippet": _clean_snippet(row["snippet"] or ""),
             "_body": row["body"] or "",
+            "dates": _row_date(row),
         }
         for row in rows
     ]
+    for row in fresh:
+        candidates.append(
+            {
+                "title": row["title"] or row["path"],
+                "path": row["path"],
+                "corpus": row["corpus"],
+                "snippet": "",
+                "_body": row["body"] or "",
+                "dates": _row_date(row),
+                "fresh": True,
+            }
+        )
 
     rerank_top: float | None = None
     order, best = _rerank(query, [f"{c['title']}\n{c['snippet']}" for c in candidates])
@@ -1352,6 +1457,10 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         covered = False
 
     hits = candidates[: max(1, min(limit, 10))]
+    if fresh and not any(hit.get("fresh") for hit in hits):
+        newest = next(hit for hit in candidates if hit.get("fresh"))
+        size = max(1, min(limit, 10))
+        hits = (hits[: max(0, size - 1)] + [newest]) if hits else [newest]
     for hit in hits:
         hit["snippet"] = _best_excerpt(
             hit.pop("_body", ""), terms, entities=entities, prefer_dates=temporal
