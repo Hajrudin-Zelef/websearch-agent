@@ -557,7 +557,7 @@ def get_logs_v2(
             if cutoff and ts < cutoff:
                 continue
             route = d.get("route") or d.get("path") or ""
-            if not noise and stream == "access" and (route.startswith("/admin/logs") or route == "/health"):
+            if not noise and stream == "access" and (route.startswith("/admin/logs") or route in ("/health", "/admin/{filename:path}", "/admin/api/auth/check") or route.startswith("/admin/js/")):
                 continue
             lvl = str(d.get("level", "INFO")).lower()
             if lvl == "critical":

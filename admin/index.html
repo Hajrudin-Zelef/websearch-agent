@@ -1076,7 +1076,8 @@
                             <button class="logs-filter-btn" data-filter="http" onclick="setLogCategory('http', this)">HTTP</button>
                             <button class="logs-filter-btn" data-filter="system" onclick="setLogCategory('system', this)">Systeme</button>
                         </div>
-                        <select id="logs-range" class="logs-search-input" style="width:auto;padding:6px 10px" onchange="filterLogs()"><option value="0">Tout</option><option value="15">15 min</option><option value="60">1 h</option><option value="1440">24 h</option><option value="10080">7 j</option></select>
+                        <select id="logs-range" class="logs-search-input" style="flex:none;width:96px;padding:6px 10px" onchange="filterLogs()"><option value="0">Tout</option><option value="15">15 min</option><option value="60">1 h</option><option value="1440">24 h</option><option value="10080">7 j</option></select>
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#64748b;cursor:pointer;white-space:nowrap"><input type="checkbox" id="logs-noise" onchange="filterLogs()"> Bruit</label>
                     </div>
                     <div class="logs-toolbar-right">
                         <button onclick="startLogs()" class="btn btn-sm btn-primary" id="btn-logs-start" title="Demarrer le stream">
@@ -1969,7 +1970,7 @@
     <script src="/admin/js/apikeys.js?v=1787087314"></script>
     <script src="/admin/js/sources.js"></script>
     <script src="/admin/js/threads.js"></script>
-    <script src="/admin/js/logs.js?v=2"></script>
+    <script src="/admin/js/logs.js?v=3"></script>
     <script src="/admin/js/service.js"></script>
     <script src="/admin/js/chat.js"></script>
     <script src="/admin/js/appearance.js"></script>

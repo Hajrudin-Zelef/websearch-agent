@@ -34,6 +34,7 @@ let logsKeyBound = false;
 .lg-msg{color:#0f172a;max-width:480px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lg-st{font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
 .lg-s2{color:#16a34a}.lg-s3{color:#2563eb}.lg-s4{color:#b45309}.lg-s5{color:#dc2626}
+.lg-slow{color:#b45309!important}.lg-vslow{color:#dc2626!important;font-weight:600}
 .lg-empty{padding:56px 20px;text-align:center;color:#94a3b8;font-size:13px}
 #lg-overlay{position:fixed;inset:0;background:rgba(15,23,42,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:900}
 #lg-overlay.open{opacity:1;pointer-events:auto}
@@ -79,6 +80,7 @@ function lgDur(ms) {
     if (isNaN(ms)) return '—';
     return ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : Math.round(ms) + ' ms';
 }
+function lgDurCls(ms) { ms = Number(ms); return ms > 3000 ? 'lg-vslow' : ms > 1000 ? 'lg-slow' : ''; }
 function lgSummary(l) {
     if (l.stream === 'access') return ((l.method || '') + ' ' + (l.route || '')).trim();
     return l.msg || '';
@@ -121,6 +123,7 @@ async function fetchLogs(force) {
     if (logsCurrentCategory !== 'all') p.set('category', logsCurrentCategory);
     const q = ($('#logs-search')?.value || '').trim();
     if (q) p.set('q', q);
+    if ($('#logs-noise')?.checked) p.set('noise', '1');
     const r = $('#logs-range')?.value;
     if (r && r !== '0') p.set('minutes', r);
     try {
@@ -190,7 +193,7 @@ function renderLogs() {
             <td class="lg-ev">${ev}</td>
             <td class="lg-msg" title="${escapeHtml(lgSummary(l))}">${escapeHtml(lgSummary(l))}</td>
             <td class="lg-st ${lgStatusCls(l.status)}">${l.status || ''}</td>
-            <td class="lg-num">${lgDur(l.duration_ms)}</td>
+            <td class="lg-num ${lgDurCls(l.duration_ms)}">${lgDur(l.duration_ms)}</td>
             <td class="lg-rid">${rid}</td>
         </tr>`;
     }).join('');
