@@ -473,6 +473,132 @@ async def get_router():
     return {"intents": intents, "domains": domains, "levels": levels}
 
 
+import hashlib as _lg_hl, json as _lg_json, os as _lg_os
+from datetime import datetime as _lg_dt, timedelta as _lg_td, timezone as _lg_tz
+from pathlib import Path as _LgPath
+
+_LG_STREAMS = ("app", "access", "corpus", "audit")
+_LG_KEYWORDS = (
+    ("llm", ("modèle", "modele", "essai", "tool calls", "synthese", "http request")),
+    ("routing", ("route_query", "score=", "niveau=")),
+    ("cache", ("cache",)),
+    ("auth", ("auth", "admin", "rate limit", "api key")),
+    ("search", ("search", "outil", "source", "circuit breaker")),
+)
+
+
+def _lg_category(stream: str, event: str, msg: str) -> str:
+    e = event or ""
+    if e.startswith("auth.") or stream == "audit":
+        return "auth"
+    if e.startswith("llm."):
+        return "llm"
+    if e.startswith(("source.", "search.", "sources.", "circuit.", "deepsearch.")):
+        return "search"
+    if e.startswith("corpus.") or stream == "corpus":
+        return "corpus"
+    if e.startswith("http.") or stream == "access":
+        return "http"
+    if e in ("", "-"):
+        low = (msg or "").lower()
+        for cat, kws in _LG_KEYWORDS:
+            if any(k in low for k in kws):
+                return cat
+    return "system"
+
+
+def _lg_tail(path, max_bytes: int = 3 * 1024 * 1024):
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, 2)
+            size = f.tell()
+            f.seek(max(0, size - max_bytes))
+            data = f.read().decode("utf-8", errors="replace")
+    except OSError:
+        return []
+    lines = data.split("\n")
+    if size > max_bytes:
+        lines = lines[1:]
+    return lines
+
+
+@router.get("/admin/logs/v2", summary="Logs structures", description="Journaux JSONL fusionnes (app, access, corpus, audit) avec filtres et statistiques.")
+def get_logs_v2(
+    limit: int = Query(300, ge=1, le=1000),
+    level: str = Query(""),
+    category: str = Query(""),
+    q: str = Query(""),
+    minutes: int = Query(0, ge=0, le=43200),
+    noise: bool = Query(False),
+):
+    log_dir = _LgPath(_lg_os.getenv("LOG_DIR", str(BASE_DIR / "data" / "logs")))
+    cutoff = ""
+    if minutes:
+        cutoff = (_lg_dt.now(_lg_tz.utc) - _lg_td(minutes=minutes)).isoformat(timespec="milliseconds")
+    ql = q.strip().lower()
+    level = level.strip().lower()
+    category = category.strip().lower()
+
+    stats = {"total": 0, "error": 0, "warning": 0, "info": 0, "debug": 0}
+    out = []
+    for stream in _LG_STREAMS:
+        for line in _lg_tail(log_dir / f"{stream}.jsonl"):
+            if not line.strip():
+                continue
+            if ql and ql not in line.lower():
+                continue
+            try:
+                d = _lg_json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(d, dict):
+                continue
+            ts = d.get("ts") or ""
+            if cutoff and ts < cutoff:
+                continue
+            route = d.get("route") or d.get("path") or ""
+            if not noise and stream == "access" and (route.startswith("/admin/logs") or route == "/health"):
+                continue
+            lvl = str(d.get("level", "INFO")).lower()
+            if lvl == "critical":
+                lvl = "error"
+            event = d.get("event") or "-"
+            msg = d.get("msg") or ""
+            cat = _lg_category(stream, event, msg)
+            if category and cat != category:
+                continue
+            stats["total"] += 1
+            if lvl in stats:
+                stats[lvl] += 1
+            if level and lvl != level:
+                continue
+            dur = d.get("duration_ms")
+            if dur is None and d.get("seconds") is not None:
+                try:
+                    dur = round(float(d["seconds"]) * 1000, 1)
+                except (TypeError, ValueError):
+                    dur = None
+            out.append({
+                "id": _lg_hl.sha1(line.encode("utf-8", "replace")).hexdigest()[:12],
+                "ts": ts,
+                "level": lvl,
+                "stream": stream,
+                "category": cat,
+                "event": event,
+                "msg": msg,
+                "request_id": d.get("request_id"),
+                "duration_ms": dur,
+                "status": d.get("status"),
+                "method": d.get("method"),
+                "route": route or None,
+                "client": d.get("client") or d.get("ip"),
+                "model": d.get("model"),
+                "data": d,
+            })
+    out.sort(key=lambda x: x["ts"], reverse=True)
+    return {"logs": out[:limit], "stats": stats, "matched": len(out)}
+
+
 @router.get("/admin/logs", summary="Logs du serveur", description="Retourne les dernieres lignes de log avec statistiques (error, warning, info).")
 async def get_logs(lines: int = Query(200, ge=1, le=1000)):
     log_file = BASE_DIR / "data" / "websearch-agent.log"

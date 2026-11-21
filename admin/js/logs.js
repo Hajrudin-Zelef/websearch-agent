@@ -1,35 +1,107 @@
+/* logs.js — Logs premium : tableau + panneau de detail lateral */
 let logInterval = null;
 let logsPaused = false;
 let logsData = [];
 let logsFiltered = [];
 let logsCurrentLevel = 'all';
 let logsCurrentCategory = 'all';
+let logsCurrent = null;
+let logsSig = '';
+let logsTimer = null;
+let logsKeyBound = false;
+
+(function injectLogsCss() {
+    if (document.getElementById('lg-css')) return;
+    const s = document.createElement('style');
+    s.id = 'lg-css';
+    s.textContent = `
+#log-output.lg-host{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:0;overflow:auto;max-height:calc(100vh - 330px);min-height:240px}
+.lg-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.lg-table th{position:sticky;top:0;z-index:1;background:#fafafa;color:#6b7280;font-weight:500;font-size:11.5px;text-align:left;padding:10px 12px;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+.lg-row{cursor:pointer;border-bottom:1px solid #f1f5f9;transition:background .12s}
+.lg-row:hover{background:#f8fafc}
+.lg-row.sel{background:#eff6ff}
+.lg-row td{padding:8px 12px;vertical-align:middle}
+.lg-t,.lg-rid,.lg-num,.lg-ev{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;white-space:nowrap;color:#475569}
+.lg-num{text-align:right}
+.lg-lvl{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px}
+.lg-lvl::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.lg-info{color:#2563eb;background:#eff6ff}
+.lg-warning{color:#b45309;background:#fffbeb}
+.lg-error{color:#dc2626;background:#fef2f2}
+.lg-debug{color:#6b7280;background:#f3f4f6}
+.lg-cat{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#64748b}
+.lg-msg{color:#0f172a;max-width:480px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-st{font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+.lg-s2{color:#16a34a}.lg-s3{color:#2563eb}.lg-s4{color:#b45309}.lg-s5{color:#dc2626}
+.lg-empty{padding:56px 20px;text-align:center;color:#94a3b8;font-size:13px}
+#lg-overlay{position:fixed;inset:0;background:rgba(15,23,42,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:900}
+#lg-overlay.open{opacity:1;pointer-events:auto}
+#lg-drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:#fff;box-shadow:-12px 0 40px rgba(15,23,42,.14);transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:901;display:flex;flex-direction:column}
+#lg-drawer.open{transform:none}
+.lg-dh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eef2f7}
+.lg-dh-r{display:flex;gap:2px}
+.lg-ibtn{border:0;background:transparent;cursor:pointer;padding:5px 9px;border-radius:8px;color:#64748b;font-size:16px;line-height:1}
+.lg-ibtn:hover{background:#f1f5f9;color:#0f172a}
+.lg-db{overflow:auto;padding:0 20px 32px}
+.lg-title{padding:18px 0 14px;border-bottom:1px solid #f1f5f9}
+.lg-title h3{margin:0 0 4px;font-size:15px;font-weight:600;color:#0f172a;word-break:break-word}
+.lg-title p{margin:0;font-size:12px;color:#94a3b8}
+.lg-sec{padding:16px 0;border-bottom:1px solid #f1f5f9}
+.lg-sec h4{margin:0 0 10px;font-size:12.5px;font-weight:600;color:#0f172a}
+.lg-kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:12.5px;padding:3px 0}
+.lg-kv span:first-child{color:#94a3b8}
+.lg-kv span:last-child{color:#0f172a;word-break:break-all}
+.lg-mono{font-family:ui-monospace,Menlo,monospace}
+.lg-pre{background:#f8fafc;border:1px solid #eef2f7;border-radius:10px;padding:12px;font-size:11.5px;overflow:auto;max-height:300px;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,Menlo,monospace;margin:0}
+.lg-acts{display:flex;gap:8px;flex-wrap:wrap;padding-top:12px}
+.lg-btn{border:1px solid #e5e7eb;background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;color:#334155}
+.lg-btn:hover{background:#f8fafc}
+.lg-rel{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:12px}
+.lg-rel:hover{background:#f8fafc}
+.lg-rel .lg-msg{max-width:none;flex:1}
+`;
+    document.head.appendChild(s);
+})();
+
+function lgTime(ts) {
+    const d = new Date(ts);
+    if (isNaN(d)) return ts || '';
+    return d.toLocaleTimeString('fr-FR', { hour12: false }) + '.' + String(d.getMilliseconds()).padStart(3, '0');
+}
+function lgFull(ts) {
+    const d = new Date(ts);
+    return isNaN(d) ? (ts || '') : d.toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'medium' });
+}
+function lgDur(ms) {
+    if (ms === null || ms === undefined || ms === '') return '—';
+    ms = Number(ms);
+    if (isNaN(ms)) return '—';
+    return ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : Math.round(ms) + ' ms';
+}
+function lgSummary(l) {
+    if (l.stream === 'access') return ((l.method || '') + ' ' + (l.route || '')).trim();
+    return l.msg || '';
+}
+function lgStatusCls(s) { return s ? 'lg-s' + String(s)[0] : ''; }
 
 function setLogLevel(level, btn) {
     logsCurrentLevel = level;
     btn.closest('.logs-filter-group').querySelectorAll('.logs-filter-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    filterLogs();
+    fetchLogs(true);
 }
 
 function setLogCategory(category, btn) {
     logsCurrentCategory = category;
     btn.closest('.logs-filter-group').querySelectorAll('.logs-filter-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    filterLogs();
+    fetchLogs(true);
 }
 
 function filterLogs() {
-    const searchTerm = ($('#logs-search')?.value || '').toLowerCase();
-
-    logsFiltered = logsData.filter(log => {
-        if (logsCurrentLevel !== 'all' && log.level !== logsCurrentLevel) return false;
-        if (logsCurrentCategory !== 'all' && log.category !== logsCurrentCategory) return false;
-        if (searchTerm && !log.message.toLowerCase().includes(searchTerm)) return false;
-        return true;
-    });
-
-    renderLogsTimeline();
+    clearTimeout(logsTimer);
+    logsTimer = setTimeout(() => fetchLogs(true), 300);
 }
 
 function startLogs() {
@@ -37,30 +109,31 @@ function startLogs() {
     $('#btn-logs-start').classList.add('hidden');
     $('#btn-logs-stop').classList.remove('hidden');
     $('#logs-live-badge').classList.add('connected');
-    const emptyEl = $('#logs-empty-state');
-    if (emptyEl) emptyEl.remove();
-
-    fetchLogs();
+    fetchLogs(true);
+    if (logInterval) clearInterval(logInterval);
     logInterval = setInterval(fetchLogs, 3000);
 }
 
-async function fetchLogs() {
-    if (logsPaused) return;
+async function fetchLogs(force) {
+    if (logsPaused && force !== true) return;
+    const p = new URLSearchParams({ limit: '300' });
+    if (logsCurrentLevel !== 'all') p.set('level', logsCurrentLevel);
+    if (logsCurrentCategory !== 'all') p.set('category', logsCurrentCategory);
+    const q = ($('#logs-search')?.value || '').trim();
+    if (q) p.set('q', q);
+    const r = $('#logs-range')?.value;
+    if (r && r !== '0') p.set('minutes', r);
     try {
-        const data = await api('/admin/logs?lines=200');
+        const data = await api('/admin/logs/v2?' + p.toString());
         logsData = data.logs || [];
-
-        const stats = data.stats || {};
-        $('#logs-count-total').textContent = stats.total || 0;
-        $('#logs-count-error').textContent = stats.error || 0;
-        $('#logs-count-warn').textContent = stats.warning || 0;
-        $('#logs-count-info').textContent = stats.info || 0;
-
-        const now = new Date();
-        $('#logs-last-update').textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-        filterLogs();
-        initIcons();
+        logsFiltered = logsData;
+        const st = data.stats || {};
+        $('#logs-count-total').textContent = st.total || 0;
+        $('#logs-count-error').textContent = st.error || 0;
+        $('#logs-count-warn').textContent = st.warning || 0;
+        $('#logs-count-info').textContent = st.info || 0;
+        $('#logs-last-update').textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        renderLogs();
     } catch (e) { console.error('[logs.js]', e); }
 }
 
@@ -73,99 +146,181 @@ function stopLogs() {
 }
 
 function clearLogs() {
+    stopLogs();
     logsData = [];
     logsFiltered = [];
-    if (logInterval) { clearInterval(logInterval); logInterval = null; }
-    logsPaused = true;
-    $('#btn-logs-start').classList.remove('hidden');
-    $('#btn-logs-stop').classList.add('hidden');
-    $('#logs-live-badge').classList.remove('connected');
-    $('#logs-count-error').textContent = '0';
-    $('#logs-count-warn').textContent = '0';
-    $('#logs-count-info').textContent = '0';
-    $('#logs-count-total').textContent = '0';
+    logsSig = '';
+    ['total', 'error', 'warn', 'info'].forEach(k => { $('#logs-count-' + k).textContent = '0'; });
     $('#logs-last-update').textContent = '—';
-    $('#log-output').innerHTML = `
-        <div class="logs-empty" id="logs-empty-state">
-            <div class="logs-empty-icon"><i data-lucide="activity" style="width:32px;height:32px"></i></div>
-            <div class="logs-empty-title">Aucun evenement detecte</div>
-            <div class="logs-empty-desc">Les journaux systeme apparaitront ici en temps reel.</div>
-            <button onclick="startLogs()" class="btn btn-sm btn-primary" style="margin-top:var(--sp-4)">
-                <i data-lucide="play" style="width:12px;height:12px"></i> Actualiser
-            </button>
-        </div>`;
-    initIcons();
+    renderLogs();
 }
 
 function downloadLogs() {
     if (!logsData.length) return;
-    const blob = new Blob([logsData.map(l => `${l.timestamp} [${l.level}] ${l.message}`).join('\n')], { type: 'text/plain' });
+    const blob = new Blob([logsData.map(l => JSON.stringify(l.data)).join('\n')], { type: 'application/x-ndjson' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `logs-${new Date().toISOString().slice(0,10)}.txt`;
+    a.download = `logs-${new Date().toISOString().slice(0, 10)}.jsonl`;
     a.click();
     URL.revokeObjectURL(url);
     toast('Logs telecharges', 'success');
 }
 
-function renderLogsTimeline() {
+function renderLogs() {
     const box = $('#log-output');
+    if (!box) return;
+    box.classList.add('lg-host');
+    const sig = logsData.length + '|' + (logsData[0]?.id || '') + '|' + (logsData[logsData.length - 1]?.id || '') + '|' + (logsCurrent?.id || '');
+    if (sig === logsSig) return;
+    logsSig = sig;
 
-    if (logsFiltered.length === 0) {
-        box.innerHTML = `
-            <div class="logs-empty">
-                <div class="logs-empty-icon"><i data-lucide="search" style="width:24px;height:24px"></i></div>
-                <div class="logs-empty-title">${logsData.length === 0 ? 'Aucun evenement' : 'Aucun resultat'}</div>
-                <div class="logs-empty-desc">${logsData.length === 0 ? 'Demarrez le stream pour voir les logs.' : 'Modifiez vos filtres.'}</div>
-            </div>`;
-        initIcons();
+    if (!logsData.length) {
+        box.innerHTML = '<div class="lg-empty">Aucun evenement pour ces filtres.</div>';
         return;
     }
+    const rows = logsData.map(l => {
+        const sel = logsCurrent && logsCurrent.id === l.id ? ' sel' : '';
+        const rid = l.request_id ? escapeHtml(String(l.request_id).slice(0, 8)) : '—';
+        const ev = l.event && l.event !== '-' ? escapeHtml(l.event) : '—';
+        return `<tr class="lg-row${sel}" onclick="openLogDetail('${l.id}')">
+            <td class="lg-t">${lgTime(l.ts)}</td>
+            <td><span class="lg-lvl lg-${l.level}">${l.level}</span></td>
+            <td class="lg-cat">${escapeHtml(l.category)}</td>
+            <td class="lg-ev">${ev}</td>
+            <td class="lg-msg" title="${escapeHtml(lgSummary(l))}">${escapeHtml(lgSummary(l))}</td>
+            <td class="lg-st ${lgStatusCls(l.status)}">${l.status || ''}</td>
+            <td class="lg-num">${lgDur(l.duration_ms)}</td>
+            <td class="lg-rid">${rid}</td>
+        </tr>`;
+    }).join('');
+    box.innerHTML = `<table class="lg-table"><thead><tr>
+        <th>Heure</th><th>Niveau</th><th>Source</th><th>Evenement</th><th>Message</th><th>Statut</th><th style="text-align:right">Duree</th><th>Request</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+}
 
-    const categoryIcons = {
-        routing: 'route', search: 'globe', llm: 'cpu', cache: 'database',
-        auth: 'shield', error: 'alert-circle', security: 'lock', thread: 'message-circle', system: 'server'
-    };
+/* ───────── Drawer detail ───────── */
+function lgEnsureDrawer() {
+    if (document.getElementById('lg-drawer')) return;
+    const ov = document.createElement('div');
+    ov.id = 'lg-overlay';
+    ov.onclick = closeLogDetail;
+    const dr = document.createElement('aside');
+    dr.id = 'lg-drawer';
+    document.body.appendChild(ov);
+    document.body.appendChild(dr);
+    if (!logsKeyBound) {
+        logsKeyBound = true;
+        document.addEventListener('keydown', e => {
+            if (!document.getElementById('lg-drawer')?.classList.contains('open')) return;
+            if (e.key === 'Escape') closeLogDetail();
+            else if (e.key === 'ArrowDown') { e.preventDefault(); lgNav(1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); lgNav(-1); }
+        });
+    }
+}
 
-    const categoryColors = {
-        routing: 'primary', search: 'success', llm: 'secondary', cache: 'warning',
-        auth: 'info', error: 'danger', security: 'danger', thread: 'primary', system: 'neutral'
-    };
+function lgKv(k, v, mono) {
+    if (v === null || v === undefined || v === '') return '';
+    const val = typeof v === 'object' ? JSON.stringify(v) : String(v);
+    return `<div class="lg-kv"><span>${k}</span><span class="${mono ? 'lg-mono' : ''}">${escapeHtml(val)}</span></div>`;
+}
+function lgSec(title, body) {
+    return body ? `<div class="lg-sec"><h4>${title}</h4>${body}</div>` : '';
+}
 
-    box.innerHTML = `<div class="logs-timeline-list">` + logsFiltered.map((log, i) => {
-        const icon = categoryIcons[log.category] || 'info';
-        const color = categoryColors[log.category] || 'neutral';
-        const time = log.timestamp ? log.timestamp.split(' ')[1] || log.timestamp : '';
-        const detailsHtml = Object.keys(log.details).length > 0
-            ? `<div class="log-entry-details">
-                ${Object.entries(log.details).map(([k, v]) => {
-                    const val = Array.isArray(v) ? v.join(', ') : v;
-                    return `<div class="log-entry-detail">
-                        <span class="log-entry-label">${k}:</span>
-                        <span class="log-entry-value">${escapeHtml(String(val))}</span>
-                    </div>`;
-                }).join('')}
-               </div>`
-            : '';
+function openLogDetail(id) {
+    const l = logsData.find(x => x.id === id);
+    if (!l) return;
+    lgEnsureDrawer();
+    logsCurrent = l;
+    logsSig = '';
+    renderLogs();
+    renderLogDetail();
+    document.getElementById('lg-overlay').classList.add('open');
+    document.getElementById('lg-drawer').classList.add('open');
+}
 
-        return `<div class="log-entry timeline" onclick="this.classList.toggle('expanded')">
-            <div class="log-entry-left">
-                <div class="log-entry-icon ${color}"><i data-lucide="${icon}"></i></div>
-                <div class="log-entry-line"></div>
-            </div>
-            <div class="log-entry-body">
-                <div class="log-entry-header">
-                    <span class="log-entry-time">${time}</span>
-                    <span class="log-entry-level badge badge-${log.level === 'error' ? 'danger' : log.level === 'warning' ? 'warning' : 'primary'}">${log.level}</span>
-                    <span class="log-entry-category">${log.category}</span>
-                    <i data-lucide="chevron-down" class="log-entry-chevron"></i>
-                </div>
-                <div class="log-entry-message">${escapeHtml(log.message)}</div>
-                ${detailsHtml}
-            </div>
-        </div>`;
-    }).join('') + `</div>`;
+function closeLogDetail() {
+    document.getElementById('lg-overlay')?.classList.remove('open');
+    document.getElementById('lg-drawer')?.classList.remove('open');
+    logsCurrent = null;
+    logsSig = '';
+    renderLogs();
+}
 
-    initIcons();
+function lgNav(step) {
+    if (!logsCurrent) return;
+    const i = logsData.findIndex(x => x.id === logsCurrent.id);
+    const n = logsData[i + step];
+    if (n) openLogDetail(n.id);
+}
+
+function renderLogDetail() {
+    const l = logsCurrent;
+    const dr = document.getElementById('lg-drawer');
+    if (!l || !dr) return;
+    const d = l.data || {};
+    const used = new Set(['ts', 'level', 'logger', 'event', 'msg', 'request_id']);
+    const take = (keys) => keys.map(k => { used.add(k); return lgKv(k, d[k], true); }).join('');
+
+    const reqBody = take(['method', 'route', 'path', 'status']) + lgKv('duree', l.duration_ms != null ? lgDur(l.duration_ms) : '', true) + take(['duration_ms', 'client', 'ip', 'user']);
+    const llmBody = take(['model', 'provider', 'prompt_tokens', 'completion_tokens', 'cost_usd', 'fallback', 'kind', 'origin']);
+    const errBody = take(['exc_type', 'exc_msg', 'error_type', 'reason']) +
+        (d.stack ? `<pre class="lg-pre" style="margin-top:8px">${escapeHtml(String(d.stack))}</pre>` : '');
+    used.add('stack');
+    const ctxBody = Object.keys(d).filter(k => !used.has(k)).map(k => lgKv(k, d[k], true)).join('');
+
+    const related = l.request_id ? logsData.filter(x => x.request_id === l.request_id && x.id !== l.id).slice(0, 30) : [];
+    const relBody = related.map(x => `<div class="lg-rel" onclick="openLogDetail('${x.id}')">
+        <span class="lg-t">${lgTime(x.ts)}</span><span class="lg-lvl lg-${x.level}">${x.level}</span>
+        <span class="lg-msg">${escapeHtml(lgSummary(x))}</span></div>`).join('');
+
+    const title = l.event && l.event !== '-' ? l.event : (l.msg || '').slice(0, 90);
+    const i = logsData.findIndex(x => x.id === l.id);
+
+    dr.innerHTML = `
+    <div class="lg-dh">
+        <span class="lg-lvl lg-${l.level}">${l.level}</span>
+        <div class="lg-dh-r">
+            <button class="lg-ibtn" title="Precedent (↑)" onclick="lgNav(-1)" ${i <= 0 ? 'disabled' : ''}>‹</button>
+            <button class="lg-ibtn" title="Suivant (↓)" onclick="lgNav(1)" ${i >= logsData.length - 1 ? 'disabled' : ''}>›</button>
+            <button class="lg-ibtn" title="Fermer (Echap)" onclick="closeLogDetail()">×</button>
+        </div>
+    </div>
+    <div class="lg-db">
+        <div class="lg-title"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(lgFull(l.ts))}${l.duration_ms != null ? ' · ' + lgDur(l.duration_ms) : ''}</p></div>
+        ${lgSec('Resume', lgKv('niveau', l.level) + lgKv('flux', l.stream) + lgKv('source', l.category) + lgKv('evenement', l.event !== '-' ? l.event : '', true) + lgKv('logger', d.logger, true) + lgKv('message', l.msg) + lgKv('request_id', l.request_id, true) +
+            `<div class="lg-acts">
+                ${l.request_id ? '<button class="lg-btn" onclick="lgCopy(logsCurrent.request_id)">Copier l\'ID</button><button class="lg-btn" onclick="lgFilterRid()">Filtrer sur cet ID</button>' : ''}
+                <button class="lg-btn" onclick="lgCopy(JSON.stringify(logsCurrent.data, null, 2))">Copier JSON</button>
+            </div>`)}
+        ${lgSec('Requete', reqBody)}
+        ${lgSec('LLM', llmBody)}
+        ${lgSec('Erreur', errBody)}
+        ${lgSec('Contexte', ctxBody)}
+        ${lgSec('Payload', `<pre class="lg-pre">${escapeHtml(JSON.stringify(d, null, 2))}</pre>`)}
+        ${lgSec('Logs lies (' + related.length + ')', relBody)}
+    </div>`;
+}
+
+function lgCopy(text) {
+    const done = () => toast('Copie', 'success');
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, () => {});
+        return;
+    }
+    const t = document.createElement('textarea');
+    t.value = text; t.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); done(); } catch (e) { console.error(e); }
+    t.remove();
+}
+
+function lgFilterRid() {
+    if (!logsCurrent?.request_id) return;
+    const inp = $('#logs-search');
+    if (inp) inp.value = logsCurrent.request_id;
+    closeLogDetail();
+    fetchLogs(true);
 }

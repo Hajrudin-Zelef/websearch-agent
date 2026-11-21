@@ -10,22 +10,16 @@ window.CorpusState = {
     calibration: { filter: 'all', results: null },
 };
 
-let _corpusToastTimer = null;
-
 function corpusApi(path, opts = {}) {
     return api(path, opts);
 }
 
 function corpusToast(message, kind = '') {
-    const node = document.getElementById('corpus-toast');
-    if (!node) {
-        console.log('[corpus]', message);
+    if (typeof toast === 'function') {
+        toast(message, kind || 'info', 4500);
         return;
     }
-    node.textContent = message;
-    node.className = 'corpus-toast ' + (kind || '');
-    clearTimeout(_corpusToastTimer);
-    _corpusToastTimer = setTimeout(() => node.classList.add('hidden'), 4500);
+    console.log('[corpus]', message);
 }
 
 function formatNumber(value) {
