@@ -91,7 +91,7 @@ function lgDur(ms) {
     if (isNaN(ms)) return '—';
     return ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : Math.round(ms) + ' ms';
 }
-function lgDurCls(ms) { ms = Number(ms); return ms > 3000 ? 'lg-vslow' : ms > 1000 ? 'lg-slow' : ''; }
+function lgDurCls(ms, llm) { ms = Number(ms); const a = llm ? 10000 : 1000, r = llm ? 20000 : 3000; return ms > r ? 'lg-vslow' : ms > a ? 'lg-slow' : ''; }
 function lgSummary(l) {
     if (l.stream === 'access') return ((l.method || '') + ' ' + (l.route || '')).trim();
     return l.msg || '';
@@ -362,6 +362,7 @@ function lgEnsureTabs() {
 function setLogsMode(m) {
     logsMode = m;
     logsSig = '';
+    const _st = $('#logs-stats'); if (_st) _st.style.display = m === 'inference' ? 'none' : '';
     document.querySelectorAll('#lg-tabs .lg-tab').forEach(b => b.classList.toggle('active', b.dataset.m === m));
     document.querySelectorAll('#page-logs .logs-filter-group').forEach(g => { g.style.display = m === 'inference' ? 'none' : ''; });
     if (logsCurrent) closeLogDetail();
@@ -431,7 +432,7 @@ function renderInference(box) {
             <td class="lg-num">${lgNum(d.prompt_tokens)}</td>
             <td class="lg-num">${lgNum(d.completion_tokens)}</td>
             <td class="lg-num">${lgMoney(d.cost_usd)}</td>
-            <td class="lg-num ${lgDurCls(l.duration_ms)}">${lgDur(l.duration_ms)}</td>
+            <td class="lg-num ${lgDurCls(l.duration_ms, true)}">${lgDur(l.duration_ms)}</td>
             <td class="lg-rid">${rid}</td>
         </tr>`;
     }).join('');
