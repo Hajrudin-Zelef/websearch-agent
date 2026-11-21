@@ -60,6 +60,8 @@ def index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     (root / "INDEX.md").write_text("# index\n", encoding="utf-8")
 
     monkeypatch.setattr(corpus, "CORPUS_DIR", root)
+    # L'overlay reel (data/corpus-overlay) ne doit pas fuir dans le test.
+    monkeypatch.setattr(corpus, "CORPUS_OVERLAY_DIR", tmp_path / "overlay")
     monkeypatch.setattr(corpus, "INDEX_PATH", tmp_path / "index.sqlite")
     monkeypatch.setattr(corpus, "RERANK_URL", "")
     monkeypatch.setattr(corpus, "RERANK_KEY", "")
@@ -121,6 +123,24 @@ def test_ratio_gate_rejects_single_term_match(index):
     # 1 terme sur 3 = 0.33 < 0.5 : le chunk n'est pas une couverture.
     result = index.search("kimi introuvable ailleurs", limit=3)
     assert result["covered"] is False
+
+
+def test_single_matched_term_is_not_coverage(index):
+    # Ratio 0,5 (1 terme sur 2) mais « crêpes » est absent : pas une couverture.
+    assert index.search("mikrotik crepes", limit=3)["covered"] is False
+
+
+def test_small_talk_terms_are_stopwords():
+    # Mesure 2026-11-21 : « Salur comment tu va? » couvrait un chunk GitHub
+    # (« va » dans « vault ») et « Je m'appelle comment? » un fait divers.
+    assert "va" not in corpus._query_terms("Salur comment tu va?")
+    assert corpus._query_terms("Je m'appelle comment?") == []
+
+
+def test_word_match_is_not_substring():
+    assert corpus._anchored("obsidian-vault", "", ["va"]) is False
+    assert corpus._anchored("mia-notes", "", ["ia"]) is False
+    assert corpus._anchored("kimi-k3", "", ["kimi"]) is True
 
 
 def test_fail_open_when_corpus_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
@@ -256,6 +276,8 @@ def _build_index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chunks: dict[s
     for name, text in chunks.items():
         (root / "demo" / name).write_text(text, encoding="utf-8")
     monkeypatch.setattr(corpus, "CORPUS_DIR", root)
+    # L'overlay reel (data/corpus-overlay) ne doit pas fuir dans le test.
+    monkeypatch.setattr(corpus, "CORPUS_OVERLAY_DIR", tmp_path / "overlay")
     monkeypatch.setattr(corpus, "INDEX_PATH", tmp_path / "index.sqlite")
     monkeypatch.setattr(corpus, "RERANK_URL", "")
     monkeypatch.setattr(corpus, "RERANK_KEY", "")

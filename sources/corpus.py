@@ -48,6 +48,10 @@ SCHEMA_VERSION = 2
 
 BM25_MIN = float(os.getenv("RAG_BM25_MIN", "1.0"))
 RAG_MIN_RATIO = float(os.getenv("RAG_MIN_RATIO", "0.5"))
+# Nombre minimal de termes distincts réellement retrouvés quand la requête en
+# porte au moins deux : un seul terme générique (« va ») ne fait pas une
+# couverture. Un chunk qui nomme une entité versionnée en est dispensé.
+RAG_MIN_MATCHED = int(os.getenv("RAG_MIN_MATCHED", "2"))
 RERANK_URL = os.getenv("RAG_RERANK_URL", "").strip().rstrip("/")
 RERANK_KEY = os.getenv("RAG_RERANK_KEY", "").strip()
 RERANK_MIN = float(os.getenv("RAG_RERANK_MIN", "0.2"))
@@ -84,6 +88,11 @@ _STOPWORDS = {
     # Mots de suivi (questions de reprise) : sans sujet, ils polluent le classement.
     "sorti", "sortie", "sortir", "sorties", "date", "datee", "sort",
     "lui", "leur", "leurs", "eux", "moi", "toi", "bien",
+    # Small talk residuel : « va » matchait « vault », « appelle » n'importe
+    # quel « on appelle ». Mesure du 2026-11-21 : « Salur comment tu va? » et
+    # « Je m'appelle comment? » etaient couverts (3 extraits hors sujet).
+    "va", "vas", "vont", "appelle", "appellent", "appeler", "appele", "appeles",
+    "nomme", "nommes", "nomment",
 }
 
 # Chunks artefacts produits par le scraper : titre de navigation, corps vide.
@@ -338,20 +347,33 @@ def build_match_query(query: str) -> str:
     return " OR ".join(parts)
 
 
+def _word_set(text: str) -> set[str]:
+    """Mots entiers normalisés (jamais de correspondance de sous-chaîne).
+
+    « va » ne doit pas matcher « vault », « ia » ne doit pas matcher « mia ».
+    """
+    return set(re.findall(r"[a-z0-9]+", _normalize(text)))
+
+
 def _anchored(title: str, keywords: str, terms: list[str]) -> bool:
     """Au moins un terme de la requete doit figurer dans le titre ou les mots-cles."""
-    hay = _normalize(f"{title or ''} {keywords or ''}")
-    return any(term in hay for term in terms)
+    words = _word_set(f"{title or ''} {keywords or ''}")
+    return any(term in words for term in terms)
+
+
+def _matched_terms(title: str, keywords: str, body: str, terms: list[str]) -> int:
+    """Nombre de termes de la requete présents en mots entiers (titre + corps)."""
+    if not terms:
+        return 0
+    words = _word_set(f"{title or ''} {keywords or ''} {body or ''}")
+    return sum(1 for term in terms if term in words)
 
 
 def _ratio(title: str, keywords: str, body: str, terms: list[str]) -> float:
     """Part des termes de la requete presents dans le chunk (titre + corps)."""
     if not terms:
         return 0.0
-    head = _normalize(f"{title or ''} {keywords or ''}")
-    text = _normalize(body or "")
-    matched = sum(1 for term in terms if term in head or term in text)
-    return matched / len(terms)
+    return _matched_terms(title, keywords, body, terms) / len(terms)
 
 
 # ---------------------------------------------------------------------------
@@ -1218,9 +1240,17 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         # (« Figures and metrics ») ne repete pas le nom du modele.
         if not entity_hits and not _anchored(row["title"], row["keywords"], terms):
             continue
-        ratio = _ratio(row["title"], row["keywords"], row["body"], terms)
-        if ratio < RAG_MIN_RATIO and not entity_hits:
-            continue
+        matched = _matched_terms(
+            row["title"], row["keywords"], row["body"], terms
+        )
+        ratio = (matched / len(terms)) if terms else 0.0
+        if not entity_hits:
+            if ratio < RAG_MIN_RATIO:
+                continue
+            # Un seul terme générique retrouvé ne fait pas une couverture
+            # (« mikrotik crêpes » atteignait 0,5 avec « crêpes » absent).
+            if len(terms) >= 2 and matched < RAG_MIN_MATCHED:
+                continue
         dated = int(
             temporal
             and entity_hits > 0
@@ -1351,6 +1381,7 @@ def status() -> dict[str, Any]:
         "buildSeconds": _build_seconds,
         "ageDays": age_days,
         "minRatio": RAG_MIN_RATIO,
+        "minMatched": RAG_MIN_MATCHED,
         "rerank": bool(RERANK_URL and RERANK_KEY),
         "rerankMin": RERANK_MIN,
         "schemaVersion": SCHEMA_VERSION,
