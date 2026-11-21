@@ -187,3 +187,8 @@ body #page-corpus .cx-empty-filter{display:flex;flex-wrap:wrap;gap:var(--sp-2);m
 body #page-corpus .cx-empty-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border:1px solid var(--border);border-radius:9999px;background:var(--bg-elevated);font-size:var(--text-xs);color:var(--text-muted)}
 body #page-corpus .cx-empty-chip button{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:0;border-radius:9999px;background:var(--bg-surface);color:var(--text-muted);cursor:pointer;font-size:11px;line-height:1}
 body #page-corpus .cx-empty-chip button:hover{background:var(--danger);color:#fff}
+
+/* ───── Corpus : réindexation (chrono + diff) ───── */
+body #page-corpus .corpus-spinner{display:inline-block;width:10px;height:10px;margin-right:7px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:corpus-spin .8s linear infinite;vertical-align:-1px}
+@keyframes corpus-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){body #page-corpus .corpus-spinner{animation:none;border-top-color:var(--primary)}}
