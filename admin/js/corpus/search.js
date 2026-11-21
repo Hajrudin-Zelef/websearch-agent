@@ -58,8 +58,8 @@ function corpusRenderSearch(data, query, latency) {
     badges.push(data.covered
         ? corpusBadge('couvert', 'badge-success')
         : corpusBadge('non couvert', 'badge-warning'));
-    badges.push(corpusBadge('bm25 ' + (data.bm25Top ?? 0)));
-    if (data.rerankTop != null) badges.push(corpusBadge('rerank ' + data.rerankTop));
+    badges.push(corpusBadge('BM25 ' + (data.bm25Top ?? 0)));
+    badges.push(corpusBadge('rerank ' + (data.rerankTop != null ? data.rerankTop : '—')));
     badges.push(corpusBadge(latency + ' ms'));
     if (data.corpusVersion) badges.push(corpusBadge(data.corpusVersion));
     document.getElementById('cs-badges').innerHTML = badges.join('');
@@ -124,6 +124,61 @@ function corpusHighlight(text, terms) {
 
 // ─── Calibration ───
 
+const CALIB_LAST_KEY = 'nevadots.corpus.calib.last';
+const CALIB_PREV_KEY = 'nevadots.corpus.calib.prev';
+let _calibStateLoaded = false;
+
+function corpusReadCalibRun(key) {
+    try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && Array.isArray(parsed.results) ? parsed : null;
+    } catch {
+        return null;
+    }
+}
+
+function corpusEnsureCalibState() {
+    if (_calibStateLoaded) return;
+    _calibStateLoaded = true;
+    const calibration = window.CorpusState.calibration;
+    calibration.last = corpusReadCalibRun(CALIB_LAST_KEY);
+    calibration.prev = corpusReadCalibRun(CALIB_PREV_KEY);
+    if (calibration.results == null && calibration.last) {
+        calibration.results = calibration.last.results;
+    }
+}
+
+function corpusCalibMean(values) {
+    const list = values.filter((value) => typeof value === 'number' && Number.isFinite(value));
+    if (!list.length) return 0;
+    return list.reduce((sum, value) => sum + value, 0) / list.length;
+}
+
+function corpusCalibReason(result) {
+    if (!result) return '';
+    if (result.error) return 'erreur : ' + result.error;
+    if (result.covered) return '';
+    const status = window.CorpusState.status || {};
+    if (!result.topTitle) {
+        const minRatio = status.minRatio != null ? status.minRatio : '?';
+        return `aucun document ancré (titre/mots-clés) ou ratio de termes < ${minRatio}`;
+    }
+    if (result.rerankTop != null && status.rerankMin != null && result.rerankTop < status.rerankMin) {
+        return `rerank ${result.rerankTop} sous le seuil ${status.rerankMin}`;
+    }
+    return 'sous le seuil de couverture';
+}
+
+function corpusCalibDelta(current, previous) {
+    if (previous == null || current == null) return '';
+    if (!previous) return '<span class="cv-calib-delta muted">nouveau</span>';
+    const pct = Math.round(((current - previous) / previous) * 100);
+    if (!pct) return '<span class="cv-calib-delta muted">=</span>';
+    const kind = pct < 0 ? 'bad' : 'ok';
+    return `<span class="cv-calib-delta ${kind}">${pct > 0 ? '+' : ''}${pct} %</span>`;
+}
+
 function setCalibFilter(kind) {
     window.CorpusState.calibration.filter = kind;
     corpusRenderCalibration();
@@ -136,23 +191,97 @@ async function runCalibration() {
     calibration.results = [];
     corpusRenderCalibration();
     for (const item of CORPUS_CALIB) {
+        const started = performance.now();
         try {
             const params = new URLSearchParams({ q: item.q, limit: '1' });
             const data = await corpusApi('/admin/api/corpus/search?' + params.toString());
-            calibration.results.push({ ...item, covered: Boolean(data.covered), error: null });
+            const hit = (data.hits || [])[0] || null;
+            calibration.results.push({
+                q: item.q,
+                expect: item.expect,
+                covered: Boolean(data.covered),
+                bm25Top: data.bm25Top ?? 0,
+                rerankTop: data.rerankTop ?? null,
+                topCorpus: hit ? hit.corpus || null : null,
+                topTitle: hit ? hit.title || hit.path || null : null,
+                ms: Math.round(performance.now() - started),
+                at: Date.now(),
+                error: null,
+            });
         } catch (error) {
-            calibration.results.push({ ...item, covered: false, error: error.message });
+            calibration.results.push({
+                q: item.q,
+                expect: item.expect,
+                covered: false,
+                bm25Top: 0,
+                rerankTop: null,
+                topCorpus: null,
+                topTitle: null,
+                ms: Math.round(performance.now() - started),
+                at: Date.now(),
+                error: error.message,
+            });
         }
         corpusRenderCalibration();
     }
+    const results = calibration.results;
+    const run = {
+        at: Date.now(),
+        conform: results.filter((result) => result.covered === result.expect).length,
+        total: results.length,
+        avgMs: Math.round(corpusCalibMean(results.map((result) => result.ms))),
+        avgBm25: Number(corpusCalibMean(results.map((result) => result.bm25Top)).toFixed(2)),
+        results,
+    };
+    calibration.prev = corpusReadCalibRun(CALIB_LAST_KEY);
+    calibration.last = run;
+    calibration.results = results;
+    try {
+        localStorage.setItem(CALIB_LAST_KEY, JSON.stringify(run));
+        if (calibration.prev) localStorage.setItem(CALIB_PREV_KEY, JSON.stringify(calibration.prev));
+    } catch {
+        corpusToast('Calibration non enregistrée (stockage local plein).', 'error');
+    }
     if (button) button.disabled = false;
+    corpusRenderCalibration();
+    if (typeof cvRenderStatus === 'function' && window.CorpusState.status) {
+        cvRenderStatus(window.CorpusState.status);
+    }
     corpusInitIcons();
+}
+
+function corpusExportCalibration() {
+    corpusEnsureCalibState();
+    const calibration = window.CorpusState.calibration;
+    const last = calibration.last;
+    if (!last) {
+        corpusToast('Aucune calibration à exporter.', 'error');
+        return;
+    }
+    const payload = {
+        exportedAt: new Date().toISOString(),
+        corpusVersion: (window.CorpusState.status || {}).corpusVersion || null,
+        last,
+        previous: calibration.prev || null,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const stamp = new Date(last.at).toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    link.href = url;
+    link.download = `corpus-calibration-${stamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    corpusToast('Rapport de calibration exporté.', 'success');
 }
 
 function corpusRenderCalibration() {
     const list = document.getElementById('corpus-calib-list');
     const summary = document.getElementById('corpus-calib-summary');
     if (!list) return;
+    corpusEnsureCalibState();
     const calibration = window.CorpusState.calibration;
     const items = CORPUS_CALIB.filter((item) => {
         if (calibration.filter === 'real') return item.expect;
@@ -161,12 +290,27 @@ function corpusRenderCalibration() {
     });
     const results = calibration.results || [];
     const byQuery = new Map(results.map((result) => [result.q, result]));
+    const previous = calibration.prev || null;
+    const prevByQuery = new Map(((previous && previous.results) || []).map((result) => [result.q, result]));
     const conform = results.filter((result) => result.covered === result.expect).length;
+    const regressions = results.filter((result) => {
+        const before = prevByQuery.get(result.q);
+        return before && before.covered === before.expect && result.covered !== result.expect;
+    }).length;
 
     if (summary) {
         if (results.length) {
+            const badges = [];
             const ok = conform === results.length;
-            summary.innerHTML = corpusBadge(`${conform}/${results.length} conformes`, ok ? 'badge-success' : 'badge-warning');
+            badges.push(corpusBadge(`${conform}/${results.length} conformes`, ok ? 'badge-success' : 'badge-warning'));
+            if (regressions) badges.push(corpusBadge(`${regressions} régression${regressions > 1 ? 's' : ''}`, 'badge-danger'));
+            badges.push(corpusBadge(`${Math.round(corpusCalibMean(results.map((result) => result.ms)))} ms moy.`));
+            const measuredAt = results.length ? results[results.length - 1].at : null;
+            badges.push(corpusBadge(measuredAt ? `run ${timeAgo(measuredAt)}` : 'run en mémoire'));
+            summary.innerHTML = '<div class="cv-calib-summary">' + badges.join('') + '</div>' +
+                `<div class="corpus-hint">${previous
+                    ? `référence : run ${timeAgo(previous.at)} — les écarts de score sont calculés contre lui.`
+                    : 'aucun run précédent à comparer : cette mesure servira de référence au prochain.'}</div>`;
         } else {
             summary.textContent = '18 requêtes de référence — vérifie que la porte tient après chaque mise à jour du corpus.';
         }
@@ -174,16 +318,31 @@ function corpusRenderCalibration() {
 
     list.innerHTML = items.map((item) => {
         const result = byQuery.get(item.q);
+        const before = prevByQuery.get(item.q);
         let badge = corpusBadge('non exécutée');
+        let rowClass = '';
         if (result) {
             const good = result.covered === item.expect;
-            badge = corpusBadge(good ? 'conforme' : 'écart', good ? 'badge-success' : 'badge-danger');
+            const regressed = before && before.covered === before.expect && !good;
+            badge = corpusBadge(
+                regressed ? 'régression' : good ? 'conforme' : 'écart',
+                regressed ? 'badge-danger' : good ? 'badge-success' : 'badge-warning');
+            rowClass = good ? ' ok' : ' bad';
         }
+        const reason = corpusCalibReason(result);
+        const collectionChanged = Boolean(result && before && before.topCorpus && result.topCorpus !== before.topCorpus);
         return `
-            <div class="corpus-issue" style="border-left-color:var(--border)">
+            <div class="corpus-issue cv-calib-row${rowClass}">
                 <div style="min-width:0;flex:1">
-                    <div style="font-weight:500">${escapeHtml(item.q)}</div>
+                    <div class="cv-calib-q">${escapeHtml(item.q)}</div>
                     <div class="detail">attendu : ${item.expect ? 'couvert' : 'non couvert'}${result ? ' · obtenu : ' + (result.covered ? 'couvert' : 'non couvert') : ''}</div>
+                    ${result ? `<div class="cv-calib-metrics">
+                        <span>BM25 ${result.bm25Top}${corpusCalibDelta(result.bm25Top, before ? before.bm25Top : null)}</span>
+                        <span>rerank ${result.rerankTop != null ? result.rerankTop : '—'}</span>
+                        <span>${result.ms} ms</span>
+                        <span class="${collectionChanged ? 'cv-calib-delta bad' : ''}" title="${corpusAttr(result.topTitle || '')}">${result.topCorpus ? escapeHtml(result.topCorpus) : 'aucun hit'}</span>
+                    </div>` : ''}
+                    ${reason ? `<div class="detail cv-calib-reason">${escapeHtml(reason)}</div>` : ''}
                 </div>
                 ${badge}
             </div>`;

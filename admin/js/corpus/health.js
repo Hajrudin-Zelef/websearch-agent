@@ -1,5 +1,25 @@
 // ─── Corpus : santé / qualité ───
 
+const CORPUS_VERIFY_KEY = 'nevadots.corpus.verify';
+
+function corpusRememberVerify(report) {
+    try {
+        const counts = report.counts || {};
+        localStorage.setItem(CORPUS_VERIFY_KEY, JSON.stringify({
+            ok: Boolean(report.ok),
+            counts: {
+                error: counts.error || 0,
+                warn: counts.warn || 0,
+                info: counts.info || 0,
+            },
+            checked: report.checked || 0,
+            at: Date.now(),
+        }));
+    } catch {
+        // stockage plein : le bandeau restera "non vérifié"
+    }
+}
+
 async function corpusRunVerify() {
     const button = document.getElementById('btn-corpus-verify');
     if (button) button.disabled = true;
@@ -7,7 +27,11 @@ async function corpusRunVerify() {
     try {
         const report = await corpusApi('/admin/api/corpus/verify');
         window.CorpusState.health = report;
+        corpusRememberVerify(report);
         corpusRenderHealth(report);
+        if (typeof cvRenderStatus === 'function' && window.CorpusState.status) {
+            cvRenderStatus(window.CorpusState.status);
+        }
     } catch (error) {
         corpusToast('Vérification impossible : ' + error.message, 'error');
     } finally {
@@ -21,6 +45,7 @@ async function corpusRunFix() {
     try {
         const report = await corpusApi('/admin/api/corpus/verify?fix=true', { method: 'POST', body: '{}' });
         window.CorpusState.health = report;
+        corpusRememberVerify(report);
         corpusRenderHealth(report);
         corpusToast(`${report.fixed || 0} correction(s) appliquée(s).`, 'success');
         await corpusLoadOverview();

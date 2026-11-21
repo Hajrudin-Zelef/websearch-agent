@@ -1,5 +1,85 @@
 // ─── Corpus : vue d'ensemble ───
 
+const CV_VERIFY_KEY = 'nevadots.corpus.verify';
+const CV_CALIB_KEY = 'nevadots.corpus.calib.last';
+
+function cvReadJSON(key) {
+    try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function cvRenderStatus(stats) {
+    const health = cvReadJSON(CV_VERIFY_KEY);
+    const healthNode = document.getElementById('cv-health');
+    if (healthNode) {
+        if (!health) {
+            healthNode.textContent = 'non vérifié';
+            healthNode.className = 'cv-status-value muted';
+        } else if (health.ok) {
+            healthNode.textContent = 'OK';
+            healthNode.className = 'cv-status-value ok';
+        } else {
+            const errors = (health.counts && health.counts.error) || 0;
+            healthNode.textContent = `${formatNumber(errors)} erreur${errors > 1 ? 's' : ''}`;
+            healthNode.className = 'cv-status-value bad';
+        }
+    }
+
+    const calib = cvReadJSON(CV_CALIB_KEY);
+    const calibNode = document.getElementById('cv-calib');
+    if (calibNode) {
+        if (!calib || !calib.total) {
+            calibNode.textContent = 'jamais exécutée';
+            calibNode.className = 'cv-status-value muted';
+        } else {
+            const ok = calib.conform === calib.total;
+            calibNode.textContent =
+                `${formatNumber(calib.conform)}/${formatNumber(calib.total)} conformes` +
+                (calib.at ? ` · ${timeAgo(calib.at)}` : '');
+            calibNode.className = 'cv-status-value ' + (ok ? 'ok' : 'warn');
+        }
+    }
+
+    const buildNode = document.getElementById('cv-lastbuild-banner');
+    if (buildNode) {
+        buildNode.textContent = stats.lastBuild
+            ? `${timeAgo(stats.lastBuild)}${stats.buildSeconds != null ? ` · ${stats.buildSeconds} s` : ''}`
+            : '—';
+        buildNode.className = 'cv-status-value';
+    }
+}
+
+function cvRenderLayers(layers) {
+    const base = layers.base || 0;
+    const add = layers.add || 0;
+    const override = layers.override || 0;
+    const tomb = layers.tombstones || 0;
+    const segments = [
+        ['cv-seg-base', base, `Base immuable : ${formatNumber(base)} chunks`],
+        ['cv-seg-add', add, `Ajouts overlay : ${formatNumber(add)} chunks`],
+        ['cv-seg-override', override, `Surcharges : ${formatNumber(override)} chunks`],
+        ['cv-seg-tomb', tomb, `Tombstones : ${formatNumber(tomb)} chunks retirés (doublons), réversibles`],
+    ];
+    for (const [id, value, title] of segments) {
+        const node = document.getElementById(id);
+        if (!node) continue;
+        node.style.display = value ? 'block' : 'none';
+        node.style.flexGrow = String(value || 0);
+        node.title = title;
+    }
+    const bar = document.getElementById('cv-layers-bar');
+    if (bar) {
+        bar.title = `Base ${formatNumber(base)} · Ajouts ${formatNumber(add)} · ` +
+            `Surcharges ${formatNumber(override)} · Tombstones ${formatNumber(tomb)}`;
+    }
+    const tombNode = document.getElementById('cv-tombstones');
+    if (tombNode) tombNode.textContent = formatNumber(tomb);
+}
+
 async function corpusLoadOverview() {
     try {
         const stats = await corpusApi('/admin/api/corpus/stats');
@@ -19,6 +99,9 @@ async function corpusLoadOverview() {
         document.getElementById('cv-layer-add').textContent = formatNumber(layers.add || 0);
         document.getElementById('cv-layer-override').textContent = formatNumber(layers.override || 0);
         document.getElementById('cv-layer-tomb').textContent = formatNumber(layers.tombstones || 0);
+
+        cvRenderStatus(stats);
+        cvRenderLayers(layers);
 
         const data = await corpusApi('/admin/api/corpus/collections');
         window.CorpusState.collections = data.collections || [];
