@@ -286,6 +286,12 @@ def _has_release_date(text: str) -> bool:
             return True
     return False
 
+# Intention « prix » : la reponse attendue est un montant, pas une date.
+_PRICE_QUERY_RE = re.compile(
+    r"\b(prix|tarif|tarifs|cout|combien|price|pricing|cost|million|token|tokens)\b"
+)
+_MONEY_RE = re.compile(r"\$\s*\d|\d\s*\$|\d+(?:[.,]\d+)?\s*/\s*\d+|\beur\b|\busd\b")
+
 # Question de calendrier (« quand est-il sorti ? ») : une date proche du nom
 # vaut mieux qu'une fiche de benchmarks sans date.
 _TEMPORAL_RE = re.compile(
@@ -1254,6 +1260,7 @@ def _best_excerpt(
     limit: int = 600,
     entities: list[list[str]] | None = None,
     prefer_dates: bool = False,
+    prefer_prices: bool = False,
 ) -> str:
     """Extrait les lignes les plus pertinentes (tableau + en-tete + prose).
 
@@ -1275,6 +1282,8 @@ def _best_excerpt(
     prose_score = -1.0
     date_idx = -1
     date_score = -1.0
+    price_idx = -1
+    price_score = -1.0
     for i, line in enumerate(lines):
         norm = _normalize(line)
         entity_hits = sum(1 for pattern in patterns if pattern.search(norm))
@@ -1288,6 +1297,15 @@ def _best_excerpt(
             )
             if score > date_score:
                 date_score, date_idx = score, i
+        if prefer_prices and _MONEY_RE.search(norm):
+            score = (
+                2.0 * entity_hits
+                + 1.5
+                + (0.5 if any(t in norm for t in norm_terms) else 0.0)
+                - min(len(line) / 4000.0, 0.4)
+            )
+            if score > price_score:
+                price_score, price_idx = score, i
         if hits == 0:
             continue
         if line.strip().startswith("|"):
@@ -1300,9 +1318,17 @@ def _best_excerpt(
                 prose_score, prose_idx = score, i
     parts: list[str] = []
     covered: set[int] = set()
+    # Question de prix : le montant passe avant tout le reste.
+    if price_idx >= 0:
+        price_line = lines[price_idx]
+        if price_line.strip().startswith("|"):
+            parts.append(_line_block(lines, price_idx))
+        else:
+            parts.append(price_line)
+        covered.add(price_idx)
     # Pour une question de calendrier, la date de sortie passe en tete : c'est
     # la reponse demandee, et le budget de 600 caracteres couperait la fin.
-    if date_idx >= 0:
+    if date_idx >= 0 and date_idx not in covered:
         date_line = lines[date_idx]
         if date_line.strip().startswith("|"):
             parts.append(_line_block(lines, date_idx))
@@ -1488,7 +1514,11 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         hits = (hits[: max(0, size - 1)] + [newest]) if hits else [newest]
     for hit in hits:
         hit["snippet"] = _best_excerpt(
-            hit.pop("_body", ""), terms, entities=entities, prefer_dates=temporal
+            hit.pop("_body", ""),
+            terms,
+            entities=entities,
+            prefer_dates=temporal,
+            prefer_prices=bool(_PRICE_QUERY_RE.search(_normalize(query))),
         )
     return {
         "corpusVersion": _version,

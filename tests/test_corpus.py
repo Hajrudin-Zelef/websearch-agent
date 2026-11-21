@@ -49,6 +49,25 @@ title: "🧠 **RECHERCHE**"
 Court.
 """
 
+CHUNK_PRIX = """---
+id: demo/prix
+title: "Terra pricing"
+domain: demo
+role: reference
+---
+
+# Terra pricing
+
+Terra est rapide et oriente agents. Prix par million de tokens ci-dessous.
+
+| Modele | Entree | Sortie |
+|---|---|---|
+| Terra | $1.00 | $5.00 |
+| Sol | $2.00 | $10.00 |
+
+""" + "Contexte technique sans montant. " * 20
+
+
 
 @pytest.fixture()
 def index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
@@ -392,3 +411,11 @@ def test_knowledge_cutoff_n_est_pas_une_date_de_sortie(index_date):
     snippets = " ".join(hit["snippet"] for hit in result["hits"])
     assert "juin 2026" not in result["hits"][0]["snippet"]
     assert "2026-09-01" in snippets
+
+def test_extrait_prix_contient_le_montant(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Sur une question de prix, l'extrait doit porter le montant (pas le tableau nu)."""
+    corpus = _build_index(tmp_path, monkeypatch, {"prix.md": CHUNK_PRIX})
+    result = corpus.search("Quel est le prix de Terra par million de tokens ?", limit=1)
+    assert result["covered"]
+    snippet = result["hits"][0]["snippet"]
+    assert "$1.00" in snippet or "1.00" in snippet

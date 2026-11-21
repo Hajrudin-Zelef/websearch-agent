@@ -67,6 +67,7 @@
 - `tests/test_auth_security.py`
 - `tests/test_chat_stream.py`
 - `tests/test_client_plans.py`
+- `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_store.py`
