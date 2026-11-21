@@ -175,9 +175,9 @@ async function corpusShowCollection(name) {
                 <dt>Tags</dt><dd>${escapeHtml(c.tags || '—')}</dd>
             </dl>
             <div class="corpus-label" style="margin-bottom:8px">Répartition par domaine</div>
-            ${corpusRenderDistribution((c.by_domain || []).slice(0, 8), 'domain')}
+            ${corpusRenderDistribution((c.by_domain || []).slice(0, 8), 'domain', c.corpus)}
             <div class="corpus-label" style="margin:var(--sp-4) 0 8px">Répartition par rôle</div>
-            ${corpusRenderDistribution((c.by_role || []).slice(0, 8), 'role')}
+            ${corpusRenderDistribution((c.by_role || []).slice(0, 8), 'role', c.corpus)}
             <div class="corpus-reader-actions" style="margin-top:var(--sp-4)">
                 <button class="btn btn-primary btn-sm" onclick="corpusExploreCollection(this.dataset.collection)" data-collection="${corpusAttr(c.corpus)}">
                     <i data-lucide="table-2"></i> Explorer
@@ -192,20 +192,40 @@ async function corpusShowCollection(name) {
     }
 }
 
-function corpusRenderDistribution(items, key) {
+function corpusRenderDistribution(items, key, collection) {
     if (!items || !items.length) return '<div class="corpus-hint">—</div>';
     const total = items.reduce((sum, item) => sum + (item.n || 0), 0) || 1;
     return items.map((item) => {
         const pct = Math.round((item.n / total) * 100);
+        const label = item[key]
+            ? escapeHtml(item[key])
+            : `<button class="cc-dist-link" title="Voir les chunks sans ${key === 'role' ? 'rôle' : 'domaine'}"
+                    onclick="corpusExploreEmpty('${key}', this.dataset.collection)"
+                    data-collection="${corpusAttr(collection || '')}">(vide)</button>`;
         return `
         <div class="cc-dist-row">
-            <div class="cc-dist-top"><span>${escapeHtml(item[key] || '(vide)')}</span><span class="mono">${formatNumber(item.n)} · ${pct} %</span></div>
+            <div class="cc-dist-top"><span>${label}</span><span class="mono">${formatNumber(item.n)} · ${pct} %</span></div>
             <div class="cc-dist-bar"><i style="width:${Math.max(2, pct)}%"></i></div>
         </div>`;
     }).join('');
 }
 
+function corpusExploreEmpty(key, collection) {
+    const state = window.CorpusState.explorer;
+    state.emptyDomain = key === 'domain';
+    state.emptyRole = key === 'role';
+    state.page = 1;
+    const input = document.getElementById('cx-' + key);
+    if (input) input.value = '';
+    const select = document.getElementById('cx-collection');
+    if (select) select.value = collection || '';
+    corpusSwitchTab('explorer');
+}
+
 function corpusExploreCollection(name) {
+    const state = window.CorpusState.explorer;
+    state.emptyDomain = false;
+    state.emptyRole = false;
     const select = document.getElementById('cx-collection');
     if (select) select.value = name;
     window.CorpusState.explorer.page = 1;

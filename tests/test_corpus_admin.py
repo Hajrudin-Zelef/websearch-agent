@@ -97,6 +97,33 @@ def test_list_chunks_filters_and_pagination(client: TestClient):
     searched = client.get("/admin/api/corpus/chunks", params={"q": "kimi"}).json()
     assert searched["total"] == 1
 
+def test_chunks_empty_domain_and_role_sentinel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Le sentinelle __none__ filtre les valeurs absentes (admin « (vide) »)."""
+    base = tmp_path / "corpus"
+    (base / "demo").mkdir(parents=True)
+    (base / "demo" / "a.md").write_text(CHUNK, encoding="utf-8")
+    (base / "demo" / "b.md").write_text(OTHER.replace("domain: reseau\nrole: guide\n", ""), encoding="utf-8")
+    overlay = tmp_path / "overlay"
+    overlay.mkdir()
+    monkeypatch.setattr(corpus, "CORPUS_DIR", base)
+    monkeypatch.setattr(corpus, "CORPUS_OVERLAY_DIR", overlay)
+    monkeypatch.setattr(corpus, "INDEX_PATH", tmp_path / "index.sqlite")
+    monkeypatch.setattr(corpus, "_ready", False)
+    monkeypatch.setattr(corpus, "_chunks", 0)
+    corpus.build_index(force=True)
+
+    app = FastAPI()
+    app.include_router(router)
+    local = TestClient(app)
+
+    assert local.get("/admin/api/corpus/chunks", params={"domain": "modeles-ia"}).json()["total"] == 1
+    empty_domain = local.get("/admin/api/corpus/chunks", params={"domain": "__none__"}).json()
+    assert empty_domain["total"] == 1
+    assert empty_domain["chunks"][0]["title"] == "MikroTik VLAN"
+    empty_role = local.get("/admin/api/corpus/chunks", params={"role": "__none__"}).json()
+    assert empty_role["total"] == 1
+    assert local.get("/admin/api/corpus/chunks", params={"role": "reference"}).json()["total"] == 1
+
 
 def test_get_chunk_returns_content_and_layer(client: TestClient):
     data = client.get("/admin/api/corpus/chunks/demo/a.md").json()

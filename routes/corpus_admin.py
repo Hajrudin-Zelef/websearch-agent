@@ -142,7 +142,11 @@ async def corpus_chunks(
         ("role", role),
         ("layer", layer),
     ):
-        if value:
+        # Sentinelle « (vide) » de l'admin : filtre les valeurs absentes.
+        # Sans elle, `domain=` (chaîne vide) serait ignoré et ne filtrerait rien.
+        if value == "__none__":
+            where.append("(%s IS NULL OR %s = '')" % (column, column))
+        elif value:
             where.append("%s = ?" % column)
             params.append(value)
     if q:

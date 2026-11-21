@@ -18,7 +18,7 @@
     <title>WebSearch Agent — Administration</title>
     <link rel="icon" type="image/svg+xml" href="/admin/img/web.svg">
     <link rel="stylesheet" href="/admin/styles.css?v=1787087488">
-    <link rel="stylesheet" href="/admin/premium.css?v=10">
+    <link rel="stylesheet" href="/admin/premium.css?v=13">
     <script src="/admin/vendor/lucide.js"></script>
     <script src="/admin/vendor/marked.min.js"></script>
     <style>
@@ -671,11 +671,26 @@
 
                 <!-- ══ Vue d'ensemble ══ -->
                 <section class="corpus-panel active" id="corpus-panel-overview">
+                    <div class="cv-status" id="cv-status">
+                        <a class="cv-status-item" href="#" onclick="corpusSwitchTab('health');return false">
+                            <span class="cv-status-label">Santé</span>
+                            <span class="cv-status-value" id="cv-health">—</span>
+                        </a>
+                        <a class="cv-status-item" href="#" onclick="corpusSwitchTab('search');return false">
+                            <span class="cv-status-label">Dernière calibration</span>
+                            <span class="cv-status-value" id="cv-calib">—</span>
+                        </a>
+                        <div class="cv-status-item">
+                            <span class="cv-status-label">Dernier build</span>
+                            <span class="cv-status-value" id="cv-lastbuild-banner">—</span>
+                        </div>
+                    </div>
+
                     <div class="grid grid-4 mb-6">
                         <div class="card">
-                            <div class="card-header"><div class="card-icon"><i data-lucide="file-text"></i></div><h3>Chunks</h3></div>
+                            <div class="card-header"><div class="card-icon"><i data-lucide="file-text"></i></div><h3>Chunks actifs</h3></div>
                             <div class="card-value" id="cv-chunks">0</div>
-                            <div class="card-label"><span id="cv-collections">0</span> collections</div>
+                            <div class="card-label"><span id="cv-collections">0</span> collections · <span id="cv-tombstones">0</span> retirés</div>
                         </div>
                         <div class="card">
                             <div class="card-header"><div class="card-icon"><i data-lucide="tag"></i></div><h3>Version</h3></div>
@@ -698,6 +713,12 @@
                         <div class="card-header">
                             <div class="card-title"><i data-lucide="git-branch"></i> Couches</div>
                             <span class="corpus-hint" style="margin-left:auto">base immuable + surcharge git</span>
+                        </div>
+                        <div class="cv-layers-bar" id="cv-layers-bar">
+                            <i class="cv-seg base" id="cv-seg-base"></i>
+                            <i class="cv-seg add" id="cv-seg-add"></i>
+                            <i class="cv-seg override" id="cv-seg-override"></i>
+                            <i class="cv-seg tomb" id="cv-seg-tomb"></i>
                         </div>
                         <div class="grid grid-4">
                             <div><div class="corpus-label">Base</div><div class="card-value" id="cv-layer-base">0</div></div>
@@ -765,6 +786,8 @@
                         </div>
                     </div>
 
+                    <div id="cx-empty-filter" class="cx-empty-filter hidden"></div>
+
                     <div class="corpus-split">
                         <div>
                             <div class="corpus-hint" id="cx-count" style="margin-bottom:6px">—</div>
@@ -821,6 +844,7 @@
                                 <button class="btn btn-secondary btn-sm" onclick="setCalibFilter('all')">Toutes</button>
                                 <button class="btn btn-secondary btn-sm" onclick="setCalibFilter('real')">Réelles</button>
                                 <button class="btn btn-secondary btn-sm" onclick="setCalibFilter('off')">Hors sujet</button>
+                                <button class="btn btn-ghost btn-sm" id="btn-calib-export" onclick="corpusExportCalibration()"><i data-lucide="download"></i> Exporter</button>
                                 <button class="btn btn-primary btn-sm" id="btn-calib-all" onclick="runCalibration()"><i data-lucide="play"></i> Exécuter</button>
                             </div>
                         </div>
@@ -2145,11 +2169,11 @@
     <script src="/admin/js/clients.js"></script>
     <script src="/admin/js/metrics.js?v=2"></script>
     <script src="/admin/js/corpus/state.js"></script>
-    <script src="/admin/js/corpus/overview.js?v=2"></script>
-    <script src="/admin/js/corpus/collections.js?v=2"></script>
-    <script src="/admin/js/corpus/explorer.js?v=2"></script>
-    <script src="/admin/js/corpus/search.js"></script>
-    <script src="/admin/js/corpus/health.js?v=3"></script>
+    <script src="/admin/js/corpus/overview.js?v=3"></script>
+    <script src="/admin/js/corpus/collections.js?v=3"></script>
+    <script src="/admin/js/corpus/explorer.js?v=3"></script>
+    <script src="/admin/js/corpus/search.js?v=2"></script>
+    <script src="/admin/js/corpus/health.js?v=4"></script>
     <script src="/admin/js/corpus.js"></script>
     <script src="/admin/js/deepsearch.js"></script>
     <script src="/admin/js/init.js?v=1787087314"></script>

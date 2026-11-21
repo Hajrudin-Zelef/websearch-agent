@@ -8,16 +8,22 @@ async function corpusExplorerLoad(page) {
     body.innerHTML = Array.from({ length: 8 }).map(() => `<tr class="cx-skel"><td><div class="skeleton" style="height:14px;width:55%"></div><div class="skeleton" style="height:10px;width:85%;margin-top:8px"></div></td><td><div class="skeleton" style="height:18px;width:70px"></div></td><td><div class="skeleton" style="height:18px;width:46px"></div></td><td><div class="skeleton" style="height:12px;width:50px"></div></td></tr>`).join('');
 
     const params = new URLSearchParams({ page: String(state.page), size: String(state.size) });
+    const domainInput = document.getElementById('cx-domain');
+    const roleInput = document.getElementById('cx-role');
+    // Un texte saisi à la main reprend la main sur le filtre « (vide) ».
+    if (domainInput?.value.trim()) state.emptyDomain = false;
+    if (roleInput?.value.trim()) state.emptyRole = false;
     const filters = {
         q: document.getElementById('cx-q')?.value.trim(),
         collection: document.getElementById('cx-collection')?.value,
-        domain: document.getElementById('cx-domain')?.value.trim(),
-        role: document.getElementById('cx-role')?.value.trim(),
+        domain: state.emptyDomain ? '__none__' : domainInput?.value.trim(),
+        role: state.emptyRole ? '__none__' : roleInput?.value.trim(),
         layer: document.getElementById('cx-layer')?.value,
     };
     for (const [key, value] of Object.entries(filters)) {
         if (value) params.set(key, value);
     }
+    corpusRenderEmptyFilters();
 
     try {
         const data = await corpusApi('/admin/api/corpus/chunks?' + params.toString());
@@ -65,6 +71,9 @@ function corpusExplorerPage(delta) {
 }
 
 function corpusExplorerReset() {
+    const state = window.CorpusState.explorer;
+    state.emptyDomain = false;
+    state.emptyRole = false;
     for (const id of ['cx-q', 'cx-domain', 'cx-role']) {
         const input = document.getElementById(id);
         if (input) input.value = '';
@@ -73,6 +82,31 @@ function corpusExplorerReset() {
         const select = document.getElementById(id);
         if (select) select.value = '';
     }
+    corpusExplorerLoad(1);
+}
+
+function corpusRenderEmptyFilters() {
+    const node = document.getElementById('cx-empty-filter');
+    if (!node) return;
+    const state = window.CorpusState.explorer;
+    const chips = [];
+    if (state.emptyDomain) chips.push(corpusEmptyFilterChip('domain', 'domaine'));
+    if (state.emptyRole) chips.push(corpusEmptyFilterChip('role', 'rôle'));
+    node.innerHTML = chips.join('');
+    node.classList.toggle('hidden', chips.length === 0);
+    corpusInitIcons();
+}
+
+function corpusEmptyFilterChip(key, label) {
+    return `<span class="cx-empty-chip">Filtre : ${label} vide
+        <button type="button" title="Retirer ce filtre" onclick="corpusClearEmptyFilter('${key}')">✕</button>
+    </span>`;
+}
+
+function corpusClearEmptyFilter(key) {
+    const state = window.CorpusState.explorer;
+    if (key === 'domain') state.emptyDomain = false;
+    if (key === 'role') state.emptyRole = false;
     corpusExplorerLoad(1);
 }
 

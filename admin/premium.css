@@ -149,3 +149,41 @@ body #page-corpus .corpus-select{appearance:none;-webkit-appearance:none;padding
 body #page-corpus .corpus-toolbar .btn{height:36px}
 body #page-corpus .corpus-toolbar{background:var(--bg)}
 body #page-corpus .corpus-input::placeholder{color:var(--text-faint)}
+
+/* ───── Corpus : cockpit (vue d'ensemble) ───── */
+body #page-corpus .cv-status{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:var(--sp-4)}
+body #page-corpus .cv-status-item{display:flex;flex-direction:column;gap:2px;min-width:150px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg-surface);text-decoration:none;color:inherit;transition:border-color .15s var(--ease),background .15s var(--ease)}
+body #page-corpus a.cv-status-item:hover{border-color:var(--border-hover);background:var(--bg-elevated)}
+body #page-corpus .cv-status-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
+body #page-corpus .cv-status-value{font-size:var(--text-sm);font-weight:600;color:var(--text)}
+body #page-corpus .cv-status-value.muted{color:var(--text-faint);font-weight:500}
+body #page-corpus .cv-status-value.ok{color:var(--success)}
+body #page-corpus .cv-status-value.warn{color:var(--warning)}
+body #page-corpus .cv-status-value.bad{color:var(--danger)}
+body #page-corpus .cv-layers-bar{display:flex;gap:2px;height:10px;margin:2px 0 var(--sp-4);border-radius:9999px;overflow:hidden;background:var(--bg-elevated)}
+body #page-corpus .cv-seg{display:block;height:100%;flex-basis:0;min-width:3px;border-radius:2px}
+body #page-corpus .cv-seg.base{background:var(--primary)}
+body #page-corpus .cv-seg.add{background:var(--success)}
+body #page-corpus .cv-seg.override{background:var(--warning)}
+body #page-corpus .cv-seg.tomb{background:var(--danger);opacity:.8}
+@media (max-width:760px){body #page-corpus .cv-status-item{flex:1 1 100%}}
+
+/* ───── Corpus : calibration en non-régression ───── */
+body #page-corpus .cv-calib-summary{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:6px}
+body #page-corpus .cv-calib-row.ok{border-left-color:var(--success)}
+body #page-corpus .cv-calib-row.bad{border-left-color:var(--danger)}
+body #page-corpus .cv-calib-q{font-weight:500}
+body #page-corpus .cv-calib-metrics{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;font-size:var(--text-xs);color:var(--text-muted);font-variant-numeric:tabular-nums}
+body #page-corpus .cv-calib-delta{margin-left:6px;font-weight:600}
+body #page-corpus .cv-calib-delta.ok{color:var(--success)}
+body #page-corpus .cv-calib-delta.bad{color:var(--danger)}
+body #page-corpus .cv-calib-delta.muted{color:var(--text-faint);font-weight:500}
+body #page-corpus .cv-calib-reason{color:var(--warning)}
+
+/* ───── Corpus : filtre « (vide) » ───── */
+body #page-corpus .cc-dist-link{padding:0;border:0;background:none;color:var(--warning);font:inherit;font-style:italic;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+body #page-corpus .cc-dist-link:hover{color:var(--text)}
+body #page-corpus .cx-empty-filter{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin:0 0 var(--sp-3)}
+body #page-corpus .cx-empty-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border:1px solid var(--border);border-radius:9999px;background:var(--bg-elevated);font-size:var(--text-xs);color:var(--text-muted)}
+body #page-corpus .cx-empty-chip button{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:0;border-radius:9999px;background:var(--bg-surface);color:var(--text-muted);cursor:pointer;font-size:11px;line-height:1}
+body #page-corpus .cx-empty-chip button:hover{background:var(--danger);color:#fff}
