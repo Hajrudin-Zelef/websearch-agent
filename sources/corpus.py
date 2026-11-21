@@ -350,16 +350,22 @@ def _fresh_family_rows(
         logger.warning("recherche famille echouee: %s", exc)
         return []
     today = _date.today().isoformat()
-    picked: list[tuple[str, Any]] = []
+    picked: list[tuple[int, str, Any]] = []
     for row in rows:
         if row["path"] in exclude:
             continue
         day = _row_date(row)
         if not day or day <= after_iso or day > today:
             continue
-        picked.append((day, row))
-    picked.sort(key=lambda item: item[0], reverse=True)
-    return [row for _day, row in picked[:2]]
+        title = (row["title"] or "").lower()
+        named = int(all(word in title for word in family))
+        # Version la plus recente nommee dans le titre (« GPT-6.2 Astra » > « 6.1 »).
+        m = re.search(r"(\d+)\.(\d+)", title)
+        version = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+        picked.append((named, version, day, row))
+    # Titre qui nomme la famille, puis version la plus recente, puis date.
+    picked.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
+    return [row for _named, _ver, _day, row in picked[:2]]
 
 
 def _date_near_entity(
