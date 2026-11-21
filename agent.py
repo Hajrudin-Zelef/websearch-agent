@@ -30,7 +30,10 @@ from core.models import (
     _get_max_tokens_tool,
     _get_search_speed_config,
     _pick_random_models,
+    block_provider,
     completion_budget,
+    provider_block_remaining,
+    provider_name,
 )
 from core.parser import _parse_dsml_tool_calls, _parse_json_tool_calls
 from core.prompts import (
@@ -116,6 +119,18 @@ def _all_tools_failed(tool_results: list[dict]) -> bool:
             elif content:
                 return False
     return True
+
+
+def _is_auth_error(error: Exception) -> bool:
+    """Erreur d'authentification du provider (cle invalide, compte ferme)."""
+    if getattr(error, "status_code", None) == 401:
+        return True
+    if type(error).__name__ in ("AuthenticationError", "PermissionDeniedError"):
+        return True
+    text = str(error)[:200].lower()
+    return "401" in text and (
+        "user not found" in text or "unauthorized" in text or "invalid api key" in text
+    )
 
 
 def _clean_failed_tool_messages(messages: list[dict], tool_calls: list) -> None:
@@ -280,6 +295,13 @@ def _try_model_sync(model_info: dict, messages: list[dict], routed_tools: list[s
     model = model_info["model"]
     timeout = model_info["timeout"]
     provider = model_info.get("provider")  # None = provider global
+    blocked = provider_block_remaining(provider)
+    if blocked > 0:
+        logger.debug(
+            "[%s] provider %s saute: auth en echec (%.0fs restants)",
+            request_id, provider_name(provider), blocked,
+        )
+        return None
     tools = _filter_tools(routed_tools)
 
     llm_started = time.perf_counter()
@@ -359,6 +381,8 @@ def _try_model_sync(model_info: dict, messages: list[dict], routed_tools: list[s
         return _synthesize(client, model, messages, timeout)
 
     except Exception as e:
+        if _is_auth_error(e):
+            block_provider(provider, str(e))
         logger.warning("[%s] Modèle %s échoué (%.1fs): %s", request_id, model, timeout, e)
         _llm_log("llm.call.error", "tools", model, provider, llm_started, error=True)
         return None
@@ -403,6 +427,10 @@ def _llm_log(event: str, kind: str, model: str, provider, started: float,
         if usage is not None:
             fields["prompt_tokens"] = getattr(usage, "prompt_tokens", None)
             fields["completion_tokens"] = getattr(usage, "completion_tokens", None)
+            from core import model_catalog as _mc
+            _cost = _mc.estimate_cost(model, fields.get("prompt_tokens"), fields.get("completion_tokens"))
+            if _cost:
+                fields["cost_usd"] = _cost
     log_event(
         logger, event,
         level=logging.ERROR if error else logging.INFO,
@@ -473,6 +501,13 @@ async def _try_model_async(model_info: dict, messages: list[dict], routed_tools:
     model = model_info["model"]
     timeout = model_info["timeout"]
     provider = model_info.get("provider")  # None = provider global
+    blocked = provider_block_remaining(provider)
+    if blocked > 0:
+        logger.debug(
+            "[%s] provider %s saute: auth en echec (%.0fs restants)",
+            request_id, provider_name(provider), blocked,
+        )
+        return None
     tools = _filter_tools(routed_tools)
 
     llm_started = time.perf_counter()
@@ -552,6 +587,8 @@ async def _try_model_async(model_info: dict, messages: list[dict], routed_tools:
         return await _synthesize_async(client, model, messages, timeout)
 
     except Exception as e:
+        if _is_auth_error(e):
+            block_provider(provider, str(e))
         logger.warning("[%s] Modèle %s échoué async (%.1fs): %s", request_id, model, timeout, e, exc_info=True)
         _llm_log("llm.call.error", "tools", model, provider, llm_started, error=True)
         return None

@@ -14,6 +14,7 @@
 - `corpusColToggle()`
 - `corpusCopyText()`
 - `corpusExploreCollection()`
+- `corpusExploreEmpty()`
 - `corpusLoadCollections()`
 - `corpusOpenCollection()`
 - `corpusRenderCollections()`

@@ -21,6 +21,7 @@
 - `async def get_models()` — Modele de chat courant, budgets reels et catalogue disponible.
 - `async def update_models(request: Request)` — Enregistre le modele de chat et les budgets (valides et bornes).
 - `async def get_router()`
+- `def get_logs_v2(limit: int=Query(300, ge=1, le=1000), level: str=Query(''), category: str=Query(''), q: str=Query(''), minutes: int=Query(0, ge=0, le=43200), noise: bool=Query(False), event_prefix: str=Query(''))`
 - `async def get_logs(lines: int=Query(200, ge=1, le=1000))`
 - `async def get_clients()`
 - `async def create_new_client(request: Request)`

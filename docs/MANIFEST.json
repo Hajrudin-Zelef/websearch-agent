@@ -91,6 +91,7 @@
     "threads.py": "docs/05-application/threads.md",
     "admin/app.html": "docs/50-admin-ui/app.html.md",
     "admin/chat.html": "docs/50-admin-ui/chat.html.md",
+    "admin/corpus.css": "docs/50-admin-ui/corpus.css.md",
     "admin/diag-pwa.html": "docs/50-admin-ui/diag-pwa.html.md",
     "admin/docs.html": "docs/50-admin-ui/docs.html.md",
     "admin/img/icon-180.png": "docs/50-admin-ui/img-icon-180.png.md",
@@ -100,6 +101,9 @@
     "admin/img/web.png": "docs/50-admin-ui/img-web.png.md",
     "admin/img/web.svg": "docs/50-admin-ui/img-web.svg.md",
     "admin/index.html": "docs/50-admin-ui/index.html.md",
+    "admin/index.html.bak-infer": "docs/50-admin-ui/index.html.bak-infer.md",
+    "admin/index.html.bak-logs-v2": "docs/50-admin-ui/index.html.bak-logs-v2.md",
+    "admin/index.html.bak-noise": "docs/50-admin-ui/index.html.bak-noise.md",
     "admin/install.html": "docs/50-admin-ui/install.html.md",
     "admin/js/apikeys.js": "docs/50-admin-ui/js-apikeys.js.md",
     "admin/js/appearance.js": "docs/50-admin-ui/js-appearance.js.md",
@@ -116,6 +120,10 @@
     "admin/js/deepsearch.js": "docs/50-admin-ui/js-deepsearch.js.md",
     "admin/js/init.js": "docs/50-admin-ui/js-init.js.md",
     "admin/js/logs.js": "docs/50-admin-ui/js-logs.js.md",
+    "admin/js/logs.js.bak-infer": "docs/50-admin-ui/js-logs.js.bak-infer.md",
+    "admin/js/logs.js.bak-infer2": "docs/50-admin-ui/js-logs.js.bak-infer2.md",
+    "admin/js/logs.js.bak-logs-v2": "docs/50-admin-ui/js-logs.js.bak-logs-v2.md",
+    "admin/js/logs.js.bak-noise": "docs/50-admin-ui/js-logs.js.bak-noise.md",
     "admin/js/metrics.js": "docs/50-admin-ui/js-metrics.js.md",
     "admin/js/pwa.js": "docs/50-admin-ui/js-pwa.js.md",
     "admin/js/service.js": "docs/50-admin-ui/js-service.js.md",
@@ -146,5 +154,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 145
+  "count": 153
 }

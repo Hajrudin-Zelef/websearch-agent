@@ -7,6 +7,10 @@
 
 ## API publique
 
+- `def provider_name(provider: str | None)` — Nom normalise du provider effectif (None = PROVIDER global).
+- `def provider_block_remaining(provider: str | None)` — Secondes restantes de blocage (0 = provider disponible).
+- `def block_provider(provider: str | None, reason: str='')` — Desactive un provider apres une erreur d'authentification.
+- `def reset_provider_blocks()` — Vide le disjoncteur (tests, rotation de cle).
 - `def completion_budget(base: int, model_id: str | None)` — Budget de completion reel pour un modele donne.
 
 ## Dépendances
@@ -28,6 +32,7 @@
 - `tests/test_corpus_ui.py`
 - `tests/test_memory_tokens.py`
 - `tests/test_models.py`
+- `tests/test_provider_breaker.py`
 - `tests/test_settings.py`
 - `tests/test_settings_contract.py`
 

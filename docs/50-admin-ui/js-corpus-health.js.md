@@ -9,6 +9,7 @@
 
 - `corpusApplyDedup()`
 - `corpusHealthFilter()`
+- `corpusRememberVerify()`
 - `corpusRenderDuplicates()`
 - `corpusRenderHealth()`
 - `corpusRunDuplicates()`

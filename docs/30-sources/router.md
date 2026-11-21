@@ -39,6 +39,7 @@
 - `tests/test_deepsearch.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_memory_tokens.py`
+- `tests/test_provider_breaker.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`

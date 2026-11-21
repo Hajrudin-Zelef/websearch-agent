@@ -37,6 +37,7 @@
 - `tests/test_memory_tokens.py`
 - `tests/test_no_prints.py`
 - `tests/test_oauth.py`
+- `tests/test_provider_breaker.py`
 - `tests/test_secrets.py`
 - `tests/test_settings_contract.py`
 - `tests/test_systemctl.py`

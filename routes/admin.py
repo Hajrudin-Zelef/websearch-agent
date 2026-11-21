@@ -514,7 +514,7 @@ def _lg_tail(path, max_bytes: int = 3 * 1024 * 1024):
             size = f.tell()
             f.seek(max(0, size - max_bytes))
             data = f.read().decode("utf-8", errors="replace")
-    except OSError:
+    except OSError:  # silent-ok: journal absent
         return []
     lines = data.split("\n")
     if size > max_bytes:
@@ -550,7 +550,7 @@ def get_logs_v2(
                 continue
             try:
                 d = _lg_json.loads(line)
-            except ValueError:
+            except ValueError:  # silent-ok: ligne JSONL invalide
                 continue
             if not isinstance(d, dict):
                 continue
@@ -564,6 +564,11 @@ def get_logs_v2(
             if lvl == "critical":
                 lvl = "error"
             event = d.get("event") or "-"
+            if event == "llm.call.end" and d.get("cost_usd") is None:
+                from core import model_catalog as _mc
+                _c = _mc.estimate_cost(d.get("model"), d.get("prompt_tokens"), d.get("completion_tokens"))
+                if _c:
+                    d["cost_usd"] = _c
             if event_prefix and not event.startswith(event_prefix):
                 continue
             msg = d.get("msg") or ""
@@ -579,7 +584,7 @@ def get_logs_v2(
             if dur is None and d.get("seconds") is not None:
                 try:
                     dur = round(float(d["seconds"]) * 1000, 1)
-                except (TypeError, ValueError):
+                except (TypeError, ValueError):  # silent-ok: duree illisible
                     dur = None
             out.append({
                 "id": _lg_hl.sha1(line.encode("utf-8", "replace")).hexdigest()[:12],

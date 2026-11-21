@@ -28,6 +28,7 @@
 ## Tests associés
 
 - `tests/test_auth_security.py`
+- `tests/test_corpus.py`
 - `tests/test_csrf.py`
 - `tests/test_merge.py`
 - `tests/test_rag_auth.py`

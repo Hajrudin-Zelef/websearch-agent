@@ -156,3 +156,25 @@ def resolve(model_id: str | None) -> dict:
         return {"id": bare, "provider": provider, "tier": "eco", "context": 1_000_000}
     found = find(model_id, DEFAULT_PROVIDER) or find(model_id)
     return found or {"id": model_id, "provider": DEFAULT_PROVIDER, "tier": "eco", "context": 1_000_000}
+
+
+_PRICE_MAP: dict = {"at": 0.0, "map": {}}
+
+
+def estimate_cost(model, prompt_tokens, completion_tokens):
+    """Cout estime en USD (tokens x prix catalogue $/1M). None si modele inconnu."""
+    try:
+        now = time.time()
+        if now - _PRICE_MAP["at"] > 300:
+            data = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
+            _PRICE_MAP["map"] = {
+                m["id"]: (m.get("input_price") or 0.0, m.get("output_price") or 0.0)
+                for m in data.get("models", [])
+            }
+            _PRICE_MAP["at"] = now
+        pin, pout = _PRICE_MAP["map"].get(model, (None, None))
+        if pin is None:
+            return None
+        return round(((prompt_tokens or 0) * pin + (completion_tokens or 0) * pout) / 1_000_000, 6)
+    except (OSError, ValueError, KeyError, TypeError):  # silent-ok: catalogue indisponible, cout non estime
+        return None

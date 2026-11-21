@@ -13,6 +13,7 @@
 - `def models(ensure_fresh: bool=True)`
 - `def find(model_id: str, provider: str | None=None)`
 - `def resolve(model_id: str | None)` — Modele + provider a utiliser (defaut: Go deepseek-v4.1-flash).
+- `def estimate_cost(model, prompt_tokens, completion_tokens)` — Cout estime en USD (tokens x prix catalogue $/1M). None si modele inconnu.
 
 ## Dépendances
 

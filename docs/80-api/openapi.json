@@ -2569,6 +2569,112 @@
         ]
       }
     },
+    "/admin/logs/v2": {
+      "get": {
+        "description": "Journaux JSONL fusionnes (app, access, corpus, audit) avec filtres et statistiques.",
+        "operationId": "get_logs_v2_admin_logs_v2_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 300,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Level",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Category",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "minutes",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 43200,
+              "minimum": 0,
+              "title": "Minutes",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "noise",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Noise",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "event_prefix",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Event Prefix",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Logs structures",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/admin/metrics/history": {
       "get": {
         "description": "Retourne les snapshots de metriques persistes (retention 7 jours).",

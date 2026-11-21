@@ -2,7 +2,7 @@
 
 > Document généré par `scripts/gen_api_docs.py`. Ne pas éditer à la main.
 
-92 operations.
+93 operations.
 
 | Methode | Chemin | Resume | Tags |
 |---|---|---|---|
@@ -66,6 +66,7 @@
 | POST | `/admin/env` | Mettre a jour l'environnement | Admin |
 | GET | `/admin/env/{key}/reveal` | Reveal Env Key | Admin |
 | GET | `/admin/logs` | Logs du serveur | Admin |
+| GET | `/admin/logs/v2` | Logs structures | Admin |
 | GET | `/admin/metrics/history` | Historique des metriques | Admin |
 | GET | `/admin/models` | Get Models | Admin |
 | POST | `/admin/models` | Update Models | Admin |

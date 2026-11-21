@@ -8,12 +8,33 @@
 ## API publique
 
 - `clearLogs()`
+- `closeLogDetail()`
 - `downloadLogs()`
 - `fetchLogs()`
 - `filterLogs()`
-- `renderLogsTimeline()`
+- `injectLogsCss()`
+- `lgCopy()`
+- `lgDur()`
+- `lgDurCls()`
+- `lgEnsureDrawer()`
+- `lgEnsureTabs()`
+- `lgFilterRid()`
+- `lgFull()`
+- `lgKv()`
+- `lgMoney()`
+- `lgNav()`
+- `lgNum()`
+- `lgSec()`
+- `lgStatusCls()`
+- `lgSummary()`
+- `lgTime()`
+- `openLogDetail()`
+- `renderInference()`
+- `renderLogDetail()`
+- `renderLogs()`
 - `setLogCategory()`
 - `setLogLevel()`
+- `setLogsMode()`
 - `startLogs()`
 - `stopLogs()`
 
@@ -23,7 +44,7 @@
 
 ## Données et effets de bord
 
-- Element DOM `#logs-empty-state`
+- Aucun element DOM statique.
 
 ## Événements loggés
 

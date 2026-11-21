@@ -8,7 +8,9 @@
 ## API publique
 
 - `corpusCancelEdit()`
+- `corpusClearEmptyFilter()`
 - `corpusDeleteChunk()`
+- `corpusEmptyFilterChip()`
 - `corpusEnterEdit()`
 - `corpusExplorerLive()`
 - `corpusExplorerLoad()`
@@ -18,6 +20,7 @@
 - `corpusLoadHistory()`
 - `corpusNewChunk()`
 - `corpusOpenChunk()`
+- `corpusRenderEmptyFilters()`
 - `corpusRenderReader()`
 - `corpusRestoreChunk()`
 - `corpusRestoreHistory()`

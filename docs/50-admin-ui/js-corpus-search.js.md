@@ -7,10 +7,16 @@
 
 ## API publique
 
+- `corpusCalibDelta()`
+- `corpusCalibMean()`
+- `corpusCalibReason()`
 - `corpusClearSearchHistory()`
+- `corpusEnsureCalibState()`
+- `corpusExportCalibration()`
 - `corpusHighlight()`
 - `corpusOpenFromSearch()`
 - `corpusPushSearchHistory()`
+- `corpusReadCalibRun()`
 - `corpusReadSearchHistory()`
 - `corpusRenderCalibration()`
 - `corpusRenderSearch()`

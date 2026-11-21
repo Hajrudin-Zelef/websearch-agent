@@ -27,6 +27,7 @@
 - Element DOM `#apikeys-status-badge`
 - Element DOM `#badge-2fa`
 - Element DOM `#btn-calib-all`
+- Element DOM `#btn-calib-export`
 - Element DOM `#btn-corpus-duplicates`
 - Element DOM `#btn-corpus-fix`
 - Element DOM `#btn-corpus-rebuild`
@@ -34,7 +35,6 @@
 - Element DOM `#btn-corpus-verify`
 - Element DOM `#btn-logs-start`
 - Element DOM `#btn-logs-stop`
-- Element DOM `#btn-save-settings`
 
 ## Événements loggés
 

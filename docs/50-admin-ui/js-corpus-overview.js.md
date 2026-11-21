@@ -9,6 +9,9 @@
 
 - `corpusLoadOverview()`
 - `corpusRenderOverviewCollections()`
+- `cvReadJSON()`
+- `cvRenderLayers()`
+- `cvRenderStatus()`
 
 ## Dépendances
 

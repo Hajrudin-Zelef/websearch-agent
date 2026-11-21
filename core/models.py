@@ -35,27 +35,82 @@ PROVIDER_CONFIG: dict[str, dict[str, str]] = {
 _FAST_PATH_TOOL_TIMEOUT = 5.0
 _SYNTHESIS_TIMEOUT = 6.0
 
-# Pool de modeles — 3 tiers + special, selectionnes par complexite de la requete
+# Pool de modeles — 3 tiers + special, selectionnes par complexite de la requete.
+# IDs verifies le 2026-11-21 sur le catalogue OpenRouter : generation 2026
+# (hy4, ling 3.1, minimax m3.1, gpt-6-luna, haiku 5.5, nex-n2.6…), outils
+# supportes, prix bas. Les anciens ling-2.6 / granite / laguna / mimo-v2 /
+# step-3.5 n'existent plus dans le catalogue.
 MODEL_POOL: list[dict] = [
     # Tier 1 : Rapide (ultra-economiques, infERENCE tres rapide) —requete simple
-    {"model": "inclusionai/ling-2.6-flash",          "timeout": 8.0,  "weight": 4, "tier": 1},
-    {"model": "ibm-granite/granite-4.1-8b",         "timeout": 8.0,  "weight": 3, "tier": 1},
-    {"model": "poolside/laguna-xs-2.1",             "timeout": 8.0,  "weight": 3, "tier": 1},
+    {"model": "tencent/hy4-flash",                   "timeout": 8.0,  "weight": 4, "tier": 1},
+    {"model": "inclusionai/ling-3.1-flash",          "timeout": 8.0,  "weight": 4, "tier": 1},
+    {"model": "minimax/minimax-m3.1-flash",          "timeout": 8.0,  "weight": 3, "tier": 1},
 
     # Tier 2 : Standard (bon equilibre performance/prix) —requete moyenne
-    {"model": "qwen/qwen3.7-flash",                 "timeout": 10.0, "weight": 4, "tier": 2},
-    {"model": "deepseek/deepseek-v4-flash-latest",  "timeout": 10.0, "weight": 4, "tier": 2},
-    {"model": "mistralai/ministral-14b-2512",       "timeout": 10.0, "weight": 3, "tier": 2},
-    {"model": "nvidia/nemotron-3.5-lightning",      "timeout": 10.0, "weight": 3, "tier": 2},
+    {"model": "deepseek/deepseek-v4.1-flash-1017",   "timeout": 10.0, "weight": 4, "tier": 2},
+    {"model": "openai/gpt-6-luna",                   "timeout": 10.0, "weight": 4, "tier": 2},
+    {"model": "anthropic/claude-haiku-5.5",          "timeout": 10.0, "weight": 3, "tier": 2},
+    {"model": "upstage/solar-mini4",                 "timeout": 10.0, "weight": 3, "tier": 2},
 
     # Tier 3 : Elite (plus puissants) —requete complexe
-    {"model": "meta-llama/llama-4-scout",           "timeout": 12.0, "weight": 5, "tier": 3},
-    {"model": "xiaomi/mimo-v2-flash",               "timeout": 12.0, "weight": 4, "tier": 3},
-    {"model": "stepfun/step-3.5-flash",             "timeout": 12.0, "weight": 3, "tier": 3},
+    {"model": "nex-agi/nex-n2.6",                    "timeout": 12.0, "weight": 5, "tier": 3},
+    {"model": "thinkingmachines/inkling-2-mini",     "timeout": 12.0, "weight": 4, "tier": 3},
+    {"model": "meta/muse-ember",                     "timeout": 12.0, "weight": 3, "tier": 3},
 
     # Special : Le plus puissant —requete tres complexe
-    {"model": "meta-llama/llama-4-scout",           "timeout": 15.0, "weight": 5, "tier": "special"},
+    {"model": "nex-agi/nex-n2.6",                    "timeout": 15.0, "weight": 5, "tier": "special"},
 ]
+
+
+# ============================================================================
+# DISJONCTEUR D'AUTHENTIFICATION
+# ============================================================================
+# Un provider qui repond 401 (cle invalide, compte ferme) est saute pendant
+# _AUTH_BLOCK_SECONDS au lieu d'etre retente a chaque requete : sans ca, un
+# provider mort ajoute un aller-retour et une erreur par tour (constat du
+# 2026-11-19 : 10 x « 401 User not found » sur trois modeles de secours).
+
+_AUTH_BLOCK_SECONDS = float(os.getenv("PROVIDER_AUTH_BLOCK_SECONDS", "600"))
+_blocked_until: dict[str, float] = {}
+_block_lock = threading.Lock()
+
+
+def provider_name(provider: str | None) -> str:
+    """Nom normalise du provider effectif (None = PROVIDER global)."""
+    name = (provider or PROVIDER or "").strip().lower()
+    return name or "default"
+
+
+def provider_block_remaining(provider: str | None) -> float:
+    """Secondes restantes de blocage (0 = provider disponible)."""
+    name = provider_name(provider)
+    now = time.time()
+    with _block_lock:
+        until = _blocked_until.get(name, 0.0)
+        if until <= now:
+            _blocked_until.pop(name, None)
+            return 0.0
+        return round(until - now, 1)
+
+
+def block_provider(provider: str | None, reason: str = "") -> float:
+    """Desactive un provider apres une erreur d'authentification."""
+    name = provider_name(provider)
+    with _block_lock:
+        _blocked_until[name] = time.time() + _AUTH_BLOCK_SECONDS
+    logger.warning(
+        "provider %s desactive %ds (auth: %s)",
+        name,
+        int(_AUTH_BLOCK_SECONDS),
+        (reason or "-")[:120],
+    )
+    return _AUTH_BLOCK_SECONDS
+
+
+def reset_provider_blocks() -> None:
+    """Vide le disjoncteur (tests, rotation de cle)."""
+    with _block_lock:
+        _blocked_until.clear()
 
 
 def _get_tool_timeout() -> float:

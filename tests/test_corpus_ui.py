@@ -54,10 +54,11 @@ def test_required_ids_present():
         "cx-reader",
         "cs-q", "cs-collection", "cs-limit", "cs-results", "cs-badges",
         "corpus-calib-list", "corpus-calib-summary", "cs-history",
-        "ch-badges", "ch-issues", "corpus-toast",
+        "ch-badges", "ch-issues", "cx-empty-filter",
         "btn-corpus-rebuild", "btn-corpus-verify", "btn-corpus-fix", "btn-corpus-duplicates", "ch-duplicates",
     }
     ids = set(re.findall(r'id="([^"]+)"', page))
+    assert "corpus-toast" not in ids  # toast unifie (T5)
     assert required - ids == set()
     # Elements crees dynamiquement par le lecteur.
     js = _js()
