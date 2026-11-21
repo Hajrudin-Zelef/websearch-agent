@@ -1381,11 +1381,14 @@ def corpora() -> list[dict[str, Any]]:
 
 
 def status() -> dict[str, Any]:
-    """Etat de l'index pour la supervision."""
+    """Etat de l'index pour la supervision.
+
+    Les compteurs sont lus dans la base, pas dans les variables du process :
+    un rebuild lance depuis un autre process (CLI, import, script) ne met pas
+    a jour `_chunks` / `_version` du serveur, qui affichait alors un compte
+    perime (19448 au lieu de 24345 le 2026-11-21).
+    """
     ensure_index()
-    age_days = None
-    if _last_build is not None:
-        age_days = round((time.time() - _last_build) / 86400, 2)
     size_bytes = 0
     try:
         if INDEX_PATH.is_file():
@@ -1393,27 +1396,40 @@ def status() -> dict[str, Any]:
     except OSError:
         logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:1059"}})
         pass
+    chunks_count = _chunks
+    last_build = _last_build
+    build_seconds = _build_seconds
     try:
         conn = _connect()
+        chunks_count = conn.execute("SELECT COUNT(*) AS n FROM chunks").fetchone()["n"]
         corpora_count = conn.execute(
             "SELECT COUNT(DISTINCT corpus) AS n FROM chunks"
         ).fetchone()["n"]
         layers = _layer_counts(conn, read_deletions())
+        run = conn.execute(
+            "SELECT started_at, seconds FROM index_runs ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        if run is not None:
+            last_build = run["started_at"]
+            build_seconds = run["seconds"]
         conn.close()
     except Exception:
         logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:1068"}})
         corpora_count = 0
         layers = {"base": 0, "add": 0, "override": 0, "tombstones": 0}
+    age_days = None
+    if last_build is not None:
+        age_days = round((time.time() - float(last_build)) / 86400, 2)
     return {
-        "corpusVersion": _version,
-        "chunks": _chunks,
+        "corpusVersion": _read_version(),
+        "chunks": chunks_count,
         "corpora": corpora_count,
         "corpusDir": str(CORPUS_DIR),
         "overlayDir": str(CORPUS_OVERLAY_DIR),
         "indexPath": str(INDEX_PATH),
         "indexSizeBytes": size_bytes,
-        "lastBuild": _last_build,
-        "buildSeconds": _build_seconds,
+        "lastBuild": last_build,
+        "buildSeconds": build_seconds,
         "ageDays": age_days,
         "minRatio": RAG_MIN_RATIO,
         "minMatched": RAG_MIN_MATCHED,
