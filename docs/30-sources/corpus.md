@@ -56,5 +56,5 @@
 
 ## Points de vigilance
 
-- 9 bloc(s) `except Exception` (chacun est journalise).
+- 10 bloc(s) `except Exception` (chacun est journalise).
 - Contient des `print()` (verifier qu'ils sont dans `__main__`).

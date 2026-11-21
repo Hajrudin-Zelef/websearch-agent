@@ -293,7 +293,7 @@ def _row_date(row) -> str:
     """Premiere date ISO de la colonne `dates` d'un chunk (vide si absente)."""
     try:
         raw = row["dates"]
-    except (IndexError, KeyError):
+    except (IndexError, KeyError):  # silent-ok: colonne absente
         return ""
     m = re.search(r"20\d{2}-\d{2}-\d{2}", raw or "")
     return m.group(0) if m else ""
@@ -302,7 +302,7 @@ def _row_date(row) -> str:
 def _days_old(iso: str) -> float:
     try:
         return (_date.today() - _date.fromisoformat(iso)).days
-    except ValueError:
+    except ValueError:  # silent-ok: date illisible = tres ancienne
         return 1e9
 
 
