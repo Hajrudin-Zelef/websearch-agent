@@ -2,7 +2,7 @@
 
 > Document généré par `scripts/gen_api_docs.py`. Ne pas éditer à la main.
 
-95 operations.
+96 operations.
 
 | Methode | Chemin | Resume | Tags |
 |---|---|---|---|
@@ -86,6 +86,7 @@
 | POST | `/admin/sources/{name}` | Toggle Source | Admin |
 | POST | `/admin/sources/{tool}/test` | Tester une source (1 appel reel) | Admin |
 | GET | `/admin/{filename}` | Serve Admin Static | Admin |
+| GET | `/api` | Index public de l'API | meta |
 | POST | `/chat` | Envoyer un message | API |
 | GET | `/datasets` | Rechercher des datasets | API |
 | POST | `/deepsearch` | Recherche consolidee corpus + web avec synthese citee | Deepsearch |

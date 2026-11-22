@@ -45,7 +45,10 @@ def _isolate_settings(tmp_path, monkeypatch):
     from core import settings as core_settings
 
     path = tmp_path / "settings.json"
-    path.write_text("{}", encoding="utf-8")
+    path.write_text(
+        '{"general": {}, "appearance": {}, "ai": {}, "plugins": {"enabled_modules": []}}',
+        encoding="utf-8",
+    )
     monkeypatch.setattr(core_settings, "_SETTINGS_FILE", str(path))
     monkeypatch.setattr(core_settings, "_settings_cache", {})
     monkeypatch.setattr(core_settings, "_settings_mtime", 0)

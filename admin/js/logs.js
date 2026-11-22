@@ -84,6 +84,27 @@ let lgBucketSec = 0;
 .lg-rel{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:12px}
 .lg-rel:hover{background:#f8fafc}
 .lg-rel .lg-msg{max-width:none;flex:1}
+/* ── Responsive ───────────────────────────────────────────────────────── */
+@media (max-width: 900px){
+  #log-output.lg-host{max-height:none;min-height:300px}
+}
+@media (max-width: 700px){
+  #log-output.lg-host{border-radius:10px}
+  .lg-table{table-layout:fixed;width:100%;font-size:12px}
+  .lg-table th,.lg-row td{padding:7px 8px}
+  .lg-table th:nth-child(1){width:76px}
+  .lg-table th:nth-child(2){width:66px}
+  .lg-table th:nth-child(4){width:88px}
+  .lg-table th:nth-child(7){width:66px}
+  .lg-table th:nth-child(3),.lg-table th:nth-child(6),.lg-table th:nth-child(8),
+  .lg-row td:nth-child(3),.lg-row td:nth-child(6),.lg-row td:nth-child(8){display:none}
+  .lg-msg{max-width:0;width:auto}
+  .lg-kv{grid-template-columns:1fr;gap:2px 0}
+  .lg-kv span:first-child{font-size:11px}
+  .lg-tabs{overflow-x:auto}
+  .lg-cards{gap:8px;padding:10px}
+  .lg-pre{max-height:220px}
+}
 `;
     document.head.appendChild(s);
 })();

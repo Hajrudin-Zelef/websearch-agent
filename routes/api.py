@@ -392,8 +392,18 @@ async def list_datasets(
 
 @router.get("/health", summary="Health check", description="Verifie l'etat de la base de donnees et de la memoire.")
 async def health():
-    """Health check verifie DB + memoire."""
-    checks = {"status": "ok", "db": "ok"}
+    """Health check verifie DB + memoire (+ version et sources actives)."""
+    checks = {"status": "ok", "db": "ok", "version": "1.0.0"}
+    try:
+        from sources.router import TOOL_LEVELS, _has_valid_key, _is_tool_disabled
+
+        tools = {tool for level in TOOL_LEVELS.values() for tool in level}
+        active = [t for t in tools if not _is_tool_disabled(t) and _has_valid_key(t)]
+        checks["sources_active"] = len(active)
+        checks["sources_total"] = len(tools)
+    except Exception as exc:
+        logger.warning("health: inventaire sources indisponible: %s", exc)
+        checks["sources_active"] = 0
     try:
         from threads import _get_db
         db = _get_db()

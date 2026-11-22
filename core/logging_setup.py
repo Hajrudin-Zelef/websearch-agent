@@ -364,6 +364,9 @@ class RequestContextMiddleware:
         provided = headers.get(b"x-request-id", b"").decode("latin-1")
         request_id = provided if re.fullmatch(r"[A-Za-z0-9._-]{8,64}", provided or "") else uuid.uuid4().hex[:16]
         token = request_id_var.set(request_id)
+        from core import api_calls as _ac
+        ctx = _ac.new_ctx()
+        ctx_token = _ac.call_ctx_var.set(ctx)
         started = time.perf_counter()
         status_holder = {"status": 500}
 
@@ -376,7 +379,8 @@ class RequestContextMiddleware:
 
         try:
             await self.app(scope, receive, send_wrapper)
-        except Exception:
+        except Exception as _exc:
+            ctx["error"] = type(_exc).__name__
             log_event(
                 self.logger,
                 "http.request.error",
@@ -409,4 +413,9 @@ class RequestContextMiddleware:
                 msg="requete servie",
                 **fields,
             )
+            try:
+                _ac.record_http(scope, request_id, ctx, status_holder["status"], duration_ms)
+            except Exception:
+                logger.debug("metriques http indisponibles", exc_info=True)
+            _ac.call_ctx_var.reset(ctx_token)
             request_id_var.reset(token)

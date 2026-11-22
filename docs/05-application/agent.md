@@ -54,4 +54,4 @@
 
 ## Points de vigilance
 
-- 11 bloc(s) `except Exception` (chacun est journalise).
+- 12 bloc(s) `except Exception` (chacun est journalise).

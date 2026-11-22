@@ -20,7 +20,7 @@
 
 ## Dépendances
 
-- Aucune dependance interne.
+- `core`
 
 ## Données et effets de bord
 
@@ -43,4 +43,4 @@
 
 ## Points de vigilance
 
-- 1 bloc(s) `except Exception` (chacun est journalise).
+- 2 bloc(s) `except Exception` (chacun est journalise).

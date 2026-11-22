@@ -57,6 +57,7 @@
 - `tests/test_logging_instrumentation.py`
 - `tests/test_no_silent_errors.py`
 - `tests/test_rag_routes.py`
+- `tests/test_routes.py`
 
 ## Points de vigilance
 

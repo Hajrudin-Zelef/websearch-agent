@@ -57,6 +57,8 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 ADMIN_ALLOW_DOCS = os.getenv("ADMIN_ALLOW_DOCS", "false").lower() == "true"
+PUBLIC_DOCS = os.getenv("PUBLIC_DOCS", "true").lower() == "true"
+_DOCS_PUBLIC = PUBLIC_DOCS or ADMIN_ALLOW_DOCS
 ADMIN_ALLOW_LOCAL_CORS = os.getenv("ADMIN_ALLOW_LOCAL_CORS", "false").lower() == "true"
 
 # Routes extraites
@@ -95,9 +97,12 @@ except Exception as exc:  # une config illisible ne doit pas empecher le demarra
 
 _docs_url = "/docs"
 _redoc_url = "/redoc"
-if ENVIRONMENT == "production" and not ADMIN_ALLOW_DOCS:
+if ENVIRONMENT == "production" and not _DOCS_PUBLIC:
     _docs_url = None
     _redoc_url = None
+    _openapi_url = None
+else:
+    _openapi_url = "/openapi.json"
 
 app = FastAPI(
     title="WebSearch Agent",
@@ -105,6 +110,7 @@ app = FastAPI(
     version="1.0.0",
     docs_url=_docs_url,
     redoc_url=_redoc_url,
+    openapi_url=_openapi_url,
 )
 
 install_exception_hooks(app)
@@ -116,21 +122,26 @@ app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=["127.0.0.1", "localhos
 app.add_middleware(GZipMiddleware, minimum_size=2048)
 
 # --- CORS ---
-_cors_origins = [
-    "http://localhost:3000", "http://127.0.0.1:3000",
-    "http://localhost:4500", "http://127.0.0.1:4500",
-    "http://localhost:3080", "http://127.0.0.1:3080",
-]
-if ENVIRONMENT == "production" and not ADMIN_ALLOW_LOCAL_CORS:
-    _cors_origins = os.getenv("CORS_ORIGINS", "").split(",")
-    _cors_origins = [o.strip() for o in _cors_origins if o.strip()]
+# API publique : auth par en-tete (Authorization/X-API-Key), pas par cookie.
+# Donc `*` est sur et n'exige pas de credentials (interdit avec `*` par les navigateurs).
+_env_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+if not _env_origins or "*" in _env_origins:
+    _cors_origins = ["*"]
+    _cors_credentials = False
+else:
+    _cors_origins = _env_origins
+    _cors_credentials = True
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins,
-    allow_credentials=True,
+    allow_credentials=_cors_credentials,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization", "X-API-Key", "X-CSRF-Token"],
+    allow_headers=[
+        "Content-Type", "Authorization", "X-API-Key", "X-CSRF-Token",
+        "X-Request-ID", "Accept",
+    ],
+    expose_headers=["X-Request-ID", "X-Cache", "Retry-After"],
 )
 
 # --- Body size limit (10 KB max) ---
@@ -197,9 +208,11 @@ async def block_docs_in_production(request: Request, call_next):
     path = request.url.path
     if ENVIRONMENT == "production":
         if path in ("/docs", "/redoc", "/openapi.json"):
+            if PUBLIC_DOCS:
+                return await call_next(request)
             if not ADMIN_ALLOW_DOCS:
                 return JSONResponse(status_code=404, content={"detail": "Not found"})
-            # ADMIN_ALLOW_DOCS=true: routes ouvertes mais auth requise
+            # ADMIN_ALLOW_DOCS=true (sans PUBLIC_DOCS): auth admin requise
             token = request.cookies.get("admin_session")
             if not _validate_session(token):
                 return JSONResponse(status_code=401, content={"detail": "Non authentifie"})
@@ -304,6 +317,39 @@ app.include_router(deepsearch_router)
 app.include_router(admin_router)
 app.include_router(oauth_router)
 app.include_router(rag_router)
+
+
+# --- Index public de l'API (decouverte pour les apps externes) ---
+_API_PREFIXES = ("/search", "/chat", "/threads", "/rag", "/deepsearch", "/health")
+
+
+@app.get("/api", tags=["meta"], summary="Index public de l'API")
+async def api_index():
+    """Liste les endpoints publics, sans authentification."""
+    schema = app.openapi()
+    endpoints = []
+    for path, methods in schema.get("paths", {}).items():
+        if not path.startswith(_API_PREFIXES) or path.startswith("/admin"):
+            continue
+        for method, operation in methods.items():
+            if method.lower() not in ("get", "post", "delete", "put", "patch"):
+                continue
+            endpoints.append({
+                "path": path,
+                "method": method.upper(),
+                "summary": operation.get("summary"),
+                "tags": operation.get("tags", []),
+            })
+    endpoints.sort(key=lambda item: (item["path"], item["method"]))
+    return {
+        "name": app.title,
+        "version": app.version,
+        "docs": "/docs",
+        "openapi": "/openapi.json",
+        "health": "/health",
+        "auth": "Authorization: Bearer ws_... (ou X-API-Key)",
+        "endpoints": endpoints,
+    }
 
 
 # --- Root redirect ---

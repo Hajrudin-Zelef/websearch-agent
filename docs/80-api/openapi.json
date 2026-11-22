@@ -3177,6 +3177,26 @@
         ]
       }
     },
+    "/api": {
+      "get": {
+        "description": "Liste les endpoints publics, sans authentification.",
+        "operationId": "api_index_api_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Index public de l'API",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
     "/chat": {
       "post": {
         "description": "Envoie un message a l'agent et retourne la reponse. Cree automatiquement un thread.",

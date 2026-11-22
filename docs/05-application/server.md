@@ -12,6 +12,7 @@
 - `async def block_docs_in_production(request: Request, call_next)`
 - `async def admin_auth(request: Request, call_next)` — Protege les routes admin avec authentification.
 - `async def csrf_protection(request: Request, call_next)` — Vérifie le token CSRF sur les routes admin mutantes (POST/PUT/DELETE).
+- `async def api_index()` — Liste les endpoints publics, sans authentification.
 - `async def root()`
 - `async def admin_root()`
 - `async def assetlinks()` — Statement list pour la Trusted Web Activity.

@@ -26,6 +26,7 @@ Index genere par `scripts/gen_docs.py`.
 - [docs/90-adr/0005-bm25.md](90-adr/0005-bm25.md)
 - [docs/90-adr/0006-limites-memoire.md](90-adr/0006-limites-memoire.md)
 - [docs/90-adr/0007-politique-sources.md](90-adr/0007-politique-sources.md)
+- [docs/90-adr/0008-api-externe.md](90-adr/0008-api-externe.md)
 - [docs/95-runbooks/corpus-corrompu.md](95-runbooks/corpus-corrompu.md)
 - [docs/95-runbooks/incident.md](95-runbooks/incident.md)
 - [docs/95-runbooks/oom.md](95-runbooks/oom.md)
@@ -44,6 +45,7 @@ Index genere par `scripts/gen_docs.py`.
 ## 10-core
 
 - [`core/__init__.py`](10-core/__init__.md)
+- [`core/api_calls.py`](10-core/api_calls.md)
 - [`core/cache.py`](10-core/cache.md)
 - [`core/circuit_breaker.py`](10-core/circuit_breaker.md)
 - [`core/concurrency.py`](10-core/concurrency.md)

@@ -12,7 +12,7 @@
 - `class ChatResponse`
 - `async def chat(req: ChatRequest, request: Request)`
 - `async def list_datasets(query: str=Query('', max_length=500), max_results: int=Query(10, ge=1, le=100), request: Request=None)` — Recherche datasets. En production: admin ou scope 'read' requis.
-- `async def health()` — Health check verifie DB + memoire.
+- `async def health()` — Health check verifie DB + memoire (+ version et sources actives).
 - `async def metrics(request: Request)` — Metriques detaillees — protection admin ou scope admin/read en production.
 - `class SearchSource`
 - `class SearchResponse`
@@ -94,4 +94,4 @@
 
 ## Points de vigilance
 
-- 7 bloc(s) `except Exception` (chacun est journalise).
+- 8 bloc(s) `except Exception` (chacun est journalise).

@@ -1,0 +1,162 @@
+"""Journal des appels API : une ligne par requete (module Threads / Activity)."""
+from __future__ import annotations
+
+import contextvars
+import json
+import logging
+import sqlite3
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+logger = logging.getLogger("websearch-agent")
+
+DB_PATH = Path(__file__).resolve().parent.parent / "data" / "api_calls.db"
+RETENTION_DAYS = 30
+SKIP_PREFIXES = ("/admin", "/health", "/docs", "/redoc", "/openapi",
+                 "/.well-known", "/metrics", "/favicon", "/static")
+
+call_ctx_var: contextvars.ContextVar = contextvars.ContextVar("call_ctx", default=None)
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS api_calls (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    request_id TEXT, ts REAL NOT NULL,
+    method TEXT, route TEXT, status INTEGER, ok INTEGER, duration_ms REAL,
+    ip TEXT, xff TEXT, user_agent TEXT,
+    auth TEXT, client_id TEXT, app TEXT,
+    model TEXT, models TEXT, provider TEXT,
+    tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0, cost REAL DEFAULT 0,
+    llm_calls INTEGER DEFAULT 0, llm_errors INTEGER DEFAULT 0,
+    cache_hit INTEGER DEFAULT 0, path TEXT, tools TEXT, sources TEXT,
+    error TEXT, extra TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_ac_ts ON api_calls(ts DESC);
+CREATE INDEX IF NOT EXISTS idx_ac_model ON api_calls(model, ts);
+CREATE INDEX IF NOT EXISTS idx_ac_app ON api_calls(app, ts);
+CREATE INDEX IF NOT EXISTS idx_ac_status ON api_calls(status, ts);
+"""
+
+_lock = threading.Lock()
+_db: sqlite3.Connection | None = None
+_count = 0
+_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="api-calls")
+
+
+def new_ctx() -> dict:
+    return {"llm": [], "error": None}
+
+
+def add_llm(entry: dict) -> None:
+    ctx = call_ctx_var.get()
+    if ctx is not None:
+        ctx["llm"].append(entry)
+
+
+def _conn() -> sqlite3.Connection:
+    global _db
+    if _db is None:
+        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _db = sqlite3.connect(str(DB_PATH), check_same_thread=False, timeout=10)
+        _db.row_factory = sqlite3.Row
+        _db.execute("PRAGMA journal_mode=WAL")
+        _db.execute("PRAGMA synchronous=NORMAL")
+        _db.executescript(SCHEMA)
+    return _db
+
+
+def _insert(row: dict) -> None:
+    global _count
+    try:
+        with _lock:
+            db = _conn()
+            cols = ",".join(row)
+            marks = ",".join("?" * len(row))
+            db.execute(f"INSERT INTO api_calls ({cols}) VALUES ({marks})", list(row.values()))
+            _count += 1
+            if _count % 500 == 0:
+                db.execute("DELETE FROM api_calls WHERE ts < ?",
+                           (time.time() - RETENTION_DAYS * 86400,))
+            db.commit()
+    except Exception as exc:
+        logger.warning("api_calls: ecriture impossible: %s", exc)
+
+
+def _skip(method: str, path: str) -> bool:
+    if method == "OPTIONS" or path == "/" or path.startswith(SKIP_PREFIXES):
+        return True
+    return method == "GET" and path.startswith("/threads")
+
+
+def _st(state, key):
+    if isinstance(state, dict):
+        return state.get(key)
+    return getattr(state, key, None)
+
+
+def _slim_sources(sources) -> list:
+    out = []
+    for s in (sources or [])[:12]:
+        if isinstance(s, dict):
+            out.append({k: str(s[k])[:200] for k in ("name", "source", "tool", "title", "url") if s.get(k)})
+        else:
+            out.append({"name": str(s)[:200]})
+    return out
+
+
+def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: float) -> None:
+    method = scope.get("method", "")
+    path = scope.get("path", "")
+    if _skip(method, path):
+        return
+    state = scope.get("state") or {}
+    client = _st(state, "client") or {}
+    meta = _st(state, "agent_metadata") or {}
+    headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in (scope.get("headers") or [])}
+    admin = "admin_session=" in headers.get("cookie", "")
+
+    llm = ctx.get("llm") or []
+    models: list = []
+    for e in llm:
+        if e.get("model") and e["model"] not in models:
+            models.append(e["model"])
+    model = meta.get("model") if meta.get("model") not in (None, "unknown") else (models[-1] if models else None)
+    llm_errors = [e for e in llm if e.get("error")]
+    error = ctx.get("error") or (llm_errors[-1]["error"] if llm_errors and status >= 400 else None)
+    if not error and status >= 400:
+        error = f"HTTP {status}"
+
+    route = getattr(scope.get("route"), "path", None) or path
+    row = {
+        "request_id": request_id,
+        "ts": time.time(),
+        "method": method,
+        "route": route,
+        "status": status,
+        "ok": 1 if status < 400 else 0,
+        "duration_ms": round(duration_ms, 1),
+        "ip": (scope.get("client") or ("",))[0],
+        "xff": (headers.get("x-forwarded-for") or headers.get("x-real-ip") or "")[:100],
+        "user_agent": headers.get("user-agent", "")[:200],
+        "auth": "api_key" if client else ("admin" if admin else "anon"),
+        "client_id": client.get("id") if isinstance(client, dict) else None,
+        "app": (headers.get("x-app-name") or headers.get("x-title")
+                or (client.get("name") if isinstance(client, dict) else None)
+                or ("Admin UI" if admin else "Anonyme"))[:80],
+        "model": model,
+        "models": json.dumps(models),
+        "provider": llm[-1].get("provider") if llm else None,
+        "tokens_in": sum(e.get("prompt_tokens") or 0 for e in llm),
+        "tokens_out": sum(e.get("completion_tokens") or 0 for e in llm),
+        "cost": round(sum(e.get("cost_usd") or 0 for e in llm), 6),
+        "llm_calls": len(llm),
+        "llm_errors": len(llm_errors),
+        "cache_hit": 1 if meta.get("cached") else 0,
+        "path": str(meta.get("path") or "")[:200],
+        "tools": ",".join(meta.get("tools_used") or [])[:300],
+        "sources": json.dumps(_slim_sources(meta.get("sources"))),
+        "error": error,
+        "extra": json.dumps({"llm": llm[:20]}, default=str),
+    }
+    _pool.submit(_insert, row)

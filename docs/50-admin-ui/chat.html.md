@@ -52,6 +52,7 @@
 - `tests/test_empty_completion.py`
 - `tests/test_events.py`
 - `tests/test_oauth.py`
+- `tests/test_routes.py`
 - `tests/test_secrets_resilience.py`
 - `tests/test_settings_contract.py`
 - `tests/test_settings_resilience.py`

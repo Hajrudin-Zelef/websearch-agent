@@ -459,6 +459,17 @@ def _llm_log(event: str, kind: str, model: str, provider, started: float,
             _cost = _mc.estimate_cost(model, fields.get("prompt_tokens"), fields.get("completion_tokens"))
             if _cost:
                 fields["cost_usd"] = _cost
+    if not event.endswith(".start"):
+        try:
+            import sys as _sys
+            from core import api_calls as _ac
+            _e = dict(fields)
+            if error:
+                _x = _sys.exc_info()[1]
+                _e["error"] = type(_x).__name__ if _x else "error"
+            _ac.add_llm(_e)
+        except Exception:
+            logger.debug("metriques LLM indisponibles", exc_info=True)
     log_event(
         logger, event,
         level=logging.ERROR if error else logging.INFO,

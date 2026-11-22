@@ -62,3 +62,61 @@ class TestRoutes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestExternalApiReadiness:
+    def test_api_index_is_public(self):
+        from fastapi.testclient import TestClient
+
+        from server import app
+
+        with TestClient(app) as client:
+            response = client.get("/api")
+            assert response.status_code == 200
+            data = response.json()
+            paths = {item["path"] for item in data["endpoints"]}
+            assert "/search" in paths
+            assert "/chat" in paths
+            assert "/deepsearch" in paths
+            assert "/rag/search" in paths
+            assert data["auth"].startswith("Authorization")
+
+    def test_health_exposes_version_and_sources(self):
+        from fastapi.testclient import TestClient
+
+        from server import app
+
+        with TestClient(app) as client:
+            data = client.get("/health").json()
+            assert data["status"] == "ok"
+            assert data["version"]
+            assert "sources_active" in data
+
+    def test_cors_preflight_allows_any_origin(self):
+        from fastapi.testclient import TestClient
+
+        from server import app
+
+        with TestClient(app) as client:
+            response = client.options(
+                "/search",
+                headers={
+                    "Origin": "http://159.195.40.112:3000",
+                    "Access-Control-Request-Method": "GET",
+                    "Access-Control-Request-Headers": "Authorization",
+                },
+            )
+            assert response.status_code in (200, 204)
+            assert response.headers.get("access-control-allow-origin") in (
+                "*", "http://159.195.40.112:3000",
+            )
+
+    def test_openapi_is_reachable(self):
+        from fastapi.testclient import TestClient
+
+        from server import app
+
+        with TestClient(app) as client:
+            response = client.get("/openapi.json")
+            assert response.status_code == 200
+            assert "/deepsearch" in response.json()["paths"]
