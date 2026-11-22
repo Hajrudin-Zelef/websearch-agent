@@ -1,4 +1,4 @@
-const SW_VERSION = 'v10';
+const SW_VERSION = 'v11';
 const STATIC_CACHE = `websearch-static-${SW_VERSION}`;
 const RUNTIME_CACHE = `websearch-runtime-${SW_VERSION}`;
 
@@ -49,18 +49,22 @@ self.addEventListener('fetch', event => {
   if (req.url.includes('/api/')) return;
   // Allow login.html to be fetched normally (will be cached as static asset)
 
-  // Cache-first pour assets statiques (CSS/JS/images)
+  // Stale-while-revalidate pour assets statiques : on sert le cache tout de
+  // suite, mais on refetch en arriere-plan. Un deploy est donc visible au
+  // deuxieme chargement, sans bump de SW_VERSION.
   if (isStaticAsset(req.url)) {
     event.respondWith(
       caches.match(req).then(cached => {
-        if (cached) return cached;
-        return fetch(req).then(res => {
-          if (res.status === 200) {
-            const clone = res.clone();
-            caches.open(STATIC_CACHE).then(cache => cache.put(req, clone));
-          }
-          return res;
-        });
+        const network = fetch(req)
+          .then(res => {
+            if (res.status === 200) {
+              const clone = res.clone();
+              caches.open(STATIC_CACHE).then(cache => cache.put(req, clone));
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || network;
       })
     );
     return;
