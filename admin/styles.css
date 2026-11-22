@@ -349,3 +349,22 @@ html.no-animations *::after {
   animation-duration: 0s !important;
   animation-delay: 0s !important;
 }
+
+/* ── Sources (Admin) : responsive ───────────────────────────────────────── */
+#sources-list .toggle-row { gap: var(--sp-3); }
+#sources-list .toggle-name { flex-wrap: wrap; }
+#sources-list .toggle-row > select { max-width: 160px; }
+#sources-list .test-result { word-break: break-word; }
+
+@media (max-width: 768px) {
+  #sources-list .toggle-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: var(--sp-3) 0;
+  }
+  #sources-list .toggle-info { flex: 1 0 100%; min-width: 0; }
+  #sources-list .toggle-row > select { flex: 1 1 120px; max-width: none; }
+  #sources-list .toggle-row > button { flex: 0 0 auto; }
+  #sources-list .toggle-row > .toggle { flex: 0 0 auto; margin-left: auto; }
+  #sources-banner { font-size: var(--text-xs); line-height: 1.5; }
+}
