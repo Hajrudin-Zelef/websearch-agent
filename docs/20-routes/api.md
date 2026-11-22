@@ -16,7 +16,7 @@
 - `async def metrics(request: Request)` — Metriques detaillees — protection admin ou scope admin/read en production.
 - `class SearchSource`
 - `class SearchResponse`
-- `async def search(q: str=Query(..., min_length=1, max_length=500), max_results: int=Query(10, ge=1, le=30), time_range: str | None=Query(None, description='Filtrer par fraicheur: day, week, month, year'), include_domains: str | None=Query(None, description='Domaines a inclure (separes par virgule)'), exclude_domains: str | None=Query(None, description='Domaines a exclure (separes par virgule)'), request: Request=None)` — Endpoint de recherche structuree pour providers externes (DSH).
+- `async def search(q: str=Query(..., min_length=1, max_length=500), max_results: int=Query(10, ge=1, le=30), time_range: str | None=Query(None, description='Filtrer par fraicheur: day, week, month, year'), include_domains: str | None=Query(None, description='Domaines a inclure (separes par virgule)'), exclude_domains: str | None=Query(None, description='Domaines a exclure (separes par virgule)'), read_top: int=Query(0, ge=0, le=3, description='Lit le contenu des N premiers resultats'), request: Request=None)` — Endpoint de recherche structuree pour providers externes (DSH).
 - `class ThreadSummary`
 - `class ThreadDetail`
 - `async def get_threads(request: Request)` — Liste les threads. En production: admin ou scope 'read' requis.
@@ -46,6 +46,7 @@
 - `routes.rate_limit`
 - `sources`
 - `sources._base`
+- `sources.content_extractor`
 - `sources.datasets`
 - `sources.merge`
 - `sources.router`
@@ -85,6 +86,7 @@
 - `tests/test_refusal.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
+- `tests/test_search_read_top.py`
 - `tests/test_secrets.py`
 - `tests/test_settings_contract.py`
 - `tests/test_sources_health_api.py`

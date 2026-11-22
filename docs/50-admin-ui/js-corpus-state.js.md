@@ -42,7 +42,6 @@
 - `tests/test_completion_budget.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_ui.py`
-- `tests/test_health_selection.py`
 - `tests/test_refusal.py`
 - `tests/test_secrets_resilience.py`
 - `tests/test_settings_contract.py`

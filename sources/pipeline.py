@@ -16,7 +16,7 @@ from core.source_telemetry import record_call
 from sources import budget, get_source
 from sources._base import classify_error, validate_results
 from sources.merge import rrf_merge
-from sources.router import _select_top_sources, route_query
+from sources.router import route_query
 
 logger = logging.getLogger("websearch-agent.pipeline")
 
@@ -35,7 +35,7 @@ def retrieve_web(
     origin: str = "deepsearch",
 ) -> dict:
     routing = route_query(query)
-    tools = _select_top_sources(routing["tools"], routing["level"])
+    tools = routing["tools"]
     if max_sources:
         tools = tools[:max_sources]
 
@@ -67,24 +67,37 @@ def retrieve_web(
             logger.warning("%s: %s", tool_name, classify_error(exc))
             return []
 
-    executor = concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS)
-    futures = {executor.submit(_run, tool): tool for tool in tools}
-    try:
-        for future in concurrent.futures.as_completed(futures, timeout=GLOBAL_TIMEOUT):
-            try:
-                rows = future.result(timeout=PER_SOURCE_TIMEOUT)
-            except concurrent.futures.TimeoutError:
-                logger.warning("source en timeout, ignoree")
-                continue
-            except Exception as exc:
-                logger.warning("source en erreur: %s", exc)
-                continue
-            if rows:
-                by_source[futures[future]] = rows
-    except TimeoutError:
-        logger.warning("delai global de recuperation atteint, resultats partiels")
-    finally:
-        executor.shutdown(wait=False, cancel_futures=True)
+    def _execute(tool_list: list[str]) -> dict[str, list[dict]]:
+        out: dict[str, list[dict]] = {}
+        executor = concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS)
+        futures = {executor.submit(_run, tool): tool for tool in tool_list}
+        try:
+            for future in concurrent.futures.as_completed(futures, timeout=GLOBAL_TIMEOUT):
+                try:
+                    rows = future.result(timeout=PER_SOURCE_TIMEOUT)
+                except concurrent.futures.TimeoutError:
+                    logger.warning("source en timeout, ignoree")
+                    continue
+                except Exception as exc:
+                    logger.warning("source en erreur: %s", exc)
+                    continue
+                if rows:
+                    out[futures[future]] = rows
+        except TimeoutError:
+            logger.warning("delai global de recuperation atteint, resultats partiels")
+        finally:
+            executor.shutdown(wait=False, cancel_futures=True)
+        return out
+
+    by_source = _execute(tools)
+    if not by_source and routing.get("group") == "payant":
+        from sources import groups
+
+        fallback = groups.pick("gratuit")
+        if fallback and fallback not in tools:
+            logger.info("Pipeline fallback payant->gratuit: %s", fallback)
+            tools = [fallback]
+            by_source = _execute(tools)
 
     from core.tools import _filter_by_domains
 

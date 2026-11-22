@@ -37,7 +37,6 @@
 - `tests/test_deepsearch.py`
 - `tests/test_docs_quality.py`
 - `tests/test_empty_completion.py`
-- `tests/test_health_selection.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
@@ -48,8 +47,8 @@
 - `tests/test_plans_concurrency.py`
 - `tests/test_rag_auth.py`
 - `tests/test_refusal.py`
-- `tests/test_router.py`
 - `tests/test_routes.py`
+- `tests/test_search_read_top.py`
 - `tests/test_settings_contract.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`

@@ -13,7 +13,7 @@
 | `tests/test_chat_stream.py` | 2 | test_stream_returns_sse_frames |
 | `tests/test_client_plans.py` | 8 | test_create_client_defaults_to_basic |
 | `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |
-| `tests/test_corpus.py` | 27 | test_match_query_drops_stopwords |
+| `tests/test_corpus.py` | 31 | test_match_query_drops_stopwords |
 | `tests/test_corpus_admin.py` | 18 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
 | `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |
@@ -30,8 +30,9 @@
 | `tests/test_docs_quality.py` | 2 | test_every_generated_doc_has_filled_sections |
 | `tests/test_empty_completion.py` | 4 | test_empty_then_content_retries_with_more_room |
 | `tests/test_events.py` | 10 | test_webhook_enabled |
-| `tests/test_health_selection.py` | 12 | test_unknown_source_is_unknown |
+| `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
+| `tests/test_jina_reader.py` | 3 | test_cle_absente_leve_runtimeerror |
 | `tests/test_logging.py` | 8 | test_json_formatter_emits_expected_fields |
 | `tests/test_logging_instrumentation.py` | 4 | test_corpus_index_event |
 | `tests/test_logging_redaction.py` | 5 | test_github_token_is_redacted |
@@ -48,17 +49,19 @@
 | `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |
 | `tests/test_rate_limit.py` | 6 | Premiere requete autorisee. |
 | `tests/test_refusal.py` | 4 | test_short_valid_answer_is_not_a_refusal |
-| `tests/test_router.py` | 28 | Requête simple 'python' → niveau 1, domaine tech. |
+| `tests/test_router.py` | 20 | test_python |
 | `tests/test_routes.py` | 5 | Endpoint /health repond 200. |
-| `tests/test_secrets.py` | 9 | test_env_has_priority_over_settings |
+| `tests/test_search_read_top.py` | 2 | test_read_top_ajoute_content |
+| `tests/test_secrets.py` | 10 | test_env_has_priority_over_settings |
 | `tests/test_secrets_resilience.py` | 2 | test_stat_failure_keeps_cache |
 | `tests/test_settings.py` | 4 | Recupere une cle existante. |
 | `tests/test_settings_contract.py` | 12 | test_csrf_token_is_stable_and_reusable |
 | `tests/test_settings_resilience.py` | 3 | Un fichier illisible ne remonte pas : on repart des valeurs par defaut. |
 | `tests/test_source_telemetry.py` | 5 | test_results_are_a_success |
-| `tests/test_sources_adapters.py` | 8 | test_duckduckgo_uses_html_backend_by_default |
+| `tests/test_sources_adapters.py` | 4 | test_searxng_parses_and_truncates |
 | `tests/test_sources_health_api.py` | 6 | test_health_endpoint_shape |
-| `tests/test_sources_registry.py` | 7 | test_registry_covers_every_routed_tool |
-| `tests/test_ssrf.py` | 48 | test_file_scheme_blocked |
+| `tests/test_sources_new.py` | 8 | test_youcom_parsing |
+| `tests/test_sources_registry.py` | 7 | test_registry_tools_all_have_a_group |
+| `tests/test_ssrf.py` | 44 | test_file_scheme_blocked |
 | `tests/test_systemctl.py` | 8 | service_restart doit écrire dans le fichier d'audit. |
 | `tests/test_totp_persistence.py` | 3 | test_runtime_env_lives_in_data_dir |

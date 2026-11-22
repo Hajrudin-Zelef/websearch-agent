@@ -3,7 +3,11 @@ async function loadSources() {
         const data = await api('/admin/sources');
         const count = $('#sources-count');
         if (count) count.textContent = data.length + ' sources disponibles';
-        $('#sources-list').innerHTML = data.map(s => `
+        const ORDER = [['payant','Payant'],['gratuit','Gratuit'],['data','Data'],['autre','Autre']];
+        const byGroup = {};
+        data.forEach(function (s) { (byGroup[s.group] = byGroup[s.group] || []).push(s); });
+        function renderSourceRow(s) {
+            return `
             <div class="toggle-row">
                 <div class="toggle-info">
                     <div class="toggle-name">
@@ -14,12 +18,37 @@ async function loadSources() {
                     </div>
                     <div class="toggle-desc">${escapeHtml(s.description)}</div>
                 </div>
+                <select class="input" title="Groupe de la source" onchange="setSourceGroup('${s.name}', this.value)">
+                    <option value="payant"${s.group === 'payant' ? ' selected' : ''}>Payant</option>
+                    <option value="gratuit"${s.group === 'gratuit' ? ' selected' : ''}>Gratuit</option>
+                    <option value="data"${s.group === 'data' ? ' selected' : ''}>Data</option>
+                    <option value="autre"${s.group === 'autre' ? ' selected' : ''}>Autre</option>
+                </select>
                 <div class="toggle ${s.enabled ? 'on' : ''}" onclick="toggleSource('${s.name}', this)" role="switch" aria-checked="${s.enabled}" tabindex="0"></div>
             </div>
-        `).join('');
+        `;
+        }
+        $('#sources-list').innerHTML = ORDER.map(function (pair) {
+            const list = byGroup[pair[0]] || [];
+            if (!list.length) return '';
+            return '<div class="source-group"><div class="source-group-title">' + pair[1] +
+                ' <span class="badge badge-neutral">' + list.length + '</span></div>' +
+                list.map(renderSourceRow).join('') + '</div>';
+        }).join('');
         initIcons();
         loadSourceHealth();
     } catch (e) { console.error('[sources.js]', e); }
+}
+
+async function setSourceGroup(name, group) {
+    try {
+        const body = {};
+        body[name.endsWith('_search') ? name : name + '_search'] = group;
+        await api('/admin/settings', { method: 'POST', body: JSON.stringify({ source_groups: body }) });
+        toast(name + ' \u2192 ' + group, 'success');
+    } catch (e) {
+        toast('Erreur groupe source', 'error');
+    }
 }
 
 async function toggleSource(name, el) {

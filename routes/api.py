@@ -435,6 +435,7 @@ class SearchSource(BaseModel):
     url: str
     title: str = ""
     snippet: str = ""
+    content: str = ""
 
 
 class SearchResponse(BaseModel):
@@ -451,6 +452,7 @@ async def search(
     time_range: str | None = Query(None, description="Filtrer par fraicheur: day, week, month, year"),
     include_domains: str | None = Query(None, description="Domaines a inclure (separes par virgule)"),
     exclude_domains: str | None = Query(None, description="Domaines a exclure (separes par virgule)"),
+    read_top: int = Query(0, ge=0, le=3, description="Lit le contenu des N premiers resultats"),
     request: Request = None,
 ):
     """Endpoint de recherche structuree pour providers externes (DSH)."""
@@ -502,11 +504,17 @@ async def search(
 
     logger.info("Search query (%d chars): %.100s", len(q), q)
 
+    # Groupe avant le cache (la cle est par groupe). Le tirage a lieu
+    # apres le miss, ci-dessous : les hits ne consomment pas la rotation.
+    from sources.router import route_query
+
+    routing = route_query(q, pick_tool=False)
+
     # ——— Cache recherche (Lru + single-flight + negative caching) ———
     cache_key = search_cache._make_key(q, max_results, time_range)
     parsed_include_str = ",".join(parsed_include) if parsed_include else ""
     parsed_exclude_str = ",".join(parsed_exclude) if parsed_exclude else ""
-    cache_key_full = f"{cache_key}:{parsed_include_str}:{parsed_exclude_str}"
+    cache_key_full = f"{cache_key}:{parsed_include_str}:{parsed_exclude_str}:{routing['group']}"
 
     # Hit cache → retour immédiat
     hit, cached_data = search_cache.get(cache_key_full)
@@ -541,11 +549,10 @@ async def search(
                 import concurrent.futures
 
                 from sources import get_source
-                from sources.router import _select_top_sources, route_query
 
                 routing = route_query(q)
-                tools = _select_top_sources(routing["tools"], routing["level"])
-                logger.info("Search filtered: candidates=%d -> selected=%d: %s", len(routing["tools"]), len(tools), tools)
+                tools = routing["tools"]
+                logger.info("Search routing: group=%s tools=%s", routing["group"], tools)
 
                 by_source: dict[str, list[dict]] = {}
                 from core.circuit_breaker import circuit_breaker
@@ -587,25 +594,38 @@ async def search(
                         logger.warning("Search source %s failed: %s", tool_name, e)
                         return []
 
-                executor = concurrent.futures.ThreadPoolExecutor(max_workers=6)
-                futures = {executor.submit(_run_source, t): t for t in tools}
-                try:
-                    for future in concurrent.futures.as_completed(futures, timeout=12):
-                        try:
-                            results = future.result(timeout=10)
-                            source_name = futures[future]
-                            if results:
-                                rows = [dict(r, _source=source_name) for r in results]
-                                by_source[source_name] = rows
-                        except concurrent.futures.TimeoutError:
-                            logger.warning("Source timeout (10s), skipping")
-                        except Exception:
-                            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "routes/api.py:490"}})
-                            pass
-                except TimeoutError:
-                    logger.warning("Overall search timeout (12s), returning partial results")
-                finally:
-                    executor.shutdown(wait=False, cancel_futures=True)
+                def _execute(tool_list: list[str]) -> dict[str, list[dict]]:
+                    out: dict[str, list[dict]] = {}
+                    executor = concurrent.futures.ThreadPoolExecutor(max_workers=6)
+                    futures = {executor.submit(_run_source, t): t for t in tool_list}
+                    try:
+                        for future in concurrent.futures.as_completed(futures, timeout=12):
+                            try:
+                                results = future.result(timeout=10)
+                                source_name = futures[future]
+                                if results:
+                                    rows = [dict(r, _source=source_name) for r in results]
+                                    out[source_name] = rows
+                            except concurrent.futures.TimeoutError:
+                                logger.warning("Source timeout (10s), skipping")
+                            except Exception:
+                                logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "routes/api.py:490"}})
+                                pass
+                    except TimeoutError:
+                        logger.warning("Overall search timeout (12s), returning partial results")
+                    finally:
+                        executor.shutdown(wait=False, cancel_futures=True)
+                    return out
+
+                by_source = _execute(tools)
+                if not by_source and routing.get("group") == "payant":
+                    from sources import groups
+
+                    fallback = groups.pick("gratuit")
+                    if fallback and fallback not in tools:
+                        logger.info("Search fallback payant->gratuit: %s", fallback)
+                        tools = [fallback]
+                        by_source = _execute(tools)
 
                 # Filtrage par domaine (centralise), puis fusion RRF multi-sources
                 from core.tools import _filter_by_domains
@@ -616,6 +636,16 @@ async def search(
                     for source, rows in by_source.items()
                 }
                 unique_results = rrf_merge(filtered, limit=max(max_results * 3, 10))
+
+                if read_top:
+                    from sources.content_extractor import extract_content_async
+
+                    urls = [r["url"] for r in unique_results[:read_top] if r.get("url")]
+                    pages = await extract_content_async(urls)
+                    page_by_url = {p["url"]: p["text"] for p in pages if p.get("url")}
+                    for row in unique_results:
+                        if row.get("url") in page_by_url:
+                            row["content"] = page_by_url[row["url"]][:3000]
 
                 from core.logging_setup import log_event
                 log_event(
@@ -631,6 +661,7 @@ async def search(
                         url=r.get("url", ""),
                         title=r.get("title", ""),
                         snippet=r.get("snippet", "")[:300],
+                        content=r.get("content", ""),
                     )
                     for r in unique_results[:max_results]
                 ]

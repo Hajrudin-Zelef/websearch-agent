@@ -23,7 +23,7 @@
 
 ## Tests associés
 
-- `tests/test_router.py`
+- `tests/test_groups.py`
 
 ## Points de vigilance
 

@@ -10,7 +10,9 @@
 - `loadModels()`
 - `loadSourceHealth()`
 - `loadSources()`
+- `renderSourceRow()`
 - `saveModelConfig()`
+- `setSourceGroup()`
 - `toggleSource()`
 
 ## Dépendances
@@ -40,8 +42,9 @@
 - `tests/test_corpus_verify.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs_quality.py`
-- `tests/test_health_selection.py`
+- `tests/test_groups.py`
 - `tests/test_integration.py`
+- `tests/test_jina_reader.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_merge.py`
 - `tests/test_no_prints.py`
@@ -49,12 +52,13 @@
 - `tests/test_refusal.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
+- `tests/test_search_read_top.py`
 - `tests/test_secrets.py`
 - `tests/test_settings_contract.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_health_api.py`
+- `tests/test_sources_new.py`
 - `tests/test_sources_registry.py`
-- `tests/test_ssrf.py`
 
 ## Points de vigilance
 

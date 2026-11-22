@@ -23,7 +23,7 @@
 
 ## Tests associés
 
-- `tests/test_health_selection.py`
+- Aucun test dedie.
 
 ## Points de vigilance
 

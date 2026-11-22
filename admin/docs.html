@@ -919,8 +919,11 @@ cd websearch_agent
                     <tr><th>Variable</th><th>Obligatoire</th><th>Defaut</th><th>Description</th></tr>
                     <tr><td><code>PROVIDER</code></td><td>Oui</td><td>openrouter</td><td>Fournisseur LLM</td></tr>
                     <tr><td><code>OPENROUTER_API_KEY</code></td><td>Oui</td><td>—</td><td>Cle API OpenRouter</td></tr>
-                    <tr><td><code>PERPLEXITY_API_KEY</code></td><td>Non</td><td>—</td><td>Cle API Perplexity</td></tr>
                     <tr><td><code>TAVILY_API_KEY</code></td><td>Non</td><td>—</td><td>Cle API Tavily</td></tr>
+                    <tr><td><code>TAVILY_API_KEY_2</code></td><td>Non</td><td>—</td><td>Seconde cle Tavily (pool)</td></tr>
+                    <tr><td><code>YOUCOM_API_KEY</code></td><td>Non</td><td>—</td><td>Cle API You.com (pool _2/_3)</td></tr>
+                    <tr><td><code>PARALLEL_API_KEY</code></td><td>Non</td><td>—</td><td>Cle API Parallel</td></tr>
+                    <tr><td><code>OXYLABS_API_KEY</code></td><td>Non</td><td>—</td><td>Cle API Oxylabs</td></tr>
                     <tr><td><code>BRAVE_API_KEY</code></td><td>Non</td><td>—</td><td>Cle API Brave Search</td></tr>
                     <tr><td><code>JWT_SECRET</code></td><td>Non</td><td>genere</td><td>Secret pour tokens JWT</td></tr>
                     <tr><td><code>ADMIN_USER</code></td><td>Non</td><td>admin</td><td>Login admin</td></tr>
@@ -1471,7 +1474,7 @@ curl -X PUT http://localhost:4500/admin/clients/{id}/scopes \
                     <span>/metrics</span>
                 </div>
                 <pre><code>{
-  "sources": {"perplexity": {"calls": 10, "success": 8, ...}},
+  "sources": {"tavily": {"calls": 10, "success": 8, ...}},
   "cache": {"hits": 50, "misses": 30, "hit_rate": 0.625},
   "agent": {"calls": 100, "success": 95, ...},
   "rate_limit": {"hits": 15, ...}
@@ -1688,7 +1691,7 @@ async function apiCall(url, options) {
     "model": "qwen/qwen3.7-flash",
     "cached": false,
     "duration_ms": 3450,
-    "sources": ["perplexity", "wikipedia"]
+    "sources": ["tavily", "wikipedia"]
   }
 }</code></pre>
 

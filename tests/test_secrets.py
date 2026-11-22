@@ -91,3 +91,11 @@ def test_declared_keys_cover_registry():
         if env_name is None:
             continue
         assert env_name in secrets.KNOWN_KEYS, f"{tool}: {env_name} inconnue du resolveur"
+
+
+def test_get_secret_pool_ordre_dedup_placeholders(store, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("YOUCOM_API_KEY", "k1")
+    monkeypatch.setenv("YOUCOM_API_KEY_2", "k2")
+    monkeypatch.setenv("YOUCOM_API_KEY_3", "k2")
+    monkeypatch.setenv("YOUCOM_API_KEY_4", "your-key-here")
+    assert secrets.get_secret_pool("YOUCOM_API_KEY") == ["k1", "k2"]

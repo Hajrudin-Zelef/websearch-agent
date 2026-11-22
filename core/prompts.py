@@ -10,6 +10,9 @@ import logging
 import os
 
 from core.settings import _get_setting
+from core.tools import TOOLS_REGISTRY
+
+_TOOLS_COUNT = len(TOOLS_REGISTRY)
 
 logger = logging.getLogger("websearch-agent.prompts")
 
@@ -54,22 +57,14 @@ REFUSAL_MARKERS: list[str] = _REFUSAL_MARKERS_DEFAULT
 
 
 _SYSTEM_PROMPT_DEFAULT = (
-    "Tu es un assistant de recherche expert. Tu as acces a 13 outils specialises.\n\n"
-    "OUTILS PAR SPECIALITE :\n"
-    "• Definition / encyclopedie : wikipedia_search, wikipedia_en_search, research_search\n"
-    "• Code / GitHub : github_search\n"
-    "• Actualites / news : news_search\n"
-    "• Donnees / datasets : datasets_search\n"
-    "• Recherche web generique : perplexity_search, tavily_search, brave_search, duckduckgo_search, searxng_search\n"
-    "• Extraction avancee : firecrawl_search, just_scrape_search\n\n"
-    "REGLES DE SELECTION DES OUTILS :\n"
-    "1. Appelle 2-4 outils MAX par requete, choisis selon la specialite.\n"
+    f"Tu es un assistant de recherche expert. Tu as acces a {_TOOLS_COUNT} outils specialises.\n\n"
+    "OUTILS PAR GROUPE (un seul groupe travaille par requete) :\n"
+    "__OUTILS_PAR_GROUPE__\n"
+    
+    "REGLES D'APPEL DE L'OUTIL :\n"
+    "1. Tu recois UN SEUL outil de recherche, deja choisi pour cette question : appelle-le une fois.\n"
     "2. NE JAMAIS appeler 2 fois le meme outil avec la meme requete.\n"
-    "3. NE JAMAIS appeler 2 outils de la meme specialite sauf si tu compares.\n"
-    "4. Preferer un outil specialise (wikipedia pour def, github pour code) "
-    "a un outil generaliste (perplexity).\n"
-    "5. Pour les questions simples, 1-2 outils suffisent.\n"
-    "6. Pour les questions complexes, 3-4 outils max.\n\n"
+    "3. Si l'outil ne renvoie rien, dis-le honnetement au lieu d'inventer.\n\n"
     "REGLES DE REPONSE :\n"
     "1. Tu DOIS appeler au moins un outil avant de repondre.\n"
     "2. Si AUCUN outil n'est pertinent, reponds : "
@@ -83,8 +78,8 @@ _SYSTEM_PROMPT_DEFAULT = (
     "EXEMPLES DE BONNE SELECTION :\n"
     '• "Qu\'est-ce que Python ?" → wikipedia_search (1 outil)\n'
     '• "Dernieres actus IA" → news_search (1 outil)\n'
-    '• "React vs Vue.js" → wikipedia_search + github_search (2 outils)\n'
-    '• "Meilleur framework AI 2026" → perplexity_search + github_search + news_search (3 outils)\n'
+    '• "React vs Vue.js" → tavily_search (1 outil)\n'
+    '• "Meilleur framework AI 2026" → tavily_search (1 outil)\n'
     '• "Dataset climat" → datasets_search (1 outil)\n\n'
     "SUJETS HORS SCOPE — refus : meteo, crypto temps reel, traductions longues, code complet, opinions, sante, droit."
 )
@@ -149,9 +144,37 @@ def _user_context() -> str:
     return "\n".join(lines)
 
 
-def _get_system_prompt() -> str:
+def _group_lines(tools: list[str] | None = None) -> str:
+    """Outil fourni mis en avant, puis contexte des groupes."""
+    try:
+        from core.tools import TOOLS_REGISTRY
+        from sources.groups import members
+
+        fourni = ", ".join(tools or []) or "(aucun)"
+        lines = ["• OUTIL FOURNI : " + fourni]
+
+        def names(group: str) -> str:
+            present = [t for t in members(group) if t in TOOLS_REGISTRY]
+            return ", ".join(present) if present else "(aucune source utilisable)"
+
+        lines += [
+            "Contexte des groupes :",
+            "• PAYANT : " + names("payant"),
+            "• GRATUIT : " + names("gratuit"),
+            "• DATA : " + names("data"),
+            "• AUTRE : " + names("autre"),
+        ]
+        return "\n".join(lines)
+    except Exception as exc:
+        logger.warning("groupes indisponibles pour le prompt (%s)", exc)
+        return "(groupes indisponibles)"
+
+
+def _get_system_prompt(tools: list[str] | None = None) -> str:
     custom = _get_setting("agent", "system_prompt", "")
     base = custom if custom else _SYSTEM_PROMPT_DEFAULT
+    if "__OUTILS_PAR_GROUPE__" in base:
+        base = base.replace("__OUTILS_PAR_GROUPE__", _group_lines(tools))
     # Add enabled modules
     modules = _get_setting("plugins", "enabled_modules", [])
     if modules:

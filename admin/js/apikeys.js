@@ -8,16 +8,19 @@ const API_KEY_GROUPS = [
 
 const API_KEY_FIELDS = [
     { id: 'OPENROUTER_API_KEY', group: 'llm', label: 'OpenRouter', icon: 'sparkles', color: 'primary', sub: 'Provider principal', placeholder: 'sk-or-v1-...' },
-    { id: 'PERPLEXITY_API_KEY', group: 'llm', label: 'Perplexity', icon: 'globe', color: 'secondary', sub: 'Recherche IA temps reel', placeholder: 'pplx-...' },
-    { id: 'TAVILY_API_KEY', group: 'web', label: 'Tavily', icon: 'zap', color: 'warning', sub: 'Recherche avancee IA', placeholder: 'tvly-...' },
-    { id: 'BRAVE_API_KEY', group: 'web', label: 'Brave Search', icon: 'shield', color: 'primary', sub: 'Moteur recherche prive', placeholder: 'BSA...' },
-    { id: 'FIRECRAWL_API_KEY', group: 'crawl', label: 'Firecrawl', icon: 'file-code', color: 'warning', sub: 'Extraction contenu web', placeholder: 'fc-...' },
-    { id: 'SGAI_API_KEY', group: 'crawl', label: 'ScrapeGraph AI', icon: 'bot', color: 'secondary', sub: 'Scraping intelligent IA', placeholder: 'ScrapeGraph AI' },
+    { id: 'TAVILY_API_KEY', tool: 'tavily_search', group: 'web', label: 'Tavily', icon: 'zap', color: 'warning', sub: 'Recherche avancee IA', placeholder: 'tvly-...' },
+    { id: 'TAVILY_API_KEY_2', tool: 'tavily_search', group: 'web', label: 'Tavily 2', icon: 'zap', color: 'warning', sub: 'Seconde cle (pool)', placeholder: 'tvly-...' },
+    { id: 'BRAVE_API_KEY', tool: 'brave_search', group: 'web', label: 'Brave Search', icon: 'shield', color: 'primary', sub: 'Moteur recherche prive', placeholder: 'BSA...' },
     { id: 'GITHUB_TOKEN', group: 'code', label: 'GitHub', icon: 'github', color: 'neutral', sub: 'Token repositories', placeholder: 'ghp_...' },
     { id: 'SEARXNG_URL', group: 'code', label: 'SearXNG', icon: 'search', color: 'success', sub: 'Recherche self-hosted', placeholder: 'https://search.inetol.net', type: 'text' },
     { id: 'SEARXNG_API_KEY', group: 'code', label: 'SearXNG Key', icon: 'key', color: 'success', sub: 'Instance privee', placeholder: 'Instance privee' },
-    { id: 'JINA_API_KEY', group: 'agent-reach', label: 'Jina', icon: 'search', color: 'success', sub: 'Recherche web via Jina Reader', placeholder: 'jina_xxx' },
-    { id: 'EXA_API_KEY', group: 'agent-reach', label: 'Exa', icon: 'search', color: 'success', sub: 'Recherche web via Exa', placeholder: 'exa_xxx' },
+    { id: 'JINA_API_KEY', group: 'agent-reach', label: 'Jina', icon: 'search', color: 'success', sub: 'Lecture de page (r.jina.ai)', placeholder: 'jina_xxx' },
+    { id: 'EXA_API_KEY', tool: 'exa_search', group: 'agent-reach', label: 'Exa', icon: 'search', color: 'success', sub: 'Recherche web via Exa', placeholder: 'exa_xxx' },
+    { id: 'YOUCOM_API_KEY', tool: 'youcom_search', group: 'web', label: 'You.com', icon: 'search', color: 'warning', sub: 'Recherche web (pool)', placeholder: '...' },
+    { id: 'YOUCOM_API_KEY_2', tool: 'youcom_search', group: 'web', label: 'You.com 2', icon: 'search', color: 'warning', sub: 'Seconde cle (pool)', placeholder: '...' },
+    { id: 'YOUCOM_API_KEY_3', tool: 'youcom_search', group: 'web', label: 'You.com 3', icon: 'search', color: 'warning', sub: 'Troisieme cle (pool)', placeholder: '...' },
+    { id: 'PARALLEL_API_KEY', tool: 'parallel_search', group: 'web', label: 'Parallel', icon: 'search', color: 'warning', sub: 'Recherche par objectif', placeholder: '...' },
+    { id: 'OXYLABS_API_KEY', tool: 'oxylabs_search', group: 'web', label: 'Oxylabs', icon: 'search', color: 'warning', sub: 'Recherche structuree', placeholder: '...' },
     { id: 'YT_DLP_COOKIES_FILE', group: 'agent-reach', label: 'YouTube', icon: 'video', color: 'success', sub: 'Cookies navigateur pour yt-dlp', placeholder: '/home/sam/.agent-reach/youtube_cookies.txt' },
     { id: 'TWITTER_COOKIES_FILE', group: 'agent-reach', label: 'Twitter/X', icon: 'twitter', color: 'success', sub: 'Cookies navigateur pour xreach', placeholder: '/home/sam/.agent-reach/twitter_cookies.txt' },
     { id: 'XIAOHONGSHU_COOKIES_FILE', group: 'agent-reach', label: 'XiaoHongShu', icon: 'share-2', color: 'success', sub: 'Cookies navigateur', placeholder: '/home/sam/.agent-reach/xiaohongshu_cookies.txt' },
@@ -34,6 +37,17 @@ function buildProviderFields(field) {
     const inputType = isPassword ? 'password' : 'text';
     const iconName = isPassword ? 'lock' : 'link';
     const copyBtn = '<button type="button" class="btn btn-sm btn-ghost apikeys-copy-btn" onclick="copyApiKey(\'key-' + field.id + '\')" title="Copier"><i data-lucide="copy" style="width:13px;height:13px"></i></button>';
+    var groupSel = '';
+    if (field.tool && !window._groupDone) window._groupDone = {};
+    if (field.tool && !window._groupDone[field.tool]) {
+        window._groupDone[field.tool] = true;
+        groupSel = '<select class="input" id="group-' + field.tool + '" data-group-select="1" title="Groupe de la source">' +
+            '<option value="payant">Payant</option>' +
+            '<option value="gratuit">Gratuit</option>' +
+            '<option value="data">Data</option>' +
+            '<option value="autre">Autre</option>' +
+            '</select>';
+    }
     return '<div class="apikeys-field">' +
         '<label class="apikeys-label">' + field.id + '</label>' +
         '<div class="apikeys-input-row-inline">' +
@@ -43,6 +57,7 @@ function buildProviderFields(field) {
                 eyeBtn +
             '</div>' +
             copyBtn +
+            groupSel +
         '</div>' +
     '</div>';
 }
@@ -84,6 +99,7 @@ function buildAccordionGroup(group, fields) {
 function renderAPIKeysForm() {
     var form = document.getElementById('apikeys-form');
     if (!form) return;
+    window._groupDone = {};
 
     var grouped = {};
     var g, f;
@@ -248,6 +264,14 @@ async function loadAPIKeys() {
                 toggle.setAttribute('aria-checked', isEnabled);
             }
         }
+        try {
+            var settings = await api('/admin/settings');
+            var sg = (settings && settings.source_groups) || {};
+            Object.keys(sg).forEach(function (tool) {
+                var sel = document.getElementById('group-' + tool);
+                if (sel) sel.value = sg[tool];
+            });
+        } catch (e2) { console.warn('Groupes sources non charges', e2); }
         updateApiKeysStats();
     } catch (e) {
         console.error('Erreur chargement cles API:', e);
@@ -414,6 +438,7 @@ if (apiKeysForm) {
         var inputs = document.querySelectorAll('#apikeys-form input[type="text"], #apikeys-form input[type="password"], #apikeys-form select');
         for (var i = 0; i < inputs.length; i++) {
             var el = inputs[i];
+            if (el.id.indexOf('group-') === 0) continue;
             var key = el.id.replace('key-', '');
             var val = el.value;
             if (val && key !== 'new-key-name' && key !== 'new-key-value') {
@@ -435,6 +460,11 @@ if (apiKeysForm) {
 
         try {
             await api('/admin/env', { method: 'POST', body: JSON.stringify(keys) });
+            var groups = {};
+            document.querySelectorAll('#apikeys-form select[data-group-select="1"]').forEach(function (sel) {
+                groups[sel.id.replace('group-', '')] = sel.value;
+            });
+            await api('/admin/settings', { method: 'POST', body: JSON.stringify({ source_groups: groups }) });
             if (saveText) saveText.textContent = 'Configuration enregistree';
             toast('Configuration sauvegardee', 'success');
 

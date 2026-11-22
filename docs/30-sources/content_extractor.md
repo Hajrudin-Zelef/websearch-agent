@@ -14,6 +14,7 @@
 ## Dépendances
 
 - `core.ssrf`
+- `sources.jina_reader`
 
 ## Données et effets de bord
 
@@ -25,8 +26,8 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_search_read_top.py`
 
 ## Points de vigilance
 
-- 3 bloc(s) `except Exception` (chacun est journalise).
+- 4 bloc(s) `except Exception` (chacun est journalise).

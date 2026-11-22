@@ -41,23 +41,17 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "github_search": ("sources.github", "github_search"),
     "news_search": ("sources.news_rss", "news_search"),
     "datasets_search": ("sources.datasets", "datasets_search"),
-    "perplexity_search": ("sources.perplexity", "perplexity_search"),
     "tavily_search": ("sources.tavily", "tavily_search"),
     "brave_search": ("sources.brave", "brave_search"),
-    "duckduckgo_search": ("sources.duckduckgo", "duckduckgo_search"),
     "searxng_search": ("sources.searxng", "searxng_search"),
-    "firecrawl_search": ("sources.firecrawl_search", "firecrawl_search"),
-    "just_scrape_search": ("sources.just_scrape", "just_scrape_search"),
     "research_search": ("sources.research", "research_search"),
-    "agent_reach_web_search": ("sources.agent_reach", "agent_reach_web_search"),
-    "agent_reach_github_search": ("sources.agent_reach", "agent_reach_github_search"),
-    "agent_reach_rss_search": ("sources.agent_reach", "agent_reach_rss_search"),
     "querit_search": ("sources.querit", "querit_search"),
     "langsearch_search": ("sources.langsearch", "langsearch_search"),
-    "yacy_search": ("sources.yacy", "yacy_search"),
-    "brightdata_search": ("sources.brightdata", "brightdata_search"),
     "youtube_search": ("sources.youtube", "youtube_search"),
     "exa_search": ("sources.exa", "exa_search"),
+    "youcom_search": ("sources.youcom", "youcom_search"),
+    "parallel_search": ("sources.parallel", "parallel_search"),
+    "oxylabs_search": ("sources.oxylabs", "oxylabs_search"),
 }
 
 # Cache des fonctions deja importees
@@ -105,12 +99,6 @@ SOURCES: dict[str, dict] = {
         "description": "~1000 datasets publics — statiques + temps reel",
         "requires_key": False,
     },
-    "perplexity": {
-        "lang": "multi",
-        "type": "web",
-        "description": "Perplexity sonar — recherche web intelligente avec citations",
-        "requires_key": True,
-    },
     "tavily": {
         "lang": "multi",
         "type": "web",
@@ -123,52 +111,16 @@ SOURCES: dict[str, dict] = {
         "description": "Brave Search — recherche web privee et rapide",
         "requires_key": True,
     },
-    "duckduckgo": {
-        "lang": "multi",
-        "type": "web",
-        "description": "DuckDuckGo — recherche web privee sans tracking",
-        "requires_key": False,
-    },
     "searxng": {
         "lang": "multi",
         "type": "web",
         "description": "SearXNG — metar moteur open-source decentralise",
         "requires_key": False,
     },
-    "firecrawl": {
-        "lang": "multi",
-        "type": "web",
-        "description": "Firecrawl — recherche web avec extraction de contenu complet",
-        "requires_key": True,
-    },
-    "just_scrape": {
-        "lang": "multi",
-        "type": "web",
-        "description": "ScrapeGraph AI — recherche web intelligente avec extraction",
-        "requires_key": True,
-    },
     "research": {
         "lang": "multi",
         "type": "research",
         "description": "Recherche approfondie — combine Wikipedia + sources primaires",
-        "requires_key": False,
-    },
-    "agent_reach_web": {
-        "lang": "multi",
-        "type": "web",
-        "description": "Agent Reach Web — Jina Reader, extraction markdown",
-        "requires_key": False,
-    },
-    "agent_reach_github": {
-        "lang": "en",
-        "type": "code",
-        "description": "Agent Reach GitHub — repositories via gh CLI",
-        "requires_key": False,
-    },
-    "agent_reach_rss": {
-        "lang": "multi",
-        "type": "news",
-        "description": "Agent Reach RSS — flux RSS via feedparser",
         "requires_key": False,
     },
     "querit": {
@@ -183,23 +135,28 @@ SOURCES: dict[str, dict] = {
         "description": "LangSearch — recherche web avec reranking semantique",
         "requires_key": True,
     },
-    "yacy": {
-        "lang": "multi",
-        "type": "web",
-        "description": "YaCy — moteur de recherche open-source decentralise, heberge en local",
-        "requires_key": False,
-        "optional": True,
-    },
-    "brightdata": {
-        "lang": "multi",
-        "type": "web",
-        "description": "Brightdata — recherche web via MCP avec proxy anti-bot",
-        "requires_key": True,
-    },
     "exa": {
         "lang": "multi",
         "type": "web",
         "description": "Exa — recherche semantique intelligente par IA",
+        "requires_key": True,
+    },
+    "youcom": {
+        "lang": "multi",
+        "type": "web",
+        "description": "You.com — recherche web (pool de cles)",
+        "requires_key": True,
+    },
+    "parallel": {
+        "lang": "multi",
+        "type": "web",
+        "description": "Parallel AI — recherche web",
+        "requires_key": True,
+    },
+    "oxylabs": {
+        "lang": "multi",
+        "type": "web",
+        "description": "Oxylabs — recherche web",
         "requires_key": True,
     },
 }
@@ -215,10 +172,7 @@ def get_source(name: str):
     # Mapping special pour les noms qui ne suivent pas le pattern
     special = {
         "wikipedia_en": "wikipedia_en_search",
-        "duckduckgo": "duckduckgo_search",
         "searxng": "searxng_search",
-        "firecrawl": "firecrawl_search",
-        "just_scrape": "just_scrape_search",
     }
     func_name = special.get(name, func_name)
     return __getattr__(func_name)
@@ -332,22 +286,17 @@ def smart_search(query: str, max_results: int = 5) -> dict[str, list]:
 
 __all__ = [
     "SOURCES",
-    "agent_reach_github_search",
-    "agent_reach_rss_search",
-    "agent_reach_web_search",
     "brave_search",
-    "brightdata_search",
     "datasets_search",
-    "duckduckgo_search",
     "exa_search",
-    "firecrawl_search",
+    "youcom_search",
+    "parallel_search",
+    "oxylabs_search",
     "get_source",
     "github_search",
-    "just_scrape_search",
     "langsearch_search",
     "list_sources",
     "news_search",
-    "perplexity_search",
     "querit_search",
     "research_search",
     "search",
@@ -356,6 +305,5 @@ __all__ = [
     "tavily_search",
     "wikipedia_en_search",
     "wikipedia_search",
-    "yacy_search",
     "youtube_search",
 ]

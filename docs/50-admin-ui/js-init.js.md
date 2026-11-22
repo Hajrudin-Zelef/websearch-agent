@@ -31,11 +31,13 @@
 - `tests/test_csrf.py`
 - `tests/test_empty_completion.py`
 - `tests/test_integration.py`
+- `tests/test_jina_reader.py`
 - `tests/test_memory_tokens.py`
 - `tests/test_router.py`
 - `tests/test_settings_contract.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
+- `tests/test_sources_new.py`
 
 ## Points de vigilance
 

@@ -39,9 +39,6 @@ from core.logging_setup import log_event
 from core.settings import _load_settings, _save_settings
 from sources import SOURCES
 from sources.router import (
-    DOMAIN_INDEX,
-    INTENT_INDEX,
-    TOOL_LEVELS,
     _disabled_source_names,
 )
 
@@ -299,6 +296,8 @@ async def set_env(request: Request):
 
 @router.get("/admin/sources")
 async def get_sources():
+    from sources.groups import group_of
+
     disabled = _disabled_source_names()
     return [
         {
@@ -306,6 +305,7 @@ async def get_sources():
             "description": meta["description"],
             "requires_key": meta["requires_key"],
             "enabled": name not in disabled,
+            "group": group_of(name if name.endswith("_search") else f"{name}_search"),
         }
         for name, meta in SOURCES.items()
     ]
@@ -449,28 +449,26 @@ async def update_models(request: Request):
 
 @router.get("/admin/router")
 async def get_router():
-    intents = {}
-    for name, data in INTENT_INDEX.items():
-        intents[name] = {
-            "weight": data["weight"],
-            "patterns": data["patterns"][:2],
-            "tools_boost": data["tools_boost"],
-        }
-    domains = {}
-    for name, data in DOMAIN_INDEX.items():
-        domains[name] = {
-            "keywords": data["keywords"][:8],
-            "tools_boost": data["tools_boost"],
-        }
-    levels = []
-    for level, tools in TOOL_LEVELS.items():
-        score_map = {1: "0-39", 2: "40-64", 3: "65-100"}
-        levels.append({
-            "level": level,
-            "score_range": score_map.get(level, "?"),
-            "max_tools": len(tools),
-        })
-    return {"intents": intents, "domains": domains, "levels": levels}
+    from sources.groups import GROUPS, active_group, group_of, members
+
+    return {
+        "active_group": active_group(),
+        "groups": {
+            group: {
+                "members": members(group),
+                "tools": sorted(
+                    t for t in _all_group_tools() if group_of(t) == group
+                ),
+            }
+            for group in GROUPS
+        },
+    }
+
+
+def _all_group_tools() -> list[str]:
+    from sources.registry import REGISTRY
+
+    return list(REGISTRY)
 
 
 import hashlib as _lg_hl, json as _lg_json, os as _lg_os
@@ -995,6 +993,7 @@ _SETTINGS_SCHEMA: dict[str, dict[str, type]] = {
     },
     "chat": {"model": str},
 }
+_SETTINGS_SCHEMA["source_groups"] = {}   # section dynamique, validee a part
 _SENSITIVE_SECTIONS = {"api_keys"}
 _LANGUAGES = {"fr", "en", "es"}
 _THEMES = {"dark", "light"}
@@ -1026,6 +1025,15 @@ def _valid_type(value, expected: type) -> bool:
 
 def _clean_section(section: str, payload: dict) -> dict | None:
     """Valide et borne une section. Retourne None si la section est inconnue."""
+    if section == "source_groups":
+        from sources.groups import GROUPS
+        from sources.registry import REGISTRY
+
+        clean = {}
+        for tool, group in payload.items():
+            if tool in REGISTRY and group in GROUPS:
+                clean[tool] = group
+        return clean
     allowed = _SETTINGS_SCHEMA.get(section)
     if allowed is None:
         return None

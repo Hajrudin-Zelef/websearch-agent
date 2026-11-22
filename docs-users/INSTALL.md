@@ -44,11 +44,8 @@ Guide d'installation ultra-complet pour toutes les plateformes.
 | Service | Usage | Lien inscription |
 |---------|-------|------------------|
 | OpenRouter | LLM (obligatoire) | https://openrouter.ai |
-| Perplexity | Recherche web (optionnel) | https://perplexity.ai |
 | Tavily | Recherche web (optionnel) | https://tavily.com |
 | Brave Search | Recherche web (optionnel) | https://brave.com/search/api/ |
-| Firecrawl | Recherche web (optionnel) | https://firecrawl.dev |
-| ScrapeGraph AI (Just Scrape) | Recherche web (optionnel) | https://scrapegraphai.com |
 | GitHub | Token optionnel | https://github.com/settings/tokens |
 
 ### ⚠️ Note sur le Provider
@@ -285,21 +282,12 @@ OPENROUTER_API_KEY=sk-or-v1-xxxxx
 
 #### Optionnelles - Recherche web
 
-```bash
-# Perplexity (https://perplexity.ai/settings/api)
-PERPLEXITY_API_KEY=pplx-xxxxx
-
 # Tavily (https://tavily.com)
 TAVILY_API_KEY=tvly-xxxxx
 
 # Brave Search (https://brave.com/search/api/)
 BRAVE_API_KEY=BSAxxxxx
 
-# Firecrawl (https://firecrawl.dev)
-FIRECRAWL_API_KEY=fc-xxxxx
-
-# ScrapeGraph AI / Just Scrape (https://scrapegraphai.com)
-SGAI_API_KEY=sgai-xxxxx
 ```
 
 #### Optionnelles - Autres
@@ -322,14 +310,6 @@ SEARXNG_URL=http://localhost:8086
 4. Créer une clé
 5. Copier dans `.env`
 
-#### Perplexity (optionnel)
-
-1. Aller sur https://perplexity.ai
-2. Créer un compte
-3. Aller sur Settings > API
-4. Générer une clé
-5. Copier dans `.env`
-
 #### Tavily (optionnel)
 
 1. Aller sur https://tavily.com
@@ -342,20 +322,6 @@ SEARXNG_URL=http://localhost:8086
 1. Aller sur https://brave.com/search/api/
 2. S'inscrire au plan gratuit (2000 req/mois)
 3. Copier la clé
-4. Coller dans `.env`
-
-#### Firecrawl (optionnel)
-
-1. Aller sur https://firecrawl.dev
-2. Créer un compte
-3. Copier la clé API
-4. Coller dans `.env`
-
-#### ScrapeGraph AI / Just Scrape (optionnel)
-
-1. Aller sur https://scrapegraphai.com
-2. Créer un compte
-3. Copier la clé API
 4. Coller dans `.env`
 
 ### 4.3 Configuration SearXNG
@@ -378,27 +344,18 @@ Pour utiliser une instance locale (recommandé) :
 
 ### 5.1 Détail des sources
 
-22 sources au total, réparties sur les 3 niveaux du routeur intelligent (un outil peut apparaître à plusieurs niveaux). Le scoring MoE (Mixture of Experts) sélectionne dynamiquement les 3-4 sources les plus pertinentes par requête :
+15 sources au total, réparties sur les 3 niveaux du routeur intelligent (un outil peut apparaître à plusieurs niveaux). Le scoring MoE (Mixture of Experts) sélectionne dynamiquement les 3-4 sources les plus pertinentes par requête :
 
 | Source | Niveaux | Outil | Cle requise | Description |
 |--------|---------|-------|--------------|-------------|
-| YaCy | 1 | `yacy_search` | Non | Moteur décentralisé, prioritaire (toujours 1er) |
-| Perplexity | 1, 2, 3 | `perplexity_search` | Oui | Recherche web IA avec citations |
 | Tavily | 2, 3 | `tavily_search` | Oui | Recherche web optimisée agents |
 | Brave | 3 | `brave_search` | Oui | Moteur privé sans tracking |
-| DuckDuckGo | 3 | `duckduckgo_search` | Non | Moteur privé gratuit |
 | SearXNG | 1, 2, 3 | `searxng_search` | Non | Meta-moteur open-source |
-| Firecrawl | 2, 3 | `firecrawl_search` | Oui | Recherche avec extraction de contenu complet |
-| Just Scrape | 3 | `just_scrape_search` | Optionnel | ScrapeGraph AI intelligent |
 | Exa | 2, 3 | `exa_search` | Oui | Recherche sémantique avancée |
-| Bright Data | 3 | `brightdata_search` | Oui | Scraping web professionnel |
 | Research | 1, 2, 3 | `research_search` | Non | Recherche approfondie Wikipedia FR/EN |
 | Wikipedia FR | 2, 3 | `wikipedia_search` | Non | Encyclopédie française |
 | Wikipedia EN | 2, 3 | `wikipedia_en_search` | Non | Encyclopédie anglaise |
 | GitHub | 3 | `github_search` | Optionnel | Repositories et code |
-| Agent Reach Web | 1, 2, 3 | `agent_reach_web` | Non | Recherche web multi-plateforme |
-| Agent Reach GitHub | 2, 3 | `agent_reach_github_search` | Non | Code et repos GitHub |
-| Agent Reach RSS | 2, 3 | `agent_reach_rss` | Non | Flux RSS multi-sources |
 | YouTube | 3 | `youtube_search` | Non | Recherche de vidéos YouTube |
 | News | 3 | `news_search` | Non | 112 flux RSS |
 | Datasets | 3 | `datasets_search` | Non | ~1000 datasets publics |

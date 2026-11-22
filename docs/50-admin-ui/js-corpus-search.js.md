@@ -47,7 +47,7 @@
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_deepsearch.py`
-- `tests/test_health_selection.py`
+- `tests/test_groups.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
@@ -60,12 +60,13 @@
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
+- `tests/test_search_read_top.py`
 - `tests/test_settings_resilience.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_health_api.py`
+- `tests/test_sources_new.py`
 - `tests/test_sources_registry.py`
-- `tests/test_ssrf.py`
 
 ## Points de vigilance
 

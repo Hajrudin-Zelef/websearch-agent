@@ -82,7 +82,6 @@ pip install -r requirements.txt
 | Erreur | Cause | Solution |
 |--------|-------|----------|
 | `OPENROUTER_API_KEY non definie` | Cle manquante | Ajouter dans `.env` |
-| `PERPLEXITY_API_KEY non definie` | Cle manquante | Ajouter dans `.env` |
 | `TAVILY_API_KEY non definie` | Cle manquante | Ajouter dans `.env` |
 | `BRAVE_API_KEY non definie` | Cle manquante | Ajouter dans `.env` |
 | `Variable X non definie` | Variable manquante | Verifier `.env` |
@@ -109,11 +108,6 @@ grep "OPENROUTER_API_KEY" .env
 # Tester OpenRouter
 curl -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   https://openrouter.ai/api/v1/models | head -50
-
-# Tester Perplexity
-curl -H "Authorization: Bearer $PERPLEXITY_API_KEY" \
-  https://api.perplexity.ai/chat/completions \
-  -d '{"model":"sonar","messages":[{"role":"user","content":"test"}]}'
 ```
 
 ### 2.3 Fichier .env
@@ -207,16 +201,7 @@ pip install --force-reinstall -r requirements.txt
 - Gratuit : 10 req/min, 200 req/jour
 - Payant : 500 req/min, 10000 req/jour
 
-### 4.2 Perplexity
-
-| Erreur | Code | Solution |
-|--------|------|----------|
-| `401 Unauthorized` | Cle invalide | Regenerer la cle |
-| `402 Payment Required` | Credit epuise | Ajouter des credits |
-| `429 Too Many Requests` | Rate limit | Attendre 1 minute |
-| `400 Bad Request` | Requete invalide | Verifier les parametres |
-
-### 4.3 Tavily
+### 4.2 Tavily
 
 | Erreur | Code | Solution |
 |--------|------|----------|
@@ -224,7 +209,7 @@ pip install --force-reinstall -r requirements.txt
 | `429 Too Many Requests` | Limite atteinte | Attendre ou upgrader |
 | `400 Bad Request` | Parametres incorrects | Verifier la requete |
 
-### 4.4 Brave Search
+### 4.3 Brave Search
 
 | Erreur | Code | Solution |
 |--------|------|----------|
@@ -232,7 +217,7 @@ pip install --force-reinstall -r requirements.txt
 | `403 Forbidden` | Acces refuse | Verifier le plan |
 | `429 Too Many Requests` | Quota depasse | Attendre le mois suivant |
 
-### 4.5 SearXNG
+### 4.4 SearXNG
 
 | Erreur | Code | Solution |
 |--------|------|----------|
@@ -247,14 +232,6 @@ https://searx.be
 https://search.bus-hit.me
 https://searxng.ch
 ```
-
-### 4.6 Firecrawl / ScrapeGraph AI (Just Scrape)
-
-| Erreur | Code | Solution |
-|--------|------|----------|
-| `401 Unauthorized` | Cle invalide | Verifier `FIRECRAWL_API_KEY` / `SGAI_API_KEY` |
-| `429 Too Many Requests` | Quota depasse | Attendre ou upgrader le plan |
-| `Timeout` | Extraction lente | Normal sur des pages lourdes, le fallback s'applique |
 
 ---
 
@@ -421,7 +398,7 @@ MODEL_POOL = [
 ]
 
 # Limiter les outils dans router.py
-TOOL_LEVELS[1] = ["perplexity_search"]  # Un seul outil
+TOOL_LEVELS[1] = ["tavily_search"]  # Un seul outil
 ```
 
 ### 8.2 Memoire
@@ -1346,7 +1323,6 @@ echo ""
 echo "--- Variables d'environnement ---"
 [ -f .env ] && echo ".env existe" || echo ".env MANQUANT"
 grep -q "OPENROUTER_API_KEY" .env 2>/dev/null && echo "OPENROUTER_API_KEY: OK" || echo "OPENROUTER_API_KEY: MANQUANTE"
-grep -q "PERPLEXITY_API_KEY" .env 2>/dev/null && echo "PERPLEXITY_API_KEY: OK" || echo "PERPLEXITY_API_KEY: MANQUANTE"
 grep -q "TAVILY_API_KEY" .env 2>/dev/null && echo "TAVILY_API_KEY: OK" || echo "TAVILY_API_KEY: MANQUANTE"
 
 echo ""

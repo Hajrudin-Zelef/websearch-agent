@@ -53,7 +53,7 @@ def _parse_json_tool_calls(text: str, known_tools: set[str] = None) -> list[dict
     """Detecte les tool-calls emis en JSON brut par un modele
     qui ne supporte pas le function-calling natif.
 
-    Ex: {"name": "perplexity_search", "arguments": {"query": "taux euro FCFA"}}
+    Ex: {"name": "tavily_search", "arguments": {"query": "taux euro FCFA"}}
     """
     if not text:
         return []

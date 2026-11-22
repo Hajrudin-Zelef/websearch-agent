@@ -190,7 +190,21 @@ async def _fetch_and_extract(url: str) -> dict | None:
         return None
 
     # Extraction CPU-bound en thread pool
-    return await asyncio.to_thread(_extract_text, html, url)
+    result = await asyncio.to_thread(_extract_text, html, url)
+    if result is not None:
+        return result
+    # Repli Jina Reader (r.jina.ai) quand le fetch direct echoue
+    try:
+        from sources.jina_reader import jina_read
+
+        page = await asyncio.to_thread(jina_read, url)
+        text = page["content"]
+        if len(text) > _MAX_TEXT_LENGTH:
+            text = text[:_MAX_TEXT_LENGTH] + "..."
+        return {"url": url, "title": page["title"] or url.split("/")[-1][:50], "text": text}
+    except Exception as exc:
+        logger.debug("jina fallback KO %s: %s", url, exc)
+        return None
 
 
 # ============================================================================

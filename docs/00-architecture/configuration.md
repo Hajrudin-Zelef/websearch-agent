@@ -10,14 +10,17 @@
 | `DEEPSEEK_API_KEY` | `sk-your-deepseek-key-here` | Clé API DeepSeek (utilisée si PROVIDER=deepseek) |
 | `OPENROUTER_API_KEY` | `sk-or-v1-your-openrouter-key-here` | Clé API OpenRouter (utilisée si PROVIDER=openrouter) |
 | `GITHUB_TOKEN` | `ghp_your-github-token-here` | Token GitHub (optionnel mais recommandé : 5000 req/h au lieu de 60) |
-| `PERPLEXITY_API_KEY` | `your-perplexity-key-here` | Clé API Perplexity (optionnelle — pour l'outil perplexity_search) |
 | `TAVILY_API_KEY` | `your-tavily-key-here` | Clé API Tavily (optionnelle — pour l'outil tavily_search) |
 | `BRAVE_API_KEY` | `your-brave-key-here` | Clé API Brave Search (optionnelle — pour l'outil brave_search) |
 | `SEARXNG_URL` | `https://search.inetol.net` | URL SearXNG (optionnelle — pour l'outil searxng_search, defaut: https://search.inetol.net) |
 | `SEARXNG_API_KEY` | `` | Clé API SearXNG (optionnelle — instance privee uniquement) |
-| `FIRECRAWL_API_KEY` | `your-firecrawl-key-here` | Clé API Firecrawl (optionnelle — pour l'outil firecrawl_search) |
-| `SGAI_API_KEY` | `your-scrapegraph-key-here` | Clé API ScrapeGraph AI (optionnelle — pour l'outil just_scrape_search) |
 | `ADMIN_USER` | `admin` | --- Admin --- Login admin (défaut: admin) |
+| `YOUCOM_API_KEY` | `` | Mot de passe admin (legacy, sera automatiquement migré vers ADMIN_PASSWORD_HASH) ADMIN_PASSWORD=your-strong-password Hash du mot de passe admin (Argon2id, généré automatiquement lors de la première migration) ADMIN_PASSWORD_HASH=$argon2id$... Secret TOTP pour 2FA (optionnel mais recommandé en production) ADMIN_TOTP_SECRET=your-totp-secret |
+| `YOUCOM_API_KEY_2` | `` | Variable d'environnement. |
+| `YOUCOM_API_KEY_3` | `` | Variable d'environnement. |
+| `TAVILY_API_KEY_2` | `` | Variable d'environnement. |
+| `PARALLEL_API_KEY` | `` | Variable d'environnement. |
+| `OXYLABS_API_KEY` | `` | Variable d'environnement. |
 
 ## Variables injectees par compose
 

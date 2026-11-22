@@ -27,7 +27,6 @@
 
 ## Tests associés
 
-- `tests/test_router.py`
 - `tests/test_source_telemetry.py`
 
 ## Points de vigilance

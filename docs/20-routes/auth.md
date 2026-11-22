@@ -33,7 +33,6 @@
 - `tests/test_corpus_admin.py`
 - `tests/test_csrf.py`
 - `tests/test_docs.py`
-- `tests/test_health_selection.py`
 - `tests/test_integration.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_logging_redaction.py`

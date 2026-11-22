@@ -31,13 +31,15 @@
 - `tests/test_corpus_verify.py`
 - `tests/test_deepsearch.py`
 - `tests/test_events.py`
-- `tests/test_health_selection.py`
+- `tests/test_jina_reader.py`
 - `tests/test_merge.py`
 - `tests/test_refusal.py`
+- `tests/test_search_read_top.py`
 - `tests/test_secrets.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_health_api.py`
+- `tests/test_sources_new.py`
 - `tests/test_sources_registry.py`
 - `tests/test_ssrf.py`
 
