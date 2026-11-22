@@ -1112,6 +1112,16 @@ _SETTINGS_SCHEMA: dict[str, dict[str, type]] = {
         "synthesis_timeout": float,
     },
     "chat": {"model": str},
+    "alerts": {
+        "error_rate_pct": float,
+        "p95_s": float,
+        "window_min": int,
+        "min_requests": int,
+        "budget_pct": float,
+        "ip_max_5min": int,
+        "cooldown_min": int,
+        "interval_s": int,
+    },
 }
 _SETTINGS_SCHEMA["source_groups"] = {}   # section dynamique, validee a part
 _SENSITIVE_SECTIONS = {"api_keys"}
@@ -1127,6 +1137,14 @@ _BOUNDS = {
     ("models", "reasoning_headroom"): (0, 4000),
     ("models", "tool_timeout"): (1.0, 120.0),
     ("models", "synthesis_timeout"): (1.0, 120.0),
+    ("alerts", "error_rate_pct"): (1.0, 100.0),
+    ("alerts", "p95_s"): (1.0, 300.0),
+    ("alerts", "window_min"): (1, 1440),
+    ("alerts", "min_requests"): (1, 100000),
+    ("alerts", "budget_pct"): (10.0, 100.0),
+    ("alerts", "ip_max_5min"): (10, 100000),
+    ("alerts", "cooldown_min"): (1, 1440),
+    ("alerts", "interval_s"): (15, 3600),
 }
 _MAX_STRING = {"system_prompt": 8000, "refusal_markers": 2000, "webhook_url": 500}
 
