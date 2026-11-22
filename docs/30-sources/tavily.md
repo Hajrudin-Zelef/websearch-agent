@@ -24,6 +24,7 @@
 
 ## Tests associés
 
+- `tests/test_admin_sources.py`
 - `tests/test_budget.py`
 - `tests/test_deepsearch.py`
 - `tests/test_groups.py`

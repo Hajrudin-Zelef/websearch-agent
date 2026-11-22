@@ -3037,6 +3037,25 @@
         ]
       }
     },
+    "/admin/sources/pools": {
+      "get": {
+        "operationId": "get_pools_admin_sources_pools_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pools de cles par provider",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/admin/sources/{name}": {
       "post": {
         "operationId": "toggle_source_admin_sources__name__post",
@@ -3072,6 +3091,46 @@
           }
         },
         "summary": "Toggle Source",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/admin/sources/{tool}/test": {
+      "post": {
+        "operationId": "test_source_admin_sources__tool__test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tool",
+            "required": true,
+            "schema": {
+              "title": "Tool",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tester une source (1 appel reel)",
         "tags": [
           "Admin"
         ]

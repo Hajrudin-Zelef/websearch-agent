@@ -38,6 +38,7 @@
 
 ## Tests associés
 
+- `tests/test_admin_sources.py`
 - `tests/test_budget.py`
 - `tests/test_completion_budget.py`
 - `tests/test_corpus_store.py`

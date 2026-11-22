@@ -34,6 +34,7 @@
 - `routes.sources_admin`
 - `sources`
 - `sources.content_extractor`
+- `sources.registry`
 - `sources.router`
 
 ## Données et effets de bord

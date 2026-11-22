@@ -1,23 +1,52 @@
+function sourceBadges(s) {
+    var badges = s.requires_key
+        ? '<span class="badge badge-warning">Cle requise</span>'
+        : '<span class="badge badge-success">Gratuit</span>';
+    badges += ' <span class="badge ' + (s.state === 'ok' ? 'badge-success' : (s.state === 'down' ? 'badge-danger' : 'badge-neutral')) + '">' + escapeHtml(s.state || '?') + '</span>';
+    if (!s.enabled) badges += ' <span class="badge">désactivée</span>';
+    if (s.next) badges += ' <span class="badge badge-neutral">prochain</span>';
+    return badges;
+}
+
+function sourceMeta(s) {
+    var parts = [];
+    if (s.quota != null) parts.push('quota ' + s.remaining + '/' + s.quota);
+    if (s.pool_size != null) parts.push('pool ' + s.pool_size);
+    if (s.last_latency_ms != null) parts.push(s.last_latency_ms + ' ms');
+    if (s.last_error) parts.push('<span class="text-danger">' + escapeHtml(s.last_error) + '</span>');
+    return parts.join(' · ');
+}
+
 async function loadSources() {
     try {
         const data = await api('/admin/sources');
+        var router = {};
+        try { router = await api('/admin/router'); } catch (e2) { router = {}; }
         const count = $('#sources-count');
         if (count) count.textContent = data.length + ' sources disponibles';
         const ORDER = [['payant','Payant'],['gratuit','Gratuit'],['data','Data'],['autre','Autre']];
         const byGroup = {};
         data.forEach(function (s) { (byGroup[s.group] = byGroup[s.group] || []).push(s); });
+        var banner = $('#sources-banner');
+        if (banner) {
+            var nextPick = data.find(function (s) { return s.next; });
+            banner.innerHTML = 'Groupe actif : <b>' + escapeHtml(router.active_group || '?') + '</b>' +
+                ' · ' + ORDER.map(function (pair) { return pair[1] + ' ' + (byGroup[pair[0]] || []).length; }).join(' · ') +
+                ' · Prochain tirage : ' + (nextPick ? '<b>' + escapeHtml(nextPick.name) + '</b>' : '—');
+        }
         function renderSourceRow(s) {
             return `
             <div class="toggle-row">
                 <div class="toggle-info">
                     <div class="toggle-name">
                         ${escapeHtml(s.name)}
-                        ${s.requires_key
-                            ? '<span class="badge badge-warning">Cle requise</span>'
-                            : '<span class="badge badge-success">Gratuit</span>'}
+                        ${sourceBadges(s)}
                     </div>
                     <div class="toggle-desc">${escapeHtml(s.description)}</div>
+                    <div class="toggle-desc">${sourceMeta(s)}</div>
+                    <div class="toggle-desc test-result" id="testres-${s.name}"></div>
                 </div>
+                <button class="btn btn-sm btn-ghost" title="Tester${s.enabled ? '' : ' (désactivée)'}" onclick="testSource('${s.name}', this)">▶</button>
                 <select class="input" title="Groupe de la source" onchange="setSourceGroup('${s.name}', this.value)">
                     <option value="payant"${s.group === 'payant' ? ' selected' : ''}>Payant</option>
                     <option value="gratuit"${s.group === 'gratuit' ? ' selected' : ''}>Gratuit</option>
@@ -36,8 +65,29 @@ async function loadSources() {
                 list.map(renderSourceRow).join('') + '</div>';
         }).join('');
         initIcons();
-        loadSourceHealth();
     } catch (e) { console.error('[sources.js]', e); }
+}
+
+async function testSource(name, btn) {
+    var tool = name.endsWith('_search') ? name : name + '_search';
+    var box = document.getElementById('testres-' + name);
+    if (btn) btn.disabled = true;
+    if (box) box.textContent = 'Test en cours…';
+    try {
+        const r = await api('/admin/sources/' + tool + '/test', { method: 'POST', body: JSON.stringify({}) });
+        const cost = r.billed ? ' · 1 appel facturé' : ' · gratuit';
+        if (box) {
+            box.textContent = r.ok
+                ? '✓ ' + r.latency_ms + ' ms · ' + r.count + ' résultats · ' + r.first_title + cost
+                : '✗ ' + (r.error || 'échec') + ' · ' + r.latency_ms + ' ms' + cost;
+            box.style.color = r.ok ? 'var(--text-success, green)' : 'var(--text-danger, red)';
+        }
+    } catch (e) {
+        if (box) { box.textContent = '✗ ' + (e.message || 'erreur'); box.style.color = 'var(--text-danger, red)'; }
+    } finally {
+        if (btn) btn.disabled = false;
+        if (typeof initIcons === 'function') initIcons();
+    }
 }
 
 async function setSourceGroup(name, group) {
@@ -125,45 +175,4 @@ async function saveModelConfig() {
         toast('Configuration des modeles sauvegardee', 'success');
         loadModels();
     } catch (e) { toast(e.message || 'Erreur', 'error'); }
-}
-
-
-const SOURCE_STATE_BADGE = {
-    ok: 'badge-success',
-    degraded: 'badge-warning',
-    down: 'badge-danger',
-    unknown: 'badge-neutral',
-};
-
-async function loadSourceHealth() {
-    const node = $('#sources-health');
-    if (!node) return;
-    try {
-        const data = await api('/admin/api/sources/health');
-        const rows = data.sources.map(s => {
-            const quota = s.quota === null || s.quota === undefined
-                ? ''
-                : ` · quota ${s.quota_remaining}/${s.quota}`;
-            const detail = s.last_error
-                ? escapeHtml(s.last_error)
-                : `${s.cost}${quota}`;
-            return `
-                <div class="toggle-row">
-                    <div class="toggle-info">
-                        <div class="toggle-name">
-                            ${escapeHtml(s.tool)}
-                            <span class="badge ${SOURCE_STATE_BADGE[s.state] || 'badge-neutral'}">${escapeHtml(s.state)}</span>
-                            <span class="badge ${s.cost === 'paid' ? 'badge-warning' : 'badge-success'}">${escapeHtml(s.cost)}</span>
-                        </div>
-                        <div class="toggle-desc">${detail}</div>
-                    </div>
-                    <div class="toggle-desc">${s.latency}</div>
-                </div>`;
-        }).join('');
-        node.innerHTML = rows || '<div class="corpus-empty">Aucune donnee.</div>';
-        initIcons();
-    } catch (e) {
-        console.error('[sources.js] sante', e);
-        node.innerHTML = '<div class="corpus-empty">Sante indisponible.</div>';
-    }
 }

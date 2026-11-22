@@ -8,11 +8,13 @@
 ## API publique
 
 - `loadModels()`
-- `loadSourceHealth()`
 - `loadSources()`
 - `renderSourceRow()`
 - `saveModelConfig()`
 - `setSourceGroup()`
+- `sourceBadges()`
+- `sourceMeta()`
+- `testSource()`
 - `toggleSource()`
 
 ## Dépendances
@@ -29,6 +31,7 @@
 
 ## Tests associés
 
+- `tests/test_admin_sources.py`
 - `tests/test_budget.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`

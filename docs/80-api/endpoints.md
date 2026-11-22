@@ -2,7 +2,7 @@
 
 > Document généré par `scripts/gen_api_docs.py`. Ne pas éditer à la main.
 
-93 operations.
+95 operations.
 
 | Methode | Chemin | Resume | Tags |
 |---|---|---|---|
@@ -82,7 +82,9 @@
 | GET | `/admin/settings` | Lire les settings | Admin |
 | POST | `/admin/settings` | Mettre a jour les settings | Admin |
 | GET | `/admin/sources` | Get Sources | Admin |
+| GET | `/admin/sources/pools` | Pools de cles par provider | Admin |
 | POST | `/admin/sources/{name}` | Toggle Source | Admin |
+| POST | `/admin/sources/{tool}/test` | Tester une source (1 appel reel) | Admin |
 | GET | `/admin/{filename}` | Serve Admin Static | Admin |
 | POST | `/chat` | Envoyer un message | API |
 | GET | `/datasets` | Rechercher des datasets | API |

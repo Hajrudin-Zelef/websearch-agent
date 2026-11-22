@@ -17,6 +17,8 @@
 - `async def get_env()`
 - `async def set_env(request: Request)`
 - `async def get_sources()`
+- `async def get_pools()`
+- `async def test_source(tool: str, request: Request)`
 - `async def toggle_source(name: str, request: Request)`
 - `async def get_models()` — Modele de chat courant, budgets reels et catalogue disponible.
 - `async def update_models(request: Request)` — Enregistre le modele de chat et les budgets (valides et bornes).
@@ -73,6 +75,7 @@
 - `core.password`
 - `core.secrets`
 - `core.settings`
+- `core.source_health`
 - `core.ssrf`
 - `routes.auth`
 - `sources`
@@ -98,6 +101,7 @@
 ## Tests associés
 
 - `tests/test_admin_keys.py`
+- `tests/test_admin_sources.py`
 - `tests/test_auth_security.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
@@ -118,4 +122,4 @@
 
 ## Points de vigilance
 
-- 7 bloc(s) `except Exception` (chacun est journalise).
+- 9 bloc(s) `except Exception` (chacun est journalise).

@@ -12,12 +12,15 @@
 - `buildProviderFields()`
 - `buildProviderItem()`
 - `copyApiKey()`
+- `deletePoolKey()`
 - `fallbackCopy()`
 - `fetchRealKey()`
 - `isKeyConfigured()`
 - `isMaskedApiValue()`
 - `loadAPIKeys()`
+- `poolSlotState()`
 - `renderAPIKeysForm()`
+- `renderPools()`
 - `setStatusBadgeText()`
 - `toggleApiKeyEnabled()`
 - `toggleKeyReveal()`

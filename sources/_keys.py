@@ -29,3 +29,20 @@ def mark_cooldown(provider: str, key: str, seconds: int = 300) -> None:
 
 def alive(provider: str, keys: list[str]) -> list[str]:
     return [k for k in keys if not is_dead(provider, k)]
+
+
+def state_of(provider: str, key: str) -> str:
+    """alive | dead | cooldown (pour l'admin, jamais de valeur)."""
+    with _lock:
+        if key in _dead.get(provider, set()):
+            return "dead"
+        if _cooldown.get((provider, key), 0) > time.time():
+            return "cooldown"
+        return "alive"
+
+
+def cooldown_until(provider: str, key: str) -> float | None:
+    """Fin de pause (epoch) ou None."""
+    with _lock:
+        until = _cooldown.get((provider, key), 0)
+        return until if until > time.time() else None
