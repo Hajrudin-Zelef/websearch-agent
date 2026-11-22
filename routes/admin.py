@@ -1112,6 +1112,10 @@ _SETTINGS_SCHEMA: dict[str, dict[str, type]] = {
         "synthesis_timeout": float,
     },
     "chat": {"model": str},
+    "privacy": {
+        "anonymize_ip": bool,
+        "retention_days": int,
+    },
     "alerts": {
         "error_rate_pct": float,
         "p95_s": float,
@@ -1145,6 +1149,7 @@ _BOUNDS = {
     ("alerts", "ip_max_5min"): (10, 100000),
     ("alerts", "cooldown_min"): (1, 1440),
     ("alerts", "interval_s"): (15, 3600),
+    ("privacy", "retention_days"): (1, 365),
 }
 _MAX_STRING = {"system_prompt": 8000, "refusal_markers": 2000, "webhook_url": 500}
 

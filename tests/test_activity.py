@@ -411,3 +411,72 @@ def test_budget_uses_hourly_when_enabled(temp_db, monkeypatch):
 
     data = activity_routes.budget()
     assert data["db_spent"] >= 0.25
+
+
+# ─── T6 : section privacy validee par /admin/settings ────────────────────
+
+
+def test_privacy_section_accepted(client):
+    from routes.admin import _clean_section
+
+    clean = _clean_section("privacy", {"anonymize_ip": False, "retention_days": 14})
+    assert clean == {"anonymize_ip": False, "retention_days": 14}
+
+
+def test_privacy_retention_bounds():
+    from routes.admin import _clean_section
+
+    assert _clean_section("privacy", {"retention_days": 0})["retention_days"] == 1
+    assert _clean_section("privacy", {"retention_days": 9999})["retention_days"] == 365
+
+
+def test_privacy_persisted_and_used(client):
+    from core import api_calls as calls
+
+    csrf = _login_admin(client)
+    response = client.post(
+        "/admin/settings",
+        json={"privacy": {"anonymize_ip": True, "retention_days": 12}},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert response.status_code == 200
+    assert "privacy" in response.json()["sections"]
+    assert calls.retention_days() == 12
+
+
+def _login_admin(client):
+    import pyotp
+
+    from routes.auth import ADMIN_TOTP_SECRET, _login_attempts, _sessions
+
+    _sessions.clear()
+    _login_attempts.clear()
+    from routes.rate_limit import _rate_history, _rate_lock
+
+    with _rate_lock:
+        _rate_history.clear()
+    payload = {"username": "admin", "password": "admin123"}
+    if ADMIN_TOTP_SECRET:
+        payload["totp_code"] = pyotp.TOTP(ADMIN_TOTP_SECRET).now()
+    response = client.post("/admin/api/login", json=payload)
+    return response.json().get("csrf_token", "") if response.status_code == 200 else ""
+
+
+@pytest.fixture()
+def client():
+    from fastapi.testclient import TestClient
+
+    from server import app
+
+    return TestClient(app)
+
+
+def test_privacy_ui_present():
+    root = Path(__file__).resolve().parent.parent
+    html = (root / "admin" / "index.html").read_text(encoding="utf-8")
+    assert 'id="set-anonymize-ip"' in html
+    assert 'id="set-retention-days"' in html
+    assert "anonymizeExistingIps" in html
+    js = (root / "admin" / "js" / "settings.js").read_text(encoding="utf-8")
+    assert "privacy:" in js
+    assert "/admin/api/activity/anonymize-ips" in js

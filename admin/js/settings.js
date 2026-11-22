@@ -72,6 +72,12 @@ async function loadSettings() {
             c.querySelector('input').checked = c.dataset.style === responseStyle;
         });
 
+        const privacy = data.privacy || {};
+        const anon = $('#set-anonymize-ip');
+        if (anon) anon.checked = privacy.anonymize_ip !== false;
+        const retention = $('#set-retention-days');
+        if (retention) retention.value = privacy.retention_days || 30;
+
         const searchSpeed = data.ai?.search_speed || 'normal';
         $$(`#search-speed-selector .radio-card`).forEach(c => {
             c.classList.toggle('selected', c.dataset.speed === searchSpeed);
@@ -289,6 +295,10 @@ async function saveSettings() {
         agent: {
             system_prompt: $('#set-system-prompt')?.value || '',
             refusal_markers: refusalTags.join(','),
+        },
+        privacy: {
+            anonymize_ip: $('#set-anonymize-ip')?.checked ?? true,
+            retention_days: parseInt($('#set-retention-days')?.value || '30', 10) || 30,
         },
     };
 
@@ -554,4 +564,20 @@ async function resetSettings() {
         toast('Parametres reinitialises', 'success');
         loadSettings();
     } catch (e) { toast('Erreur', 'error'); }
+}
+
+
+async function anonymizeExistingIps(btn) {
+    if (!confirm("Masquer les IP de toutes les lignes existantes ? Cette action est irreversible.")) return;
+    const label = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Anonymisation...'; }
+    try {
+        const result = await api('/admin/api/activity/anonymize-ips', { method: 'POST' });
+        toast(`${result.updated || 0} ligne(s) anonymisee(s)`, 'success');
+    } catch (e) {
+        toast('Anonymisation impossible : ' + (e.message || e), 'error');
+        console.error('[settings.js]', e);
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = label; if (typeof initIcons === 'function') initIcons(); }
+    }
 }

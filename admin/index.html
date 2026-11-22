@@ -1877,6 +1877,40 @@
                             <div class="settings-card">
                                 <div class="settings-card-header">
                                     <div>
+                                        <div class="settings-card-title">Confidentialite et retention</div>
+                                        <div class="settings-card-desc">Journal d'appels : metadonnees uniquement, aucun prompt ni reponse</div>
+                                    </div>
+                                </div>
+                                <div class="toggle-row">
+                                    <div class="toggle-row-left">
+                                        <div class="toggle-row-title">Anonymiser les IP</div>
+                                        <div class="toggle-row-desc">IPv4 : dernier octet a 0 — IPv6 : prefixe /48 (les alertes IP deviennent par /24)</div>
+                                    </div>
+                                    <label class="toggle">
+                                        <input type="checkbox" id="set-anonymize-ip" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="toggle-row">
+                                    <div class="toggle-row-left">
+                                        <div class="toggle-row-title">Retention du journal</div>
+                                        <div class="toggle-row-desc">Appels et traces plus anciens supprimes automatiquement</div>
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:8px">
+                                        <input class="settings-form-input" id="set-retention-days" type="number" min="1" max="365" step="1" value="30" style="width:90px">
+                                        <span class="text-sm text-muted">jours</span>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:var(--sp-3);flex-wrap:wrap;margin-top:var(--sp-3)">
+                                    <button class="btn-save-settings" style="background:var(--bg-elevated);color:var(--text-secondary)" onclick="anonymizeExistingIps(this)">
+                                        <i data-lucide="shield"></i> Anonymiser les IP existantes
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="settings-card">
+                                <div class="settings-card-header">
+                                    <div>
                                         <div class="settings-card-title">Exportation</div>
                                         <div class="settings-card-desc">Telechargez vos donnees</div>
                                     </div>

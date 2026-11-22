@@ -8,6 +8,7 @@
 ## API publique
 
 - `addRefusalTag()`
+- `anonymizeExistingIps()`
 - `applyAppearance()`
 - `applyTheme()`
 - `changePassword()`

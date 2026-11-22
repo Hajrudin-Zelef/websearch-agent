@@ -26,6 +26,7 @@
 
 ## Tests associés
 
+- `tests/test_activity.py`
 - `tests/test_activity_alerts.py`
 - `tests/test_admin_keys.py`
 - `tests/test_apikeys.py`

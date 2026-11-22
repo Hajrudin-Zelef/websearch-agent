@@ -4,7 +4,7 @@
 
 | Fichier | Tests | Premiere intention |
 |---|---|---|
-| `tests/test_activity.py` | 26 | test_db_path_comes_from_env |
+| `tests/test_activity.py` | 30 | test_db_path_comes_from_env |
 | `tests/test_activity_alerts.py` | 7 | test_alerts_section_is_accepted_with_types |
 | `tests/test_admin_keys.py` | 5 | test_api_key_goes_to_secret_store_not_dotenv |
 | `tests/test_admin_sources.py` | 7 | test_peek_ne_consomme_pas |

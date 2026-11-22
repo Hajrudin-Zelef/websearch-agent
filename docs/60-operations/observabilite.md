@@ -59,3 +59,11 @@ pourquoi `alerts` y est déclarée et testée (`tests/test_activity_alerts.py`).
 - `history` reste vide tant qu'aucun seuil n'a été franchi.
 - Le passage sur un autre onglet arrête le polling temps réel (`stopMetricsPolling`)
   et le retour sur « Temps réel » le relance.
+
+## Conformité
+
+- Aucun prompt ni réponse n'est stocké (métadonnées seules) — ADR 0009.
+- IP anonymisées par défaut et rétention réglable : voir
+  `docs/60-operations/confidentialite.md`.
+- Index `(ts, ok)` et `(ip, ts)` ; au-delà de 1 M de lignes, `overview` et
+  `budget` lisent `api_hourly` (`approx: true`).
