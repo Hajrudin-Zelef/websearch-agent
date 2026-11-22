@@ -15,6 +15,12 @@
 | `SEARXNG_URL` | `https://search.inetol.net` | URL SearXNG (optionnelle — pour l'outil searxng_search, defaut: https://search.inetol.net) |
 | `SEARXNG_API_KEY` | `` | Clé API SearXNG (optionnelle — instance privee uniquement) |
 | `ADMIN_USER` | `admin` | --- Admin --- Login admin (défaut: admin) |
+| `YOUCOM_API_KEY` | `` | Mot de passe admin (legacy, sera automatiquement migré vers ADMIN_PASSWORD_HASH) ADMIN_PASSWORD=your-strong-password Hash du mot de passe admin (Argon2id, généré automatiquement lors de la première migration) ADMIN_PASSWORD_HASH=$argon2id$... Secret TOTP pour 2FA (optionnel mais recommandé en production) ADMIN_TOTP_SECRET=your-totp-secret |
+| `YOUCOM_API_KEY_2` | `` | Variable d'environnement. |
+| `YOUCOM_API_KEY_3` | `` | Variable d'environnement. |
+| `TAVILY_API_KEY_2` | `` | Variable d'environnement. |
+| `PARALLEL_API_KEY` | `` | Variable d'environnement. |
+| `OXYLABS_API_KEY` | `` | Variable d'environnement. |
 
 ## Variables injectees par compose
 

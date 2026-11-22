@@ -49,6 +49,9 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "langsearch_search": ("sources.langsearch", "langsearch_search"),
     "youtube_search": ("sources.youtube", "youtube_search"),
     "exa_search": ("sources.exa", "exa_search"),
+    "youcom_search": ("sources.youcom", "youcom_search"),
+    "parallel_search": ("sources.parallel", "parallel_search"),
+    "oxylabs_search": ("sources.oxylabs", "oxylabs_search"),
 }
 
 # Cache des fonctions deja importees
@@ -136,6 +139,24 @@ SOURCES: dict[str, dict] = {
         "lang": "multi",
         "type": "web",
         "description": "Exa — recherche semantique intelligente par IA",
+        "requires_key": True,
+    },
+    "youcom": {
+        "lang": "multi",
+        "type": "web",
+        "description": "You.com — recherche web (pool de cles)",
+        "requires_key": True,
+    },
+    "parallel": {
+        "lang": "multi",
+        "type": "web",
+        "description": "Parallel AI — recherche web",
+        "requires_key": True,
+    },
+    "oxylabs": {
+        "lang": "multi",
+        "type": "web",
+        "description": "Oxylabs — recherche web",
         "requires_key": True,
     },
 }
@@ -268,6 +289,9 @@ __all__ = [
     "brave_search",
     "datasets_search",
     "exa_search",
+    "youcom_search",
+    "parallel_search",
+    "oxylabs_search",
     "get_source",
     "github_search",
     "langsearch_search",

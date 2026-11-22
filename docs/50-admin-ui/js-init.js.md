@@ -37,6 +37,7 @@
 - `tests/test_settings_contract.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
+- `tests/test_sources_new.py`
 
 ## Points de vigilance
 

@@ -52,7 +52,7 @@
 | `tests/test_router.py` | 28 | test_python |
 | `tests/test_routes.py` | 5 | Endpoint /health repond 200. |
 | `tests/test_search_read_top.py` | 2 | test_read_top_ajoute_content |
-| `tests/test_secrets.py` | 9 | test_env_has_priority_over_settings |
+| `tests/test_secrets.py` | 10 | test_env_has_priority_over_settings |
 | `tests/test_secrets_resilience.py` | 2 | test_stat_failure_keeps_cache |
 | `tests/test_settings.py` | 4 | Recupere une cle existante. |
 | `tests/test_settings_contract.py` | 12 | test_csrf_token_is_stable_and_reusable |
@@ -60,6 +60,7 @@
 | `tests/test_source_telemetry.py` | 5 | test_results_are_a_success |
 | `tests/test_sources_adapters.py` | 4 | test_searxng_parses_and_truncates |
 | `tests/test_sources_health_api.py` | 6 | test_health_endpoint_shape |
+| `tests/test_sources_new.py` | 7 | test_youcom_parsing |
 | `tests/test_sources_registry.py` | 7 | test_registry_covers_every_routed_tool |
 | `tests/test_ssrf.py` | 44 | test_file_scheme_blocked |
 | `tests/test_systemctl.py` | 8 | service_restart doit écrire dans le fichier d'audit. |

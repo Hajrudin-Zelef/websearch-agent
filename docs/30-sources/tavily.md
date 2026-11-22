@@ -12,6 +12,7 @@
 ## Dépendances
 
 - `core.secrets`
+- `sources`
 
 ## Données et effets de bord
 
@@ -35,4 +36,5 @@
 
 ## Points de vigilance
 
+- 1 bloc(s) `except Exception` (chacun est journalise).
 - Contient des `print()` (verifier qu'ils sont dans `__main__`).

@@ -28,6 +28,12 @@ KNOWN_KEYS: frozenset[str] = frozenset({
     "OPENROUTER_API_KEY",
     "DEEPSEEK_API_KEY",
     "TAVILY_API_KEY",
+    "TAVILY_API_KEY_2",
+    "YOUCOM_API_KEY",
+    "YOUCOM_API_KEY_2",
+    "YOUCOM_API_KEY_3",
+    "PARALLEL_API_KEY",
+    "OXYLABS_API_KEY",
     "BRAVE_API_KEY",
     "EXA_API_KEY",
     "JINA_API_KEY",
@@ -85,6 +91,16 @@ def get_secret(name: str) -> str:
 
 def has_secret(name: str) -> bool:
     return bool(get_secret(name))
+
+
+def get_secret_pool(name: str) -> list[str]:
+    """Cles multiples : NAME, NAME_2 ... NAME_9, ordre stable, sans doublon."""
+    out: list[str] = []
+    for suffix in [""] + [f"_{i}" for i in range(2, 10)]:
+        value = get_secret(f"{name}{suffix}")
+        if value and value not in out:
+            out.append(value)
+    return out
 
 
 def mask(name: str) -> str:

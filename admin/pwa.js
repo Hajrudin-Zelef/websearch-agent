@@ -282,7 +282,7 @@ function filterLogs() { renderLogs(); }
 // ===== API Keys =====
 const API_KEY_GROUPS = [
   { id: 'llm', label: 'LLM Provider', color: 'blue', keys: ['OPENROUTER_API_KEY'] },
-  { id: 'web', label: 'Recherche Web', color: 'green', keys: ['TAVILY_API_KEY', 'BRAVE_API_KEY'] },
+  { id: 'web', label: 'Recherche Web', color: 'green', keys: ['TAVILY_API_KEY', 'TAVILY_API_KEY_2', 'BRAVE_API_KEY', 'YOUCOM_API_KEY', 'YOUCOM_API_KEY_2', 'YOUCOM_API_KEY_3', 'PARALLEL_API_KEY', 'OXYLABS_API_KEY'] },
   { id: 'crawl', label: 'Crawlers & Extraction', color: 'orange', keys: [] },
   { id: 'code', label: 'Code & Git', color: 'purple', keys: ['GITHUB_TOKEN', 'SEARXNG_URL', 'SEARXNG_API_KEY'] },
   { id: 'agent', label: 'Agent Reach', color: 'green', keys: ['JINA_API_KEY', 'EXA_API_KEY', 'YT_DLP_COOKIES_FILE', 'TWITTER_COOKIES_FILE', 'LINKEDIN_EMAIL', 'LINKEDIN_PASSWORD'] },

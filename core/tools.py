@@ -7,6 +7,9 @@ from sources import (
     brave_search,
     datasets_search,
     exa_search,
+    youcom_search,
+    parallel_search,
+    oxylabs_search,
     github_search,
     langsearch_search,
     news_search,
@@ -262,6 +265,52 @@ TOOLS_REGISTRY: dict[str, dict] = {
         "required": ["query"],
         "defaults": {"max_results": 5},
     },
+
+    "youcom_search": {
+        "func": youcom_search,
+        "description": (
+            "Recherche web via You.com. "
+            "Bon rappel generaliste avec pool de cles."
+        ),
+        "params": {
+            "query": {
+                "type": "string",
+                "description": "La requete de recherche (question ou mots-cles).",
+            }
+        },
+        "required": ["query"],
+        "defaults": {"max_results": 5},
+    },
+    "parallel_search": {
+        "func": parallel_search,
+        "description": (
+            "Recherche web via Parallel AI. "
+            "Recherche par objectif avec extraits."
+        ),
+        "params": {
+            "query": {
+                "type": "string",
+                "description": "La requete de recherche (question ou mots-cles).",
+            }
+        },
+        "required": ["query"],
+        "defaults": {"max_results": 5},
+    },
+    "oxylabs_search": {
+        "func": oxylabs_search,
+        "description": (
+            "Recherche web via Oxylabs. "
+            "Resultats structures avec plan du contenu."
+        ),
+        "params": {
+            "query": {
+                "type": "string",
+                "description": "La requete de recherche (question ou mots-cles).",
+            }
+        },
+        "required": ["query"],
+        "defaults": {"max_results": 5},
+    },
 }
 
 # ============================================================================
@@ -325,7 +374,10 @@ SOURCE_RELIABILITY: dict[str, float] = {
     "querit_search": 0.85,            # Recherche intelligente avec extraction
     "langsearch_search": 0.85,        # Reranking semantique
     "youtube_search": 0.8,            # Videos YouTube via yt-dlp
-    "exa_search": 0.9,                # Recherche semantique IA
+    "exa_search": 0.9,
+    "youcom_search": 0.9,
+    "parallel_search": 0.9,
+    "oxylabs_search": 0.9,                # Recherche semantique IA
 }
 
 

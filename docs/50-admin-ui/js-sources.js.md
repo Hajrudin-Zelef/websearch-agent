@@ -56,6 +56,7 @@
 - `tests/test_settings_contract.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_health_api.py`
+- `tests/test_sources_new.py`
 - `tests/test_sources_registry.py`
 
 ## Points de vigilance

@@ -85,6 +85,7 @@ Index genere par `scripts/gen_docs.py`.
 
 - [`sources/__init__.py`](30-sources/__init__.md)
 - [`sources/_base.py`](30-sources/_base.md)
+- [`sources/_keys.py`](30-sources/_keys.md)
 - [`sources/agent_reach_wrappers.py`](30-sources/agent_reach_wrappers.md)
 - [`sources/brave.py`](30-sources/brave.md)
 - [`sources/budget.py`](30-sources/budget.md)
@@ -104,6 +105,8 @@ Index genere par `scripts/gen_docs.py`.
 - [`sources/langsearch.py`](30-sources/langsearch.md)
 - [`sources/merge.py`](30-sources/merge.md)
 - [`sources/news_rss.py`](30-sources/news_rss.md)
+- [`sources/oxylabs.py`](30-sources/oxylabs.md)
+- [`sources/parallel.py`](30-sources/parallel.md)
 - [`sources/pipeline.py`](30-sources/pipeline.md)
 - [`sources/querit.py`](30-sources/querit.md)
 - [`sources/registry.py`](30-sources/registry.md)
@@ -113,6 +116,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`sources/tavily.py`](30-sources/tavily.md)
 - [`sources/wikipedia.py`](30-sources/wikipedia.md)
 - [`sources/wikipedia_en.py`](30-sources/wikipedia_en.md)
+- [`sources/youcom.py`](30-sources/youcom.md)
 - [`sources/youtube.py`](30-sources/youtube.md)
 
 ## 50-admin-ui

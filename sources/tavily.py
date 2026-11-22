@@ -2,41 +2,33 @@
 Source Tavily — recherche web via l'API Tavily.
 Retourne [{"title", "url", "snippet"}].
 
-Auth via TAVILY_API_KEY.
+Auth via pool TAVILY_API_KEY (+ _2) avec rotation (401/402/403 = cle morte, 429 = pause).
 """
 
 import logging
-import os
-from core.secrets import get_secret
+import re
+from core.secrets import get_secret_pool
 from typing import Any
 
-from tenacity import (
-    retry,
-    stop_after_attempt,
-    wait_exponential,
-)
+from sources import _keys
 
 logger = logging.getLogger("websearch-agent.tavily")
 
-_session = None
+_clients: dict[str, Any] = {}
 
 
-def _get_client():
-    global _session
-    if _session is None:
-        api_key = get_secret("TAVILY_API_KEY")
-        if not api_key:
-            raise RuntimeError("TAVILY_API_KEY non definie.")
+def _get_client(api_key: str):
+    if api_key not in _clients:
         from tavily import TavilyClient
-        _session = TavilyClient(api_key=api_key)
-    return _session
+        _clients[api_key] = TavilyClient(api_key=api_key)
+    return _clients[api_key]
 
 
-@retry(
-    stop=stop_after_attempt(3),
-    wait=wait_exponential(multiplier=0.5, min=0.5, max=4),
-    reraise=True,
-)
+def _status_of(exc: Exception) -> int | None:
+    m = re.search(r"\b(401|402|403|429)\b", str(exc))
+    return int(m.group(1)) if m else None
+
+
 def tavily_search(
     query: str,
     max_results: int = 5,
@@ -45,8 +37,38 @@ def tavily_search(
     exclude_domains: list[str] | None = None,
 ) -> list[dict[str, str]]:
     """Recherche web via Tavily et retourne des resultats structures."""
-    client = _get_client()
+    keys = _keys.alive("tavily", get_secret_pool("TAVILY_API_KEY"))
+    if not keys:
+        raise RuntimeError("TAVILY_API_KEY non definie.")
+    last: Exception | None = None
+    for api_key in keys:
+        try:
+            return _tavily_search_one(
+                _get_client(api_key), query, max_results,
+                time_range, include_domains, exclude_domains,
+            )
+        except Exception as exc:
+            status = _status_of(exc)
+            if status in (401, 402, 403):
+                _keys.mark_dead("tavily", api_key)
+                logger.warning("tavily: cle inactive (%s), suivante", status)
+            elif status == 429:
+                _keys.mark_cooldown("tavily", api_key)
+                logger.warning("tavily: quota epuise, cle en pause")
+            else:
+                logger.warning("tavily: echec cle, suivante (%s)", exc)
+            last = exc
+    raise last or RuntimeError("tavily: aucune cle disponible")
 
+
+def _tavily_search_one(
+    client,
+    query: str,
+    max_results: int = 5,
+    time_range: str | None = None,
+    include_domains: list[str] | None = None,
+    exclude_domains: list[str] | None = None,
+) -> list[dict[str, str]]:
     kwargs: dict[str, Any] = {
         "query": query,
         "max_results": max_results,

@@ -50,6 +50,9 @@ TOOL_LEVELS: dict[int, list[str]] = {
         "querit_search",
         "langsearch_search",
         "exa_search",
+        "youcom_search",
+        "parallel_search",
+        "oxylabs_search",
     ],
 }
 
@@ -802,6 +805,9 @@ _SOURCE_API_KEYS: dict[str, str | None] = {
     "querit_search": "QUERIT_API_KEY",
     "langsearch_search": "LANGSEARCH_API_KEY",
     "exa_search": "EXA_API_KEY",
+    "youcom_search": "YOUCOM_API_KEY",
+    "parallel_search": "PARALLEL_API_KEY",
+    "oxylabs_search": "OXYLABS_API_KEY",
 }
 
 

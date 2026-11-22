@@ -53,6 +53,7 @@
     "server.py": "docs/05-application/server.md",
     "sources/__init__.py": "docs/30-sources/__init__.md",
     "sources/_base.py": "docs/30-sources/_base.md",
+    "sources/_keys.py": "docs/30-sources/_keys.md",
     "sources/agent_reach_wrappers.py": "docs/30-sources/agent_reach_wrappers.md",
     "sources/brave.py": "docs/30-sources/brave.md",
     "sources/budget.py": "docs/30-sources/budget.md",
@@ -72,6 +73,8 @@
     "sources/langsearch.py": "docs/30-sources/langsearch.md",
     "sources/merge.py": "docs/30-sources/merge.md",
     "sources/news_rss.py": "docs/30-sources/news_rss.md",
+    "sources/oxylabs.py": "docs/30-sources/oxylabs.md",
+    "sources/parallel.py": "docs/30-sources/parallel.md",
     "sources/pipeline.py": "docs/30-sources/pipeline.md",
     "sources/querit.py": "docs/30-sources/querit.md",
     "sources/registry.py": "docs/30-sources/registry.md",
@@ -81,6 +84,7 @@
     "sources/tavily.py": "docs/30-sources/tavily.md",
     "sources/wikipedia.py": "docs/30-sources/wikipedia.md",
     "sources/wikipedia_en.py": "docs/30-sources/wikipedia_en.md",
+    "sources/youcom.py": "docs/30-sources/youcom.md",
     "sources/youtube.py": "docs/30-sources/youtube.md",
     "threads.py": "docs/05-application/threads.md",
     "admin/app.html": "docs/50-admin-ui/app.html.md",
@@ -150,5 +154,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 149
+  "count": 153
 }

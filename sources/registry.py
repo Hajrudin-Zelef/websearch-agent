@@ -48,6 +48,12 @@ REGISTRY: dict[str, SourceMeta] = dict([
        quota_per_day=1000),
     _m("langsearch_search", cost="paid", latency="fast", timeout=15, priority=70,
        quota_per_day=1000),
+    _m("youcom_search", cost="paid", latency="fast", timeout=12, priority=92,
+       quota_per_day=1000),
+    _m("parallel_search", cost="paid", latency="medium", timeout=12, priority=70,
+       quota_per_day=500),
+    _m("oxylabs_search", cost="paid", latency="medium", timeout=12, priority=65,
+       quota_per_day=500),
     # ─── payants, lents (hors chemin synchrone) ───
 ])
 
