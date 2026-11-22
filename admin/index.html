@@ -1131,6 +1131,16 @@
                     </div>
                 </div>
 
+                <div class="act-tabs" id="metrics-tabs">
+                    <button class="act-tab active" data-mt="live" onclick="mtTab('live')">Temps réel</button>
+                    <button class="act-tab" data-mt="sources" onclick="mtTab('sources')">Sources</button>
+                    <button class="act-tab" data-mt="budget" onclick="mtTab('budget')">Budget</button>
+                    <button class="act-tab" data-mt="slow" onclick="mtTab('slow')">Lentes / Coûteuses</button>
+                    <button class="act-tab" data-mt="alerts" onclick="mtTab('alerts')">Alertes</button>
+                </div>
+
+                <div class="ob-pane" id="mt-pane-live">
+
                 <!-- KPI Cards -->
                 <div class="grid grid-4 mb-6" id="metrics-cards">
                     <div class="card metrics-card-clickable" onclick="showMetricsDetail('sources')">
@@ -1269,6 +1279,13 @@
                         </div>
                     </div>
                 </div>
+
+                </div><!-- /mt-pane-live -->
+
+                <div class="ob-pane" id="mt-pane-sources" hidden></div>
+                <div class="ob-pane" id="mt-pane-budget" hidden></div>
+                <div class="ob-pane" id="mt-pane-slow" hidden></div>
+                <div class="ob-pane" id="mt-pane-alerts" hidden></div>
             </div>
 
             <!-- ═══ Settings ═══ -->
@@ -1947,6 +1964,7 @@
     <script src="/admin/js/settings.js"></script>
     <script src="/admin/js/clients.js"></script>
     <script src="/admin/js/metrics.js?v=2"></script>
+    <script src="/admin/js/observability.js?v=1"></script>
     <script src="/admin/js/corpus/state.js?v=2"></script>
     <script src="/admin/js/corpus/overview.js?v=3"></script>
     <script src="/admin/js/corpus/collections.js?v=3"></script>

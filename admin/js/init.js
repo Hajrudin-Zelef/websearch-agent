@@ -18,7 +18,7 @@ function initNavigation() {
             if (page === 'corpus') loadCorpus();
             if (page === 'deepsearch' && typeof dsInit === 'function') dsInit();
             if (page === 'logs') startLogs();
-            if (page === 'metrics') startMetricsPolling();
+            if (page === 'metrics') { startMetricsPolling(); if (typeof obInit === 'function') obInit(); }
             if (page === 'settings') loadSettings();
             if (page === 'clients') loadClients();
             if (page !== 'logs') stopLogs();
