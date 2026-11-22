@@ -21,49 +21,34 @@ logger = logging.getLogger("websearch-agent.router")
 
 TOOL_LEVELS: dict[int, list[str]] = {
     1: [
-        "duckduckgo_search",
         "brave_search",
         "searxng_search",
         "research_search",
-        "perplexity_search",
         "querit_search",
         "langsearch_search",
         "exa_search",
     ],
     2: [
-        "duckduckgo_search",
         "searxng_search",
         "research_search",
-        "perplexity_search",
         "tavily_search",
-        "firecrawl_search",
         "wikipedia_search",
         "wikipedia_en_search",
-        "agent_reach_web_search",
         "querit_search",
         "langsearch_search",
-        "brightdata_search",
         "exa_search",
     ],
     3: [
-        "duckduckgo_search",
         "searxng_search",
         "research_search",
-        "perplexity_search",
         "tavily_search",
-        "firecrawl_search",
-        "just_scrape_search",
         "wikipedia_search",
         "wikipedia_en_search",
         "news_search",
         "datasets_search",
         "brave_search",
-        "agent_reach_web_search",
-        "agent_reach_github_search",
-        "agent_reach_rss_search",
         "querit_search",
         "langsearch_search",
-        "brightdata_search",
         "exa_search",
     ],
 }
@@ -79,7 +64,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(info|information|details?|detaille)\b",
         ],
         "weight": 0,
-        "tools_boost": ["perplexity_search", "tavily_search"],
+        "tools_boost": ["tavily_search"],
     },
 
     "explain": {
@@ -88,7 +73,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(comment (ça|cela|ca) (marche|fonctionne|works))\b",
         ],
         "weight": 15,
-        "tools_boost": ["perplexity_search", "wikipedia_search", "wikipedia_en_search"],
+        "tools_boost": ["wikipedia_search", "wikipedia_en_search"],
     },
 
     "compare": {
@@ -100,7 +85,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(prefer|choisir entre|choose between)\b",
         ],
         "weight": 25,
-        "tools_boost": ["perplexity_search", "tavily_search", "wikipedia_search", "agent_reach_github_search"],
+        "tools_boost": ["tavily_search", "wikipedia_search"],
     },
 
     "news": {
@@ -112,7 +97,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(que se passe|what happening|what's new)\b",
         ],
         "weight": 20,
-        "tools_boost": ["news_search", "perplexity_search", "agent_reach_rss_search"],
+        "tools_boost": ["news_search"],
     },
 
     "code": {
@@ -123,7 +108,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(exemple|example|template|boilerplate)\b",
         ],
         "weight": 15,
-        "tools_boost": ["perplexity_search", "agent_reach_github_search"],
+        "tools_boost": [],
     },
 
     "data": {
@@ -143,7 +128,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(quoi utiliser|what to use|which tool)\b",
         ],
         "weight": 20,
-        "tools_boost": ["perplexity_search", "tavily_search"],
+        "tools_boost": ["tavily_search"],
     },
 
     "howto": {
@@ -152,7 +137,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(tutoriel|tutorial|guide|step by step|étape)\b",
         ],
         "weight": 15,
-        "tools_boost": ["perplexity_search", "tavily_search"],
+        "tools_boost": ["tavily_search"],
     },
 
     "definition": {
@@ -162,7 +147,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(qu'est-ce que|what is|what are)\b",
         ],
         "weight": 10,
-        "tools_boost": ["wikipedia_search", "wikipedia_en_search", "perplexity_search"],
+        "tools_boost": ["wikipedia_search", "wikipedia_en_search"],
     },
 
     "history": {
@@ -183,7 +168,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(microservice|api|rest|graphql|grpc)\b",
         ],
         "weight": 20,
-        "tools_boost": ["perplexity_search"],
+        "tools_boost": [],
     },
 
     "finance": {
@@ -192,7 +177,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(cours|price|market|march[ée]|trading)\b",
         ],
         "weight": 15,
-        "tools_boost": ["perplexity_search", "news_search"],
+        "tools_boost": ["news_search"],
     },
 
     "science": {
@@ -202,7 +187,7 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(exp[ée]riment|experiment|th[ée]orie|theory)\b",
         ],
         "weight": 15,
-        "tools_boost": ["perplexity_search", "wikipedia_en_search"],
+        "tools_boost": ["wikipedia_en_search"],
     },
 }
 
@@ -220,7 +205,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "html", "css", "sql", "nosql", "mongodb", "postgres",
             "redis", "kafka", "nginx", "apache", "webpack", "vite",
         ],
-        "tools_boost": ["agent_reach_github_search"],
+        "tools_boost": [],
     },
     "science": {
         "keywords": [
@@ -267,7 +252,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "compil", "debug", "code", "developpeur", "ide", "editor",
             "bug", "refactor", "test", "unitaire", "module", "package",
         ],
-        "tools_boost": ["agent_reach_github_search", "searxng_search"],
+        "tools_boost": ["searxng_search"],
     },
     "info": {
         "keywords": [
@@ -283,7 +268,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "dernier", "aujourd'hui", "hier", "ce matin", "ce soir",
             "recent", "nouveau", "nouvelle", "sujet du jour",
         ],
-        "tools_boost": ["news_search", "agent_reach_rss_search", "searxng_search"],
+        "tools_boost": ["news_search", "searxng_search"],
     },
     "reseau": {
         "keywords": [
@@ -291,7 +276,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "vpn", "firewall", "proxy", "ssl", "https",
             "reseau", "network", "bande passante", "latence",
         ],
-        "tools_boost": ["searxng_search", "agent_reach_web_search"],
+        "tools_boost": ["searxng_search"],
     },
     "finance": {
         "keywords": [
@@ -323,7 +308,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "championnat", "olympique", "joueur", "equipe", "entraineur",
             "coupe", "liga", "premier league", "nba", "atp",
         ],
-        "tools_boost": ["news_search", "agent_reach_rss_search"],
+        "tools_boost": ["news_search"],
     },
     "cuisine": {
         "keywords": [
@@ -339,7 +324,7 @@ DOMAIN_INDEX: dict[str, dict] = {
             "luxe", "couture", "marque", "collection", "accessoire",
             "chaussure", "montre", "bijou", "sac",
         ],
-        "tools_boost": ["searxng_search", "agent_reach_web_search"],
+        "tools_boost": ["searxng_search"],
     },
     "musique": {
         "keywords": [
@@ -545,11 +530,6 @@ TOOL_KEYWORD_INDEX: dict[str, dict] = {
         "secondary": ["academic", "journal", "methodology", "thesis", "algorithm"],
         "boost": 15,
     },
-    "perplexity_search": {
-        "primary": ["recherche", "search", "information", "récent"],
-        "secondary": ["source", "article", "web", "internet", "comparatif", "comparaison", "meilleur"],
-        "boost": 15,
-    },
     "tavily_search": {
         "primary": ["recherche", "search", "information", "comparatif", "comparaison"],
         "secondary": ["récent", "source", "article", "meilleur", "avis", "review"],
@@ -565,44 +545,14 @@ TOOL_KEYWORD_INDEX: dict[str, dict] = {
         "secondary": ["métamoteur", "meta search", "open source", "multi-source", "privacy"],
         "boost": 15,
     },
-    "firecrawl_search": {
-        "primary": ["contenu complet", "full content", "extraction", "scrape"],
-        "secondary": ["page", "article", "contenu", "markdown", "documentation"],
-        "boost": 10,
-    },
-    "just_scrape_search": {
-        "primary": ["données structurées", "structured data", "extraction", "scrape", "scraping"],
-        "secondary": ["graph", "intelligent", "structuré", "contenu", "page", "données"],
-        "boost": 15,
-    },
     "research_search": {
         "primary": ["recherche approfondie", "deep research", "analyse", "comparatif", "comparaison"],
         "secondary": ["académique", "scientifique", "encyclopédique", "étude", "étude de cas"],
         "boost": 15,
     },
-    "agent_reach_web_search": {
-        "primary": ["jina", "markdown extraction", "web content"],
-        "secondary": ["page content", "article extraction", "contenu web"],
-        "boost": 5,
-    },
-    "agent_reach_github_search": {
-        "primary": ["github", "repo", "repository", "code", "library", "framework"],
-        "secondary": ["npm", "pip", "open source", "python", "javascript", "typescript"],
-        "boost": 15,
-    },
-    "agent_reach_rss_search": {
-        "primary": ["rss", "feed", "hacker news", "actualités tech"],
-        "secondary": ["flux", "articles", "blog", "tech", "numérique"],
-        "boost": 10,
-    },
     "exa_search": {
         "primary": ["recherche", "search", "sémantique", "semantic", "intelligent"],
         "secondary": ["web", "internet", "contenu", "articles", "documents"],
-        "boost": 10,
-    },
-    "duckduckgo_search": {
-        "primary": ["recherche", "search", "trouver", "chercher", "info"],
-        "secondary": ["moteur", "privé", "gratuit", "rapide"],
         "boost": 10,
     },
 }
@@ -680,11 +630,8 @@ _COMPILED_FRESHNESS: list[tuple[re.Pattern, str]] = [
 
 # Sources prioritaires pour les requêtes fraîches
 _FRESH_SOURCES: list[str] = [
-    "duckduckgo_search",
     "searxng_search",
     "news_search",
-    "agent_reach_web_search",
-    "agent_reach_rss_search",
 ]
 
 
@@ -725,22 +672,22 @@ def _boost_fresh_sources(tools: list[str]) -> list[str]:
 # ============================================================================
 
 MODULE_SOURCE_BOOSTS: dict[str, list[str]] = {
-    "productivity": ["perplexity_search", "searxng_search"],
-    "design": ["perplexity_search", "firecrawl_search", "research_search"],
-    "marketing": ["perplexity_search", "news_search", "searxng_search", "tavily_search"],
-    "engineering": ["perplexity_search", "searxng_search"],
-    "data": ["datasets_search", "perplexity_search"],
-    "finance": ["perplexity_search", "news_search", "tavily_search"],
-    "product_management": ["perplexity_search", "tavily_search", "research_search"],
-    "pdf_viewer": ["perplexity_search", "searxng_search"],
-    "sales": ["perplexity_search", "tavily_search", "news_search"],
-    "operations": ["perplexity_search", "searxng_search", "research_search"],
-    "legal": ["perplexity_search", "research_search", "wikipedia_search"],
-    "enterprise_search": ["perplexity_search", "searxng_search", "tavily_search"],
-    "small_business": ["perplexity_search", "news_search", "tavily_search"],
-    "human_resources": ["perplexity_search", "news_search", "research_search"],
-    "customer_support": ["perplexity_search", "searxng_search", "research_search"],
-    "bio_research": ["perplexity_search", "research_search", "wikipedia_search", "wikipedia_en_search"],
+    "productivity": ["searxng_search"],
+    "design": ["research_search"],
+    "marketing": ["news_search", "searxng_search", "tavily_search"],
+    "engineering": ["searxng_search"],
+    "data": ["datasets_search"],
+    "finance": ["news_search", "tavily_search"],
+    "product_management": ["tavily_search", "research_search"],
+    "pdf_viewer": ["searxng_search"],
+    "sales": ["tavily_search", "news_search"],
+    "operations": ["searxng_search", "research_search"],
+    "legal": ["research_search", "wikipedia_search"],
+    "enterprise_search": ["searxng_search", "tavily_search"],
+    "small_business": ["news_search", "tavily_search"],
+    "human_resources": ["news_search", "research_search"],
+    "customer_support": ["searxng_search", "research_search"],
+    "bio_research": ["research_search", "wikipedia_search", "wikipedia_en_search"],
 }
 
 
@@ -798,25 +745,16 @@ def _get_boosted_tools(intents: list[str], domains: list[str]) -> list[str]:
 
 # Mapping tool -> type de source (pour la diversité)
 _SOURCE_TYPE_MAP: dict[str, str] = {
-    "yacy_search": "web",
     "searxng_search": "web",
-    "duckduckgo_search": "web",
-    "perplexity_search": "web",
     "tavily_search": "web",
     "brave_search": "web",
-    "firecrawl_search": "web",
-    "just_scrape_search": "web",
-    "agent_reach_web_search": "web",
     "querit_search": "web",
     "langsearch_search": "web",
-    "brightdata_search": "web",
     "exa_search": "web",
     "research_search": "research",
     "wikipedia_search": "encyclopedie",
     "wikipedia_en_search": "encyclopedie",
-    "agent_reach_github_search": "code",
     "news_search": "news",
-    "agent_reach_rss_search": "news",
     "datasets_search": "data",
 }
 
@@ -843,10 +781,8 @@ def _score_source(
 
     # 0. Base priority for general-purpose sources (0-20 points)
     _GENERAL_PRIORITY: dict[str, int] = {
-        "duckduckgo_search": 50,
         "searxng_search": 40,
         "research_search": 10,
-        "agent_reach_web_search": 10,
     }
     score += _GENERAL_PRIORITY.get(tool, 0)
 
@@ -1026,17 +962,11 @@ _TOP_N_BY_LEVEL: dict[int, int] = {1: 4, 2: 5, 3: 6}
 
 # Mapping source -> variable d'env requise (None = pas de cle requise)
 _SOURCE_API_KEYS: dict[str, str | None] = {
-    "perplexity_search": "PERPLEXITY_API_KEY",
     "brave_search": "BRAVE_API_KEY",
-    "firecrawl_search": "FIRECRAWL_API_KEY",
-    "just_scrape_search": "SGAI_API_KEY",
     "tavily_search": "TAVILY_API_KEY",
     "querit_search": "QUERIT_API_KEY",
     "langsearch_search": "LANGSEARCH_API_KEY",
-    "brightdata_search": "BRIGHTDATA_API_KEY",
     "exa_search": "EXA_API_KEY",
-    "agent_reach_web_search": "JINA_API_KEY",
-    "yacy_search": "YACY_URL",
 }
 
 

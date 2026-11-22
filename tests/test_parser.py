@@ -24,10 +24,10 @@ class TestParser(unittest.TestCase):
 
     def test_parse_dsml_valid(self):
         """Parse un tool call DSML valide."""
-        text = '<.DSML..>invoke name="perplexity_search"><.DSML..>parameter name="query">test query</.DSML..></.DSML..>invoke>'
+        text = '<.DSML..>invoke name="tavily_search"><.DSML..>parameter name="query">test query</.DSML..></.DSML..>invoke>'
         result = _parse_dsml_tool_calls(text)
         self.assertEqual(len(result), 1)
-        self.assertEqual(result[0]["function"]["name"], "perplexity_search")
+        self.assertEqual(result[0]["function"]["name"], "tavily_search")
 
     def test_parse_json_empty(self):
         """Retourne [] pour texte vide."""
@@ -39,21 +39,21 @@ class TestParser(unittest.TestCase):
 
     def test_parse_json_valid(self):
         """Parse un tool call JSON valide."""
-        text = '{"name": "perplexity_search", "arguments": {"query": "test"}}'
-        result = _parse_json_tool_calls(text, known_tools={"perplexity_search"})
+        text = '{"name": "tavily_search", "arguments": {"query": "test"}}'
+        result = _parse_json_tool_calls(text, known_tools={"tavily_search"})
         self.assertEqual(len(result), 1)
-        self.assertEqual(result[0]["function"]["name"], "perplexity_search")
+        self.assertEqual(result[0]["function"]["name"], "tavily_search")
 
     def test_parse_json_unknown_tool(self):
         """Ignore les outils inconnus."""
         text = '{"name": "unknown_tool", "arguments": {"query": "test"}}'
-        result = _parse_json_tool_calls(text, known_tools={"perplexity_search"})
+        result = _parse_json_tool_calls(text, known_tools={"tavily_search"})
         self.assertEqual(len(result), 0)
 
     def test_parse_json_string_args(self):
         """Parse les arguments en string."""
-        text = '{"name": "perplexity_search", "arguments": "test query"}'
-        result = _parse_json_tool_calls(text, known_tools={"perplexity_search"})
+        text = '{"name": "tavily_search", "arguments": "test query"}'
+        result = _parse_json_tool_calls(text, known_tools={"tavily_search"})
         self.assertEqual(len(result), 1)
         args = json.loads(result[0]["function"]["arguments"])
         self.assertIn("query", args)

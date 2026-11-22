@@ -30,8 +30,7 @@ _day: str = ""
 QUOTAS: dict[str, int] = {
     tool: q for tool in (
         "tavily_search", "exa_search", "brave_search", "querit_search",
-        "langsearch_search", "perplexity_search", "firecrawl_search",
-        "just_scrape_search", "brightdata_search", "agent_reach_web_search",
+        "langsearch_search",
     ) if (q := quota(tool))
 }
 

@@ -28,9 +28,9 @@ def test_rrf_rewards_consensus():
 def test_rrf_respects_source_weights():
     results = {
         "tavily_search": [{"title": "A", "url": "https://a"}],
-        "duckduckgo_search": [{"title": "B", "url": "https://b"}],
+        "searxng_search": [{"title": "B", "url": "https://b"}],
     }
-    merged = rrf_merge(results, weights={"tavily_search": 2.0, "duckduckgo_search": 1.0})
+    merged = rrf_merge(results, weights={"tavily_search": 2.0, "searxng_search": 1.0})
     assert merged[0]["url"] == "https://a"
 
 

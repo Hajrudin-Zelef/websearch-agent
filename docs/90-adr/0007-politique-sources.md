@@ -22,13 +22,13 @@ aucun garde-fou de cout.
 4. **Budget** : `sources/budget.py` applique un quota quotidien aux sources
    payantes ; une source epuisee est ignoree jusqu'au lendemain.
 5. **Selection** : `sources/selection.py` filtre cle, circuit, sante, budget et
-   exclut les sources lentes (`agent_reach_web`) hors mode profond (niveau 3).
+   exclut les sources lentes hors mode profond (niveau 3).
 6. **Fusion** : `sources/merge.py` canonise les URL et applique un RRF pondere,
    avec plafond par domaine.
 7. **Vide != succes** : `core/source_telemetry.py` distingue `ok`, `empty`,
    `error` ; les vides repetes ouvrent le circuit (5) et font baisser la sante.
-8. **Adaptateurs** : DDG utilise `backend=html` avec repli ; SearXNG expose
-   `time_range`, `language`, `safesearch` et une liste d'engines optionnelle.
+8. **Adaptateurs** : SearXNG expose `time_range`, `language`, `safesearch`
+   et une liste d'engines optionnelle.
 
 ## Consequences
 

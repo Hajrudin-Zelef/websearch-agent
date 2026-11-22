@@ -45,8 +45,7 @@ except Exception:
     _ROUTER_KEYS = {}
 
 # Cas particuliers non couverts par le routeur
-_SPECIAL_KEYS = {
-    "agent_reach_web": ("JINA_API_KEY", "settings"),
+_SPECIAL_KEYS: dict = {
 }
 
 

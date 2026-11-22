@@ -31,15 +31,11 @@ def _m(tool: str, **kwargs) -> tuple[str, SourceMeta]:
 
 REGISTRY: dict[str, SourceMeta] = dict([
     # ─── gratuits, rapides ───
-    _m("duckduckgo_search", cost="free", latency="fast", timeout=12, priority=70, canary=True),
     _m("searxng_search", cost="free", latency="fast", timeout=15, priority=80, canary=True),
     _m("datasets_search", cost="free", latency="fast", timeout=5, priority=40),
     _m("wikipedia_search", cost="free", latency="fast", timeout=10, priority=60, canary=True),
     _m("wikipedia_en_search", cost="free", latency="fast", timeout=10, priority=60, canary=True),
     _m("news_search", cost="free", latency="fast", timeout=12, priority=65, canary=True),
-    _m("yacy_search", cost="free", latency="medium", timeout=12, priority=30),
-    _m("agent_reach_github_search", cost="free", latency="medium", timeout=20, priority=30),
-    _m("agent_reach_rss_search", cost="free", latency="medium", timeout=15, priority=30),
     _m("research_search", cost="free", latency="medium", timeout=25, priority=55),
     # ─── payants, rapides ───
     _m("tavily_search", cost="paid", latency="fast", timeout=15, priority=95,
@@ -52,17 +48,7 @@ REGISTRY: dict[str, SourceMeta] = dict([
        quota_per_day=1000),
     _m("langsearch_search", cost="paid", latency="fast", timeout=15, priority=70,
        quota_per_day=1000),
-    _m("perplexity_search", cost="paid", latency="medium", timeout=25, priority=75,
-       quota_per_day=500),
-    _m("firecrawl_search", cost="paid", latency="medium", timeout=25, priority=60,
-       quota_per_day=500),
-    _m("just_scrape_search", cost="paid", latency="medium", timeout=30, priority=55,
-       quota_per_day=200),
-    _m("brightdata_search", cost="paid", latency="medium", timeout=30, priority=50,
-       quota_per_day=200),
     # ─── payants, lents (hors chemin synchrone) ───
-    _m("agent_reach_web_search", cost="paid", latency="slow", timeout=45, priority=40,
-       quota_per_day=500),
 ])
 
 _DEFAULT = SourceMeta(tool="default")

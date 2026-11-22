@@ -1,4 +1,4 @@
-"""Tests des adaptateurs DuckDuckGo et SearXNG (sans reseau)."""
+"""Tests de l'adaptateur SearXNG (sans reseau)."""
 
 from __future__ import annotations
 
@@ -7,68 +7,7 @@ import types
 
 import pytest
 
-from sources import duckduckgo, searxng
-
-
-# ─── DuckDuckGo ────────────────────────────────────────────────────────────
-
-
-class _FakeDDGS:
-    last: dict = {}
-    payload: list = []
-
-    def text(self, query, max_results=5, **kwargs):
-        _FakeDDGS.last = {"query": query, "max_results": max_results, **kwargs}
-        return list(_FakeDDGS.payload)
-
-
-@pytest.fixture()
-def fake_ddgs(monkeypatch: pytest.MonkeyPatch):
-    module = types.ModuleType("ddgs")
-    module.DDGS = _FakeDDGS
-    monkeypatch.setitem(sys.modules, "ddgs", module)
-    monkeypatch.setattr(duckduckgo, "_client", None)
-    monkeypatch.delenv("DDG_BACKEND", raising=False)
-    monkeypatch.delenv("DDG_REGION", raising=False)
-    _FakeDDGS.payload = [
-        {"title": "FortiGate VLAN", "href": "https://docs.fortinet.com/x", "body": "vlan trunk"},
-    ]
-    yield _FakeDDGS
-    monkeypatch.setattr(duckduckgo, "_client", None)
-
-
-def test_duckduckgo_uses_html_backend_by_default(fake_ddgs):
-    results = duckduckgo.duckduckgo_search("fortigate vlan", max_results=3)
-    assert results == [
-        {"title": "FortiGate VLAN", "url": "https://docs.fortinet.com/x", "snippet": "vlan trunk"}
-    ]
-    assert fake_ddgs.last["backend"] == "html"
-    assert fake_ddgs.last["region"] == "fr-fr"
-    assert fake_ddgs.last["max_results"] == 3
-
-
-def test_duckduckgo_honours_env_and_time_range(fake_ddgs, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("DDG_BACKEND", "auto")
-    monkeypatch.setenv("DDG_REGION", "us-en")
-    duckduckgo.duckduckgo_search("q", max_results=2, time_range="week")
-    assert fake_ddgs.last["backend"] == "auto"
-    assert fake_ddgs.last["region"] == "us-en"
-    assert fake_ddgs.last["timelimit"] == "w"
-
-
-def test_duckduckgo_empty_is_returned_not_raised(fake_ddgs):
-    fake_ddgs.payload = []
-    assert duckduckgo.duckduckgo_search("rien") == []
-
-
-def test_duckduckgo_error_is_propagated(fake_ddgs, monkeypatch: pytest.MonkeyPatch):
-    class Boom:
-        def text(self, *args, **kwargs):
-            raise RuntimeError("quota")
-
-    monkeypatch.setattr(fake_ddgs, "text", Boom().text)
-    with pytest.raises(RuntimeError):
-        duckduckgo.duckduckgo_search("q")
+from sources import searxng
 
 
 # ─── SearXNG ───────────────────────────────────────────────────────────────

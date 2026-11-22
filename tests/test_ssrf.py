@@ -192,30 +192,6 @@ class TestSSRFAllowedNetworks(unittest.TestCase):
             self.assertIsInstance(net, ipaddress.IPv4Network | ipaddress.IPv6Network)
 
 
-class TestSSRFRSSFeedProtection(unittest.TestCase):
-    """Verifie que agent_reach_rss_search valide le feed_url."""
-
-    def test_rss_feed_blocked_private_ip(self):
-        from sources.agent_reach import agent_reach_rss_search
-        results = agent_reach_rss_search("test", feed_url="http://192.168.1.1/feed")
-        self.assertEqual(results, [])
-
-    def test_rss_feed_blocked_loopback(self):
-        from sources.agent_reach import agent_reach_rss_search
-        results = agent_reach_rss_search("test", feed_url="http://127.0.0.1/rss")
-        self.assertEqual(results, [])
-
-    def test_rss_feed_blocked_metadata(self):
-        from sources.agent_reach import agent_reach_rss_search
-        results = agent_reach_rss_search("test", feed_url="http://169.254.169.254/metadata")
-        self.assertEqual(results, [])
-
-    def test_rss_feed_blocked_file_scheme(self):
-        from sources.agent_reach import agent_reach_rss_search
-        results = agent_reach_rss_search("test", feed_url="file:///etc/passwd")
-        self.assertEqual(results, [])
-
-
 class TestSSRFRedirectBypass(unittest.TestCase):
     """Verifie que les redirections vers des IPs privees sont bloquees."""
 

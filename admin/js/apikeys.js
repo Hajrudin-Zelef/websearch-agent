@@ -8,11 +8,8 @@ const API_KEY_GROUPS = [
 
 const API_KEY_FIELDS = [
     { id: 'OPENROUTER_API_KEY', group: 'llm', label: 'OpenRouter', icon: 'sparkles', color: 'primary', sub: 'Provider principal', placeholder: 'sk-or-v1-...' },
-    { id: 'PERPLEXITY_API_KEY', group: 'llm', label: 'Perplexity', icon: 'globe', color: 'secondary', sub: 'Recherche IA temps reel', placeholder: 'pplx-...' },
     { id: 'TAVILY_API_KEY', group: 'web', label: 'Tavily', icon: 'zap', color: 'warning', sub: 'Recherche avancee IA', placeholder: 'tvly-...' },
     { id: 'BRAVE_API_KEY', group: 'web', label: 'Brave Search', icon: 'shield', color: 'primary', sub: 'Moteur recherche prive', placeholder: 'BSA...' },
-    { id: 'FIRECRAWL_API_KEY', group: 'crawl', label: 'Firecrawl', icon: 'file-code', color: 'warning', sub: 'Extraction contenu web', placeholder: 'fc-...' },
-    { id: 'SGAI_API_KEY', group: 'crawl', label: 'ScrapeGraph AI', icon: 'bot', color: 'secondary', sub: 'Scraping intelligent IA', placeholder: 'ScrapeGraph AI' },
     { id: 'GITHUB_TOKEN', group: 'code', label: 'GitHub', icon: 'github', color: 'neutral', sub: 'Token repositories', placeholder: 'ghp_...' },
     { id: 'SEARXNG_URL', group: 'code', label: 'SearXNG', icon: 'search', color: 'success', sub: 'Recherche self-hosted', placeholder: 'https://search.inetol.net', type: 'text' },
     { id: 'SEARXNG_API_KEY', group: 'code', label: 'SearXNG Key', icon: 'key', color: 'success', sub: 'Instance privee', placeholder: 'Instance privee' },

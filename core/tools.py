@@ -4,27 +4,18 @@ Extrait de agent.py lors du refactoring.
 """
 
 from sources import (
-    agent_reach_github_search,
-    agent_reach_rss_search,
-    agent_reach_web_search,
     brave_search,
-    brightdata_search,
     datasets_search,
-    duckduckgo_search,
     exa_search,
-    firecrawl_search,
     github_search,
-    just_scrape_search,
     langsearch_search,
     news_search,
-    perplexity_search,
     querit_search,
     research_search,
     searxng_search,
     tavily_search,
     wikipedia_en_search,
     wikipedia_search,
-    yacy_search,
     youtube_search,
 )
 import logging
@@ -36,24 +27,6 @@ logger = logging.getLogger("websearch-agent")
 # ============================================================================
 
 TOOLS_REGISTRY: dict[str, dict] = {
-    "perplexity_search": {
-        "func": perplexity_search,
-        "description": (
-            "Recherche web intelligente via Perplexity (sonar). "
-            "Repond a des questions generales, trouve des informations recentes, "
-            "des sources web, des articles, de la documentation. "
-            "Renvoie des citations avec les URLs source. "
-            "A utiliser en PREMIER pour toute question necessitant une recherche web."
-        ),
-        "params": {
-            "query": {
-                "type": "string",
-                "description": "La requete de recherche (question ou mots-cles).",
-            }
-        },
-        "required": ["query"],
-        "defaults": {"max_results": 5},
-    },
     "tavily_search": {
         "func": tavily_search,
         "description": (
@@ -75,23 +48,6 @@ TOOLS_REGISTRY: dict[str, dict] = {
         "func": brave_search,
         "description": (
             "Recherche web via Brave Search, moteur prive sans tracking. "
-            "Trouve des informations recentes, des articles, de la documentation. "
-            "Renvoie des titres, URLs et extraits de contenu. "
-            "A utiliser en PREMIER pour toute question necessitant une recherche web."
-        ),
-        "params": {
-            "query": {
-                "type": "string",
-                "description": "La requete de recherche (question ou mots-cles).",
-            }
-        },
-        "required": ["query"],
-        "defaults": {"max_results": 5},
-    },
-    "duckduckgo_search": {
-        "func": duckduckgo_search,
-        "description": (
-            "Recherche web via DuckDuckGo, moteur prive sans tracking, sans cle API. "
             "Trouve des informations recentes, des articles, de la documentation. "
             "Renvoie des titres, URLs et extraits de contenu. "
             "A utiliser en PREMIER pour toute question necessitant une recherche web."
@@ -222,38 +178,6 @@ TOOLS_REGISTRY: dict[str, dict] = {
         "required": [],
         "defaults": {"max_results": 10},
     },
-    "firecrawl_search": {
-        "func": firecrawl_search,
-        "description": (
-            "Recherche web avancee via Firecrawl avec extraction de contenu complet. "
-            "Retourne le contenu markdown des pages trouvees. "
-            "A utiliser pour des recherches approfondies necessitant le contenu complet."
-        ),
-        "params": {
-            "query": {
-                "type": "string",
-                "description": "La requete de recherche (question ou mots-cles).",
-            }
-        },
-        "required": ["query"],
-        "defaults": {"max_results": 5},
-    },
-    "just_scrape_search": {
-        "func": just_scrape_search,
-        "description": (
-            "Recherche web via ScrapeGraph AI, intelligente et structuree. "
-            "Extrait les informations ciblees des pages trouvees. "
-            "A utiliser pour des recherches necessitant des donnees structurees."
-        ),
-        "params": {
-            "query": {
-                "type": "string",
-                "description": "La requete de recherche (question ou mots-cles).",
-            }
-        },
-        "required": ["query"],
-        "defaults": {"max_results": 5},
-    },
     "research_search": {
         "func": research_search,
         "description": (
@@ -270,59 +194,6 @@ TOOLS_REGISTRY: dict[str, dict] = {
         },
         "required": ["query"],
         "defaults": {"max_results": 5},
-    },
-    "agent_reach_web_search": {
-        "func": agent_reach_web_search,
-        "description": (
-            "Recherche web via Jina Reader (agent-reach). "
-            "Extrait le contenu markdown des pages trouvees. "
-            "Necessite la variable d'environnement JINA_API_KEY. "
-            "A utiliser pour des recherches generales ou when Jina is preferred."
-        ),
-        "params": {
-            "query": {
-                "type": "string",
-                "description": "La requete de recherche (question ou mots-cles).",
-            }
-        },
-        "required": ["query"],
-        "defaults": {"max_results": 5},
-    },
-    "agent_reach_github_search": {
-        "func": agent_reach_github_search,
-        "description": (
-            "Recherche GitHub via gh CLI (agent-reach). "
-            "Trouve des repositories, code, frameworks open-source. "
-            "A utiliser pour trouver des outils, bibliotheques, exemples de code."
-        ),
-        "params": {
-            "query": {
-                "type": "string",
-                "description": "La requete de recherche (mots-cles en anglais).",
-            }
-        },
-        "required": ["query"],
-        "defaults": {"max_results": 5},
-    },
-    "agent_reach_rss_search": {
-        "func": agent_reach_rss_search,
-        "description": (
-            "Recherche dans les flux RSS via feedparser (agent-reach). "
-            "Par defaut: Hacker News frontpage. "
-            "A utiliser pour des questions sur l'actualite tech, programmation, open-source."
-        ),
-        "params": {
-            "query": {
-                "type": "string",
-                "description": "Mots-cles pour filtrer les articles.",
-            },
-            "feed_url": {
-                "type": "string",
-                "description": "URL du flux RSS (defaut: Hacker News).",
-            },
-        },
-        "required": ["query"],
-        "defaults": {"max_results": 5, "feed_url": "https://hnrss.org/frontpage"},
     },
     "querit_search": {
         "func": querit_search,
@@ -348,38 +219,6 @@ TOOLS_REGISTRY: dict[str, dict] = {
             "Trouve des informations recentes, des articles, de la documentation. "
             "Renvoie des titres, URLs et extraits de contenu. "
             "A utiliser pour toute question necessitant une recherche web."
-        ),
-        "params": {
-            "query": {
-                "type": "string",
-                "description": "La requete de recherche (question ou mots-cles).",
-            }
-        },
-        "required": ["query"],
-        "defaults": {"max_results": 5},
-    },
-    "yacy_search": {
-        "func": yacy_search,
-        "description": (
-            "Recherche web via YaCy, moteur open-source decentralise heberge en local. "
-            "Trouve des informations, articles, documentations. "
-            "A utiliser pour toute question necessitant une recherche web."
-        ),
-        "params": {
-            "query": {
-                "type": "string",
-                "description": "La requete de recherche (question ou mots-cles).",
-            }
-        },
-        "required": ["query"],
-        "defaults": {"max_results": 5},
-    },
-    "brightdata_search": {
-        "func": brightdata_search,
-        "description": (
-            "Recherche web via Brightdata MCP avec proxy anti-bot. "
-            "Bypass la detection bot, CAPTCHA, rate limiting. "
-            "A utiliser pour des recherches sur des sites proteges ou pour un taux de reussite maximal."
         ),
         "params": {
             "query": {
@@ -478,22 +317,13 @@ SOURCE_RELIABILITY: dict[str, float] = {
     "wikipedia_en_search": 1.0,
     "research_search": 0.95,      # Combine Wikipedia FR/EN
     "github_search": 0.9,         # Code source officiel
-    "perplexity_search": 0.85,    # Bonne qualite generale
     "tavily_search": 0.85,
     "brave_search": 0.8,
-    "duckduckgo_search": 0.75,
     "searxng_search": 0.75,
     "news_search": 0.8,           # Actualites verifiees
     "datasets_search": 0.9,       # Donnees officielles
-    "firecrawl_search": 0.7,      # Extraction brute
-    "just_scrape_search": 0.7,
-    "agent_reach_web_search": 0.75,   # Jina Reader, extraction markdown
-    "agent_reach_github_search": 0.9, # GitHub officiel via gh CLI
-    "agent_reach_rss_search": 0.7,    # Flux RSS, qualite variable
     "querit_search": 0.85,            # Recherche intelligente avec extraction
     "langsearch_search": 0.85,        # Reranking semantique
-    "yacy_search": 0.75,              # Moteur open-source local
-    "brightdata_search": 0.9,         # Proxy anti-bot, tres fiable
     "youtube_search": 0.8,            # Videos YouTube via yt-dlp
     "exa_search": 0.9,                # Recherche semantique IA
 }

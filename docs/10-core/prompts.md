@@ -12,6 +12,7 @@
 ## Dépendances
 
 - `core.settings`
+- `core.tools`
 
 ## Données et effets de bord
 

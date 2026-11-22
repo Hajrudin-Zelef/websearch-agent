@@ -27,6 +27,7 @@
 - `tests/test_deepsearch.py`
 - `tests/test_health_selection.py`
 - `tests/test_merge.py`
+- `tests/test_parser.py`
 - `tests/test_router.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_health_api.py`

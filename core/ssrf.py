@@ -6,7 +6,6 @@ et la protection contre le DNS rebinding (TOCTOU).
 
 Utilise par :
 - sources/content_extractor.py (fetch async)
-- sources/agent_reach.py (feed_url RSS)
 - core/events.py (webhook URL)
 """
 

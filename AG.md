@@ -2,7 +2,7 @@
 
 ## Aperçu
 
-Agent IA de recherche web multi-sources avec interface admin. L'agent orchestre parallèlement 20+ sources de recherche (SearXNG, Tavily, DuckDuckGo, Exa, Firecrawl, Brave, etc.) et synthétise les résultats via des LLMs (OpenRouter/DeepSeek).
+Agent IA de recherche web multi-sources avec interface admin. L'agent orchestre parallèlement 15 sources de recherche (SearXNG, Tavily, Exa, Brave, etc.) et synthétise les résultats via des LLMs (OpenRouter/DeepSeek).
 
 ## Stack technique
 
@@ -38,12 +38,10 @@ routes/            → Endpoints HTTP :
   ├── admin.py         → Endpoints /admin/*
   ├── oauth.py         → OAuth flows
   └── rate_limit.py    → Rate limiting
-sources/           → 22 connecteurs de recherche (MoE routing) :
-  ├── tavily.py, duckduckgo.py, searxng.py, brave.py, yacy.py
-  ├── exa.py, firecrawl_search.py, perplexity.py
+sources/           → 15 connecteurs de recherche (MoE routing) :
+  ├── tavily.py, searxng.py, brave.py, exa.py
   ├── wikipedia.py, github.py, youtube.py, news_rss.py
-  ├── brightdata.py, just_scrape.py, querit.py, langsearch.py
-  ├── agent_reach.py, agent_reach_wrappers.py
+  ├── querit.py, langsearch.py, agent_reach_wrappers.py
   └── router.py        → Routage intelligent (MoE scoring, 26 domaines)
 admin/             → Interface d'administration (frontend)
 data/              → Données runtime (SQLite, logs, settings)

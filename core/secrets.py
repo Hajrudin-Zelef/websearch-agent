@@ -31,15 +31,10 @@ KNOWN_KEYS: frozenset[str] = frozenset({
     "BRAVE_API_KEY",
     "EXA_API_KEY",
     "JINA_API_KEY",
-    "PERPLEXITY_API_KEY",
-    "FIRECRAWL_API_KEY",
-    "SGAI_API_KEY",
     "QUERIT_API_KEY",
     "LANGSEARCH_API_KEY",
-    "BRIGHTDATA_API_KEY",
     "GITHUB_TOKEN",
     "SEARXNG_API_KEY",
-    "YACY_URL",
 })
 
 _PLACEHOLDER_PREFIXES = ("your", "exemple", "example", "change", "placeholder", "xxx")

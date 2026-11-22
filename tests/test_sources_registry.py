@@ -27,7 +27,7 @@ def test_registry_entries_are_consistent():
 
 
 def test_known_slow_and_paid_sources():
-    assert registry.meta("agent_reach_web_search").latency == "slow"
+    assert all(m.latency != "slow" for m in registry.REGISTRY.values())
     assert registry.meta("tavily_search").cost == "paid"
     assert registry.meta("searxng_search").cost == "free"
 

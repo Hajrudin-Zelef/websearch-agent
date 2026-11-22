@@ -101,9 +101,10 @@ def test_select_excludes_exhausted_budget():
 
 
 def test_select_skips_slow_sources_outside_deep_mode():
-    tools = ["agent_reach_web_search", "tavily_search"]
-    assert _select(tools, level=2, max_n=2) == ["tavily_search"]
-    assert _select(tools, level=3, max_n=2) == ["agent_reach_web_search", "tavily_search"]
+    tools = ["slow_search", "tavily_search"]
+    slow = lambda tool: tool == "slow_search"
+    assert _select(tools, level=2, max_n=2, slow=slow) == ["tavily_search"]
+    assert _select(tools, level=3, max_n=2, slow=slow) == ["slow_search", "tavily_search"]
 
 
 def test_select_degrades_gracefully_when_everything_is_down():
