@@ -722,8 +722,8 @@ async def run_agent_async(user_message: str, thread_id: str = None, request_id: 
                     "sources": _LAST_SOURCES.get() or [],
                     "route": {
                         "level": route["level"],
-                        "intents": route["intents"],
-                        "domains": route["domains"],
+                        "intents": route.get("intents", []),
+                        "domains": route.get("domains", []),
                     },
                 },
             }
