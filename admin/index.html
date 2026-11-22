@@ -932,6 +932,7 @@
                             <option value="7d">7 jours</option>
                             <option value="30d">30 jours</option>
                         </select>
+                        <select id="act-ai" class="act-select" onchange="actSetAi(this.value)"><option value="0">Tous les appels</option><option value="1">Appels IA seulement</option></select>
                         <button onclick="loadThreads()" class="btn btn-sm btn-secondary"><i data-lucide="refresh-cw" style="width:12px;height:12px"></i> Actualiser</button>
                     </div>
                 </div>
@@ -1934,7 +1935,7 @@
     <script src="/admin/js/apikeys.js?v=20261122a"></script>
     <script src="/admin/js/sources.js?v=20261122a"></script>
     <script src="/admin/js/threads.js"></script>
-    <script src="/admin/js/activity.js?v=2"></script>
+    <script src="/admin/js/activity.js?v=3"></script>
     <script src="/admin/js/logs.js?v=20261122a"></script>
     <script src="/admin/js/service.js"></script>
     <script src="/admin/js/chat.js"></script>

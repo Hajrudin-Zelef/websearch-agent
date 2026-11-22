@@ -7,9 +7,9 @@
 
 ## API publique
 
-- `def overview(rng_q: str=Query('24h', alias='range'))`
-- `def explore(rng_q: str=Query('24h', alias='range'), metric: str='requests', group: str='model', top: int=8)`
-- `def logs(rng_q: str=Query('24h', alias='range'), status: str='', model: str='', app: str='', ip: str='', q: str='', limit: int=50, offset: int=0)`
+- `def overview(rng_q: str=Query('24h', alias='range'), ai: int=0)`
+- `def explore(rng_q: str=Query('24h', alias='range'), metric: str='requests', group: str='model', top: int=8, ai: int=0)`
+- `def logs(rng_q: str=Query('24h', alias='range'), status: str='', model: str='', app: str='', ip: str='', q: str='', limit: int=50, offset: int=0, ai: int=0)`
 - `def call_detail(call_id: int)`
 
 ## Dépendances

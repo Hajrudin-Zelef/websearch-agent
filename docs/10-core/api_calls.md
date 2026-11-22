@@ -8,6 +8,7 @@
 ## API publique
 
 - `def new_ctx()`
+- `def note(**kw)` — Enrichit l'appel HTTP en cours (modele, tokens, cout, sources...).
 - `def add_llm(entry: dict)`
 - `def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: float)`
 

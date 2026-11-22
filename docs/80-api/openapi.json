@@ -849,6 +849,16 @@
               "title": "Top",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Ai",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -957,6 +967,16 @@
               "title": "Offset",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Ai",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -994,6 +1014,16 @@
               "default": "24h",
               "title": "Range",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Ai",
+              "type": "integer"
             }
           }
         ],

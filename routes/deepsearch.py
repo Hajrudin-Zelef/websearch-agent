@@ -57,6 +57,20 @@ def _cache_key(payload: DeepSearchRequest) -> str:
 
 
 def _log_usage(payload: DeepSearchRequest, result: dict, duration: float, cache_hit: bool) -> None:
+    try:
+        from core import api_calls as _ac
+        _u = result.get("usage") or {}
+        _ac.note(
+            model=result.get("model"),
+            tokens_in=_u.get("prompt_tokens") or _u.get("input_tokens") or 0,
+            tokens_out=_u.get("completion_tokens") or _u.get("output_tokens") or 0,
+            cost=_u.get("cost_usd") or 0,
+            cached=cache_hit,
+            sources=result.get("sources") or [],
+            path="deepsearch/" + str(getattr(payload, "mode", "")),
+        )
+    except Exception:
+        logger.debug("metadonnees d'appel indisponibles (deepsearch)", exc_info=True)
     entry = {
         "ts": time.time(),
         "q_hash": hashlib.sha256(payload.question.encode("utf-8")).hexdigest()[:16],

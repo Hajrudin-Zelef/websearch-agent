@@ -15,6 +15,7 @@
 
 ## Données et effets de bord
 
+- Element DOM `#act-ai`
 - Element DOM `#act-pane-convs`
 - Element DOM `#act-pane-explore`
 - Element DOM `#act-pane-logs`
@@ -34,7 +35,6 @@
 - Element DOM `#badge-2fa`
 - Element DOM `#btn-calib-all`
 - Element DOM `#btn-calib-export`
-- Element DOM `#btn-corpus-duplicates`
 
 ## Événements loggés
 

@@ -26,6 +26,7 @@
 - `actOpen()`
 - `actOverview()`
 - `actPage()`
+- `actSetAi()`
 - `actSetRange()`
 - `actSpark()`
 - `actTab()`

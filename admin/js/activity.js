@@ -3,7 +3,7 @@ const ACT = {
     tab: 'overview', range: '24h',
     ex: { metric: 'requests', group: 'model', top: 8 },
     lg: { status: '', model: '', app: '', ip: '', q: '', offset: 0, limit: 50 },
-    facets: {},
+    facets: {}, ai: 0,
 };
 const ACT_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#eab308', '#6366f1'];
 const ACT_GRAY = '#64748b';
@@ -85,7 +85,7 @@ function actTopCard(title, items, link) {
 /* ── Vue d'ensemble ── */
 async function actOverview() {
     const el = $('#act-pane-overview');
-    const d = await api('/admin/api/activity/overview?range=' + ACT.range);
+    const d = await api('/admin/api/activity/overview?range=' + ACT.range + '&ai=' + ACT.ai);
     const k = d.kpi, p = d.prev, s = d.spark;
     const kpis = [
         actKpi('Requêtes', actN(k.requests), actDelta(k.requests, p.requests), s.requests, '#3b82f6'),
@@ -123,7 +123,7 @@ function actExSet(k, v) { ACT.ex[k] = k === 'top' ? parseInt(v, 10) : v; actExpl
 
 async function actExplore() {
     const el = $('#act-pane-explore'), e = ACT.ex;
-    const d = await api(`/admin/api/activity/explore?range=${ACT.range}&metric=${e.metric}&group=${e.group}&top=${e.top}`);
+    const d = await api(`/admin/api/activity/explore?range=${ACT.range}&metric=${e.metric}&group=${e.group}&top=${e.top}&ai=${ACT.ai}`);
     const f = actFmt[e.metric];
     const series = d.series.map((s, i) => ({ name: s.name, values: s.values, color: s.name === 'Autres' ? ACT_GRAY : ACT_COLORS[i % ACT_COLORS.length] }));
     const sel = (opts, cur, key) => `<select class="act-select" onchange="actExSet('${key}', this.value)">${opts.map(([v, l]) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
@@ -187,7 +187,7 @@ function actLogsShell() {
 async function actLogs() {
     actLogsShell();
     const l = ACT.lg;
-    const qs = new URLSearchParams({ range: ACT.range, status: l.status, model: l.model, app: l.app, ip: l.ip, q: l.q, limit: l.limit, offset: l.offset });
+    const qs = new URLSearchParams({ range: ACT.range, status: l.status, model: l.model, app: l.app, ip: l.ip, q: l.q, limit: l.limit, offset: l.offset, ai: ACT.ai });
     const d = await api('/admin/api/activity/logs?' + qs);
     if (d.facets && Object.keys(d.facets).length) ACT.facets = d.facets;
     const fc = ACT.facets;
@@ -301,3 +301,5 @@ function loadThreads() {
     actLoad();
     api('/threads').then(d => { const b = $('#thread-count'); if (b) b.textContent = d.length; }).catch(() => {});
 }
+
+function actSetAi(v) { ACT.ai = parseInt(v, 10); ACT.lg.offset = 0; actLoad(); }

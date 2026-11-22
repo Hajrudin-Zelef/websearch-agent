@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import contextvars
+import ipaddress
 import json
 import logging
 import sqlite3
@@ -45,7 +46,14 @@ _pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="api-calls")
 
 
 def new_ctx() -> dict:
-    return {"llm": [], "error": None}
+    return {"llm": [], "error": None, "meta": {}}
+
+
+def note(**kw) -> None:
+    """Enrichit l'appel HTTP en cours (modele, tokens, cout, sources...)."""
+    ctx = call_ctx_var.get()
+    if ctx is not None:
+        ctx["meta"].update({k: v for k, v in kw.items() if v not in (None, "")})
 
 
 def add_llm(entry: dict) -> None:
@@ -83,6 +91,18 @@ def _insert(row: dict) -> None:
         logger.warning("api_calls: ecriture impossible: %s", exc)
 
 
+def _real_ip(peer: str, headers: dict) -> str:
+    try:
+        if ipaddress.ip_address(peer).is_private:
+            cand = (headers.get("x-real-ip") or (headers.get("x-forwarded-for") or "").split(",")[0]).strip()
+            if cand:
+                ipaddress.ip_address(cand)
+                return cand
+    except ValueError:
+        logger.debug("IP client non analysable: %r", peer)
+    return peer
+
+
 def _skip(method: str, path: str) -> bool:
     if method == "OPTIONS" or path == "/" or path.startswith(SKIP_PREFIXES):
         return True
@@ -110,9 +130,11 @@ def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: flo
     path = scope.get("path", "")
     if _skip(method, path):
         return
+    if (scope.get("client") or ("",))[0] == "testclient":
+        return
     state = scope.get("state") or {}
     client = _st(state, "client") or {}
-    meta = _st(state, "agent_metadata") or {}
+    meta = {**(_st(state, "agent_metadata") or {}), **(ctx.get("meta") or {})}
     headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in (scope.get("headers") or [])}
     admin = "admin_session=" in headers.get("cookie", "")
 
@@ -136,7 +158,7 @@ def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: flo
         "status": status,
         "ok": 1 if status < 400 else 0,
         "duration_ms": round(duration_ms, 1),
-        "ip": (scope.get("client") or ("",))[0],
+        "ip": _real_ip((scope.get("client") or ("",))[0], headers),
         "xff": (headers.get("x-forwarded-for") or headers.get("x-real-ip") or "")[:100],
         "user_agent": headers.get("user-agent", "")[:200],
         "auth": "api_key" if client else ("admin" if admin else "anon"),
@@ -147,9 +169,9 @@ def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: flo
         "model": model,
         "models": json.dumps(models),
         "provider": llm[-1].get("provider") if llm else None,
-        "tokens_in": sum(e.get("prompt_tokens") or 0 for e in llm),
-        "tokens_out": sum(e.get("completion_tokens") or 0 for e in llm),
-        "cost": round(sum(e.get("cost_usd") or 0 for e in llm), 6),
+        "tokens_in": meta.get("tokens_in") or sum(e.get("prompt_tokens") or 0 for e in llm),
+        "tokens_out": meta.get("tokens_out") or sum(e.get("completion_tokens") or 0 for e in llm),
+        "cost": round(meta.get("cost") or sum(e.get("cost_usd") or 0 for e in llm), 6),
         "llm_calls": len(llm),
         "llm_errors": len(llm_errors),
         "cache_hit": 1 if meta.get("cached") else 0,

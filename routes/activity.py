@@ -36,10 +36,13 @@ def _idx(ts, start, b, n):
     return max(0, min(n - 1, int((ts - start) // b)))
 
 
-def _fetch(since, until):
+AI_SQL = " AND (model IS NOT NULL OR llm_calls>0)"
+
+
+def _fetch(since, until, ai=False):
     with ac._lock:
         cur = ac._conn().execute(
-            f"SELECT {COLS} FROM api_calls WHERE ts>=? AND ts<?", (since, until))
+            f"SELECT {COLS} FROM api_calls WHERE ts>=? AND ts<?" + (AI_SQL if ai else ""), (since, until))
         return [dict(r) for r in cur.fetchall()]
 
 
@@ -82,10 +85,10 @@ def _top(rows, key, limit=8):
 
 
 @router.get("/admin/api/activity/overview")
-def overview(rng_q: str = Query("24h", alias="range")):
+def overview(rng_q: str = Query("24h", alias="range"), ai: int = 0):
     rng, now, since, b, start, n = _span(rng_q)
     span = RANGES[rng]
-    rows = _fetch(since - span, now + 1)
+    rows = _fetch(since - span, now + 1, bool(ai))
     cur = [r for r in rows if r["ts"] >= since]
     prev = [r for r in rows if r["ts"] < since]
     buckets = [start + i * b for i in range(n)]
@@ -119,7 +122,7 @@ def overview(rng_q: str = Query("24h", alias="range")):
     with ac._lock:
         errors = [dict(r) for r in ac._conn().execute(
             "SELECT id,ts,route,status,app,model,error FROM api_calls "
-            "WHERE ts>=? AND ok=0 ORDER BY ts DESC LIMIT 6", (since,))]
+            "WHERE ts>=? AND ok=0" + (AI_SQL if ai else "") + " ORDER BY ts DESC LIMIT 6", (since,))]
     return {
         "range": rng, "bucket": b, "buckets": buckets,
         "kpi": _kpi(cur), "prev": _kpi(prev), "spark": spark,
@@ -134,14 +137,14 @@ def overview(rng_q: str = Query("24h", alias="range")):
 
 @router.get("/admin/api/activity/explore")
 def explore(rng_q: str = Query("24h", alias="range"), metric: str = "requests",
-            group: str = "model", top: int = 8):
+            group: str = "model", top: int = 8, ai: int = 0):
     if metric not in METRICS:
         metric = "requests"
     if group not in GROUPS:
         group = "model"
     top = max(1, min(top, 15))
     rng, now, since, b, start, n = _span(rng_q)
-    rows = _fetch(since, now + 1)
+    rows = _fetch(since, now + 1, bool(ai))
     cells = defaultdict(lambda: defaultdict(list))
     for r in rows:
         k = r[group]
@@ -188,9 +191,11 @@ def explore(rng_q: str = Query("24h", alias="range"), metric: str = "requests",
 
 @router.get("/admin/api/activity/logs")
 def logs(rng_q: str = Query("24h", alias="range"), status: str = "", model: str = "",
-         app: str = "", ip: str = "", q: str = "", limit: int = 50, offset: int = 0):
+         app: str = "", ip: str = "", q: str = "", limit: int = 50, offset: int = 0, ai: int = 0):
     rng, now, since, *_ = _span(rng_q)
     where, args = ["ts>=?"], [since]
+    if ai:
+        where.append("(model IS NOT NULL OR llm_calls>0)")
     if status == "ok":
         where.append("ok=1")
     elif status == "error":

@@ -532,6 +532,7 @@ async def search(
     if hit:
         search_cache.hits += 1
         logger.debug("[Cache HIT] %s", q[:60])
+        from core import api_calls as _ac; _ac.note(cached=True, path="search/cache")
         return JSONResponse(
             content=cached_data,
             status_code=200,
@@ -547,6 +548,7 @@ async def search(
             if hit:
                 search_cache.hits += 1
                 logger.debug("[Cache HIT post-lock] %s", q[:60])
+                from core import api_calls as _ac; _ac.note(cached=True, path="search/cache")
                 return JSONResponse(
                     content=cached_data,
                     status_code=200,
@@ -658,6 +660,16 @@ async def search(
                         if row.get("url") in page_by_url:
                             row["content"] = page_by_url[row["url"]][:3000]
 
+                try:
+                    from core import api_calls as _ac
+                    _ac.note(
+                        path="search/" + str(routing.get("group", "")),
+                        tools_used=list(filtered.keys()) or list(tools),
+                        sources=[{"tool": n, "title": f"{len(r)} résultats"} for n, r in filtered.items()]
+                                or [{"tool": t, "title": "aucun résultat"} for t in tools],
+                    )
+                except Exception:
+                    logger.debug("metadonnees d'appel indisponibles (search)", exc_info=True)
                 from core.logging_setup import log_event
                 log_event(
                     logger, "search.sources", msg="sources consultees",
