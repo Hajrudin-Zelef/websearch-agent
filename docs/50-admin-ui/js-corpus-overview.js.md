@@ -29,6 +29,7 @@
 
 - `tests/test_activity.py`
 - `tests/test_corpus_ui.py`
+- `tests/test_observability_ui.py`
 
 ## Points de vigilance
 

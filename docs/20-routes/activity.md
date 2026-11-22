@@ -27,6 +27,7 @@
 
 ## Données et effets de bord
 
+- Lit ou ecrit des fichiers sur disque.
 - Traite des requetes HTTP.
 
 ## Événements loggés

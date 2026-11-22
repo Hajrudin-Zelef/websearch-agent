@@ -7,8 +7,29 @@
 
 ## API publique
 
+- `dashAppels()`
+- `dashCalc()`
+- `dashDetail()`
 - `dashDonut()`
+- `dashDrawer()`
+- `dashGoJournal()`
+- `dashInt()`
+- `dashIp()`
+- `dashKpi()`
+- `dashLf()`
+- `dashLogs()`
+- `dashLpage()`
+- `dashLq()`
+- `dashLsort()`
+- `dashOpts()`
+- `dashPane()`
+- `dashPct()`
+- `dashPing()`
+- `dashRender()`
 - `dashSetRange()`
+- `dashSystem()`
+- `dashTab()`
+- `dashTopCard()`
 - `loadDashboard()`
 
 ## Dépendances
@@ -17,7 +38,14 @@
 
 ## Données et effets de bord
 
-- Aucun element DOM statique.
+- Element DOM `#dash-la`
+- Element DOM `#dash-li`
+- Element DOM `#dash-lm`
+- Element DOM `#dash-logs`
+- Element DOM `#dash-logs-body`
+- Element DOM `#dash-lq`
+- Element DOM `#dash-ls`
+- Element DOM `#dash-pane`
 
 ## Événements loggés
 
@@ -25,7 +53,7 @@
 
 ## Tests associés
 
-- Tests statiques UI (`tests/test_corpus_ui.py`).
+- `tests/test_observability_ui.py`
 
 ## Points de vigilance
 

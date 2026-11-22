@@ -65,7 +65,7 @@ def _kpi(rows):
         return d[min(len(d) - 1, int(len(d) * p))] if d else 0
 
     return {
-        "requests": n, "errors": err,
+        "requests": n, "errors": err, "err5xx": sum(1 for r in rows if (r.get("status") or 0) >= 500), "err4xx": sum(1 for r in rows if 400 <= (r.get("status") or 0) < 500),
         "error_rate": round(err * 100 / n, 1) if n else 0,
         "tokens": sum(_tok(r) for r in rows),
         "cost": round(sum(r["cost"] or 0 for r in rows), 6),
@@ -156,7 +156,7 @@ def overview(rng_q: str = Query("24h", alias="range"), ai: int = 0):
     prev = [r for r in rows if r["ts"] < since]
     buckets = [start + i * b for i in range(n)]
 
-    spark = {k: [0] * n for k in ("requests", "errors", "tokens", "cost")}
+    spark = {k: [0] * n for k in ("requests", "errors", "err5xx", "tokens", "cost")}
     lat = [[] for _ in range(n)]
     ok_s, err_s = [0] * n, [0] * n
     counts = defaultdict(int)
@@ -173,6 +173,8 @@ def overview(rng_q: str = Query("24h", alias="range"), ai: int = 0):
         else:
             err_s[i] += 1
             spark["errors"][i] += 1
+            if (r.get("status") or 0) >= 500:
+                spark["err5xx"][i] += 1
         spark["tokens"][i] += _tok(r)
         spark["cost"][i] += r["cost"] or 0
         lat[i].append(r["duration_ms"] or 0)
@@ -194,7 +196,7 @@ def overview(rng_q: str = Query("24h", alias="range"), ai: int = 0):
             "model": _top([r for r in cur if r["model"]], "model"),
             "app": _top(cur, "app"), "ip": _top(cur, "ip"), "route": _top(cur, "route"),
         },
-        "errors": errors,
+        "errors": errors, "errors_5xx": _errs5(since, ai),
     }
 
 
@@ -268,6 +270,10 @@ def _log_filter(since, status, model, app, ip, q, ai):
         where.append("ok=1")
     elif status == "error":
         where.append("ok=0")
+    elif status == "5xx":
+        where.append("status>=500")
+    elif status == "4xx":
+        where.append("status>=400 AND status<500")
     for col, v in (("model", model), ("app", app), ("ip", ip)):
         if v:
             where.append(f"{col}=?")
@@ -488,4 +494,53 @@ def call_detail(call_id: int):
         d["spans"] = [dict(x) for x in ac._conn().execute(
             "SELECT name,kind,start_ms,dur_ms,ok,detail FROM api_spans WHERE request_id=? ORDER BY idx",
             (d.get("request_id"),))]
+    d["logs"] = _app_logs(d.get("request_id"), d.get("ts"), d.get("route"), d.get("status"))
     return d
+
+
+def _app_logs(request_id, ts, route, status, limit=20):
+    """Logs serveur (data/logs/app.jsonl) lies a un appel : par request_id, sinon par route et heure."""
+    import pathlib
+    import datetime as _dt
+    p = pathlib.Path(__file__).resolve().parent.parent / "data" / "logs" / "app.jsonl"
+    keys = ("ts", "level", "event", "msg", "exc_type", "exc_msg", "stack")
+    by_id, by_time = [], []
+    try:
+        with open(p, "r", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                hit_id = bool(request_id) and request_id in line
+                hit_route = bool(route) and (status or 0) >= 500 and '"ERROR"' in line and route in line
+                if not (hit_id or hit_route):
+                    continue
+                try:
+                    j = json.loads(line)
+                except ValueError:  # silent-ok: ligne de log tronquee
+                    continue
+                item = {k: (str(j[k])[:8000] if k == "stack" else j[k]) for k in keys if j.get(k)}
+                if request_id and j.get("request_id") == request_id:
+                    by_id.append(item)
+                elif hit_route and j.get("route") == route and ts:
+                    try:
+                        t = _dt.datetime.fromisoformat(j["ts"]).timestamp()
+                    except (ValueError, KeyError):  # silent-ok: horodatage absent
+                        continue
+                    if abs(t - ts) <= 5:
+                        by_time.append(item)
+    except OSError:
+        logger.debug("journal applicatif illisible: %s", p)
+        return []
+    seen, merged = set(), []
+    for it in by_id + by_time:
+        k = (it.get("ts"), it.get("msg"))
+        if k not in seen:
+            seen.add(k)
+            merged.append(it)
+    merged.sort(key=lambda x: x.get("ts") or "")
+    return merged[-limit:]
+
+
+def _errs5(since, ai):
+    with ac._lock:
+        return [dict(r) for r in ac._conn().execute(
+            "SELECT id,ts,route,status,app,model,error FROM api_calls WHERE ts>=? AND status>=500"
+            + (AI_SQL if ai else "") + " ORDER BY ts DESC LIMIT 6", (since,))]

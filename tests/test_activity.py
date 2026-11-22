@@ -480,3 +480,64 @@ def test_privacy_ui_present():
     js = (root / "admin" / "js" / "settings.js").read_text(encoding="utf-8")
     assert "privacy:" in js
     assert "/admin/api/activity/anonymize-ips" in js
+
+
+# ─── Dashboard v3 : filtres 5xx/4xx, erreurs 5xx, logs d'un appel ──────────
+
+
+def test_status_filter_5xx_and_4xx(temp_db):
+    now = time.time()
+    _insert_at(now - 60, "req-ok")
+    with ac._lock:
+        ac._conn().execute(
+            "UPDATE api_calls SET status=200, ok=1 WHERE request_id='req-ok'")
+        ac._conn().execute(
+            "INSERT INTO api_calls (request_id, ts, method, route, status, ok, duration_ms) "
+            "VALUES ('req-500', ?, 'GET', '/chat', 500, 0, 12.0)", (now - 30,))
+        ac._conn().execute(
+            "INSERT INTO api_calls (request_id, ts, method, route, status, ok, duration_ms) "
+            "VALUES ('req-404', ?, 'GET', '/search', 404, 0, 8.0)", (now - 20,))
+        ac._conn().commit()
+    from routes.activity import _log_filter
+
+    w5, p5 = _log_filter(now - 3600, "5xx", "", "", "", "", 0)
+    w4, p4 = _log_filter(now - 3600, "4xx", "", "", "", "", 0)
+    assert "status>=500" in w5
+    assert "status>=400 AND status<500" in w4
+
+
+def test_kpi_counts_5xx_separately():
+    from routes.activity import _kpi
+
+    base = {"tokens_in": 0, "tokens_out": 0, "cost": 0.0, "cache_hit": 0}
+    rows = [
+        {**base, "status": 500, "ok": 0, "duration_ms": 10},
+        {**base, "status": 404, "ok": 0, "duration_ms": 10},
+        {**base, "status": 200, "ok": 1, "duration_ms": 10},
+    ]
+    k = _kpi(rows)
+    assert k["err5xx"] == 1
+    assert k["err4xx"] == 1
+    assert k["errors"] == 2
+
+
+def test_call_detail_includes_logs(temp_db, monkeypatch):
+    from routes import activity as activity_routes
+
+    now = time.time()
+    _insert_at(now, "abcdef1234567890")
+    with ac._lock:
+        ac._conn().execute(
+            "UPDATE api_calls SET route='/chat', status=500, ok=0 WHERE request_id='abcdef1234567890'")
+        ac._conn().commit()
+
+    logs_dir = Path(temp_db).parent / "data" / "logs"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    (logs_dir / "app.jsonl").write_text(
+        '{"ts":"2026-01-01T00:00:00+00:00","level":"ERROR","event":"boom",'
+        '"request_id":"abcdef1234567890","msg":"echec synthese"}\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(activity_routes, "__file__", str(Path(temp_db).parent / "routes" / "activity.py"))
+    logs = activity_routes._app_logs("abcdef1234567890", now, "/chat", 500)
+    assert logs and logs[0]["msg"] == "echec synthese"

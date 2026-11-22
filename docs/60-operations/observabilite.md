@@ -67,3 +67,14 @@ pourquoi `alerts` y est déclarée et testée (`tests/test_activity_alerts.py`).
   `docs/60-operations/confidentialite.md`.
 - Index `(ts, ok)` et `(ip, ts)` ; au-delà de 1 M de lignes, `overview` et
   `budget` lisent `api_hourly` (`approx: true`).
+
+## Tableau de bord et journal
+
+- Le tableau de bord (`admin/js/dashboard.js`) lit `overview` et expose 4 onglets :
+  Vue d'ensemble, Classements, Système, Journal. Rafraîchissement 30 s.
+- `kpi.err5xx` / `kpi.err4xx` séparent les erreurs serveur (≥ 500) des erreurs
+  client (400–499) ; `errors_5xx` liste les derniers 5xx.
+- `/admin/api/activity/logs` accepte `status=ok|error|5xx|4xx`.
+- Le détail d'un appel (`/admin/api/activity/call/{id}`) joint jusqu'à 20 lignes de
+  `data/logs/app.jsonl` : par `request_id`, sinon par route + horodatage (±5 s)
+  pour les 5xx.

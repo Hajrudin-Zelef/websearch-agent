@@ -351,6 +351,7 @@ function actDrawerHtml(r) {
         <div class="act-actions">${actions}</div>
         ${r.error ? sec('Erreur', `<div class="act-errbox">${E(r.error)}</div>`) : ''}
         ${sec('Requête', kv('Request ID', `<span class="act-mono">${E(r.request_id)}</span>`) + kv('Thread', r.thread_id ? `<span class="act-mono">${E(r.thread_id)}</span>` : '') + kv('Heure', actDate(r.ts)) + kv('Durée', actMs(r.duration_ms)) + kv('Statut', r.status) + kv('Cache', r.cache_hit ? 'oui' : 'non') + kv('Chemin agent', E(r.path)))}
+        ${actLogsSec(r.logs)}
         ${actWaterfall(r)}
         ${sec('Modèle', kv('Modèle', E(r.model)) + kv('Fournisseur', E(r.provider)) + kv('Modèles tentés', E(models)) + kv('Tokens entrée', actN(r.tokens_in)) + kv('Tokens sortie', actN(r.tokens_out)) + kv('Coût', r.cost ? actC(r.cost) : '—') + kv('Appels LLM', r.llm_calls) + kv('Erreurs LLM', r.llm_errors))}
         ${sec('Identité', kv('Application', E(r.app)) + kv('Authentification', E(r.auth)) + kv('Client ID', E(r.client_id)) + kv('IP', `<span class="act-mono">${E(r.ip)}</span>`) + kv('X-Forwarded-For', E(r.xff)))}
@@ -472,3 +473,16 @@ function actSetAi(v) { ACT.ai = parseInt(v, 10); ACT.lg.offset = 0; actLoad(); }
 
 setTimeout(actErrBadge, 1500);
 setInterval(actErrBadge, 60000);
+
+function actLogsSec(logs) {
+    if (!Array.isArray(logs) || !logs.length) return '';
+    const body = logs.map(l => `
+        <div class="act-logitem">
+            <div class="act-loghead"><span class="act-pill ${l.level === 'ERROR' ? 'err' : l.level === 'WARNING' ? 'warn' : 'ok'}">${actEsc(l.level)}</span>
+                <span class="act-mut">${actEsc(l.event || '')}</span>
+                ${l.exc_type ? `<b class="act-bad">${actEsc(l.exc_type)}${l.exc_msg ? ': ' + actEsc(l.exc_msg) : ''}</b>` : ''}</div>
+            <div>${actEsc(l.msg || '')}</div>
+            ${l.stack ? `<pre class="act-stack">${actEsc(l.stack)}</pre>` : ''}
+        </div>`).join('');
+    return `<section class="act-sec"><h4>Logs serveur</h4>${body}</section>`;
+}

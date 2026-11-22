@@ -27,6 +27,7 @@
 - `actLf()`
 - `actLoad()`
 - `actLogs()`
+- `actLogsSec()`
 - `actLogsShell()`
 - `actLq()`
 - `actMarkSeen()`

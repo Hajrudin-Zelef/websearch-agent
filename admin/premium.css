@@ -312,3 +312,9 @@ body #page-corpus .corpus-spinner{display:inline-block;width:10px;height:10px;ma
 .dash-donut-c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
 .dash-donut-s{margin-top:8px;font-size:12px;color:var(--act-mut)}
 @media(max-width:900px){.dash-split{grid-template-columns:1fr}}
+
+.act-stack{margin:8px 0 0;padding:10px;border-radius:10px;background:var(--act-bg);border:1px solid var(--act-bd);font:11px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
+.act-logitem{padding:8px 0;border-bottom:1px solid var(--act-bd);font-size:12.5px}
+.act-loghead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.act-kpi.link{cursor:pointer;transition:border-color .15s,transform .15s}
+.act-kpi.link:hover{border-color:var(--act-acc);transform:translateY(-1px)}

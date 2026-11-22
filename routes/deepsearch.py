@@ -70,6 +70,14 @@ def _log_usage(payload: DeepSearchRequest, result: dict, duration: float, cache_
             sources=result.get("sources") or [],
             path="deepsearch/" + str(getattr(payload, "mode", "")),
         )
+        if not cache_hit and result.get("model") and (_u.get("prompt_tokens") or _u.get("completion_tokens")):
+            _ac.add_llm({
+                "kind": "synthesis", "model": result.get("model"), "provider": "default",
+                "duration_ms": round(duration * 1000),
+                "prompt_tokens": _u.get("prompt_tokens") or 0,
+                "completion_tokens": _u.get("completion_tokens") or 0,
+                "cost_usd": _u.get("cost_usd") or 0,
+            })
     except Exception:
         logger.debug("metadonnees d'appel indisponibles (deepsearch)", exc_info=True)
     entry = {

@@ -32,6 +32,7 @@
 
 - `tests/test_corpus_ui.py`
 - `tests/test_integration.py`
+- `tests/test_observability_ui.py`
 - `tests/test_routes.py`
 - `tests/test_sources_health_api.py`
 

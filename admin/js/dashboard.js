@@ -1,5 +1,7 @@
-/* Dashboard — données api_calls via /admin/api/activity/overview */
-const DASH = { range: '24h', timer: null };
+/* Dashboard — onglets, détails des cartes, journal (données api_calls) */
+const DASH = { range: '24h', tab: 'overview', timer: null, data: null };
+const DASH_RANGES = { '24h': '24 heures', '7d': '7 jours', '30d': '30 jours' };
+const DASH_TABS = [['overview', "Vue d'ensemble"], ['top', 'Classements'], ['system', 'Système'], ['journal', 'Journal']];
 
 function dashDonut(pct, color, label, sub) {
     const C = 2 * Math.PI * 38, p = Math.max(0, Math.min(100, Number(pct) || 0));
@@ -10,7 +12,27 @@ function dashDonut(pct, color, label, sub) {
         <div class="dash-donut-c">${label}</div></div><div class="dash-donut-s">${sub}</div></div>`;
 }
 
-function dashSetRange(r) { DASH.range = r; loadDashboard(); }
+function dashKpi(key, label, value, sub, spark, color) {
+    return actKpi(label, value, sub, spark, color).replace('<div class="act-kpi">',
+        `<div class="act-kpi link" role="button" tabindex="0" title="Voir le détail" onclick="dashDetail('${key}')">`);
+}
+
+function dashCalc() {
+    const D = DASH.data || {}, d = D.d || null;
+    const k = d ? d.kpi : null;
+    const e5 = k ? (k.err5xx ?? k.errors) : 0;
+    const e4 = k ? (k.err4xx ?? 0) : 0;
+    return {
+        d, k, p: d ? (d.prev || {}) : {}, s: d ? (d.spark || {}) : {}, top: d ? (d.top || {}) : {},
+        e5, e4,
+        okRate: k && k.requests ? +(100 - e5 * 100 / k.requests).toFixed(1) : (D.isOnline ? 100 : 0),
+        cacheRate: k ? (k.cache_rate || 0) : 0,
+        isOnline: !!D.isOnline, threads: D.threads || [],
+    };
+}
+
+function dashSetRange(r) { DASH.range = r; DASHLG.offset = 0; loadDashboard(); }
+function dashTab(t) { DASH.tab = t; dashRender(); }
 
 async function loadDashboard() {
     const root = $('#dash-root');
@@ -20,85 +42,85 @@ async function loadDashboard() {
         api('/admin/api/activity/overview?range=' + DASH.range),
     ]);
     const health = h.status === 'fulfilled' ? h.value : null;
-    const threads = t.status === 'fulfilled' && Array.isArray(t.value) ? t.value : [];
-    const d = o.status === 'fulfilled' ? o.value : null;
-    const isOnline = !!health && health.status === 'ok';
-
+    DASH.data = {
+        isOnline: !!health && health.status === 'ok',
+        threads: t.status === 'fulfilled' && Array.isArray(t.value) ? t.value : [],
+        d: o.status === 'fulfilled' ? o.value : null,
+    };
     const dot = $('#server-dot');
     if (dot) {
-        dot.style.background = isOnline ? 'var(--success)' : 'var(--danger)';
-        dot.style.boxShadow = `0 0 8px ${isOnline ? 'var(--success)' : 'var(--danger)'}`;
+        dot.style.background = DASH.data.isOnline ? 'var(--success)' : 'var(--danger)';
+        dot.style.boxShadow = `0 0 8px ${DASH.data.isOnline ? 'var(--success)' : 'var(--danger)'}`;
     }
     const stt = $('#server-status-text');
-    if (stt) stt.textContent = !health ? 'Hors ligne' : (isOnline ? 'En ligne' : 'Erreur');
+    if (stt) stt.textContent = !health ? 'Hors ligne' : (DASH.data.isOnline ? 'En ligne' : 'Erreur');
+    dashRender();
 
+    if (!DASH.timer) DASH.timer = setInterval(() => {
+        const pg = $('#page-dashboard'), dr = $('#act-drawer');
+        if (pg && pg.classList.contains('active') && !document.hidden && DASH.tab !== 'journal'
+            && !(dr && dr.classList.contains('open'))) loadDashboard();
+    }, 30000);
+}
+
+function dashRender() {
+    const root = $('#dash-root');
+    if (!root || !DASH.data) return;
+    const c = dashCalc();
     const head = `<div class="dash-head">
         <select class="act-select" onchange="dashSetRange(this.value)">
-            ${[['24h', '24 heures'], ['7d', '7 jours'], ['30d', '30 jours']].map(([v, l]) =>
-                `<option value="${v}" ${DASH.range === v ? 'selected' : ''}>${l}</option>`).join('')}
+            ${Object.entries(DASH_RANGES).map(([v, l]) => `<option value="${v}" ${DASH.range === v ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
         <button class="act-select" onclick="loadDashboard()">Actualiser</button>
     </div>`;
+    const kpis = c.k ? `<div class="act-kpis">${[
+        dashKpi('requests', 'Requêtes', actN(c.k.requests), actDelta(c.k.requests, c.p.requests), c.s.requests, '#3b82f6'),
+        dashKpi('tokens', 'Tokens', actN(c.k.tokens), actDelta(c.k.tokens, c.p.tokens), c.s.tokens, '#a855f7'),
+        dashKpi('errors', 'Erreurs serveur', String(c.e5), `<span class="act-delta">${c.e4} erreur(s) client 4xx</span>`, c.s.err5xx || c.s.errors, '#ef4444'),
+        dashKpi('cost', 'Coût', actC(c.k.cost), actDelta(c.k.cost, c.p.cost), c.s.cost, '#f59e0b'),
+        dashKpi('latency', 'Latence p50', actMs(c.k.p50), `<span class="act-delta">p95 ${actMs(c.k.p95)}</span>`, c.s.latency, '#14b8a6'),
+        dashKpi('cache', 'Cache hit', c.k.cache_rate + '%', actDelta(c.k.cache_rate, c.p.cache_rate), [], '#64748b'),
+    ].join('')}</div>` : '<div class="act-card"><div class="act-empty">Données d\'activité indisponibles</div></div>';
+    const tabs = `<div class="act-tabs">${DASH_TABS.map(([id, l]) =>
+        `<button class="act-tab${DASH.tab === id ? ' active' : ''}" onclick="dashTab('${id}')">${l}</button>`).join('')}</div>`;
 
-    let body = '';
-    let okRate = isOnline ? 100 : 0, cacheRate = 0;
+    root.innerHTML = head + kpis + tabs + `<div id="dash-pane">${dashPane(DASH.tab, c)}</div>`;
+    initIcons();
+    if (DASH.tab === 'journal') dashLogs();
+}
 
-    if (d) {
-        const k = d.kpi, p = d.prev || {}, s = d.spark || {}, top = d.top || {};
-        okRate = k.requests ? 100 - k.error_rate : (isOnline ? 100 : 0);
-        cacheRate = k.cache_rate || 0;
-        const kpis = [
-            actKpi('Requêtes', actN(k.requests), actDelta(k.requests, p.requests), s.requests, '#3b82f6'),
-            actKpi('Tokens', actN(k.tokens), actDelta(k.tokens, p.tokens), s.tokens, '#a855f7'),
-            actKpi("Taux d'erreur", k.error_rate + '%', `<span class="act-delta">${k.errors} erreur(s)</span>`, s.errors, '#ef4444'),
-            actKpi('Coût', actC(k.cost), actDelta(k.cost, p.cost), s.cost, '#f59e0b'),
-            actKpi('Latence p50', actMs(k.p50), `<span class="act-delta">p95 ${actMs(k.p95)}</span>`, s.latency, '#14b8a6'),
-            actKpi('Cache hit', k.cache_rate + '%', actDelta(k.cache_rate, p.cache_rate), [], '#64748b'),
-        ].join('');
+function dashPane(tab, c) {
+    if (tab === 'journal') return '<div id="dash-logs"></div>';
+    if (tab === 'system') return dashSystem(c);
+    if (!c.d) return '<div class="act-card"><div class="act-empty">Données d\'activité indisponibles</div></div>';
+    if (tab === 'top') return `
+        <div class="act-grid2">${dashTopCard('Top applications', c.top.app || [], 'app')}${dashTopCard('Top modèles', c.top.model || [], 'model')}</div>
+        <div class="act-grid2" style="margin-top:16px">${dashTopCard('Top IP', c.top.ip || [], 'ip')}${dashTopCard('Top routes', c.top.route || [], 'route')}</div>`;
 
-        const st = [
-            { name: 'Succès', values: (d.by_status || {}).ok || [], color: '#22c55e' },
-            { name: 'Erreurs', values: (d.by_status || {}).error || [], color: '#ef4444' },
-        ];
-        const ms = Object.entries(d.by_model || {}).map(([name, values], i) => ({
-            name, values, color: (name === 'Autres' || name === 'Sans LLM') ? ACT_GRAY : ACT_COLORS[i % ACT_COLORS.length],
-        }));
-        const modelSeries = ms.length ? ms : st;
-        const okCol = okRate >= 99 ? '#22c55e' : okRate >= 95 ? '#f59e0b' : '#ef4444';
-
-        const errs = (d.errors || []).length ? d.errors.map(e => `
-            <div class="act-toprow link" onclick="actOpen(${e.id})">
-                <span class="act-toprow-n">${actPill(e.status)} ${actEsc(e.route)}</span>
-                <span class="act-toprow-m">${actEsc(e.error || '')} · ${actEsc(e.app)} · ${actDate(e.ts)}</span>
-            </div>`).join('') : '<div class="act-empty">Aucune erreur sur la période</div>';
-
-        body = `
-        <div class="act-kpis">${kpis}</div>
+    const ms = Object.entries(c.d.by_model || {}).map(([name, values], i) => ({
+        name, values, color: (name === 'Autres' || name === 'Sans LLM') ? ACT_GRAY : ACT_COLORS[i % ACT_COLORS.length],
+    }));
+    const st = [
+        { name: 'Succès', values: (c.d.by_status || {}).ok || [], color: '#22c55e' },
+        { name: 'Erreurs', values: (c.d.by_status || {}).error || [], color: '#ef4444' },
+    ];
+    const okCol = c.okRate >= 99 ? '#22c55e' : c.okRate >= 95 ? '#f59e0b' : '#ef4444';
+    return `
         <div class="dash-split">
-            <div class="act-card"><div class="act-card-h">${ms.length ? 'Requêtes par modèle' : 'Requêtes'}</div>${actBars(d.buckets, d.bucket, modelSeries, actN)}</div>
-            <div class="act-card"><div class="act-card-h">Qualité de service</div>
-                <div class="dash-donuts">
-                    ${dashDonut(okRate, okCol, okRate.toFixed(1) + '%', 'Taux de succès')}
-                    ${dashDonut(cacheRate, '#3b82f6', cacheRate + '%', 'Cache hit')}
-                </div>
-            </div>
+            <div class="act-card"><div class="act-card-h">${ms.length ? 'Requêtes par modèle' : 'Requêtes'}</div>${actBars(c.d.buckets, c.d.bucket, ms.length ? ms : st, actN)}</div>
+            <div class="act-card"><div class="act-card-h">Qualité de service</div><div class="dash-donuts">
+                ${dashDonut(c.okRate, okCol, c.okRate.toFixed(1) + '%', 'Disponibilité (hors 4xx)')}
+                ${dashDonut(c.cacheRate, '#3b82f6', c.cacheRate + '%', 'Cache hit')}
+            </div></div>
         </div>
         <div class="act-grid2">
-            <div class="act-card"><div class="act-card-h">Tokens</div>${actBars(d.buckets, d.bucket, [{ name: 'Tokens', values: s.tokens || [], color: '#a855f7' }], actN)}</div>
-            <div class="act-card"><div class="act-card-h">Coût</div>${actBars(d.buckets, d.bucket, [{ name: 'Coût', values: s.cost || [], color: '#f59e0b' }], actC)}</div>
-        </div>
-        <div class="act-grid2">
-            ${actTopCard('Top applications', top.app || [], 'app')}
-            ${actTopCard('Top modèles', top.model || [], 'model')}
+            <div class="act-card"><div class="act-card-h">Tokens</div>${actBars(c.d.buckets, c.d.bucket, [{ name: 'Tokens', values: c.s.tokens || [], color: '#a855f7' }], actN)}</div>
+            <div class="act-card"><div class="act-card-h">Coût</div>${actBars(c.d.buckets, c.d.bucket, [{ name: 'Coût', values: c.s.cost || [], color: '#f59e0b' }], actC)}</div>
         </div>`;
-        var errsHtml = errs;
-    } else {
-        body = '<div class="act-card"><div class="act-empty">Données d\'activité indisponibles</div></div>';
-        var errsHtml = '<div class="act-empty">Indisponible</div>';
-    }
+}
 
-    const CIRC2 = 113;
-    const mOffset = pct => CIRC2 - (CIRC2 * Math.min(100, pct) / 100);
+function dashSystem(c) {
+    const CIRC2 = 113, mOffset = pct => CIRC2 - (CIRC2 * Math.min(100, pct) / 100);
     const mDonut = (pct, cls, icon, delay) => `
         <div class="mini-donut-wrap" style="--mdonut-delay:${delay}s">
             <svg width="44" height="44" viewBox="0 0 44 44">
@@ -111,21 +133,12 @@ async function loadDashboard() {
         <div class="health-item premium">${mDonut(pct, cls, icon, delay)}
             <div class="health-info"><div class="health-label">${label}</div><div class="health-value">${value}</div></div>
         </div>`;
-    const sys = `
-        <div class="section-header"><div>
-            <div class="section-title">Etat du systeme</div>
-            <div class="section-subtitle">Sante et metriques en temps reel</div>
-        </div></div>
-        <div class="card-static mb-6"><div class="health-grid">
-            ${item(isOnline ? 100 : 0, isOnline ? 'success' : 'danger', 'check-circle-2', 'Statut', isOnline ? 'En ligne' : 'Hors ligne', 0)}
-            ${item(okRate, 'primary', 'shield-check', 'Disponibilité', okRate.toFixed(1) + '%', 0.08)}
-            ${item(cacheRate, 'secondary', 'database', 'Cache hit', cacheRate + '%', 0.16)}
-            ${item(Math.min(100, threads.length * 10), 'secondary', 'message-circle', 'Conversations', threads.length, 0.24)}
-            ${item(100, 'primary', 'network', 'Port', '4500', 0.32)}
-            ${item(100, 'warning', 'gauge', 'Rate Limit', '30/min par IP', 0.4)}
-        </div></div>`;
-
-    const recent = threads.length ? threads.slice(0, 6).map(x => `
+    const errs = c.d && (c.d.errors || []).length ? c.d.errors.map(e => `
+        <div class="act-toprow link" onclick="actOpen(${e.id})">
+            <span class="act-toprow-n">${actPill(e.status)} ${actEsc(e.route)}</span>
+            <span class="act-toprow-m">${actEsc(e.error || '')} · ${actEsc(e.app)} · ${actDate(e.ts)}</span>
+        </div>`).join('') : '<div class="act-empty">Aucune erreur sur la période</div>';
+    const recent = c.threads.length ? c.threads.slice(0, 6).map(x => `
         <div class="activity-item">
             <div class="activity-icon primary"><i data-lucide="message-circle"></i></div>
             <div class="activity-content">
@@ -133,16 +146,226 @@ async function loadDashboard() {
                 <div class="activity-time">${timeAgo(x.updated_at)}</div>
             </div>
         </div>`).join('') : '<div class="act-empty">Aucune conversation récente</div>';
-
-    root.innerHTML = head + body + sys + `
+    return `
+        <div class="card-static mb-6"><div class="health-grid">
+            ${item(c.isOnline ? 100 : 0, c.isOnline ? 'success' : 'danger', 'check-circle-2', 'Statut', c.isOnline ? 'En ligne' : 'Hors ligne', 0)}
+            ${item(c.okRate, 'primary', 'shield-check', 'Disponibilité', c.okRate.toFixed(1) + '%', 0.08)}
+            ${item(c.cacheRate, 'secondary', 'database', 'Cache hit', c.cacheRate + '%', 0.16)}
+            ${item(Math.min(100, c.threads.length * 10), 'secondary', 'message-circle', 'Conversations', c.threads.length, 0.24)}
+            ${item(100, 'primary', 'network', 'Port', '4500', 0.32)}
+            ${item(100, 'warning', 'gauge', 'Rate Limit', '30/min par IP', 0.4)}
+        </div></div>
         <div class="act-grid2">
-            <div class="act-card"><div class="act-card-h">Dernières erreurs</div>${errsHtml}</div>
+            <div class="act-card"><div class="act-card-h">Dernières erreurs</div>${errs}</div>
             <div class="act-card"><div class="act-card-h">Dernières activités</div>${recent}</div>
         </div>`;
-    initIcons();
-
-    if (!DASH.timer) DASH.timer = setInterval(() => {
-        const pg = $('#page-dashboard');
-        if (pg && pg.classList.contains('active') && !document.hidden) loadDashboard();
-    }, 30000);
 }
+
+function dashTopCard(title, items, kind) {
+    const max = Math.max(...items.map(i => i.calls), 1);
+    const rows = items.length ? items.map(i => `
+        <div class="act-toprow link" data-v="${actEsc(i.name)}" onclick="dashGoJournal('${kind}', this.dataset.v)">
+            <div class="act-toprow-bar" style="width:${(i.calls / max * 100).toFixed(0)}%"></div>
+            <span class="act-toprow-n">${actEsc(i.name)}</span>
+            <span class="act-toprow-m">${i.errors ? `<b class="act-bad">${i.errors} err</b> · ` : ''}${actN(i.tokens)} tok · ${dashAppels(i.calls)} · ${actMs(i.avg_ms)}</span>
+        </div>`).join('') : '<div class="act-empty">Aucune donnée</div>';
+    return `<div class="act-card"><div class="act-card-h">${title}</div>${rows}</div>`;
+}
+
+function dashGoJournal(kind, v, status) {
+    Object.assign(DASHLG, { status: status || '', model: '', app: '', ip: '', q: '', offset: 0 });
+    if (kind === 'route') DASHLG.q = v; else if (kind) DASHLG[kind] = v;
+    actCloseDrawer();
+    DASH.tab = 'journal';
+    dashRender();
+}
+
+/* ── Panneau de détail des cartes ── */
+function dashDrawer(title, body) {
+    actEnsureDrawer();
+    const dr = $('#act-drawer'), cs = getComputedStyle(document.body);
+    let bg = cs.backgroundColor;
+    if (!bg || bg === 'rgba(0, 0, 0, 0)') bg = getComputedStyle(document.documentElement).backgroundColor;
+    if (!bg || bg === 'rgba(0, 0, 0, 0)') bg = 'Canvas';
+    dr.style.background = bg;
+    dr.style.color = cs.color;
+    dr.innerHTML = `<div class="act-dh"><div class="act-dh-t">${title}</div>
+        <div class="act-dh-b"><button class="act-x" onclick="actCloseDrawer()" aria-label="Fermer">×</button></div></div>${body}`;
+    $('#act-overlay').classList.add('open');
+    dr.classList.add('open');
+}
+
+function dashPct(cur, prev) {
+    if (!prev) return '—';
+    const p = (cur - prev) / prev * 100;
+    return Math.abs(p) < 0.1 ? '= stable' : (p > 0 ? '↑ ' : '↓ ') + Math.abs(p).toFixed(1) + '%';
+}
+
+function dashDetail(key) {
+    const c = dashCalc();
+    if (!c.k) return;
+    const { d, k, p, s, top, e5, e4 } = c;
+    const per = DASH_RANGES[DASH.range] || DASH.range;
+    const kv = (a, b) => `<div class="act-kv"><span>${a}</span><b>${b}</b></div>`;
+    const sec = (t, body) => `<section class="act-sec"><h4>${t}</h4>${body}</section>`;
+    const rows = (items, f) => items.length ? items.map(i => kv(actEsc(i.name), f(i))).join('') : '<div class="act-empty">Aucune donnée</div>';
+    const sortBy = (items, f) => [...(items || [])].sort((a, b) => f(b) - f(a)).slice(0, 6);
+    const bars = (vals, color, name, fmt) => actBars(d.buckets, d.bucket, [{ name, values: vals || [], color }], fmt);
+    const btn = (label, js) => `<button class="btn btn-sm btn-secondary" onclick="${js}">${label}</button>`;
+    const acts = x => `<div class="act-actions">${x}</div>`;
+    let title = '', body = '';
+
+    if (key === 'requests') {
+        title = 'Requêtes';
+        body = acts(btn('Voir dans le journal', "dashGoJournal('', '', '')"))
+            + sec('Résumé · ' + per, kv('Total', actN(k.requests)) + kv('Période précédente', actN(p.requests || 0))
+                + kv('Évolution', dashPct(k.requests, p.requests)) + kv('Succès (hors erreurs)', actN(k.requests - k.errors))
+                + kv('Erreurs serveur (5xx)', e5) + kv('Erreurs client (4xx)', e4))
+            + sec('Succès et erreurs', actBars(d.buckets, d.bucket, [
+                { name: 'Succès', values: (d.by_status || {}).ok || [], color: '#22c55e' },
+                { name: 'Erreurs', values: (d.by_status || {}).error || [], color: '#ef4444' }], actN))
+            + sec('Applications', rows(top.app || [], i => dashAppels(i.calls)))
+            + sec('Routes', rows(top.route || [], i => dashAppels(i.calls)));
+    } else if (key === 'tokens') {
+        title = 'Tokens';
+        body = sec('Résumé · ' + per, kv('Total', actN(k.tokens)) + kv('Période précédente', actN(p.tokens || 0))
+                + kv('Évolution', dashPct(k.tokens, p.tokens)) + kv('Moyenne par requête', k.requests ? actN(k.tokens / k.requests) : '—'))
+            + sec('Volume de tokens', bars(s.tokens, '#a855f7', 'Tokens', actN))
+            + sec('Modèles', rows(sortBy(top.model, i => i.tokens), i => actN(i.tokens) + ' tok'))
+            + sec('Applications', rows(sortBy(top.app, i => i.tokens), i => actN(i.tokens) + ' tok'));
+    } else if (key === 'errors') {
+        title = 'Erreurs';
+        const E5 = d.errors_5xx || d.errors || [];
+        const list = E5.length ? E5.map(e => `
+            <div class="act-toprow link" onclick="actOpen(${e.id})">
+                <span class="act-toprow-n">${actPill(e.status)} ${actEsc(e.route)}</span>
+                <span class="act-toprow-m">${actEsc(e.error || '')} · ${actDate(e.ts)}</span>
+            </div>`).join('') : '<div class="act-empty">Aucune erreur serveur sur la période</div>';
+        body = acts(btn('Journal : erreurs serveur', "dashGoJournal('', '', '5xx')") + btn('Journal : erreurs client', "dashGoJournal('', '', '4xx')"))
+            + sec('Résumé · ' + per, kv('Erreurs serveur (5xx)', e5) + kv('Erreurs client (4xx)', e4)
+                + kv('Taux d\'erreur total', k.error_rate + '%') + kv('Disponibilité (hors 4xx)', c.okRate.toFixed(1) + '%'))
+            + sec('Erreurs serveur dans le temps', bars(s.err5xx || s.errors, '#ef4444', 'Erreurs 5xx', dashInt))
+            + sec('Dernières erreurs serveur', list);
+    } else if (key === 'cost') {
+        title = 'Coût';
+        body = sec('Résumé · ' + per, kv('Total', actC(k.cost)) + kv('Période précédente', actC(p.cost || 0))
+                + kv('Évolution', dashPct(k.cost, p.cost)) + kv('Moyenne par requête', k.requests ? actC(k.cost / k.requests) : '—'))
+            + sec('Coût dans le temps', bars(s.cost, '#f59e0b', 'Coût', actC))
+            + sec('Modèles', rows(sortBy(top.model, i => i.cost), i => actC(i.cost)))
+            + sec('Applications', rows(sortBy(top.app, i => i.cost), i => actC(i.cost)));
+    } else if (key === 'latency') {
+        title = 'Latence';
+        body = sec('Résumé · ' + per, kv('Médiane (p50)', actMs(k.p50)) + kv('p95', actMs(k.p95)) + kv('Période précédente (p50)', p.p50 ? actMs(p.p50) : '—'))
+            + sec('Latence moyenne dans le temps', bars(s.latency, '#14b8a6', 'Latence moyenne', actMs))
+            + sec('Routes les plus lentes', rows(sortBy(top.route, i => i.avg_ms), i => actMs(i.avg_ms)))
+            + sec('Applications les plus lentes', rows(sortBy(top.app, i => i.avg_ms), i => actMs(i.avg_ms)));
+    } else if (key === 'cache') {
+        title = 'Cache';
+        body = sec('Résumé · ' + per, kv('Taux de cache hit', k.cache_rate + '%') + kv('Période précédente', (p.cache_rate || 0) + '%')
+                + kv('Hits estimés', actN(Math.round(k.requests * k.cache_rate / 100))) + kv('Requêtes', actN(k.requests)))
+            + sec('Répartition', `<div class="dash-donuts">${dashDonut(k.cache_rate, '#3b82f6', k.cache_rate + '%', 'Servies par le cache')}</div>`);
+    } else return;
+    dashDrawer(title, body);
+}
+
+/* ── Journal des appels ── */
+const DASHLG = { status: '', model: '', app: '', ip: '', q: '', offset: 0, limit: 25, sort: 'ts', dir: 'desc', facets: {}, t: null };
+const DASH_COLS = [['ts', 'Heure'], ['status', 'Statut'], ['app', 'App'], ['model', 'Modèle'], ['ip', 'IP'],
+                   ['route', 'Route'], ['duration', 'Durée'], ['tokens', 'Tokens'], ['cost', 'Coût']];
+
+function dashLf(k, v) { DASHLG[k] = v; DASHLG.offset = 0; dashLogs(); }
+function dashLq(v) { clearTimeout(DASHLG.t); DASHLG.t = setTimeout(() => dashLf('q', v), 300); }
+function dashLpage(d) { DASHLG.offset = Math.max(0, DASHLG.offset + d * DASHLG.limit); dashLogs(); }
+function dashLsort(k) {
+    if (DASHLG.sort === k) DASHLG.dir = DASHLG.dir === 'asc' ? 'desc' : 'asc';
+    else { DASHLG.sort = k; DASHLG.dir = 'desc'; }
+    DASHLG.offset = 0; dashLogs();
+}
+function dashOpts(label, list, cur) {
+    const l = [...(list || [])];
+    if (cur && !l.includes(cur)) l.unshift(cur);
+    return `<option value="">${label}</option>` + l.map(v =>
+        `<option value="${actEsc(v)}" ${v === cur ? 'selected' : ''}>${actEsc(v)}</option>`).join('');
+}
+
+async function dashLogs() {
+    const host = $('#dash-logs');
+    if (!host) return;
+    const l = DASHLG;
+    if (!$('#dash-logs-body')) {
+        host.innerHTML = `
+        <div class="act-filters">
+            <input class="act-input" id="dash-lq" placeholder="Rechercher route, erreur, request id, thread…" value="${actEsc(l.q)}" oninput="dashLq(this.value)">
+            <select class="act-select" id="dash-ls" onchange="dashLf('status', this.value)">
+                <option value="">Tous statuts</option><option value="ok">Succès</option>
+                <option value="error">Toutes erreurs</option><option value="5xx">Serveur (5xx)</option><option value="4xx">Client (4xx)</option>
+            </select>
+            <select class="act-select" id="dash-lm" onchange="dashLf('model', this.value)"></select>
+            <select class="act-select" id="dash-la" onchange="dashLf('app', this.value)"></select>
+            <select class="act-select" id="dash-li" onchange="dashLf('ip', this.value)"></select>
+        </div>
+        <div id="dash-logs-body"><div class="act-empty">Chargement…</div></div>`;
+        $('#dash-ls').value = l.status;
+    }
+    const qs = new URLSearchParams({ range: DASH.range, status: l.status, model: l.model, app: l.app, ip: l.ip, q: l.q,
+        limit: l.limit, offset: l.offset, ai: 0, sort: l.sort, dir: l.dir });
+    let d;
+    try { d = await api('/admin/api/activity/logs?' + qs); }
+    catch (e) { $('#dash-logs-body').innerHTML = '<div class="act-empty">Journal indisponible</div>'; return; }
+
+    ACT.ids = d.items.map(r => r.id);
+    if (d.facets && Object.keys(d.facets).length) l.facets = d.facets;
+    $('#dash-lm').innerHTML = dashOpts('Tous les modèles', l.facets.model, l.model);
+    $('#dash-la').innerHTML = dashOpts('Toutes les apps', l.facets.app, l.app);
+    $('#dash-li').innerHTML = dashOpts('Toutes les IP', l.facets.ip, l.ip);
+
+    const th = DASH_COLS.map(([k, t]) =>
+        `<th class="act-sort${l.sort === k ? ' on' : ''}" style="cursor:pointer" onclick="dashLsort('${k}')">${t}${l.sort === k ? (l.dir === 'asc' ? ' ▲' : ' ▼') : ''}</th>`).join('');
+    const rows = d.items.map(r => `
+        <tr class="link" onclick="actOpen(${r.id})" ${r.error ? `title="${actEsc(r.error)}"` : ''}>
+            <td class="act-mut">${actDate(r.ts)}</td>
+            <td>${actPill(r.status)}${r.cache_hit ? ' <span class="act-mut" style="font-size:10px">cache</span>' : ''}</td>
+            <td>${actEsc(r.app)}</td>
+            <td>${r.model ? actEsc(r.model) : actDash}</td>
+            <td class="act-mono">${dashIp(r.ip)}</td>
+            <td class="act-mono">${actEsc(r.method)} ${actEsc(r.route)}</td>
+            <td>${actMs(r.duration_ms)}</td>
+            <td>${(r.tokens_in || r.tokens_out) ? actN(r.tokens_in) + ' → ' + actN(r.tokens_out) : actDash}</td>
+            <td>${r.cost ? actC(r.cost) : actDash}</td>
+        </tr>`).join('');
+    const from = d.total ? l.offset + 1 : 0, to = Math.min(l.offset + l.limit, d.total);
+    $('#dash-logs-body').innerHTML = `
+        <div class="act-wrap"><table class="act-table">
+            <thead><tr>${th}</tr></thead>
+            <tbody>${rows || '<tr><td colspan="9" class="act-empty">Aucun appel</td></tr>'}</tbody>
+        </table></div>
+        <div class="act-pager">
+            <span>${from}–${to} sur ${d.total}</span>
+            <span>
+                <button class="btn btn-sm btn-secondary" ${l.offset <= 0 ? 'disabled' : ''} onclick="dashLpage(-1)">Précédent</button>
+                <button class="btn btn-sm btn-secondary" ${to >= d.total ? 'disabled' : ''} onclick="dashLpage(1)">Suivant</button>
+            </span>
+        </div>`;
+}
+
+function dashIp(ip) {
+    const s = String(ip || '');
+    return /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(s)
+        ? actEsc(s) + ' <span class="act-mut" style="font-size:10px">passerelle</span>' : actEsc(s);
+}
+
+/* ── Point de statut du menu : ping /health toutes les 30 s ── */
+async function dashPing() {
+    const dot = $('#server-dot'), txt = $('#server-status-text');
+    if (!dot) return;
+    let ok = false;
+    try { const h = await api('/health'); ok = !!h && h.status === 'ok'; } catch (e) { ok = false; }
+    dot.style.background = ok ? 'var(--success)' : 'var(--danger)';
+    dot.style.boxShadow = `0 0 8px ${ok ? 'var(--success)' : 'var(--danger)'}`;
+    if (txt) txt.textContent = ok ? 'En ligne' : 'Hors ligne';
+}
+setInterval(() => { if (!document.hidden) dashPing(); }, 30000);
+
+function dashAppels(n) { return actN(n) + (n > 1 ? ' appels' : ' appel'); }
+
+function dashInt(v) { return Number.isInteger(v) ? actN(v) : ''; }
