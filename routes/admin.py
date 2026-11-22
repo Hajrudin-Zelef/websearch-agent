@@ -392,6 +392,7 @@ async def test_source(tool: str, request: Request):
     import time as _time
 
     from sources import get_source
+    from sources.groups import group_of
     from sources.registry import REGISTRY
 
     if tool not in REGISTRY:
@@ -408,10 +409,10 @@ async def test_source(tool: str, request: Request):
         body = {}
     query = str(body.get("q", "test connectivite") or "test connectivite")[:200]
     start = now
-    billed = REGISTRY[tool].cost == "paid"
+    billed = group_of(tool) == "payant"
     try:
         func = get_source(tool[:-7] if tool.endswith("_search") else tool)
-        rows = func(query=query, max_results=2)
+        rows = await run_in_threadpool(lambda: func(query=query, max_results=2))
         rows = rows or []
         first = rows[0] if rows else {}
         return {

@@ -124,6 +124,8 @@ def test_source_test_erreur(monkeypatch, client):
         raise RuntimeError("cle invalide")
 
     monkeypatch.setattr("sources.get_source", lambda name: boom)
+    # « facture » suit le groupe choisi par l admin, pas le cout technique du registre
+    monkeypatch.setattr(groups, "group_of", lambda tool: "payant")
     admin_module._TEST_LAST.clear()
     r = http.post("/admin/sources/tavily_search/test", json={})
     assert r.status_code == 200
