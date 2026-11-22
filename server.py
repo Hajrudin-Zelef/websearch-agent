@@ -423,9 +423,10 @@ async def startup_event():
     try:
         import os as _os
 
-        from sources.router import TOOL_LEVELS, _has_valid_key, _is_tool_disabled
+        from sources.router import _has_valid_key, _is_tool_disabled
+        from sources.registry import REGISTRY
 
-        tools = sorted({tool for tools in TOOL_LEVELS.values() for tool in tools})
+        tools = sorted(REGISTRY)
         active = [
             tool for tool in tools
             if not _is_tool_disabled(tool) and _has_valid_key(tool)

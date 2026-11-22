@@ -267,14 +267,15 @@ def route_query(query: str, pick_tool: bool = True) -> dict:
                 break
         if tool is None:
             tool = groups.pick(group)
-    logger.info(
-        "Route: score=%d, level=%d, intents=%s, group=%s, tool=%s",
-        score, level, intents, group, tool,
-    )
-    log_event(
-        logger, "router.decision", level=logging.DEBUG, msg="decision de routage",
-        level_num=level, intents=intents, group=group, tool=tool,
-    )
+    if pick_tool:
+        logger.info(
+            "Route: score=%d, level=%d, intents=%s, group=%s, tool=%s",
+            score, level, intents, group, tool,
+        )
+        log_event(
+            logger, "router.decision", level=logging.DEBUG, msg="decision de routage",
+            level_num=level, intents=intents, group=group, tool=tool,
+        )
     return {
         "tools": [tool] if tool else [],
         "level": level,
