@@ -24,6 +24,7 @@
 
 ## Tests associés
 
+- `tests/test_admin_sources.py`
 - `tests/test_sources_new.py`
 
 ## Points de vigilance

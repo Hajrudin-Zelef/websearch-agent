@@ -11,6 +11,8 @@
 - `def mark_dead(provider: str, key: str)`
 - `def mark_cooldown(provider: str, key: str, seconds: int=300)`
 - `def alive(provider: str, keys: list[str])`
+- `def state_of(provider: str, key: str)` — alive | dead | cooldown (pour l'admin, jamais de valeur).
+- `def cooldown_until(provider: str, key: str)` — Fin de pause (epoch) ou None.
 
 ## Dépendances
 
@@ -27,6 +29,7 @@
 ## Tests associés
 
 - `tests/test_admin_keys.py`
+- `tests/test_admin_sources.py`
 - `tests/test_apikeys.py`
 - `tests/test_secrets.py`
 - `tests/test_settings_contract.py`

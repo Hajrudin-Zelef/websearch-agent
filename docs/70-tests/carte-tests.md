@@ -5,6 +5,7 @@
 | Fichier | Tests | Premiere intention |
 |---|---|---|
 | `tests/test_admin_keys.py` | 5 | test_api_key_goes_to_secret_store_not_dotenv |
+| `tests/test_admin_sources.py` | 7 | test_peek_ne_consomme_pas |
 | `tests/test_apikeys.py` | 11 | La table clients ne doit plus avoir de colonne api_key en clair. |
 | `tests/test_auth.py` | 5 | Cree une session et retourne un token. |
 | `tests/test_auth_security.py` | 13 | Le code de login doit importer et utiliser secrets.compare_digest. |

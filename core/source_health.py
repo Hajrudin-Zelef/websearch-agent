@@ -36,6 +36,7 @@ class SourceHealth:
         self._last_error: dict[str, str] = {}
         self._last_seen: dict[str, float] = {}
         self._last_success: dict[str, float] = {}
+        self._last_duration: dict[str, float] = {}
         self._down_since: dict[str, float] = {}
         self._total: dict[str, dict[str, int]] = defaultdict(lambda: {"ok": 0, "empty": 0, "error": 0})
 
@@ -67,6 +68,7 @@ class SourceHealth:
                     self._last_error[source] = error_type
                 if self._failures[source] >= self._down_threshold:
                     self._down_since.setdefault(source, now)
+            self._last_duration[source] = round(duration * 1000.0, 1)
             self._last_outcome[source] = outcome
 
     def state(self, source: str) -> State:
@@ -102,6 +104,7 @@ class SourceHealth:
                     "last_error": self._last_error.get(source),
                     "last_seen": self._last_seen.get(source),
                     "last_success": self._last_success.get(source),
+                    "last_duration_ms": self._last_duration.get(source),
                     "counts": dict(self._total.get(source, {})),
                 }
                 for source in sorted(sources)

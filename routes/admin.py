@@ -39,8 +39,13 @@ from core.logging_setup import log_event
 from core.settings import _load_settings, _save_settings
 from sources import SOURCES
 from sources.router import (
+    _SOURCE_API_KEYS,
     _disabled_source_names,
 )
+
+_SOURCE_KEY_OF_TOOL: dict[str, str] = {
+    tool: var for tool, var in _SOURCE_API_KEYS.items() if var
+}
 
 logger = logging.getLogger("websearch-agent")
 _audit_logger = logging.getLogger("websearch-agent.audit")
@@ -287,28 +292,148 @@ async def set_env(request: Request):
             clean[key] = value
     from core.secrets import KNOWN_KEYS, set_secret
 
-    for key in [k for k in clean if k in KNOWN_KEYS]:
+    import re as _re
+
+    family = _re.compile(r"^(TAVILY|YOUCOM)_API_KEY(_[2-9])?$").match
+    accepted = [k for k in clean if k in KNOWN_KEYS or family(k)]
+    for key in accepted:
         set_secret(key, clean.pop(key))
+    # Suppression explicite : valeur vide sur une cle connue = delete
+    for key, value in data.items():
+        if value == "" and (key in KNOWN_KEYS or family(key)):
+            set_secret(key, "")
+            clean[key] = ""
+            accepted.append(key)
     if clean:
         _write_env(clean)
-    return {"status": "ok", "saved": list(data.keys() & (KNOWN_KEYS | set(clean)))}
+    saved = [k for k in data if k in KNOWN_KEYS or family(k) or k in clean]
+    return {"status": "ok", "saved": saved}
 
 
 @router.get("/admin/sources")
 async def get_sources():
-    from sources.groups import group_of
+    from sources import budget
+    from sources.groups import group_of, peek
+    from sources.registry import REGISTRY
+    from core.source_health import health
 
+    snap = health.snapshot()
     disabled = _disabled_source_names()
-    return [
-        {
-            "name": name,
-            "description": meta["description"],
-            "requires_key": meta["requires_key"],
-            "enabled": name not in disabled,
-            "group": group_of(name if name.endswith("_search") else f"{name}_search"),
+    rows = []
+    for name, meta in SOURCES.items():
+        tool = name if name.endswith("_search") else f"{name}_search"
+        st = snap.get(tool, {})
+        var = _SOURCE_KEY_OF_TOOL.get(tool)
+        pool = None
+        if var:
+            from core.secrets import get_secret_pool
+
+            pool = get_secret_pool(var)
+        rows.append(
+            {
+                "name": name,
+                "description": meta["description"],
+                "requires_key": meta["requires_key"],
+                "enabled": name not in disabled,
+                "group": group_of(tool),
+                "state": st.get("state", "unknown"),
+                "last_latency_ms": st.get("last_duration_ms"),
+                "last_error": st.get("last_error"),
+                "quota": budget.QUOTAS.get(tool),
+                "remaining": budget.remaining(tool),
+                "pool_size": len(pool) if pool is not None else None,
+                "next": peek(group_of(tool)) == tool,
+            }
+        )
+    return rows
+
+
+_POOL_BASES = ("TAVILY_API_KEY", "YOUCOM_API_KEY", "PARALLEL_API_KEY", "OXYLABS_API_KEY")
+_TEST_LAST: dict[str, float] = {}
+
+
+def _provider_of(base: str) -> str:
+    return base.lower().replace("_api_key", "")
+
+
+@router.get("/admin/sources/pools", summary="Pools de cles par provider")
+async def get_pools():
+    import time as _time
+
+    from core.secrets import get_secret, mask
+    from sources import _keys
+
+    out = {}
+    for base in _POOL_BASES:
+        keys = []
+        for suffix in [""] + [f"_{i}" for i in range(2, 10)]:
+            slot = f"{base}{suffix}"
+            if not get_secret(slot):
+                continue
+            provider = _provider_of(base)
+            state = _keys.state_of(provider, get_secret(slot))
+            until = _keys.cooldown_until(provider, get_secret(slot))
+            keys.append(
+                {
+                    "slot": slot,
+                    "masked": mask(slot),
+                    "state": state,
+                    "until": until,
+                    "now": _time.time(),
+                }
+            )
+        alive = sum(1 for k in keys if k["state"] == "alive")
+        out[base] = {"total": len(keys), "alive": alive, "keys": keys}
+    return out
+
+
+@router.post("/admin/sources/{tool}/test", summary="Tester une source (1 appel reel)")
+async def test_source(tool: str, request: Request):
+    import time as _time
+
+    from sources import get_source
+    from sources.groups import group_of
+    from sources.registry import REGISTRY
+
+    if tool not in REGISTRY:
+        raise HTTPException(status_code=404, detail=f"Source '{tool}' inconnue")
+    now = _time.time()
+    if now - _TEST_LAST.get(tool, 0) < 10:
+        raise HTTPException(status_code=429, detail="1 test / 10 s par source")
+    _TEST_LAST[tool] = now
+    body = {}
+    try:
+        body = await request.json()
+    except Exception as exc:
+        logger.debug("test source: corps illisible, defaut (%s)", exc)
+        body = {}
+    query = str(body.get("q", "test connectivite") or "test connectivite")[:200]
+    start = now
+    billed = group_of(tool) == "payant"
+    try:
+        func = get_source(tool[:-7] if tool.endswith("_search") else tool)
+        rows = await run_in_threadpool(lambda: func(query=query, max_results=2))
+        rows = rows or []
+        first = rows[0] if rows else {}
+        return {
+            "ok": True,
+            "latency_ms": round((_time.time() - start) * 1000.0, 1),
+            "count": len(rows),
+            "first_title": first.get("title", ""),
+            "first_url": first.get("url", ""),
+            "billed": billed,
         }
-        for name, meta in SOURCES.items()
-    ]
+    except Exception as exc:
+        logger.warning("test source %s: %s", tool, exc)
+        return {
+            "ok": False,
+            "latency_ms": round((_time.time() - start) * 1000.0, 1),
+            "count": 0,
+            "first_title": "",
+            "first_url": "",
+            "error": f"{type(exc).__name__}: {str(exc)[:200]}",
+            "billed": billed,
+        }
 
 
 @router.post("/admin/sources/{name}")
@@ -449,26 +574,20 @@ async def update_models(request: Request):
 
 @router.get("/admin/router")
 async def get_router():
-    from sources.groups import GROUPS, active_group, group_of, members
+    from sources.groups import GROUPS, active_group, group_of, last_used, members
+    from sources.registry import REGISTRY
 
     return {
         "active_group": active_group(),
         "groups": {
             group: {
                 "members": members(group),
-                "tools": sorted(
-                    t for t in _all_group_tools() if group_of(t) == group
-                ),
+                "tools": sorted(t for t in REGISTRY if group_of(t) == group),
+                "last_used": last_used(group),
             }
             for group in GROUPS
         },
     }
-
-
-def _all_group_tools() -> list[str]:
-    from sources.registry import REGISTRY
-
-    return list(REGISTRY)
 
 
 import hashlib as _lg_hl, json as _lg_json, os as _lg_os
@@ -1112,6 +1231,10 @@ async def update_settings(request: Request):
         if merged != updated.get(section):
             updated[section] = merged
             changed.append(section)
+    if "source_groups" in changed:
+        from sources import groups
+
+        groups.reset()
     # SSRF : une URL de webhook est verifiee avant toute ecriture.
     webhook = updated.get("developer", {}).get("webhook_url") or ""
     if "developer" in changed and webhook:

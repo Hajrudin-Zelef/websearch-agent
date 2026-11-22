@@ -84,15 +84,13 @@ def test_service_worker_cache_version_bumped():
     assert match and int(match.group(1)) >= 8
 
 
-def test_sources_page_exposes_health_panel():
+def test_sources_page_exposes_unified_table():
     html = (ROOT / "admin" / "index.html").read_text(encoding="utf-8")
-    assert 'id="sources-health"' in html
-    assert "loadSourceHealth" in html
+    assert 'id="sources-banner"' in html
+    assert 'id="sources-list"' in html
     js = (ROOT / "admin" / "js" / "sources.js").read_text(encoding="utf-8")
-    assert "async function loadSourceHealth" in js
-    assert "/admin/api/sources/health" in js
-    assert "catch (e) {}" not in js
-
+    assert "async function testSource" in js
+    assert "async function loadSourceHealth" not in js
 
 def test_deepsearch_ui_is_present():
     html = (ROOT / "admin" / "index.html").read_text(encoding="utf-8")

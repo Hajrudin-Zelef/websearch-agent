@@ -27,6 +27,7 @@
 ## Tests associés
 
 - `tests/test_admin_keys.py`
+- `tests/test_admin_sources.py`
 - `tests/test_chat_stream.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`

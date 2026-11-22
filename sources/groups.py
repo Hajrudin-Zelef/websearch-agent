@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import random
 import threading
+import time
 
 from core.circuit_breaker import circuit_breaker
 from core.secrets import has_secret
@@ -31,6 +32,7 @@ BUILTIN = {
 _lock = threading.Lock()
 _bags: dict[str, list[str]] = {}
 _last: dict[str, str] = {}
+_last_used: dict[str, dict] = {}
 
 
 def group_of(tool: str) -> str:
@@ -87,10 +89,26 @@ def pick(group: str) -> str | None:
         tool = bag.pop(0)
         _bags[group] = bag
         _last[group] = tool
+        _last_used[group] = {"tool": tool, "at": time.time()}
     return tool
+
+
+def peek(group: str) -> str | None:
+    """Prochain tirage sans consommer la rotation (None si sac vide)."""
+    with _lock:
+        bag = [t for t in _bags.get(group, []) if t in members(group)]
+        return bag[0] if bag else None
+
+
+def last_used(group: str) -> dict | None:
+    """Dernier provider servi pour le groupe + horodatage."""
+    with _lock:
+        entry = _last_used.get(group)
+        return dict(entry) if entry else None
 
 
 def reset() -> None:
     with _lock:
         _bags.clear()
         _last.clear()
+        _last_used.clear()

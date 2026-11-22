@@ -1340,6 +1340,8 @@ curl -X PUT http://localhost:4500/admin/clients/{id}/scopes \
                     <tr><td><span class="doc-method get" style="font-size:10px;padding:2px 6px">GET</span></td><td><code>/datasets</code></td><td>—</td><td>—</td><td>Rechercher datasets</td></tr>
                     <tr><td><span class="doc-method get" style="font-size:10px;padding:2px 6px">GET</span></td><td><code>/health</code></td><td>—</td><td>—</td><td>Health check</td></tr>
                     <tr><td><span class="doc-method get" style="font-size:10px;padding:2px 6px">GET</span></td><td><code>/metrics</code></td><td>—</td><td>—</td><td>Metriques agent</td></tr>
+                    <tr><td><span class="doc-method get" style="font-size:10px;padding:2px 6px">GET</span></td><td><code>/admin/sources/pools</code></td><td>Admin</td><td>—</td><td>Pools de cles (masquees) par provider</td></tr>
+                    <tr><td><span class="doc-method post" style="font-size:10px;padding:2px 6px">POST</span></td><td><code>/admin/sources/{tool}/test</code></td><td>Admin</td><td>—</td><td>Tester une source (1 appel reel)</td></tr>
                 </table>
 
                 <!-- CHAT -->
@@ -2386,7 +2388,11 @@ curl "http://localhost:4500/search?q=python+framework&max_results=5" \
 # Resultats :
 # "Django — Le framework web"
 # "FastAPI — Framework moderne"
-# "Flask — Micro-framework"</code></pre>
+# "Flask — Micro-framework"
+
+# Lire le contenu des N premiers resultats (max 3) :
+curl "http://localhost:4500/search?q=GLM-5.3+VRAM&max_results=2&read_top=2" \
+  -H "Authorization: Bearer $TOKEN" | jq '.sources[] | {url, len: (.content|length)}'</code></pre>
 
                 <!-- HEALTH CHECK -->
                 <h2>Health check</h2>
