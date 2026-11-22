@@ -100,6 +100,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`sources/exa.py`](30-sources/exa.md)
 - [`sources/github.py`](30-sources/github.md)
 - [`sources/groups.py`](30-sources/groups.md)
+- [`sources/jina_reader.py`](30-sources/jina_reader.md)
 - [`sources/langsearch.py`](30-sources/langsearch.md)
 - [`sources/merge.py`](30-sources/merge.md)
 - [`sources/news_rss.py`](30-sources/news_rss.md)

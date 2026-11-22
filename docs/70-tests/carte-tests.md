@@ -32,6 +32,7 @@
 | `tests/test_events.py` | 10 | test_webhook_enabled |
 | `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
+| `tests/test_jina_reader.py` | 3 | test_cle_absente_leve_runtimeerror |
 | `tests/test_logging.py` | 8 | test_json_formatter_emits_expected_fields |
 | `tests/test_logging_instrumentation.py` | 4 | test_corpus_index_event |
 | `tests/test_logging_redaction.py` | 5 | test_github_token_is_redacted |
@@ -50,6 +51,7 @@
 | `tests/test_refusal.py` | 4 | test_short_valid_answer_is_not_a_refusal |
 | `tests/test_router.py` | 28 | test_python |
 | `tests/test_routes.py` | 5 | Endpoint /health repond 200. |
+| `tests/test_search_read_top.py` | 2 | test_read_top_ajoute_content |
 | `tests/test_secrets.py` | 9 | test_env_has_priority_over_settings |
 | `tests/test_secrets_resilience.py` | 2 | test_stat_failure_keeps_cache |
 | `tests/test_settings.py` | 4 | Recupere une cle existante. |

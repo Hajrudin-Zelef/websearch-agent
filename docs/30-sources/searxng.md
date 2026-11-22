@@ -27,6 +27,7 @@
 - `tests/test_groups.py`
 - `tests/test_merge.py`
 - `tests/test_router.py`
+- `tests/test_search_read_top.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_sources_registry.py`

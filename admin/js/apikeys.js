@@ -13,7 +13,7 @@ const API_KEY_FIELDS = [
     { id: 'GITHUB_TOKEN', group: 'code', label: 'GitHub', icon: 'github', color: 'neutral', sub: 'Token repositories', placeholder: 'ghp_...' },
     { id: 'SEARXNG_URL', group: 'code', label: 'SearXNG', icon: 'search', color: 'success', sub: 'Recherche self-hosted', placeholder: 'https://search.inetol.net', type: 'text' },
     { id: 'SEARXNG_API_KEY', group: 'code', label: 'SearXNG Key', icon: 'key', color: 'success', sub: 'Instance privee', placeholder: 'Instance privee' },
-    { id: 'JINA_API_KEY', group: 'agent-reach', label: 'Jina', icon: 'search', color: 'success', sub: 'Recherche web via Jina Reader', placeholder: 'jina_xxx' },
+    { id: 'JINA_API_KEY', group: 'agent-reach', label: 'Jina', icon: 'search', color: 'success', sub: 'Lecture de page (r.jina.ai)', placeholder: 'jina_xxx' },
     { id: 'EXA_API_KEY', tool: 'exa_search', group: 'agent-reach', label: 'Exa', icon: 'search', color: 'success', sub: 'Recherche web via Exa', placeholder: 'exa_xxx' },
     { id: 'YT_DLP_COOKIES_FILE', group: 'agent-reach', label: 'YouTube', icon: 'video', color: 'success', sub: 'Cookies navigateur pour yt-dlp', placeholder: '/home/sam/.agent-reach/youtube_cookies.txt' },
     { id: 'TWITTER_COOKIES_FILE', group: 'agent-reach', label: 'Twitter/X', icon: 'twitter', color: 'success', sub: 'Cookies navigateur pour xreach', placeholder: '/home/sam/.agent-reach/twitter_cookies.txt' },

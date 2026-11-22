@@ -364,6 +364,11 @@
       },
       "SearchSource": {
         "properties": {
+          "content": {
+            "default": "",
+            "title": "Content",
+            "type": "string"
+          },
           "snippet": {
             "default": "",
             "title": "Snippet",
@@ -3533,6 +3538,20 @@
               ],
               "description": "Domaines a exclure (separes par virgule)",
               "title": "Exclude Domains"
+            }
+          },
+          {
+            "description": "Lit le contenu des N premiers resultats",
+            "in": "query",
+            "name": "read_top",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "Lit le contenu des N premiers resultats",
+              "maximum": 3,
+              "minimum": 0,
+              "title": "Read Top",
+              "type": "integer"
             }
           }
         ],

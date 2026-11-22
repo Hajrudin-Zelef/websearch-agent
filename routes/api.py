@@ -435,6 +435,7 @@ class SearchSource(BaseModel):
     url: str
     title: str = ""
     snippet: str = ""
+    content: str = ""
 
 
 class SearchResponse(BaseModel):
@@ -451,6 +452,7 @@ async def search(
     time_range: str | None = Query(None, description="Filtrer par fraicheur: day, week, month, year"),
     include_domains: str | None = Query(None, description="Domaines a inclure (separes par virgule)"),
     exclude_domains: str | None = Query(None, description="Domaines a exclure (separes par virgule)"),
+    read_top: int = Query(0, ge=0, le=3, description="Lit le contenu des N premiers resultats"),
     request: Request = None,
 ):
     """Endpoint de recherche structuree pour providers externes (DSH)."""
@@ -633,6 +635,16 @@ async def search(
                 }
                 unique_results = rrf_merge(filtered, limit=max(max_results * 3, 10))
 
+                if read_top:
+                    from sources.content_extractor import extract_content_async
+
+                    urls = [r["url"] for r in unique_results[:read_top] if r.get("url")]
+                    pages = await extract_content_async(urls)
+                    page_by_url = {p["url"]: p["text"] for p in pages if p.get("url")}
+                    for row in unique_results:
+                        if row.get("url") in page_by_url:
+                            row["content"] = page_by_url[row["url"]][:3000]
+
                 from core.logging_setup import log_event
                 log_event(
                     logger, "search.sources", msg="sources consultees",
@@ -647,6 +659,7 @@ async def search(
                         url=r.get("url", ""),
                         title=r.get("title", ""),
                         snippet=r.get("snippet", "")[:300],
+                        content=r.get("content", ""),
                     )
                     for r in unique_results[:max_results]
                 ]

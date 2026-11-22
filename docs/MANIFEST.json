@@ -68,6 +68,7 @@
     "sources/exa.py": "docs/30-sources/exa.md",
     "sources/github.py": "docs/30-sources/github.md",
     "sources/groups.py": "docs/30-sources/groups.md",
+    "sources/jina_reader.py": "docs/30-sources/jina_reader.md",
     "sources/langsearch.py": "docs/30-sources/langsearch.md",
     "sources/merge.py": "docs/30-sources/merge.md",
     "sources/news_rss.py": "docs/30-sources/news_rss.md",
@@ -149,5 +150,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 148
+  "count": 149
 }

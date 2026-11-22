@@ -60,6 +60,7 @@
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
+- `tests/test_search_read_top.py`
 - `tests/test_settings_resilience.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`

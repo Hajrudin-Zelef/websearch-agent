@@ -29,6 +29,7 @@
 - `tests/test_parser.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_router.py`
+- `tests/test_search_read_top.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_sources_registry.py`
 
