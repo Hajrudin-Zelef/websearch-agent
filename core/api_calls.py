@@ -122,6 +122,39 @@ def add_llm(entry: dict) -> None:
         ctx["llm"].append(entry)
 
 
+def retention_days() -> int:
+    """Duree de conservation des appels/spans (reglable dans Parametres)."""
+    try:
+        from core.settings import _get_setting
+
+        return max(1, int(_get_setting("privacy", "retention_days", RETENTION_DAYS)))
+    except Exception as exc:
+        logger.debug("retention illisible, defaut %s j: %s", RETENTION_DAYS, exc)
+        return RETENTION_DAYS
+
+
+def purge_now() -> int:
+    """Supprime appels et spans plus anciens que la retention. Retourne le total."""
+    global _last_purge
+    cutoff = time.time() - retention_days() * 86400
+    with _lock:
+        db = _conn()
+        calls = db.execute("DELETE FROM api_calls WHERE ts < ?", (cutoff,)).rowcount
+        spans = db.execute("DELETE FROM api_spans WHERE ts < ?", (cutoff,)).rowcount
+        db.commit()
+    _last_purge = time.time()
+    if calls or spans:
+        logger.info("api_calls: purge retention (%d appels, %d spans)", calls, spans)
+    return max(0, calls) + max(0, spans)
+
+
+def _maybe_purge() -> int:
+    """Purge au plus une fois par heure (appel hors verrou)."""
+    if time.time() - _last_purge < 3600:
+        return 0
+    return purge_now()
+
+
 def _conn() -> sqlite3.Connection:
     global _db
     if _db is None:
@@ -148,11 +181,8 @@ def _insert(row: dict) -> None:
             marks = ",".join("?" * len(row))
             db.execute(f"INSERT INTO api_calls ({cols}) VALUES ({marks})", list(row.values()))
             _count += 1
-            if _count % 500 == 0:
-                db.execute("DELETE FROM api_spans WHERE ts < ?", (time.time() - RETENTION_DAYS * 86400,))
-                db.execute("DELETE FROM api_calls WHERE ts < ?",
-                           (time.time() - RETENTION_DAYS * 86400,))
             db.commit()
+        _maybe_purge()
     except Exception as exc:
         logger.warning("api_calls: ecriture impossible: %s", exc)
 

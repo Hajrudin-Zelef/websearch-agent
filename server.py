@@ -447,6 +447,15 @@ async def startup_event():
     except Exception as exc:
         logger.warning("purge des logs impossible: %s", exc)
 
+    # Journal des appels API : purge de la retention au demarrage (en plus du
+    # declenchement horaire a l'ecriture).
+    try:
+        from core import api_calls as _api_calls
+
+        _api_calls.purge_now()
+    except Exception as exc:
+        logger.warning("purge du journal d'appels impossible: %s", exc)
+
     async def _periodic_cleanup():
         while _cleanup_running:
             try:

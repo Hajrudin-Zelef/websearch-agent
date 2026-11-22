@@ -90,3 +90,78 @@ def test_flush_waits_for_pending_writes(temp_db):
 def test_meta_table_exists(temp_db):
     tables = {r["name"] for r in _rows(temp_db, "SELECT name FROM sqlite_master WHERE type='table'")}
     assert "api_meta" in tables
+
+
+# ─── T2 : index, retention configurable, purge ────────────────────────────
+
+
+def test_indexes_present(temp_db):
+    ac.flush()
+    names = {r["name"] for r in _rows(temp_db, "PRAGMA index_list(api_calls)")}
+    assert "idx_ac_ts_ok" in names
+    assert "idx_ac_ip_ts" in names
+
+
+def _insert_at(db_ts: float, request_id: str) -> None:
+    """Insere une ligne datee (et un span) directement dans la base courante."""
+    with ac._lock:
+        c = ac._conn()
+        c.execute(
+            "INSERT INTO api_calls (request_id, ts, method, route, status, ok) VALUES (?,?,?,?,?,?)",
+            (request_id, db_ts, "POST", "/chat", 200, 1),
+        )
+        c.execute(
+            "INSERT INTO api_spans (request_id, idx, name, kind, start_ms, dur_ms, ok, ts) "
+            "VALUES (?,?,?,?,?,?,?,?)",
+            (request_id, 0, "llm:x", "llm", 0.0, 1.0, 1, db_ts),
+        )
+        c.commit()
+
+
+def test_retention_days_from_settings(temp_db):
+    from core.settings import _load_settings, _save_settings
+
+    settings = _load_settings()
+    settings["privacy"] = {"retention_days": 7}
+    _save_settings(settings)
+    assert ac.retention_days() == 7
+
+
+def test_purge_respects_retention(temp_db, monkeypatch):
+    from core.settings import _load_settings, _save_settings
+
+    settings = _load_settings()
+    settings["privacy"] = {"retention_days": 2}
+    _save_settings(settings)
+
+    now = time.time()
+    _insert_at(now - 10 * 86400, "old")
+    _insert_at(now - 3600, "fresh")
+
+    removed = ac.purge_now()
+    ac.flush()
+    assert removed >= 2  # 1 appel + 1 span anciens
+    ids = {r["request_id"] for r in _rows(temp_db, "SELECT request_id FROM api_calls")}
+    assert ids == {"fresh"}
+    span_ids = {r["request_id"] for r in _rows(temp_db, "SELECT request_id FROM api_spans")}
+    assert span_ids == {"fresh"}
+
+
+def test_maybe_purge_is_throttled(temp_db, monkeypatch):
+    from core.settings import _load_settings, _save_settings
+
+    settings = _load_settings()
+    settings["privacy"] = {"retention_days": 1}
+    _save_settings(settings)
+    _insert_at(time.time() - 5 * 86400, "old")
+
+    first = ac._maybe_purge()
+    second = ac._maybe_purge()
+    assert first >= 1
+    assert second == 0
+
+
+def test_meta_roundtrip(temp_db):
+    ac.meta_set("privacy_backfill", "1")
+    assert ac.meta_get("privacy_backfill") == "1"
+    assert ac.meta_get("absent", "defaut") == "defaut"
