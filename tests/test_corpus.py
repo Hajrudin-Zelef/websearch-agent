@@ -419,3 +419,51 @@ def test_extrait_prix_contient_le_montant(tmp_path: Path, monkeypatch: pytest.Mo
     assert result["covered"]
     snippet = result["hits"][0]["snippet"]
     assert "$1.00" in snippet or "1.00" in snippet
+
+
+CHUNK_FICHE_DATE_US = """---
+id: demo/fiche-us
+title: "Claude Fable 5.1 — fiche"
+domain: modeles-ia
+task: reference
+keywords: ["fable", "fiche"]
+---
+
+Claude Fable 5.1 was released on September 1, 2026, with Anthropic committing
+not to retire it before September 1, 2027. It followed the original Claude
+Fable 5, which Anthropic launched in June 2026 alongside a restricted model
+called Claude Mythos 5.
+"""
+
+
+def test_date_us_jour_mois_annee_reconnue(tmp_path, monkeypatch):
+    """Le format US (September 1, 2026) est une date de sortie, pas June 2026."""
+    idx = _build_index(tmp_path, monkeypatch, {"fiche.md": CHUNK_FICHE_DATE_US})
+    result = idx.search("Fable 5.1 sort quand?", limit=1)
+    assert result["covered"] is True
+    assert "September 1, 2026" in result["hits"][0]["snippet"]
+
+
+CHUNK_RANK = """---
+id: demo/rank
+title: "GPT-6.2 Astra — benchmarks"
+domain: demo
+task: reference
+keywords: ["gpt", "astra"]
+---
+
+GPT-6.2 Astra is the latest model for agents and reasoning over long context.
+
+| Modele | Intelligence Index | Prix |
+|---|---|---|
+| GPT-6.2 Astra | #2 Intelligence Index | $8 / $40 |
+| GPT-6.1 Terra | #5 Intelligence Index | $1 / $5 |
+"""
+
+
+def test_extrait_classement_montre_le_rang(tmp_path, monkeypatch):
+    """Sur une question de classement, l'extrait porte la ligne de rang."""
+    idx = _build_index(tmp_path, monkeypatch, {"rank.md": CHUNK_RANK})
+    result = idx.search("GPT-6.2 Astra est-il le meilleur ?", limit=1)
+    assert result["covered"] is True
+    assert "#2" in result["hits"][0]["snippet"]

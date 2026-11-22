@@ -55,6 +55,10 @@ RAG_MIN_RATIO = float(os.getenv("RAG_MIN_RATIO", "0.5"))
 # porte au moins deux : un seul terme générique (« va ») ne fait pas une
 # couverture. Un chunk qui nomme une entité versionnée en est dispensé.
 RAG_MIN_MATCHED = int(os.getenv("RAG_MIN_MATCHED", "2"))
+# Elargissement conditionnel : sur une question de calendrier qui nomme une
+# version, la fiche-reponse peut etre au-dela du top 20 BM25 (mesure 2026-11-22 :
+# rangs 29 et 56). Reversible par variable d environnement.
+RAG_TEMPORAL_CANDIDATES = int(os.getenv("RAG_TEMPORAL_CANDIDATES", "60"))
 RERANK_URL = os.getenv("RAG_RERANK_URL", "").strip().rstrip("/")
 RERANK_KEY = os.getenv("RAG_RERANK_KEY", "").strip()
 RERANK_MIN = float(os.getenv("RAG_RERANK_MIN", "0.2"))
@@ -247,6 +251,11 @@ def _entity_pattern(tokens: list[str]) -> re.Pattern[str]:
 _DATE_PATTERN = (
     r"(?:(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre"
     r"|january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}\b"
+    # Format US avec jour (« September 1, 2026 ») : invisible sinon, alors que
+    # « 1 September 2026 » passait par « september 2026 » (mesure 2026-11-22 :
+    # l'extrait Fable 5.1 preferait la ligne Fable 5 « June 2026 »).
+    r"|(?:january|february|march|april|may|june|july|august|september|october|november|december)"
+    r"\s+\d{1,2},?\s+\d{4}\b"
     r"|\b20\d{2}-\d{2}-\d{2}\b)"
 )
 _DATE_RE = re.compile(_DATE_PATTERN)
@@ -289,6 +298,16 @@ def _has_release_date(text: str) -> bool:
 # Intention « prix » : la reponse attendue est un montant, pas une date.
 _PRICE_QUERY_RE = re.compile(
     r"\b(prix|tarif|tarifs|cout|combien|price|pricing|cost|million|token|tokens)\b"
+)
+
+# Intention "classement" : la reponse attendue est un rang, pas une date.
+# Declencheurs stricts (jamais "score" ni "index" seuls, trop generiques).
+_RANK_QUERY_RE = re.compile(
+    r"\b(meilleur|meilleure|meilleurs|meilleures|classement|classe|rang|leaderboard|best|ranking)\b"
+)
+_RANK_LINE_RE = re.compile(
+    r"#\d{1,2}\b|\brank\s*#?\s*\d{1,2}\b|\b\d{1,2}\s*[ee\u1d49]\b",
+    re.IGNORECASE,
 )
 _MONEY_RE = re.compile(r"\$\s*\d|\d\s*\$|\d+(?:[.,]\d+)?\s*/\s*\d+|\beur\b|\busd\b")
 
@@ -1261,6 +1280,7 @@ def _best_excerpt(
     entities: list[list[str]] | None = None,
     prefer_dates: bool = False,
     prefer_prices: bool = False,
+    prefer_ranks: bool = False,
 ) -> str:
     """Extrait les lignes les plus pertinentes (tableau + en-tete + prose).
 
@@ -1284,6 +1304,8 @@ def _best_excerpt(
     date_score = -1.0
     price_idx = -1
     price_score = -1.0
+    rank_idx = -1
+    rank_score = -1.0
     for i, line in enumerate(lines):
         norm = _normalize(line)
         entity_hits = sum(1 for pattern in patterns if pattern.search(norm))
@@ -1306,6 +1328,15 @@ def _best_excerpt(
             )
             if score > price_score:
                 price_score, price_idx = score, i
+        if prefer_ranks and _RANK_LINE_RE.search(line):
+            score = (
+                2.0 * entity_hits
+                + 1.0
+                + (0.5 if any(t in norm for t in norm_terms) else 0.0)
+                - min(len(line) / 4000.0, 0.4)
+            )
+            if score > rank_score:
+                rank_score, rank_idx = score, i
         if hits == 0:
             continue
         if line.strip().startswith("|"):
@@ -1326,6 +1357,14 @@ def _best_excerpt(
         else:
             parts.append(price_line)
         covered.add(price_idx)
+    # Question de classement : la ligne de rang passe avant le tableau.
+    if rank_idx >= 0 and rank_idx not in covered:
+        rank_line = lines[rank_idx]
+        if rank_line.strip().startswith("|"):
+            parts.append(_line_block(lines, rank_idx))
+        else:
+            parts.append(rank_line)
+        covered.add(rank_idx)
     # Pour une question de calendrier, la date de sortie passe en tete : c'est
     # la reponse demandee, et le budget de 600 caracteres couperait la fin.
     if date_idx >= 0 and date_idx not in covered:
@@ -1374,8 +1413,12 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         if corpus:
             sql += " AND c.corpus = ?"
             params.append(corpus)
+        _pre_terms = _query_terms(query)
+        _pre_entities = _query_entities(query)
+        _pre_temporal = bool(_TEMPORAL_RE.search(_normalize(query)))
+        retrieval_limit = RAG_TEMPORAL_CANDIDATES if (_pre_temporal and _pre_entities) else 20
         sql += " ORDER BY score LIMIT ?"
-        params.append(20)
+        params.append(retrieval_limit)
         rows = conn.execute(sql, params).fetchall()
         conn.close()
     except Exception as exc:
@@ -1519,6 +1562,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             entities=entities,
             prefer_dates=temporal,
             prefer_prices=bool(_PRICE_QUERY_RE.search(_normalize(query))),
+            prefer_ranks=bool(_RANK_QUERY_RE.search(_normalize(query))),
         )
     return {
         "corpusVersion": _version,
