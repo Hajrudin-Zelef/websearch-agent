@@ -41,7 +41,7 @@ function renderThreads(threads) {
                 <div class="threads-empty-icon"><i data-lucide="${isSearch ? 'search' : 'message-circle'}" style="width:28px;height:28px"></i></div>
                 <div class="threads-empty-title">${isSearch ? 'Aucun resultat' : 'Aucune conversation'}</div>
                 <div class="threads-empty-desc">${isSearch ? 'Essayez un autre terme de recherche.' : 'Les nouvelles conversations apparaitront ici automatiquement.'}</div>
-                ${!isSearch ? `<button onclick="loadThreads()" class="btn btn-sm btn-primary" style="margin-top:var(--sp-4)"><i data-lucide="refresh-cw" style="width:12px;height:12px"></i> Actualiser</button>` : ''}
+                ${!isSearch ? `<button onclick="loadConversations()" class="btn btn-sm btn-primary" style="margin-top:var(--sp-4)"><i data-lucide="refresh-cw" style="width:12px;height:12px"></i> Actualiser</button>` : ''}
             </div>`;
         initIcons();
         return;
@@ -72,7 +72,7 @@ function renderThreads(threads) {
     initIcons();
 }
 
-async function loadThreads() {
+async function loadConversations() {
     const list = $('#threads-list');
     list.innerHTML = `
         <div class="threads-skeleton-group">
@@ -95,7 +95,7 @@ async function loadThreads() {
                 <div class="threads-empty-icon"><i data-lucide="wifi-off" style="width:28px;height:28px"></i></div>
                 <div class="threads-empty-title">Erreur de connexion</div>
                 <div class="threads-empty-desc">Impossible de charger les conversations.</div>
-                <button onclick="loadThreads()" class="btn btn-sm btn-primary" style="margin-top:var(--sp-4)"><i data-lucide="refresh-cw" style="width:12px;height:12px"></i> Reessayer</button>
+                <button onclick="loadConversations()" class="btn btn-sm btn-primary" style="margin-top:var(--sp-4)"><i data-lucide="refresh-cw" style="width:12px;height:12px"></i> Reessayer</button>
             </div>`;
         initIcons();
     }

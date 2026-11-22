@@ -24,6 +24,7 @@
 - `core.logging_setup`
 - `core.monitoring`
 - `core.settings`
+- `routes.activity`
 - `routes.admin`
 - `routes.api`
 - `routes.auth`

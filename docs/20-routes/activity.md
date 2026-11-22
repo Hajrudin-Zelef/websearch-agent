@@ -1,0 +1,33 @@
+# routes/activity.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Activite API : agregats, exploration et logs des appels (table api_calls).
+**Emplacement** : `routes/activity.py`
+
+## API publique
+
+- `def overview(rng_q: str=Query('24h', alias='range'))`
+- `def explore(rng_q: str=Query('24h', alias='range'), metric: str='requests', group: str='model', top: int=8)`
+- `def logs(rng_q: str=Query('24h', alias='range'), status: str='', model: str='', app: str='', ip: str='', q: str='', limit: int=50, offset: int=0)`
+- `def call_detail(call_id: int)`
+
+## Dépendances
+
+- `core`
+
+## Données et effets de bord
+
+- Traite des requetes HTTP.
+
+## Événements loggés
+
+- Aucun evenement dedie (erreurs via `exception.suppressed`).
+
+## Tests associés
+
+- Aucun test dedie.
+
+## Points de vigilance
+
+- 1 bloc(s) `except Exception` (chacun est journalise).

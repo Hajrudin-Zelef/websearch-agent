@@ -9,7 +9,7 @@
 
 - `computeThreadStats()`
 - `deleteThread()`
-- `loadThreads()`
+- `loadConversations()`
 - `renderThreads()`
 
 ## Dépendances

@@ -314,6 +314,8 @@ app.include_router(api_router)
 app.include_router(corpus_admin_router)
 app.include_router(sources_admin_router)
 app.include_router(deepsearch_router)
+from routes.activity import router as activity_router
+app.include_router(activity_router)
 app.include_router(admin_router)
 app.include_router(oauth_router)
 app.include_router(rag_router)

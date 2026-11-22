@@ -18,7 +18,7 @@
     <title>WebSearch Agent — Administration</title>
     <link rel="icon" type="image/svg+xml" href="/admin/img/web.svg">
     <link rel="stylesheet" href="/admin/styles.css?v=20261122b">
-    <link rel="stylesheet" href="/admin/premium.css?v=14">
+    <link rel="stylesheet" href="/admin/premium.css?v=15">
     <link rel="stylesheet" href="/admin/corpus.css?v=20261122a">
     <script src="/admin/vendor/lucide.js"></script>
     <script src="/admin/vendor/marked.min.js"></script>
@@ -920,74 +920,46 @@
 
             <!-- ═══ Threads ═══ -->
             <div class="page" id="page-threads">
-                <div class="threads-header">
-                    <div class="threads-header-left">
-                        <h2 class="dashboard-title">Threads de conversation</h2>
-                        <p class="dashboard-subtitle">Historique et gestion des conversations IA</p>
+                <div class="act-head">
+                    <div>
+                        <h2 class="dashboard-title">Activité API</h2>
+                        <p class="dashboard-subtitle">Appels, applications, modèles, erreurs et coûts</p>
                     </div>
-                    <div class="threads-header-right">
-                        <div class="threads-meta-item">
-                            <span class="threads-meta-value" id="threads-total-count">0</span>
-                            <span class="threads-meta-label">Conversations</span>
-                        </div>
-                        <div class="threads-sync-badge" id="threads-sync-badge">
-                            <span class="threads-sync-dot"></span>
-                            <span>Synchronise</span>
-                        </div>
-                        <button onclick="loadThreads()" class="btn btn-sm btn-secondary" id="btn-threads-refresh">
-                            <i data-lucide="refresh-cw" style="width:12px;height:12px"></i> Actualiser
-                        </button>
+                    <div class="act-controls">
+                        <select id="act-range" class="act-select" onchange="actSetRange(this.value)">
+                            <option value="1h">1 heure</option>
+                            <option value="24h" selected>24 heures</option>
+                            <option value="7d">7 jours</option>
+                            <option value="30d">30 jours</option>
+                        </select>
+                        <button onclick="loadThreads()" class="btn btn-sm btn-secondary"><i data-lucide="refresh-cw" style="width:12px;height:12px"></i> Actualiser</button>
                     </div>
                 </div>
-
-                <div class="grid grid-4 mb-6" id="threads-stats">
-                    <div class="threads-stat-card">
-                        <div class="threads-stat-icon primary"><i data-lucide="message-circle"></i></div>
-                        <div class="threads-stat-info">
-                            <div class="threads-stat-value" id="threads-stat-total">0</div>
-                            <div class="threads-stat-label">Total conversations</div>
-                        </div>
-                    </div>
-                    <div class="threads-stat-card">
-                        <div class="threads-stat-icon success"><i data-lucide="sun"></i></div>
-                        <div class="threads-stat-info">
-                            <div class="threads-stat-value" id="threads-stat-today">0</div>
-                            <div class="threads-stat-label">Aujourd'hui</div>
-                        </div>
-                    </div>
-                    <div class="threads-stat-card">
-                        <div class="threads-stat-icon secondary"><i data-lucide="calendar"></i></div>
-                        <div class="threads-stat-info">
-                            <div class="threads-stat-value" id="threads-stat-week">0</div>
-                            <div class="threads-stat-label">Cette semaine</div>
-                        </div>
-                    </div>
-                    <div class="threads-stat-card">
-                        <div class="threads-stat-icon warning"><i data-lucide="clock"></i></div>
-                        <div class="threads-stat-info">
-                            <div class="threads-stat-value" id="threads-stat-recent">—</div>
-                            <div class="threads-stat-label">Derniere activite</div>
-                        </div>
-                    </div>
+                <div class="act-tabs" id="act-tabs">
+                    <button class="act-tab active" data-tab="overview" onclick="actTab('overview')">Vue d'ensemble</button>
+                    <button class="act-tab" data-tab="explore" onclick="actTab('explore')">Explorer</button>
+                    <button class="act-tab" data-tab="logs" onclick="actTab('logs')">Logs</button>
+                    <button class="act-tab" data-tab="convs" onclick="actTab('convs')">Conversations</button>
                 </div>
-
-                <div class="threads-toolbar">
-                    <div class="threads-search-wrap">
-                        <i data-lucide="search" style="width:14px;height:14px"></i>
-                        <input type="text" id="threads-search" class="threads-search-input" placeholder="Rechercher une conversation...">
+                <div class="act-pane" id="act-pane-overview"><div class="act-empty">Chargement…</div></div>
+                <div class="act-pane" id="act-pane-explore" hidden></div>
+                <div class="act-pane" id="act-pane-logs" hidden></div>
+                <div class="act-pane" id="act-pane-convs" hidden>
+                    <div hidden>
+                        <span id="threads-stat-total"></span><span id="threads-stat-today"></span><span id="threads-stat-week"></span><span id="threads-stat-recent"></span><span id="threads-total-count"></span>
                     </div>
-                </div>
-
-                <div id="threads-list">
-                    <div class="threads-skeleton-group">
-                        <div class="threads-skeleton-card"><div class="skeleton" style="height:80px;border-radius:var(--radius-2xl)"></div></div>
-                        <div class="threads-skeleton-card"><div class="skeleton" style="height:80px;border-radius:var(--radius-2xl)"></div></div>
-                        <div class="threads-skeleton-card"><div class="skeleton" style="height:80px;border-radius:var(--radius-2xl)"></div></div>
+                    <div class="threads-toolbar">
+                        <div class="threads-search-wrap">
+                            <i data-lucide="search" style="width:14px;height:14px"></i>
+                            <input type="text" id="threads-search" class="threads-search-input" placeholder="Rechercher une conversation...">
+                        </div>
                     </div>
+                    <div id="threads-list"></div>
                 </div>
             </div>
 
-            <!-- ═══ Logs ═══ -->
+            
+<!-- ═══ Logs ═══ -->
             <div class="page" id="page-logs">
                 <div class="logs-header">
                     <div class="logs-header-left">
@@ -1962,6 +1934,7 @@
     <script src="/admin/js/apikeys.js?v=20261122a"></script>
     <script src="/admin/js/sources.js?v=20261122a"></script>
     <script src="/admin/js/threads.js"></script>
+    <script src="/admin/js/activity.js?v=2"></script>
     <script src="/admin/js/logs.js?v=20261122a"></script>
     <script src="/admin/js/service.js"></script>
     <script src="/admin/js/chat.js"></script>

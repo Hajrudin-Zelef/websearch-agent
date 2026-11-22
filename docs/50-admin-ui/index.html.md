@@ -15,6 +15,12 @@
 
 ## Données et effets de bord
 
+- Element DOM `#act-pane-convs`
+- Element DOM `#act-pane-explore`
+- Element DOM `#act-pane-logs`
+- Element DOM `#act-pane-overview`
+- Element DOM `#act-range`
+- Element DOM `#act-tabs`
 - Element DOM `#api-clients-list`
 - Element DOM `#apikeys-configured`
 - Element DOM `#apikeys-form`
@@ -29,12 +35,6 @@
 - Element DOM `#btn-calib-all`
 - Element DOM `#btn-calib-export`
 - Element DOM `#btn-corpus-duplicates`
-- Element DOM `#btn-corpus-fix`
-- Element DOM `#btn-corpus-rebuild`
-- Element DOM `#btn-corpus-search`
-- Element DOM `#btn-corpus-verify`
-- Element DOM `#btn-logs-start`
-- Element DOM `#btn-logs-stop`
 
 ## Événements loggés
 

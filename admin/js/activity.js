@@ -1,0 +1,303 @@
+/* Activité API — module Threads : vue d'ensemble, explorer, logs, conversations */
+const ACT = {
+    tab: 'overview', range: '24h',
+    ex: { metric: 'requests', group: 'model', top: 8 },
+    lg: { status: '', model: '', app: '', ip: '', q: '', offset: 0, limit: 50 },
+    facets: {},
+};
+const ACT_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#eab308', '#6366f1'];
+const ACT_GRAY = '#64748b';
+const actEsc = s => escapeHtml(String(s ?? ''));
+const actN = v => { v = Number(v) || 0; return v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? (v / 1e3).toFixed(1) + 'K' : v >= 1e3 ? (v / 1e3).toFixed(2) + 'K' : String(Math.round(v)); };
+const actC = v => { v = Number(v) || 0; return v === 0 ? '$0' : v < 0.01 ? '$' + v.toFixed(5) : '$' + v.toFixed(3); };
+const actMs = v => { v = Number(v) || 0; return v >= 1000 ? (v / 1000).toFixed(1) + ' s' : Math.round(v) + ' ms'; };
+const actFmt = { requests: actN, tokens: actN, errors: actN, cost: actC, latency: actMs };
+const actDate = ts => new Date(ts * 1000).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const actPill = st => `<span class="act-pill ${st < 400 ? 'ok' : st < 500 ? 'warn' : 'err'}">${st}</span>`;
+const actDash = '<span class="act-mut">—</span>';
+
+function actLab(ts, b) {
+    const d = new Date(ts * 1000), p = n => String(n).padStart(2, '0');
+    if (b >= 86400) return p(d.getDate()) + '/' + p(d.getMonth() + 1);
+    if (b >= 21600) return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + 'h';
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+function actSpark(vals, color) {
+    if (!vals || !vals.length) return '';
+    const w = 90, h = 28, m = Math.max(...vals, 1), n = Math.max(vals.length - 1, 1);
+    const pts = vals.map((v, i) => `${(i / n * w).toFixed(1)},${(h - 2 - (v / m) * (h - 4)).toFixed(1)}`).join(' ');
+    return `<svg class="act-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+
+function actDelta(cur, prev, bad) {
+    if (!prev) return '<span class="act-delta">—</span>';
+    const p = (cur - prev) / prev * 100;
+    if (Math.abs(p) < 0.1) return '<span class="act-delta">= vs période préc.</span>';
+    const up = p > 0;
+    const cls = bad === undefined ? '' : (up === bad ? 'bad' : 'good');
+    return `<span class="act-delta ${cls}">${up ? '↑' : '↓'} ${Math.abs(p).toFixed(1)}% vs préc.</span>`;
+}
+
+function actKpi(label, value, sub, spark, color) {
+    return `<div class="act-kpi"><div><div class="act-kpi-l">${label}</div><div class="act-kpi-v">${value}</div>${sub}</div>${actSpark(spark, color)}</div>`;
+}
+
+function actBars(buckets, b, series, fmt) {
+    const W = 800, H = 230, L = 46, B = 24, T = 8, R = 6;
+    const n = buckets.length, pw = W - L - R, ph = H - B - T;
+    const totals = buckets.map((_, i) => series.reduce((s, x) => s + (x.values[i] || 0), 0));
+    const max = Math.max(...totals, 0);
+    if (!max) return '<div class="act-empty">Aucune donnée sur la période</div>';
+    const bw = pw / n, gap = Math.min(3, bw * 0.2), step = Math.ceil(n / 8);
+    let g = '';
+    for (let t = 0; t <= 4; t++) {
+        const y = T + ph - (t / 4) * ph;
+        g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="act-grid"/><text x="${L - 6}" y="${y + 3}" text-anchor="end" class="act-axis">${fmt(max * t / 4)}</text>`;
+    }
+    buckets.forEach((ts, i) => {
+        const x = L + i * bw;
+        let y = T + ph;
+        series.forEach(s => {
+            const v = s.values[i] || 0;
+            if (!v) return;
+            const h = (v / max) * ph;
+            y -= h;
+            g += `<rect x="${(x + gap / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(bw - gap, 1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${s.color}"><title>${actEsc(s.name)} : ${fmt(v)} — ${actLab(ts, b)}</title></rect>`;
+        });
+        if (i % step === 0) g += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" class="act-axis">${actLab(ts, b)}</text>`;
+    });
+    const legend = series.map(s => `<span class="act-lg"><i style="background:${s.color}"></i>${actEsc(s.name)}</span>`).join('');
+    return `<svg class="act-chart" viewBox="0 0 ${W} ${H}">${g}</svg><div class="act-legend">${legend}</div>`;
+}
+
+function actTopCard(title, items, link) {
+    const max = Math.max(...items.map(i => i.calls), 1);
+    const rows = items.length ? items.map(i => `
+        <div class="act-toprow link" data-v="${actEsc(i.name)}" onclick="actGoLogs('${link}', this.dataset.v)">
+            <div class="act-toprow-bar" style="width:${(i.calls / max * 100).toFixed(0)}%"></div>
+            <span class="act-toprow-n">${actEsc(i.name)}</span>
+            <span class="act-toprow-m">${i.errors ? `<b class="act-bad">${i.errors} err</b> · ` : ''}${actN(i.tokens)} tok · ${actN(i.calls)} appels · ${actMs(i.avg_ms)}</span>
+        </div>`).join('') : '<div class="act-empty">Aucune donnée</div>';
+    return `<div class="act-card"><div class="act-card-h">${title}</div>${rows}</div>`;
+}
+
+/* ── Vue d'ensemble ── */
+async function actOverview() {
+    const el = $('#act-pane-overview');
+    const d = await api('/admin/api/activity/overview?range=' + ACT.range);
+    const k = d.kpi, p = d.prev, s = d.spark;
+    const kpis = [
+        actKpi('Requêtes', actN(k.requests), actDelta(k.requests, p.requests), s.requests, '#3b82f6'),
+        actKpi("Taux d'erreur", k.error_rate + '%', `<span class="act-delta">${k.errors} erreur(s)</span>`, s.errors, '#ef4444'),
+        actKpi('Tokens', actN(k.tokens), actDelta(k.tokens, p.tokens), s.tokens, '#a855f7'),
+        actKpi('Coût', actC(k.cost), actDelta(k.cost, p.cost), s.cost, '#f59e0b'),
+        actKpi('Latence p50', actMs(k.p50), `<span class="act-delta">p95 ${actMs(k.p95)}</span>`, s.latency, '#14b8a6'),
+        actKpi('Cache hit', k.cache_rate + '%', actDelta(k.cache_rate, p.cache_rate), [], '#64748b'),
+    ].join('');
+    const ms = Object.entries(d.by_model).map(([name, values], i) => ({
+        name, values, color: (name === 'Autres' || name === 'Sans LLM') ? ACT_GRAY : ACT_COLORS[i % ACT_COLORS.length],
+    }));
+    const st = [
+        { name: 'Succès', values: d.by_status.ok, color: '#22c55e' },
+        { name: 'Erreurs', values: d.by_status.error, color: '#ef4444' },
+    ];
+    const errs = d.errors.length ? d.errors.map(e => `
+        <div class="act-toprow link" onclick="actOpen(${e.id})">
+            <span class="act-toprow-n">${actPill(e.status)} ${actEsc(e.route)}</span>
+            <span class="act-toprow-m">${actEsc(e.error || '')} · ${actEsc(e.app)} · ${actDate(e.ts)}</span>
+        </div>`).join('') : '<div class="act-empty">Aucune erreur sur la période</div>';
+    el.innerHTML = `
+        <div class="act-kpis">${kpis}</div>
+        <div class="act-card"><div class="act-card-h">Requêtes par modèle</div>${actBars(d.buckets, d.bucket, ms, actN)}</div>
+        <div class="act-grid2">
+            <div class="act-card"><div class="act-card-h">Succès et erreurs</div>${actBars(d.buckets, d.bucket, st, actN)}</div>
+            <div class="act-card"><div class="act-card-h">Dernières erreurs</div>${errs}</div>
+        </div>
+        <div class="act-grid2">${actTopCard('Top modèles', d.top.model, 'model')}${actTopCard('Top applications', d.top.app, 'app')}</div>
+        <div class="act-grid2" style="margin-top:16px">${actTopCard('Top IP', d.top.ip, 'ip')}${actTopCard('Top routes', d.top.route, 'route')}</div>`;
+}
+
+/* ── Explorer ── */
+function actExSet(k, v) { ACT.ex[k] = k === 'top' ? parseInt(v, 10) : v; actExplore(); }
+
+async function actExplore() {
+    const el = $('#act-pane-explore'), e = ACT.ex;
+    const d = await api(`/admin/api/activity/explore?range=${ACT.range}&metric=${e.metric}&group=${e.group}&top=${e.top}`);
+    const f = actFmt[e.metric];
+    const series = d.series.map((s, i) => ({ name: s.name, values: s.values, color: s.name === 'Autres' ? ACT_GRAY : ACT_COLORS[i % ACT_COLORS.length] }));
+    const sel = (opts, cur, key) => `<select class="act-select" onchange="actExSet('${key}', this.value)">${opts.map(([v, l]) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+    const clickable = ['model', 'app', 'ip', 'route'].includes(e.group);
+    const rows = d.table.map((r, i) => `
+        <tr class="${clickable && r.name !== 'Autres' ? 'link' : ''}" data-v="${actEsc(r.name)}" ${clickable && r.name !== 'Autres' ? `onclick="actGoLogs('${e.group}', this.dataset.v)"` : ''}>
+            <td><i class="act-dot" style="background:${series[i] ? series[i].color : ACT_GRAY}"></i>${actEsc(r.name)}</td>
+            <td>${f(r.min)}</td><td>${f(r.max)}</td><td>${f(r.avg)}</td><td><b>${f(r.total)}</b></td>
+            <td>${r.share === null ? actDash : `<span class="act-share"><i style="width:${r.share}%"></i></span>${r.share}%`}</td>
+        </tr>`).join('');
+    el.innerHTML = `
+        <div class="act-filters">
+            ${sel([['requests', 'Requêtes'], ['tokens', 'Tokens'], ['cost', 'Coût ($)'], ['errors', 'Erreurs'], ['latency', 'Latence moyenne']], e.metric, 'metric')}
+            ${sel([['model', 'par Modèle'], ['app', 'par Application'], ['ip', 'par IP'], ['route', 'par Route'], ['status', 'par Statut HTTP'], ['provider', 'par Fournisseur']], e.group, 'group')}
+            ${sel([[5, 'Top 5'], [8, 'Top 8'], [12, 'Top 12']], e.top, 'top')}
+        </div>
+        <div class="act-card">${actBars(d.buckets, d.bucket, series, f)}</div>
+        <div class="act-wrap"><table class="act-table">
+            <thead><tr><th>Nom</th><th>Min</th><th>Max</th><th>Moyenne</th><th>Total</th><th>Part</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="6" class="act-empty">Aucune donnée</td></tr>`}</tbody>
+        </table></div>`;
+}
+
+/* ── Logs ── */
+function actGoLogs(kind, v) {
+    if (!v || v === '—') return;
+    ACT.lg = { status: '', model: '', app: '', ip: '', q: '', offset: 0, limit: 50 };
+    if (kind === 'route') ACT.lg.q = v; else ACT.lg[kind] = v;
+    actTab('logs');
+}
+
+let _actT;
+function actLq(v) { clearTimeout(_actT); _actT = setTimeout(() => { ACT.lg.q = v; ACT.lg.offset = 0; actLogs(); }, 300); }
+function actLf(k, v) { ACT.lg[k] = v; ACT.lg.offset = 0; actLogs(); }
+function actPage(dir) { ACT.lg.offset = Math.max(0, ACT.lg.offset + dir * ACT.lg.limit); actLogs(); }
+
+function actFillSel(id, label, list, cur) {
+    const s = $('#' + id);
+    if (!s) return;
+    const items = (!cur || list.includes(cur)) ? list : [cur, ...list];
+    s.innerHTML = `<option value="">${label}</option>` + items.map(v => `<option value="${actEsc(v)}"${v === cur ? ' selected' : ''}>${actEsc(v)}</option>`).join('');
+}
+
+function actLogsShell() {
+    const el = $('#act-pane-logs');
+    if (el.dataset.ready) return;
+    el.dataset.ready = '1';
+    el.innerHTML = `
+        <div class="act-filters">
+            <input id="act-lq" class="act-input" placeholder="Rechercher (route, erreur, request id, outil)…" oninput="actLq(this.value)">
+            <select id="act-ls" class="act-select" onchange="actLf('status', this.value)">
+                <option value="">Tous les statuts</option><option value="ok">Succès</option><option value="error">Erreurs</option>
+            </select>
+            <select id="act-lm" class="act-select" onchange="actLf('model', this.value)"></select>
+            <select id="act-la" class="act-select" onchange="actLf('app', this.value)"></select>
+            <select id="act-li" class="act-select" onchange="actLf('ip', this.value)"></select>
+        </div>
+        <div id="act-logs-body"></div>`;
+}
+
+async function actLogs() {
+    actLogsShell();
+    const l = ACT.lg;
+    const qs = new URLSearchParams({ range: ACT.range, status: l.status, model: l.model, app: l.app, ip: l.ip, q: l.q, limit: l.limit, offset: l.offset });
+    const d = await api('/admin/api/activity/logs?' + qs);
+    if (d.facets && Object.keys(d.facets).length) ACT.facets = d.facets;
+    const fc = ACT.facets;
+    actFillSel('act-lm', 'Tous les modèles', fc.model || [], l.model);
+    actFillSel('act-la', 'Toutes les apps', fc.app || [], l.app);
+    actFillSel('act-li', 'Toutes les IP', fc.ip || [], l.ip);
+    $('#act-ls').value = l.status;
+    if ($('#act-lq').value !== l.q) $('#act-lq').value = l.q;
+    const rows = d.items.map(r => `
+        <tr class="link" onclick="actOpen(${r.id})">
+            <td class="act-mut">${actDate(r.ts)}</td>
+            <td>${actPill(r.status)}</td>
+            <td>${actEsc(r.app)}</td>
+            <td>${r.model ? actEsc(r.model) : actDash}</td>
+            <td class="act-mono">${actEsc(r.ip)}</td>
+            <td class="act-mono">${actEsc(r.method)} ${actEsc(r.route)}</td>
+            <td>${actMs(r.duration_ms)}</td>
+            <td>${(r.tokens_in || r.tokens_out) ? actN(r.tokens_in) + ' → ' + actN(r.tokens_out) : actDash}</td>
+            <td>${r.cost ? actC(r.cost) : actDash}</td>
+        </tr>`).join('');
+    const from = d.total ? l.offset + 1 : 0, to = Math.min(l.offset + l.limit, d.total);
+    $('#act-logs-body').innerHTML = `
+        <div class="act-wrap"><table class="act-table">
+            <thead><tr><th>Heure</th><th>Statut</th><th>App</th><th>Modèle</th><th>IP</th><th>Route</th><th>Durée</th><th>Tokens</th><th>Coût</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="9" class="act-empty">Aucun appel</td></tr>`}</tbody>
+        </table></div>
+        <div class="act-pager">
+            <span>${from}–${to} sur ${d.total}</span>
+            <span>
+                <button class="btn btn-sm btn-secondary" ${l.offset <= 0 ? 'disabled' : ''} onclick="actPage(-1)">Précédent</button>
+                <button class="btn btn-sm btn-secondary" ${to >= d.total ? 'disabled' : ''} onclick="actPage(1)">Suivant</button>
+            </span>
+        </div>`;
+}
+
+/* ── Panneau de détail ── */
+function actEnsureDrawer() {
+    if ($('#act-drawer')) return;
+    document.body.insertAdjacentHTML('beforeend', '<div class="act-overlay" id="act-overlay" onclick="actCloseDrawer()"></div><aside class="act-drawer" id="act-drawer"></aside>');
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') actCloseDrawer(); });
+}
+function actCloseDrawer() {
+    const o = $('#act-overlay'), d = $('#act-drawer');
+    if (o) o.classList.remove('open');
+    if (d) d.classList.remove('open');
+}
+
+async function actOpen(id) {
+    actEnsureDrawer();
+    const dr = $('#act-drawer');
+    const cs = getComputedStyle(document.body);
+    let bg = cs.backgroundColor;
+    if (!bg || bg === 'rgba(0, 0, 0, 0)') bg = getComputedStyle(document.documentElement).backgroundColor;
+    if (!bg || bg === 'rgba(0, 0, 0, 0)') bg = 'Canvas';
+    dr.style.background = bg;
+    dr.style.color = cs.color;
+    dr.innerHTML = '<div class="act-empty">Chargement…</div>';
+    $('#act-overlay').classList.add('open');
+    dr.classList.add('open');
+    try {
+        dr.innerHTML = actDrawerHtml(await api('/admin/api/activity/call/' + id));
+    } catch (e) {
+        dr.innerHTML = '<div class="act-empty">Impossible de charger le détail</div>';
+    }
+}
+
+function actDrawerHtml(r) {
+    const E = actEsc;
+    const kv = (k, v) => `<div class="act-kv"><span>${k}</span><b>${v === null || v === undefined || v === '' ? '—' : v}</b></div>`;
+    const sec = (t, body) => `<section class="act-sec"><h4>${t}</h4>${body}</section>`;
+    const llm = (r.extra && r.extra.llm) || [];
+    const src = Array.isArray(r.sources) ? r.sources : [];
+    const models = Array.isArray(r.models) ? r.models.join(', ') : '';
+    const llmRows = llm.map(c => `<tr><td>${E(c.kind || '')}</td><td>${E(c.model || '')}</td><td>${E(c.provider || '')}</td><td>${actMs(c.duration_ms)}</td><td>${actN(c.prompt_tokens)} → ${actN(c.completion_tokens)}</td><td>${c.cost_usd ? actC(c.cost_usd) : '—'}</td><td>${c.error ? `<span class="act-bad">${E(c.error)}</span>` : 'ok'}</td></tr>`).join('');
+    const srcRows = src.map(s => `<div class="act-kv"><span>${E(s.tool || s.source || 'source')}</span><b>${E(s.title || s.name || s.url || '')}</b></div>`).join('');
+    return `
+        <div class="act-dh"><div class="act-dh-t">${actPill(r.status)} ${E(r.method)} ${E(r.route)}</div><button class="act-x" onclick="actCloseDrawer()" aria-label="Fermer">×</button></div>
+        ${r.error ? sec('Erreur', `<div class="act-errbox">${E(r.error)}</div>`) : ''}
+        ${sec('Requête', kv('Request ID', `<span class="act-mono">${E(r.request_id)}</span>`) + kv('Heure', actDate(r.ts)) + kv('Durée', actMs(r.duration_ms)) + kv('Statut', r.status) + kv('Cache', r.cache_hit ? 'oui' : 'non') + kv('Chemin agent', E(r.path)))}
+        ${sec('Modèle', kv('Modèle', E(r.model)) + kv('Fournisseur', E(r.provider)) + kv('Modèles tentés', E(models)) + kv('Tokens entrée', actN(r.tokens_in)) + kv('Tokens sortie', actN(r.tokens_out)) + kv('Coût', r.cost ? actC(r.cost) : '—') + kv('Appels LLM', r.llm_calls) + kv('Erreurs LLM', r.llm_errors))}
+        ${sec('Identité', kv('Application', E(r.app)) + kv('Authentification', E(r.auth)) + kv('Client ID', E(r.client_id)) + kv('IP', `<span class="act-mono">${E(r.ip)}</span>`) + kv('X-Forwarded-For', E(r.xff)))}
+        ${sec('Client', kv('User-Agent', E(r.user_agent)))}
+        ${r.tools || src.length ? sec('Outils et sources', kv('Outils', E(r.tools)) + srcRows) : ''}
+        ${llm.length ? sec('Appels LLM', `<div class="act-wrap"><table class="act-table"><thead><tr><th>Type</th><th>Modèle</th><th>Fournisseur</th><th>Durée</th><th>Tokens</th><th>Coût</th><th>État</th></tr></thead><tbody>${llmRows}</tbody></table></div>`) : ''}`;
+}
+
+/* ── Navigation ── */
+function actTab(t) {
+    ACT.tab = t;
+    document.querySelectorAll('#act-tabs .act-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+    ['overview', 'explore', 'logs', 'convs'].forEach(x => { const p = $('#act-pane-' + x); if (p) p.hidden = x !== t; });
+    actLoad();
+}
+
+async function actLoad() {
+    try {
+        if (ACT.tab === 'overview') await actOverview();
+        else if (ACT.tab === 'explore') await actExplore();
+        else if (ACT.tab === 'logs') await actLogs();
+        else if (typeof loadConversations === 'function') await loadConversations();
+    } catch (e) {
+        const p = (ACT.tab === 'logs' && $('#act-logs-body')) || $('#act-pane-' + ACT.tab);
+        if (p) p.innerHTML = '<div class="act-empty">Erreur de chargement : ' + actEsc(e.message || e) + '</div>';
+    }
+    if (window.initIcons) initIcons();
+}
+
+function actSetRange(v) { ACT.range = v; ACT.lg.offset = 0; actLoad(); }
+
+function loadThreads() {
+    actLoad();
+    api('/threads').then(d => { const b = $('#thread-count'); if (b) b.textContent = d.length; }).catch(() => {});
+}

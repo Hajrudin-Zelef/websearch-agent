@@ -1,0 +1,236 @@
+"""Activite API : agregats, exploration et logs des appels (table api_calls)."""
+from __future__ import annotations
+
+import json
+import logging
+import time
+from collections import defaultdict
+
+from fastapi import APIRouter, HTTPException, Query
+
+from core import api_calls as ac
+
+logger = logging.getLogger("websearch-agent.activity")
+
+router = APIRouter()
+
+RANGES = {"1h": 3600, "24h": 86400, "7d": 7 * 86400, "30d": 30 * 86400}
+BUCKETS = {"1h": 300, "24h": 3600, "7d": 21600, "30d": 86400}
+GROUPS = ("model", "app", "ip", "route", "status", "provider", "client_id")
+METRICS = ("requests", "tokens", "cost", "errors", "latency")
+COLS = "ts,route,status,ok,duration_ms,ip,app,model,provider,tokens_in,tokens_out,cost,cache_hit,client_id"
+
+
+def _span(rng):
+    if rng not in RANGES:
+        rng = "24h"
+    now = time.time()
+    b = BUCKETS[rng]
+    since = now - RANGES[rng]
+    start = int(since // b) * b
+    n = int((now - start) // b) + 1
+    return rng, now, since, b, start, n
+
+
+def _idx(ts, start, b, n):
+    return max(0, min(n - 1, int((ts - start) // b)))
+
+
+def _fetch(since, until):
+    with ac._lock:
+        cur = ac._conn().execute(
+            f"SELECT {COLS} FROM api_calls WHERE ts>=? AND ts<?", (since, until))
+        return [dict(r) for r in cur.fetchall()]
+
+
+def _tok(r):
+    return (r["tokens_in"] or 0) + (r["tokens_out"] or 0)
+
+
+def _kpi(rows):
+    n = len(rows)
+    err = sum(1 for r in rows if not r["ok"])
+    d = sorted(r["duration_ms"] or 0 for r in rows)
+
+    def pct(p):
+        return d[min(len(d) - 1, int(len(d) * p))] if d else 0
+
+    return {
+        "requests": n, "errors": err,
+        "error_rate": round(err * 100 / n, 1) if n else 0,
+        "tokens": sum(_tok(r) for r in rows),
+        "cost": round(sum(r["cost"] or 0 for r in rows), 6),
+        "p50": round(pct(0.5)), "p95": round(pct(0.95)),
+        "cache_rate": round(sum(r["cache_hit"] or 0 for r in rows) * 100 / n, 1) if n else 0,
+    }
+
+
+def _top(rows, key, limit=8):
+    g = defaultdict(lambda: {"calls": 0, "errors": 0, "tokens": 0, "cost": 0.0, "ms": 0.0})
+    for r in rows:
+        k = r[key] if r[key] not in (None, "") else "—"
+        x = g[str(k)]
+        x["calls"] += 1
+        x["errors"] += 0 if r["ok"] else 1
+        x["tokens"] += _tok(r)
+        x["cost"] += r["cost"] or 0
+        x["ms"] += r["duration_ms"] or 0
+    out = [{"name": k, "calls": v["calls"], "errors": v["errors"], "tokens": v["tokens"],
+            "cost": round(v["cost"], 6), "avg_ms": round(v["ms"] / v["calls"])} for k, v in g.items()]
+    out.sort(key=lambda x: -x["calls"])
+    return out[:limit]
+
+
+@router.get("/admin/api/activity/overview")
+def overview(rng_q: str = Query("24h", alias="range")):
+    rng, now, since, b, start, n = _span(rng_q)
+    span = RANGES[rng]
+    rows = _fetch(since - span, now + 1)
+    cur = [r for r in rows if r["ts"] >= since]
+    prev = [r for r in rows if r["ts"] < since]
+    buckets = [start + i * b for i in range(n)]
+
+    spark = {k: [0] * n for k in ("requests", "errors", "tokens", "cost")}
+    lat = [[] for _ in range(n)]
+    ok_s, err_s = [0] * n, [0] * n
+    counts = defaultdict(int)
+    for r in cur:
+        counts[r["model"] or "Sans LLM"] += 1
+    top_models = [m for m, _ in sorted(counts.items(), key=lambda x: -x[1])[:6]]
+    by_model = {m: [0] * n for m in top_models}
+    by_model["Autres"] = [0] * n
+    for r in cur:
+        i = _idx(r["ts"], start, b, n)
+        spark["requests"][i] += 1
+        if r["ok"]:
+            ok_s[i] += 1
+        else:
+            err_s[i] += 1
+            spark["errors"][i] += 1
+        spark["tokens"][i] += _tok(r)
+        spark["cost"][i] += r["cost"] or 0
+        lat[i].append(r["duration_ms"] or 0)
+        m = r["model"] or "Sans LLM"
+        by_model[m if m in by_model else "Autres"][i] += 1
+    spark["latency"] = [round(sum(x) / len(x)) if x else 0 for x in lat]
+    if not any(by_model["Autres"]):
+        del by_model["Autres"]
+
+    with ac._lock:
+        errors = [dict(r) for r in ac._conn().execute(
+            "SELECT id,ts,route,status,app,model,error FROM api_calls "
+            "WHERE ts>=? AND ok=0 ORDER BY ts DESC LIMIT 6", (since,))]
+    return {
+        "range": rng, "bucket": b, "buckets": buckets,
+        "kpi": _kpi(cur), "prev": _kpi(prev), "spark": spark,
+        "by_model": by_model, "by_status": {"ok": ok_s, "error": err_s},
+        "top": {
+            "model": _top([r for r in cur if r["model"]], "model"),
+            "app": _top(cur, "app"), "ip": _top(cur, "ip"), "route": _top(cur, "route"),
+        },
+        "errors": errors,
+    }
+
+
+@router.get("/admin/api/activity/explore")
+def explore(rng_q: str = Query("24h", alias="range"), metric: str = "requests",
+            group: str = "model", top: int = 8):
+    if metric not in METRICS:
+        metric = "requests"
+    if group not in GROUPS:
+        group = "model"
+    top = max(1, min(top, 15))
+    rng, now, since, b, start, n = _span(rng_q)
+    rows = _fetch(since, now + 1)
+    cells = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        k = r[group]
+        k = "—" if k in (None, "") else str(k)
+        cells[k][_idx(r["ts"], start, b, n)].append(r)
+
+    def val(lst):
+        if metric == "requests":
+            return len(lst)
+        if metric == "errors":
+            return sum(1 for r in lst if not r["ok"])
+        if metric == "tokens":
+            return sum(_tok(r) for r in lst)
+        if metric == "cost":
+            return round(sum(r["cost"] or 0 for r in lst), 6)
+        return round(sum(r["duration_ms"] or 0 for r in lst) / len(lst)) if lst else 0
+
+    table = []
+    for k, bm in cells.items():
+        allrows = [r for lst in bm.values() for r in lst]
+        vals = [val(bm[i]) if i in bm else 0 for i in range(n)]
+        nz = [v for v in vals if v]
+        table.append({"name": k, "values": vals, "total": val(allrows),
+                      "min": min(nz) if nz else 0, "max": max(nz) if nz else 0,
+                      "avg": round(sum(nz) / len(nz), 6) if nz else 0})
+    table.sort(key=lambda x: -x["total"])
+    head, rest = table[:top], table[top:]
+    if rest and metric != "latency":
+        vals = [sum(x["values"][i] for x in rest) for i in range(n)]
+        nz = [v for v in vals if v]
+        head.append({"name": "Autres", "values": vals, "total": sum(x["total"] for x in rest),
+                     "min": min(nz) if nz else 0, "max": max(nz) if nz else 0,
+                     "avg": round(sum(nz) / len(nz), 6) if nz else 0})
+    grand = sum(x["total"] for x in head) if metric != "latency" else 0
+    return {
+        "range": rng, "bucket": b, "buckets": [start + i * b for i in range(n)],
+        "metric": metric, "group": group,
+        "series": [{"name": x["name"], "values": x["values"]} for x in head],
+        "table": [{"name": x["name"], "min": x["min"], "max": x["max"], "avg": x["avg"],
+                   "total": x["total"], "share": round(x["total"] * 100 / grand, 1) if grand else None}
+                  for x in head],
+    }
+
+
+@router.get("/admin/api/activity/logs")
+def logs(rng_q: str = Query("24h", alias="range"), status: str = "", model: str = "",
+         app: str = "", ip: str = "", q: str = "", limit: int = 50, offset: int = 0):
+    rng, now, since, *_ = _span(rng_q)
+    where, args = ["ts>=?"], [since]
+    if status == "ok":
+        where.append("ok=1")
+    elif status == "error":
+        where.append("ok=0")
+    for col, v in (("model", model), ("app", app), ("ip", ip)):
+        if v:
+            where.append(f"{col}=?")
+            args.append(v)
+    if q:
+        where.append("(route LIKE ? OR error LIKE ? OR request_id LIKE ? OR tools LIKE ?)")
+        args += [f"%{q}%"] * 4
+    w = " AND ".join(where)
+    limit = max(1, min(limit, 200))
+    offset = max(0, offset)
+    with ac._lock:
+        db = ac._conn()
+        total = db.execute(f"SELECT COUNT(*) FROM api_calls WHERE {w}", args).fetchone()[0]
+        items = [dict(r) for r in db.execute(
+            "SELECT id,ts,request_id,method,route,status,ok,duration_ms,ip,app,auth,model,provider,"
+            f"tokens_in,tokens_out,cost,cache_hit,error FROM api_calls WHERE {w} "
+            "ORDER BY ts DESC LIMIT ? OFFSET ?", args + [limit, offset])]
+        facets = {}
+        if offset == 0:
+            for col in ("model", "app", "ip"):
+                facets[col] = [r[0] for r in db.execute(
+                    f"SELECT {col} FROM api_calls WHERE ts>=? AND {col} IS NOT NULL AND {col}!='' "
+                    f"GROUP BY {col} ORDER BY COUNT(*) DESC LIMIT 30", (since,))]
+    return {"total": total, "items": items, "facets": facets}
+
+
+@router.get("/admin/api/activity/call/{call_id}")
+def call_detail(call_id: int):
+    with ac._lock:
+        r = ac._conn().execute("SELECT * FROM api_calls WHERE id=?", (call_id,)).fetchone()
+    if not r:
+        raise HTTPException(status_code=404, detail="Appel introuvable")
+    d = dict(r)
+    for k in ("models", "sources", "extra"):
+        try:
+            d[k] = json.loads(d[k]) if d.get(k) else None
+        except Exception:
+            logger.debug("champ JSON invalide ignore: %s", k)
+    return d
