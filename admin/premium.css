@@ -276,3 +276,10 @@ body #page-corpus .corpus-spinner{display:inline-block;width:10px;height:10px;ma
 #page-threads .act-table td:not([data-l]){display:block;text-align:center}
 .act-controls{flex-wrap:wrap}.act-drawer{width:100vw}
 }
+
+.act-wf-row{display:grid;grid-template-columns:minmax(90px,150px) 1fr 64px;gap:8px;align-items:center;padding:3px 0;font-size:12px}
+.act-wf-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act-wf-t{position:relative;height:10px;background:var(--act-bd);border-radius:5px;overflow:hidden}
+.act-wf-t i{position:absolute;top:0;bottom:0;border-radius:5px}
+.act-wf-d{text-align:right;color:var(--act-mut);font-size:11px}
+.act-wf-ax{display:flex;justify-content:space-between;font-size:10px;color:var(--act-mut);margin-top:4px}

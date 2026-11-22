@@ -13,11 +13,16 @@
 - `def export(rng_q: str=Query('24h', alias='range'), status: str='', model: str='', app: str='', ip: str='', q: str='', ai: int=0, sort: str='ts', direction: str=Query('desc', alias='dir'), fmt: str=Query('csv', alias='format'))`
 - `def trends(rng_q: str=Query('24h', alias='range'), ai: int=0)`
 - `def recent_errors(since: float=0, minutes: int=15)`
+- `def sources_view(rng_q: str=Query('24h', alias='range'))`
+- `def slow(rng_q: str=Query('24h', alias='range'), by: str='duration', limit: int=10, ai: int=0)`
+- `def budget()`
+- `def alerts_view()`
 - `def call_detail(call_id: int)`
 
 ## Dépendances
 
 - `core`
+- `core.circuit_breaker`
 
 ## Données et effets de bord
 
@@ -33,4 +38,4 @@
 
 ## Points de vigilance
 
-- 1 bloc(s) `except Exception` (chacun est journalise).
+- 2 bloc(s) `except Exception` (chacun est journalise).

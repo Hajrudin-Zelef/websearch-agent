@@ -456,6 +456,8 @@ async def startup_event():
             except Exception as e:
                 logger.error("Cleanup error: %s", e)
     asyncio.create_task(_periodic_cleanup())
+    from core.alerts import run_loop as _alerts_loop
+    app.state.alerts_task = asyncio.create_task(_alerts_loop())
 
     from core.monitoring import start_snapshot_thread
     start_snapshot_thread()

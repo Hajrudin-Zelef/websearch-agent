@@ -43,6 +43,7 @@
 - `actToggleAuto()`
 - `actTopCard()`
 - `actTrends()`
+- `actWaterfall()`
 - `loadThreads()`
 
 ## Dépendances

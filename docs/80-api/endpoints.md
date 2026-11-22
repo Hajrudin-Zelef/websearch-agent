@@ -2,7 +2,7 @@
 
 > Document généré par `scripts/gen_api_docs.py`. Ne pas éditer à la main.
 
-103 operations.
+107 operations.
 
 | Methode | Chemin | Resume | Tags |
 |---|---|---|---|
@@ -16,12 +16,16 @@
 | DELETE | `/admin/account/sessions/{token_prefix}` | Disconnect Session | Admin |
 | POST | `/admin/api-keys` | Update Api Keys | Admin |
 | GET | `/admin/api/2fa/setup` | Setup 2Fa | Admin |
+| GET | `/admin/api/activity/alerts` | Alerts View |  |
+| GET | `/admin/api/activity/budget` | Budget |  |
 | GET | `/admin/api/activity/call/{call_id}` | Call Detail |  |
 | GET | `/admin/api/activity/explore` | Explore |  |
 | GET | `/admin/api/activity/export` | Export |  |
 | GET | `/admin/api/activity/logs` | Logs |  |
 | GET | `/admin/api/activity/overview` | Overview |  |
 | GET | `/admin/api/activity/recent-errors` | Recent Errors |  |
+| GET | `/admin/api/activity/slow` | Slow |  |
+| GET | `/admin/api/activity/sources` | Sources View |  |
 | GET | `/admin/api/activity/trends` | Trends |  |
 | GET | `/admin/api/auth/check` | Verifier authentification | Admin |
 | GET | `/admin/api/corpus/chunks` | Lister les chunks | Corpus admin |

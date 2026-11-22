@@ -310,6 +310,19 @@ function actOpenConv(btn) {
     actTab('convs');
 }
 
+function actWaterfall(r) {
+    const sp = Array.isArray(r.spans) ? r.spans : [];
+    if (!sp.length) return '';
+    const total = Math.max(r.duration_ms || 0, ...sp.map(s => s.start_ms + s.dur_ms), 1);
+    const col = { route: '#a855f7', source: '#3b82f6', llm: '#f59e0b', synthese: '#22c55e' };
+    const rows = sp.map(s => {
+        const left = (s.start_ms / total * 100).toFixed(2), w = Math.max(s.dur_ms / total * 100, 0.6).toFixed(2);
+        const c = s.ok ? (col[s.kind] || ACT_GRAY) : '#ef4444';
+        return `<div class="act-wf-row" title="${actEsc(s.detail || '')}"><span class="act-wf-n">${actEsc(s.name)}</span><span class="act-wf-t"><i style="left:${left}%;width:${w}%;background:${c}"></i></span><span class="act-wf-d">${actMs(s.dur_ms)}</span></div>`;
+    }).join('');
+    return `<section class="act-sec"><h4>Chronologie</h4>${rows}<div class="act-wf-ax"><span>0</span><span>${actMs(total)}</span></div></section>`;
+}
+
 function actDrawerHtml(r) {
     const E = actEsc;
     const kv = (k, v) => `<div class="act-kv"><span>${k}</span><b>${v === null || v === undefined || v === '' ? '—' : v}</b></div>`;
@@ -338,6 +351,7 @@ function actDrawerHtml(r) {
         <div class="act-actions">${actions}</div>
         ${r.error ? sec('Erreur', `<div class="act-errbox">${E(r.error)}</div>`) : ''}
         ${sec('Requête', kv('Request ID', `<span class="act-mono">${E(r.request_id)}</span>`) + kv('Thread', r.thread_id ? `<span class="act-mono">${E(r.thread_id)}</span>` : '') + kv('Heure', actDate(r.ts)) + kv('Durée', actMs(r.duration_ms)) + kv('Statut', r.status) + kv('Cache', r.cache_hit ? 'oui' : 'non') + kv('Chemin agent', E(r.path)))}
+        ${actWaterfall(r)}
         ${sec('Modèle', kv('Modèle', E(r.model)) + kv('Fournisseur', E(r.provider)) + kv('Modèles tentés', E(models)) + kv('Tokens entrée', actN(r.tokens_in)) + kv('Tokens sortie', actN(r.tokens_out)) + kv('Coût', r.cost ? actC(r.cost) : '—') + kv('Appels LLM', r.llm_calls) + kv('Erreurs LLM', r.llm_errors))}
         ${sec('Identité', kv('Application', E(r.app)) + kv('Authentification', E(r.auth)) + kv('Client ID', E(r.client_id)) + kv('IP', `<span class="act-mono">${E(r.ip)}</span>`) + kv('X-Forwarded-For', E(r.xff)))}
         ${sec('Client', kv('User-Agent', E(r.user_agent)))}

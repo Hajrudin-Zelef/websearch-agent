@@ -45,6 +45,7 @@ Index genere par `scripts/gen_docs.py`.
 ## 10-core
 
 - [`core/__init__.py`](10-core/__init__.md)
+- [`core/alerts.py`](10-core/alerts.md)
 - [`core/api_calls.py`](10-core/api_calls.md)
 - [`core/cache.py`](10-core/cache.md)
 - [`core/circuit_breaker.py`](10-core/circuit_breaker.md)
@@ -150,6 +151,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`admin/js/activity.js.bak-ai`](50-admin-ui/js-activity.js.bak-ai.md)
 - [`admin/js/activity.js.bak-p2`](50-admin-ui/js-activity.js.bak-p2.md)
 - [`admin/js/activity.js.bak-p2b`](50-admin-ui/js-activity.js.bak-p2b.md)
+- [`admin/js/activity.js.bak-p3b`](50-admin-ui/js-activity.js.bak-p3b.md)
 - [`admin/js/apikeys.js`](50-admin-ui/js-apikeys.js.md)
 - [`admin/js/appearance.js`](50-admin-ui/js-appearance.js.md)
 - [`admin/js/chat.js`](50-admin-ui/js-chat.js.md)
@@ -183,6 +185,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`admin/premium.css`](50-admin-ui/premium.css.md)
 - [`admin/premium.css.bak-activity`](50-admin-ui/premium.css.bak-activity.md)
 - [`admin/premium.css.bak-p2`](50-admin-ui/premium.css.bak-p2.md)
+- [`admin/premium.css.bak-p3b`](50-admin-ui/premium.css.bak-p3b.md)
 - [`admin/pwa.css`](50-admin-ui/pwa.css.md)
 - [`admin/pwa.js`](50-admin-ui/pwa.js.md)
 - [`admin/service-worker.js`](50-admin-ui/service-worker.js.md)

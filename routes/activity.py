@@ -316,6 +316,84 @@ def recent_errors(since: float = 0, minutes: int = 15):
     return {"count": n, "since": t}
 
 
+@router.get("/admin/api/activity/sources")
+def sources_view(rng_q: str = Query("24h", alias="range")):
+    rng, now, since, *_ = _span(rng_q)
+    with ac._lock:
+        rows = ac._conn().execute(
+            "SELECT name,dur_ms,ok FROM api_spans WHERE kind='source' AND ts>=?", (since,)).fetchall()
+    g = defaultdict(list)
+    for r in rows:
+        g[str(r["name"]).split(":", 1)[-1]].append((r["dur_ms"] or 0, r["ok"]))
+    try:
+        from core.circuit_breaker import circuit_breaker
+        br = circuit_breaker.stats()
+    except Exception:
+        logger.debug("circuit breaker indisponible", exc_info=True)
+        br = {}
+    out = []
+    for name, v in g.items():
+        d = sorted(x[0] for x in v)
+        n = len(v)
+        err = sum(1 for x in v if not x[1])
+        b = br.get(name, {})
+        out.append({"name": name, "calls": n, "errors": err, "error_rate": round(err * 100 / n, 1),
+                    "avg_ms": round(sum(d) / n), "p95_ms": round(d[min(n - 1, int(n * 0.95))]),
+                    "state": b.get("state", "closed"), "failures": b.get("failures", 0),
+                    "empties": b.get("empties", 0)})
+    for name, b in br.items():
+        if name not in g and b.get("state") == "open":
+            out.append({"name": name, "calls": 0, "errors": 0, "error_rate": 0, "avg_ms": 0, "p95_ms": 0,
+                        "state": "open", "failures": b.get("failures", 0), "empties": b.get("empties", 0)})
+    out.sort(key=lambda x: (x["state"] != "open", -x["calls"]))
+    return {"range": rng, "sources": out}
+
+
+@router.get("/admin/api/activity/slow")
+def slow(rng_q: str = Query("24h", alias="range"), by: str = "duration", limit: int = 10, ai: int = 0):
+    rng, now, since, *_ = _span(rng_q)
+    expr = {"duration": "duration_ms", "cost": "cost",
+            "tokens": "(COALESCE(tokens_in,0)+COALESCE(tokens_out,0))"}.get(by, "duration_ms")
+    limit = max(1, min(limit, 50))
+    with ac._lock:
+        items = [dict(r) for r in ac._conn().execute(
+            "SELECT id,ts,request_id,route,status,app,model,duration_ms,cost,tokens_in,tokens_out,thread_id "
+            f"FROM api_calls WHERE ts>=?{AI_SQL if ai else ''} ORDER BY {expr} DESC LIMIT ?", (since, limit))]
+    return {"range": rng, "by": by, "items": items}
+
+
+@router.get("/admin/api/activity/budget")
+def budget():
+    import calendar
+    from core import llm_budget
+    snap = llm_budget.snapshot()
+    lt = time.localtime()
+    start = time.mktime((lt.tm_year, lt.tm_mon, 1, 0, 0, 0, 0, 0, -1))
+    dim = calendar.monthrange(lt.tm_year, lt.tm_mon)[1]
+    with ac._lock:
+        rows = ac._conn().execute(
+            "SELECT ts,cost FROM api_calls WHERE ts>=? AND cost>0 ORDER BY ts", (start,)).fetchall()
+    daily = [0.0] * dim
+    for r in rows:
+        daily[min(dim - 1, int((r["ts"] - start) // 86400))] += r["cost"]
+    cum, t = [], 0.0
+    for v in daily:
+        t += v
+        cum.append(round(t, 6))
+    today = min(dim, int((time.time() - start) // 86400) + 1)
+    elapsed = max((time.time() - start) / 86400, 1.0)
+    forecast = round(snap["spent_usd"] / elapsed * dim, 4)
+    return {"snapshot": snap, "days": dim, "today": today, "daily": [round(x, 6) for x in daily],
+            "cumulative": cum[:today], "db_spent": round(t, 6), "forecast": forecast,
+            "forecast_pct": round(forecast * 100 / snap["cap_usd"], 1) if snap["cap_usd"] else None}
+
+
+@router.get("/admin/api/activity/alerts")
+def alerts_view():
+    from core import alerts
+    return {"active": alerts.evaluate(), "history": alerts.history(50), "config": alerts.config()}
+
+
 @router.get("/admin/api/activity/call/{call_id}")
 def call_detail(call_id: int):
     with ac._lock:

@@ -3,6 +3,7 @@
     "agent.py": "docs/05-application/agent.md",
     "clients.py": "docs/05-application/clients.md",
     "core/__init__.py": "docs/10-core/__init__.md",
+    "core/alerts.py": "docs/10-core/alerts.md",
     "core/api_calls.py": "docs/10-core/api_calls.md",
     "core/cache.py": "docs/10-core/cache.md",
     "core/circuit_breaker.py": "docs/10-core/circuit_breaker.md",
@@ -115,6 +116,7 @@
     "admin/js/activity.js.bak-ai": "docs/50-admin-ui/js-activity.js.bak-ai.md",
     "admin/js/activity.js.bak-p2": "docs/50-admin-ui/js-activity.js.bak-p2.md",
     "admin/js/activity.js.bak-p2b": "docs/50-admin-ui/js-activity.js.bak-p2b.md",
+    "admin/js/activity.js.bak-p3b": "docs/50-admin-ui/js-activity.js.bak-p3b.md",
     "admin/js/apikeys.js": "docs/50-admin-ui/js-apikeys.js.md",
     "admin/js/appearance.js": "docs/50-admin-ui/js-appearance.js.md",
     "admin/js/chat.js": "docs/50-admin-ui/js-chat.js.md",
@@ -148,6 +150,7 @@
     "admin/premium.css": "docs/50-admin-ui/premium.css.md",
     "admin/premium.css.bak-activity": "docs/50-admin-ui/premium.css.bak-activity.md",
     "admin/premium.css.bak-p2": "docs/50-admin-ui/premium.css.bak-p2.md",
+    "admin/premium.css.bak-p3b": "docs/50-admin-ui/premium.css.bak-p3b.md",
     "admin/pwa.css": "docs/50-admin-ui/pwa.css.md",
     "admin/pwa.js": "docs/50-admin-ui/pwa.js.md",
     "admin/service-worker.js": "docs/50-admin-ui/service-worker.js.md",
@@ -170,5 +173,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 169
+  "count": 172
 }

@@ -769,6 +769,38 @@
         ]
       }
     },
+    "/admin/api/activity/alerts": {
+      "get": {
+        "operationId": "alerts_view_admin_api_activity_alerts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Alerts View"
+      }
+    },
+    "/admin/api/activity/budget": {
+      "get": {
+        "operationId": "budget_admin_api_activity_budget_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Budget"
+      }
+    },
     "/admin/api/activity/call/{call_id}": {
       "get": {
         "operationId": "call_detail_admin_api_activity_call__call_id__get",
@@ -1244,6 +1276,112 @@
           }
         },
         "summary": "Recent Errors"
+      }
+    },
+    "/admin/api/activity/slow": {
+      "get": {
+        "operationId": "slow_admin_api_activity_slow_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "default": "24h",
+              "title": "Range",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "by",
+            "required": false,
+            "schema": {
+              "default": "duration",
+              "title": "By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ai",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Ai",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Slow"
+      }
+    },
+    "/admin/api/activity/sources": {
+      "get": {
+        "operationId": "sources_view_admin_api_activity_sources_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "default": "24h",
+              "title": "Range",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sources View"
       }
     },
     "/admin/api/activity/trends": {

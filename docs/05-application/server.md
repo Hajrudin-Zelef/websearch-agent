@@ -21,6 +21,7 @@
 
 ## Dépendances
 
+- `core.alerts`
 - `core.logging_setup`
 - `core.monitoring`
 - `core.settings`
