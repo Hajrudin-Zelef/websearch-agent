@@ -82,6 +82,7 @@
                         <i data-lucide="message-circle"></i>
                         <span>Activité</span>
                         <span class="badge badge-neutral nav-badge" id="thread-count">0</span>
+                        <span class="badge badge-danger nav-badge" id="act-err-badge" hidden title="Erreurs serveur récentes" style="margin-left:4px">0</span>
                     </div>
                     <div class="nav-item" data-page="deepsearch">
                         <i data-lucide="telescope"></i>
@@ -934,16 +935,19 @@
                         </select>
                         <select id="act-ai" class="act-select" onchange="actSetAi(this.value)"><option value="0">Tous les appels</option><option value="1">Appels IA seulement</option></select>
                         <button onclick="loadThreads()" class="btn btn-sm btn-secondary"><i data-lucide="refresh-cw" style="width:12px;height:12px"></i> Actualiser</button>
+                        <button id="act-auto" onclick="actToggleAuto()" class="btn btn-sm btn-secondary" title="Rafraîchir toutes les 10 s">Auto-refresh</button>
                     </div>
                 </div>
                 <div class="act-tabs" id="act-tabs">
                     <button class="act-tab active" data-tab="overview" onclick="actTab('overview')">Vue d'ensemble</button>
                     <button class="act-tab" data-tab="explore" onclick="actTab('explore')">Explorer</button>
+                    <button class="act-tab" data-tab="trends" onclick="actTab('trends')">Tendances</button>
                     <button class="act-tab" data-tab="logs" onclick="actTab('logs')">Logs</button>
                     <button class="act-tab" data-tab="convs" onclick="actTab('convs')">Conversations</button>
                 </div>
                 <div class="act-pane" id="act-pane-overview"><div class="act-empty">Chargement…</div></div>
                 <div class="act-pane" id="act-pane-explore" hidden></div>
+                <div class="act-pane" id="act-pane-trends" hidden></div>
                 <div class="act-pane" id="act-pane-logs" hidden></div>
                 <div class="act-pane" id="act-pane-convs" hidden>
                     <div hidden>
@@ -1935,7 +1939,7 @@
     <script src="/admin/js/apikeys.js?v=20261122a"></script>
     <script src="/admin/js/sources.js?v=20261122a"></script>
     <script src="/admin/js/threads.js"></script>
-    <script src="/admin/js/activity.js?v=3"></script>
+    <script src="/admin/js/activity.js?v=5"></script>
     <script src="/admin/js/logs.js?v=20261122a"></script>
     <script src="/admin/js/service.js"></script>
     <script src="/admin/js/chat.js"></script>

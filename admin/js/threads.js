@@ -30,7 +30,7 @@ function renderThreads(threads) {
     const searchTerm = ($('#threads-search')?.value || '').toLowerCase();
 
     const filtered = threads.filter(t => {
-        if (searchTerm && !t.title.toLowerCase().includes(searchTerm)) return false;
+        if (searchTerm && !t.title.toLowerCase().includes(searchTerm) && !String(t.id).toLowerCase().includes(searchTerm)) return false;
         return true;
     });
 

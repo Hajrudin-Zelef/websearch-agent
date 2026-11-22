@@ -7,14 +7,20 @@
 
 ## API publique
 
+- `actAutoTick()`
 - `actBars()`
 - `actCloseDrawer()`
+- `actCopy()`
+- `actCopyFallback()`
 - `actDelta()`
 - `actDrawerHtml()`
 - `actEnsureDrawer()`
+- `actErrBadge()`
 - `actExSet()`
 - `actExplore()`
+- `actExport()`
 - `actFillSel()`
+- `actFilterFrom()`
 - `actGoLogs()`
 - `actKpi()`
 - `actLab()`
@@ -23,14 +29,20 @@
 - `actLogs()`
 - `actLogsShell()`
 - `actLq()`
+- `actMarkSeen()`
+- `actNav()`
 - `actOpen()`
+- `actOpenConv()`
 - `actOverview()`
 - `actPage()`
 - `actSetAi()`
 - `actSetRange()`
+- `actSort()`
 - `actSpark()`
 - `actTab()`
+- `actToggleAuto()`
 - `actTopCard()`
+- `actTrends()`
 - `loadThreads()`
 
 ## Dépendances

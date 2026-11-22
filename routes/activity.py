@@ -1,12 +1,17 @@
 """Activite API : agregats, exploration et logs des appels (table api_calls)."""
 from __future__ import annotations
 
+import csv
+import io
 import json
 import logging
 import time
 from collections import defaultdict
 
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import Response
 
 from core import api_calls as ac
 
@@ -189,10 +194,15 @@ def explore(rng_q: str = Query("24h", alias="range"), metric: str = "requests",
     }
 
 
-@router.get("/admin/api/activity/logs")
-def logs(rng_q: str = Query("24h", alias="range"), status: str = "", model: str = "",
-         app: str = "", ip: str = "", q: str = "", limit: int = 50, offset: int = 0, ai: int = 0):
-    rng, now, since, *_ = _span(rng_q)
+SORTS = {"ts": "ts", "status": "status", "app": "app", "model": "model", "ip": "ip",
+         "route": "route", "duration": "duration_ms",
+         "tokens": "(COALESCE(tokens_in,0)+COALESCE(tokens_out,0))", "cost": "cost"}
+LOG_COLS = ("id,ts,request_id,method,route,status,ok,duration_ms,ip,app,auth,model,provider,"
+            "tokens_in,tokens_out,cost,cache_hit,thread_id,error")
+EXPORT_MAX = 10000
+
+
+def _log_filter(since, status, model, app, ip, q, ai):
     where, args = ["ts>=?"], [since]
     if ai:
         where.append("(model IS NOT NULL OR llm_calls>0)")
@@ -205,18 +215,29 @@ def logs(rng_q: str = Query("24h", alias="range"), status: str = "", model: str 
             where.append(f"{col}=?")
             args.append(v)
     if q:
-        where.append("(route LIKE ? OR error LIKE ? OR request_id LIKE ? OR tools LIKE ?)")
-        args += [f"%{q}%"] * 4
-    w = " AND ".join(where)
+        where.append("(route LIKE ? OR error LIKE ? OR request_id LIKE ? OR tools LIKE ? OR thread_id LIKE ?)")
+        args += [f"%{q}%"] * 5
+    return " AND ".join(where), args
+
+
+def _order(sort, direction):
+    return f"ORDER BY {SORTS.get(sort, 'ts')} {'ASC' if direction == 'asc' else 'DESC'}, id DESC"
+
+
+@router.get("/admin/api/activity/logs")
+def logs(rng_q: str = Query("24h", alias="range"), status: str = "", model: str = "",
+         app: str = "", ip: str = "", q: str = "", limit: int = 50, offset: int = 0, ai: int = 0,
+         sort: str = "ts", direction: str = Query("desc", alias="dir")):
+    rng, now, since, *_ = _span(rng_q)
+    w, args = _log_filter(since, status, model, app, ip, q, ai)
     limit = max(1, min(limit, 200))
     offset = max(0, offset)
     with ac._lock:
         db = ac._conn()
         total = db.execute(f"SELECT COUNT(*) FROM api_calls WHERE {w}", args).fetchone()[0]
         items = [dict(r) for r in db.execute(
-            "SELECT id,ts,request_id,method,route,status,ok,duration_ms,ip,app,auth,model,provider,"
-            f"tokens_in,tokens_out,cost,cache_hit,error FROM api_calls WHERE {w} "
-            "ORDER BY ts DESC LIMIT ? OFFSET ?", args + [limit, offset])]
+            f"SELECT {LOG_COLS} FROM api_calls WHERE {w} {_order(sort, direction)} LIMIT ? OFFSET ?",
+            args + [limit, offset])]
         facets = {}
         if offset == 0:
             for col in ("model", "app", "ip"):
@@ -224,6 +245,75 @@ def logs(rng_q: str = Query("24h", alias="range"), status: str = "", model: str 
                     f"SELECT {col} FROM api_calls WHERE ts>=? AND {col} IS NOT NULL AND {col}!='' "
                     f"GROUP BY {col} ORDER BY COUNT(*) DESC LIMIT 30", (since,))]
     return {"total": total, "items": items, "facets": facets}
+
+
+def _csv_cell(v):
+    if v is None:
+        return ""
+    s = str(v)
+    return "'" + s if s[:1] in ("=", "+", "-", "@") else s
+
+
+@router.get("/admin/api/activity/export")
+def export(rng_q: str = Query("24h", alias="range"), status: str = "", model: str = "",
+           app: str = "", ip: str = "", q: str = "", ai: int = 0, sort: str = "ts",
+           direction: str = Query("desc", alias="dir"), fmt: str = Query("csv", alias="format")):
+    rng, now, since, *_ = _span(rng_q)
+    w, args = _log_filter(since, status, model, app, ip, q, ai)
+    with ac._lock:
+        rows = [dict(r) for r in ac._conn().execute(
+            f"SELECT {LOG_COLS} FROM api_calls WHERE {w} {_order(sort, direction)} LIMIT ?",
+            args + [EXPORT_MAX])]
+    for r in rows:
+        r["date"] = datetime.fromtimestamp(r["ts"], timezone.utc).isoformat(timespec="seconds")
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    if fmt == "json":
+        return Response(json.dumps(rows, ensure_ascii=False, default=str), media_type="application/json",
+                        headers={"Content-Disposition": f'attachment; filename="logs-{stamp}.json"'})
+    cols = ["date"] + LOG_COLS.split(",")
+    buf = io.StringIO()
+    cw = csv.writer(buf)
+    cw.writerow(cols)
+    for r in rows:
+        cw.writerow([_csv_cell(r.get(c)) for c in cols])
+    return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="logs-{stamp}.csv"'})
+
+
+@router.get("/admin/api/activity/trends")
+def trends(rng_q: str = Query("24h", alias="range"), ai: int = 0):
+    rng, now, since, b, start, n = _span(rng_q)
+    rows = _fetch(since - RANGES[rng], now + 1, bool(ai))
+    cur = [r for r in rows if r["ts"] >= since]
+    prev = [r for r in rows if r["ts"] < since]
+
+    def by_model(rs):
+        g = defaultdict(list)
+        for r in rs:
+            g[r["model"] or "Sans LLM"].append(r)
+        return g
+
+    gc, gp = by_model(cur), by_model(prev)
+    models = [{"name": m, "cur": _kpi(v), "prev": _kpi(gp.get(m, []))}
+              for m, v in sorted(gc.items(), key=lambda x: -len(x[1]))[:12]]
+    bk = [[] for _ in range(n)]
+    for r in cur:
+        bk[_idx(r["ts"], start, b, n)].append(r)
+    ks = [_kpi(x) for x in bk]
+    return {"range": rng, "bucket": b, "buckets": [start + i * b for i in range(n)],
+            "kpi": _kpi(cur), "prev": _kpi(prev),
+            "series": {"p95": [k["p95"] for k in ks], "error_rate": [k["error_rate"] for k in ks],
+                       "requests": [k["requests"] for k in ks]},
+            "models": models}
+
+
+@router.get("/admin/api/activity/recent-errors")
+def recent_errors(since: float = 0, minutes: int = 15):
+    t = max(since, time.time() - max(1, min(minutes, 1440)) * 60)
+    with ac._lock:
+        n = ac._conn().execute(
+            "SELECT COUNT(*) FROM api_calls WHERE ts>=? AND ok=0 AND status>=500", (t,)).fetchone()[0]
+    return {"count": n, "since": t}
 
 
 @router.get("/admin/api/activity/call/{call_id}")

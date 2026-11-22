@@ -71,6 +71,10 @@ def _conn() -> sqlite3.Connection:
         _db.execute("PRAGMA journal_mode=WAL")
         _db.execute("PRAGMA synchronous=NORMAL")
         _db.executescript(SCHEMA)
+        _cols = {r[1] for r in _db.execute("PRAGMA table_info(api_calls)")}
+        if "thread_id" not in _cols:
+            _db.execute("ALTER TABLE api_calls ADD COLUMN thread_id TEXT")
+        _db.execute("CREATE INDEX IF NOT EXISTS idx_ac_thread ON api_calls(thread_id)")
     return _db
 
 
@@ -176,6 +180,7 @@ def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: flo
         "llm_errors": len(llm_errors),
         "cache_hit": 1 if meta.get("cached") else 0,
         "path": str(meta.get("path") or "")[:200],
+        "thread_id": (str(meta.get("thread_id") or "")[:64] or None),
         "tools": ",".join(meta.get("tools_used") or [])[:300],
         "sources": json.dumps(_slim_sources(meta.get("sources"))),
         "error": error,

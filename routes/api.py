@@ -287,6 +287,7 @@ async def chat(req: ChatRequest, request: Request) -> ChatResponse:
             status_code=403,
             detail=f"Modele '{meta['id']}' (tier {meta.get('tier')}) non autorise par le plan {plan.name}.",
         )
+    _note(thread_id=thread_id)
     session = opencode_session(client_id or "admin", thread_id)
 
     if req.stream:

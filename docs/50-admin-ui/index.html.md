@@ -16,10 +16,13 @@
 ## Données et effets de bord
 
 - Element DOM `#act-ai`
+- Element DOM `#act-auto`
+- Element DOM `#act-err-badge`
 - Element DOM `#act-pane-convs`
 - Element DOM `#act-pane-explore`
 - Element DOM `#act-pane-logs`
 - Element DOM `#act-pane-overview`
+- Element DOM `#act-pane-trends`
 - Element DOM `#act-range`
 - Element DOM `#act-tabs`
 - Element DOM `#api-clients-list`
@@ -32,9 +35,6 @@
 - Element DOM `#apikeys-stat-web`
 - Element DOM `#apikeys-stats`
 - Element DOM `#apikeys-status-badge`
-- Element DOM `#badge-2fa`
-- Element DOM `#btn-calib-all`
-- Element DOM `#btn-calib-export`
 
 ## Événements loggés
 

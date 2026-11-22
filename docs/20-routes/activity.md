@@ -9,7 +9,10 @@
 
 - `def overview(rng_q: str=Query('24h', alias='range'), ai: int=0)`
 - `def explore(rng_q: str=Query('24h', alias='range'), metric: str='requests', group: str='model', top: int=8, ai: int=0)`
-- `def logs(rng_q: str=Query('24h', alias='range'), status: str='', model: str='', app: str='', ip: str='', q: str='', limit: int=50, offset: int=0, ai: int=0)`
+- `def logs(rng_q: str=Query('24h', alias='range'), status: str='', model: str='', app: str='', ip: str='', q: str='', limit: int=50, offset: int=0, ai: int=0, sort: str='ts', direction: str=Query('desc', alias='dir'))`
+- `def export(rng_q: str=Query('24h', alias='range'), status: str='', model: str='', app: str='', ip: str='', q: str='', ai: int=0, sort: str='ts', direction: str=Query('desc', alias='dir'), fmt: str=Query('csv', alias='format'))`
+- `def trends(rng_q: str=Query('24h', alias='range'), ai: int=0)`
+- `def recent_errors(since: float=0, minutes: int=15)`
 - `def call_detail(call_id: int)`
 
 ## Dépendances

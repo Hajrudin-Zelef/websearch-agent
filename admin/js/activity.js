@@ -2,8 +2,8 @@
 const ACT = {
     tab: 'overview', range: '24h',
     ex: { metric: 'requests', group: 'model', top: 8 },
-    lg: { status: '', model: '', app: '', ip: '', q: '', offset: 0, limit: 50 },
-    facets: {}, ai: 0,
+    lg: { status: '', model: '', app: '', ip: '', q: '', offset: 0, limit: 50, sort: 'ts', dir: 'desc' },
+    facets: {}, ai: 0, auto: null, ids: [], cur: null,
 };
 const ACT_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#eab308', '#6366f1'];
 const ACT_GRAY = '#64748b';
@@ -130,9 +130,9 @@ async function actExplore() {
     const clickable = ['model', 'app', 'ip', 'route'].includes(e.group);
     const rows = d.table.map((r, i) => `
         <tr class="${clickable && r.name !== 'Autres' ? 'link' : ''}" data-v="${actEsc(r.name)}" ${clickable && r.name !== 'Autres' ? `onclick="actGoLogs('${e.group}', this.dataset.v)"` : ''}>
-            <td><i class="act-dot" style="background:${series[i] ? series[i].color : ACT_GRAY}"></i>${actEsc(r.name)}</td>
-            <td>${f(r.min)}</td><td>${f(r.max)}</td><td>${f(r.avg)}</td><td><b>${f(r.total)}</b></td>
-            <td>${r.share === null ? actDash : `<span class="act-share"><i style="width:${r.share}%"></i></span>${r.share}%`}</td>
+            <td data-l="Nom"><i class="act-dot" style="background:${series[i] ? series[i].color : ACT_GRAY}"></i>${actEsc(r.name)}</td>
+            <td data-l="Min">${f(r.min)}</td><td data-l="Max">${f(r.max)}</td><td data-l="Moyenne">${f(r.avg)}</td><td data-l="Total"><b>${f(r.total)}</b></td>
+            <td data-l="Part">${r.share === null ? actDash : `<span class="act-share"><i style="width:${r.share}%"></i></span>${r.share}%`}</td>
         </tr>`).join('');
     el.innerHTML = `
         <div class="act-filters">
@@ -150,7 +150,7 @@ async function actExplore() {
 /* ── Logs ── */
 function actGoLogs(kind, v) {
     if (!v || v === '—') return;
-    ACT.lg = { status: '', model: '', app: '', ip: '', q: '', offset: 0, limit: 50 };
+    ACT.lg = { status: '', model: '', app: '', ip: '', q: '', offset: 0, limit: 50, sort: ACT.lg.sort, dir: ACT.lg.dir };
     if (kind === 'route') ACT.lg.q = v; else ACT.lg[kind] = v;
     actTab('logs');
 }
@@ -173,22 +173,46 @@ function actLogsShell() {
     el.dataset.ready = '1';
     el.innerHTML = `
         <div class="act-filters">
-            <input id="act-lq" class="act-input" placeholder="Rechercher (route, erreur, request id, outil)…" oninput="actLq(this.value)">
+            <input id="act-lq" class="act-input" placeholder="Rechercher (route, erreur, request id, outil, thread)…" oninput="actLq(this.value)">
             <select id="act-ls" class="act-select" onchange="actLf('status', this.value)">
                 <option value="">Tous les statuts</option><option value="ok">Succès</option><option value="error">Erreurs</option>
             </select>
             <select id="act-lm" class="act-select" onchange="actLf('model', this.value)"></select>
             <select id="act-la" class="act-select" onchange="actLf('app', this.value)"></select>
             <select id="act-li" class="act-select" onchange="actLf('ip', this.value)"></select>
+            <button class="btn btn-sm btn-secondary" onclick="actExport('csv')" title="Exporter les logs filtrés">CSV</button>
+            <button class="btn btn-sm btn-secondary" onclick="actExport('json')" title="Exporter les logs filtrés">JSON</button>
         </div>
         <div id="act-logs-body"></div>`;
 }
 
+function actSort(k) {
+    const l = ACT.lg;
+    if (l.sort === k) l.dir = l.dir === 'asc' ? 'desc' : 'asc';
+    else { l.sort = k; l.dir = ['app', 'model', 'ip', 'route'].includes(k) ? 'asc' : 'desc'; }
+    l.offset = 0;
+    actLogs();
+}
+
+function actExport(fmt) {
+    const l = ACT.lg;
+    const qs = new URLSearchParams({ range: ACT.range, status: l.status, model: l.model, app: l.app, ip: l.ip, q: l.q, ai: ACT.ai, sort: l.sort, dir: l.dir, format: fmt });
+    const a = document.createElement('a');
+    a.href = '/admin/api/activity/export?' + qs;
+    a.download = '';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
+const ACT_COLS = [['ts', 'Heure'], ['status', 'Statut'], ['app', 'App'], ['model', 'Modèle'], ['ip', 'IP'], ['route', 'Route'], ['duration', 'Durée'], ['tokens', 'Tokens'], ['cost', 'Coût']];
+
 async function actLogs() {
     actLogsShell();
     const l = ACT.lg;
-    const qs = new URLSearchParams({ range: ACT.range, status: l.status, model: l.model, app: l.app, ip: l.ip, q: l.q, limit: l.limit, offset: l.offset, ai: ACT.ai });
+    const qs = new URLSearchParams({ range: ACT.range, status: l.status, model: l.model, app: l.app, ip: l.ip, q: l.q, limit: l.limit, offset: l.offset, ai: ACT.ai, sort: l.sort, dir: l.dir });
     const d = await api('/admin/api/activity/logs?' + qs);
+    ACT.ids = d.items.map(r => r.id);
     if (d.facets && Object.keys(d.facets).length) ACT.facets = d.facets;
     const fc = ACT.facets;
     actFillSel('act-lm', 'Tous les modèles', fc.model || [], l.model);
@@ -196,22 +220,23 @@ async function actLogs() {
     actFillSel('act-li', 'Toutes les IP', fc.ip || [], l.ip);
     $('#act-ls').value = l.status;
     if ($('#act-lq').value !== l.q) $('#act-lq').value = l.q;
+    const th = ACT_COLS.map(([k, t]) => `<th class="act-sort${l.sort === k ? ' on' : ''}" onclick="actSort('${k}')">${t}${l.sort === k ? (l.dir === 'asc' ? ' ▲' : ' ▼') : ''}</th>`).join('');
     const rows = d.items.map(r => `
         <tr class="link" onclick="actOpen(${r.id})">
-            <td class="act-mut">${actDate(r.ts)}</td>
-            <td>${actPill(r.status)}</td>
-            <td>${actEsc(r.app)}</td>
-            <td>${r.model ? actEsc(r.model) : actDash}</td>
-            <td class="act-mono">${actEsc(r.ip)}</td>
-            <td class="act-mono">${actEsc(r.method)} ${actEsc(r.route)}</td>
-            <td>${actMs(r.duration_ms)}</td>
-            <td>${(r.tokens_in || r.tokens_out) ? actN(r.tokens_in) + ' → ' + actN(r.tokens_out) : actDash}</td>
-            <td>${r.cost ? actC(r.cost) : actDash}</td>
+            <td data-l="Heure" class="act-mut">${actDate(r.ts)}</td>
+            <td data-l="Statut">${actPill(r.status)}</td>
+            <td data-l="App">${actEsc(r.app)}</td>
+            <td data-l="Modèle">${r.model ? actEsc(r.model) : actDash}</td>
+            <td data-l="IP" class="act-mono">${actEsc(r.ip)}</td>
+            <td data-l="Route" class="act-mono">${actEsc(r.method)} ${actEsc(r.route)}</td>
+            <td data-l="Durée">${actMs(r.duration_ms)}</td>
+            <td data-l="Tokens">${(r.tokens_in || r.tokens_out) ? actN(r.tokens_in) + ' → ' + actN(r.tokens_out) : actDash}</td>
+            <td data-l="Coût">${r.cost ? actC(r.cost) : actDash}</td>
         </tr>`).join('');
     const from = d.total ? l.offset + 1 : 0, to = Math.min(l.offset + l.limit, d.total);
     $('#act-logs-body').innerHTML = `
         <div class="act-wrap"><table class="act-table">
-            <thead><tr><th>Heure</th><th>Statut</th><th>App</th><th>Modèle</th><th>IP</th><th>Route</th><th>Durée</th><th>Tokens</th><th>Coût</th></tr></thead>
+            <thead><tr>${th}</tr></thead>
             <tbody>${rows || `<tr><td colspan="9" class="act-empty">Aucun appel</td></tr>`}</tbody>
         </table></div>
         <div class="act-pager">
@@ -237,6 +262,7 @@ function actCloseDrawer() {
 
 async function actOpen(id) {
     actEnsureDrawer();
+    ACT.cur = id;
     const dr = $('#act-drawer');
     const cs = getComputedStyle(document.body);
     let bg = cs.backgroundColor;
@@ -254,6 +280,36 @@ async function actOpen(id) {
     }
 }
 
+function actNav(dir) {
+    const i = ACT.ids.indexOf(ACT.cur), j = i + dir;
+    if (i < 0 || j < 0 || j >= ACT.ids.length) return;
+    actOpen(ACT.ids[j]);
+}
+
+function actCopyFallback(v, done) {
+    const t = document.createElement('textarea');
+    t.value = v; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); done(); } catch (e) { console.debug('copie impossible', e); }
+    t.remove();
+}
+
+function actCopy(btn) {
+    const v = btn.dataset.v, t = btn.textContent;
+    const done = () => { btn.textContent = 'Copié ✓'; setTimeout(() => { btn.textContent = t; }, 1200); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(v).then(done).catch(() => actCopyFallback(v, done));
+    else actCopyFallback(v, done);
+}
+
+function actFilterFrom(btn) { actCloseDrawer(); actGoLogs(btn.dataset.k, btn.dataset.v); }
+
+function actOpenConv(btn) {
+    const s = $('#threads-search');
+    if (s) s.value = btn.dataset.v;
+    actCloseDrawer();
+    actTab('convs');
+}
+
 function actDrawerHtml(r) {
     const E = actEsc;
     const kv = (k, v) => `<div class="act-kv"><span>${k}</span><b>${v === null || v === undefined || v === '' ? '—' : v}</b></div>`;
@@ -263,10 +319,25 @@ function actDrawerHtml(r) {
     const models = Array.isArray(r.models) ? r.models.join(', ') : '';
     const llmRows = llm.map(c => `<tr><td>${E(c.kind || '')}</td><td>${E(c.model || '')}</td><td>${E(c.provider || '')}</td><td>${actMs(c.duration_ms)}</td><td>${actN(c.prompt_tokens)} → ${actN(c.completion_tokens)}</td><td>${c.cost_usd ? actC(c.cost_usd) : '—'}</td><td>${c.error ? `<span class="act-bad">${E(c.error)}</span>` : 'ok'}</td></tr>`).join('');
     const srcRows = src.map(s => `<div class="act-kv"><span>${E(s.tool || s.source || 'source')}</span><b>${E(s.title || s.name || s.url || '')}</b></div>`).join('');
+    const i = ACT.ids.indexOf(r.id);
+    const prevOff = i <= 0 ? 'disabled' : '', nextOff = (i < 0 || i >= ACT.ids.length - 1) ? 'disabled' : '';
+    const btn = (label, attrs) => `<button class="btn btn-sm btn-secondary" ${attrs}>${label}</button>`;
+    const actions = [
+        r.request_id ? btn('Copier le request ID', `data-v="${E(r.request_id)}" onclick="actCopy(this)"`) : '',
+        r.ip ? btn('Appels de cette IP', `data-k="ip" data-v="${E(r.ip)}" onclick="actFilterFrom(this)"`) : '',
+        r.app ? btn('Appels de cette app', `data-k="app" data-v="${E(r.app)}" onclick="actFilterFrom(this)"`) : '',
+        r.thread_id ? btn('Voir la conversation', `data-v="${E(r.thread_id)}" onclick="actOpenConv(this)"`) : '',
+    ].join('');
     return `
-        <div class="act-dh"><div class="act-dh-t">${actPill(r.status)} ${E(r.method)} ${E(r.route)}</div><button class="act-x" onclick="actCloseDrawer()" aria-label="Fermer">×</button></div>
+        <div class="act-dh"><div class="act-dh-t">${actPill(r.status)} ${E(r.method)} ${E(r.route)}</div>
+            <div class="act-dh-b">
+                <button class="act-x" ${prevOff} onclick="actNav(-1)" title="Précédent" aria-label="Précédent">‹</button>
+                <button class="act-x" ${nextOff} onclick="actNav(1)" title="Suivant" aria-label="Suivant">›</button>
+                <button class="act-x" onclick="actCloseDrawer()" aria-label="Fermer">×</button>
+            </div></div>
+        <div class="act-actions">${actions}</div>
         ${r.error ? sec('Erreur', `<div class="act-errbox">${E(r.error)}</div>`) : ''}
-        ${sec('Requête', kv('Request ID', `<span class="act-mono">${E(r.request_id)}</span>`) + kv('Heure', actDate(r.ts)) + kv('Durée', actMs(r.duration_ms)) + kv('Statut', r.status) + kv('Cache', r.cache_hit ? 'oui' : 'non') + kv('Chemin agent', E(r.path)))}
+        ${sec('Requête', kv('Request ID', `<span class="act-mono">${E(r.request_id)}</span>`) + kv('Thread', r.thread_id ? `<span class="act-mono">${E(r.thread_id)}</span>` : '') + kv('Heure', actDate(r.ts)) + kv('Durée', actMs(r.duration_ms)) + kv('Statut', r.status) + kv('Cache', r.cache_hit ? 'oui' : 'non') + kv('Chemin agent', E(r.path)))}
         ${sec('Modèle', kv('Modèle', E(r.model)) + kv('Fournisseur', E(r.provider)) + kv('Modèles tentés', E(models)) + kv('Tokens entrée', actN(r.tokens_in)) + kv('Tokens sortie', actN(r.tokens_out)) + kv('Coût', r.cost ? actC(r.cost) : '—') + kv('Appels LLM', r.llm_calls) + kv('Erreurs LLM', r.llm_errors))}
         ${sec('Identité', kv('Application', E(r.app)) + kv('Authentification', E(r.auth)) + kv('Client ID', E(r.client_id)) + kv('IP', `<span class="act-mono">${E(r.ip)}</span>`) + kv('X-Forwarded-For', E(r.xff)))}
         ${sec('Client', kv('User-Agent', E(r.user_agent)))}
@@ -274,11 +345,49 @@ function actDrawerHtml(r) {
         ${llm.length ? sec('Appels LLM', `<div class="act-wrap"><table class="act-table"><thead><tr><th>Type</th><th>Modèle</th><th>Fournisseur</th><th>Durée</th><th>Tokens</th><th>Coût</th><th>État</th></tr></thead><tbody>${llmRows}</tbody></table></div>`) : ''}`;
 }
 
+/* ── Tendances ── */
+async function actTrends() {
+    const el = $('#act-pane-trends');
+    const d = await api('/admin/api/activity/trends?range=' + ACT.range + '&ai=' + ACT.ai);
+    const k = d.kpi, p = d.prev, s = d.series;
+    const kpis = [
+        actKpi('Requêtes', actN(k.requests), actDelta(k.requests, p.requests), s.requests, '#3b82f6'),
+        actKpi("Taux d'erreur", k.error_rate + '%', actDelta(k.error_rate, p.error_rate, true), s.error_rate, '#ef4444'),
+        actKpi('Latence p95', actMs(k.p95), actDelta(k.p95, p.p95, true), s.p95, '#14b8a6'),
+        actKpi('Latence p50', actMs(k.p50), actDelta(k.p50, p.p50, true), [], '#64748b'),
+        actKpi('Tokens', actN(k.tokens), actDelta(k.tokens, p.tokens), [], '#a855f7'),
+        actKpi('Coût', actC(k.cost), actDelta(k.cost, p.cost), [], '#f59e0b'),
+    ].join('');
+    const pct = v => (Number(v) || 0).toFixed(1) + '%';
+    const rows = d.models.map(m => {
+        const c = m.cur, q = m.prev;
+        return `<tr>
+            <td data-l="Modèle">${actEsc(m.name)}</td>
+            <td data-l="Appels">${actN(c.requests)}${actDelta(c.requests, q.requests)}</td>
+            <td data-l="Taux d'erreur">${pct(c.error_rate)}${actDelta(c.error_rate, q.error_rate, true)}</td>
+            <td data-l="p95">${actMs(c.p95)}${actDelta(c.p95, q.p95, true)}</td>
+            <td data-l="p50">${actMs(c.p50)}</td>
+            <td data-l="Coût">${actC(c.cost)}${actDelta(c.cost, q.cost)}</td>
+        </tr>`;
+    }).join('');
+    el.innerHTML = `
+        <div class="act-kpis">${kpis}</div>
+        <div class="act-grid2">
+            <div class="act-card"><div class="act-card-h">Latence p95</div>${actBars(d.buckets, d.bucket, [{ name: 'p95', values: s.p95, color: '#14b8a6' }], actMs)}</div>
+            <div class="act-card"><div class="act-card-h">Taux d'erreur</div>${actBars(d.buckets, d.bucket, [{ name: 'Erreurs %', values: s.error_rate, color: '#ef4444' }], pct)}</div>
+        </div>
+        <div class="act-card-h">Par modèle (vs période précédente)</div>
+        <div class="act-wrap"><table class="act-table">
+            <thead><tr><th>Modèle</th><th>Appels</th><th>Taux d'erreur</th><th>p95</th><th>p50</th><th>Coût</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="6" class="act-empty">Aucune donnée</td></tr>`}</tbody>
+        </table></div>`;
+}
+
 /* ── Navigation ── */
 function actTab(t) {
     ACT.tab = t;
     document.querySelectorAll('#act-tabs .act-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-    ['overview', 'explore', 'logs', 'convs'].forEach(x => { const p = $('#act-pane-' + x); if (p) p.hidden = x !== t; });
+    ['overview', 'explore', 'trends', 'logs', 'convs'].forEach(x => { const p = $('#act-pane-' + x); if (p) p.hidden = x !== t; });
     actLoad();
 }
 
@@ -286,6 +395,7 @@ async function actLoad() {
     try {
         if (ACT.tab === 'overview') await actOverview();
         else if (ACT.tab === 'explore') await actExplore();
+        else if (ACT.tab === 'trends') await actTrends();
         else if (ACT.tab === 'logs') await actLogs();
         else if (typeof loadConversations === 'function') await loadConversations();
     } catch (e) {
@@ -297,9 +407,54 @@ async function actLoad() {
 
 function actSetRange(v) { ACT.range = v; ACT.lg.offset = 0; actLoad(); }
 
+/* ── Auto-refresh (10 s) ── */
+function actAutoTick() {
+    const pg = $('#page-threads');
+    if (document.hidden || !pg || !pg.classList.contains('active')) return;
+    const dr = $('#act-drawer');
+    if ((dr && dr.classList.contains('open')) || ACT.tab === 'convs') return;
+    actLoad();
+}
+
+function actToggleAuto() {
+    if (ACT.auto) { clearInterval(ACT.auto); ACT.auto = null; }
+    else { ACT.auto = setInterval(actAutoTick, 10000); actAutoTick(); }
+    const b = $('#act-auto');
+    if (b) {
+        b.classList.toggle('btn-primary', !!ACT.auto);
+        b.classList.toggle('btn-secondary', !ACT.auto);
+        b.textContent = ACT.auto ? 'Auto 10 s ●' : 'Auto-refresh';
+    }
+}
+
+/* ── Badge erreurs récentes (menu) ── */
+async function actErrBadge() {
+    const b = $('#act-err-badge');
+    if (!b) return;
+    let seen = 0;
+    try { seen = parseFloat(localStorage.getItem('actErrSeen') || '0') || 0; } catch (e) { console.debug('localStorage indisponible', e); }
+    try {
+        const d = await api('/admin/api/activity/recent-errors?minutes=15&since=' + seen);
+        b.textContent = d.count > 99 ? '99+' : String(d.count);
+        b.hidden = !d.count;
+    } catch (e) {
+        console.debug('badge erreurs indisponible', e);
+    }
+}
+
+function actMarkSeen() {
+    try { localStorage.setItem('actErrSeen', String(Date.now() / 1000)); } catch (e) { console.debug('localStorage indisponible', e); }
+    const b = $('#act-err-badge');
+    if (b) b.hidden = true;
+}
+
 function loadThreads() {
+    actMarkSeen();
     actLoad();
     api('/threads').then(d => { const b = $('#thread-count'); if (b) b.textContent = d.length; }).catch(() => {});
 }
 
 function actSetAi(v) { ACT.ai = parseInt(v, 10); ACT.lg.offset = 0; actLoad(); }
+
+setTimeout(actErrBadge, 1500);
+setInterval(actErrBadge, 60000);

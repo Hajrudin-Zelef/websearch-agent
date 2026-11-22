@@ -108,9 +108,12 @@
     "admin/index.html.bak-label": "docs/50-admin-ui/index.html.bak-label.md",
     "admin/index.html.bak-logs-v2": "docs/50-admin-ui/index.html.bak-logs-v2.md",
     "admin/index.html.bak-noise": "docs/50-admin-ui/index.html.bak-noise.md",
+    "admin/index.html.bak-p2": "docs/50-admin-ui/index.html.bak-p2.md",
     "admin/install.html": "docs/50-admin-ui/install.html.md",
     "admin/js/activity.js": "docs/50-admin-ui/js-activity.js.md",
     "admin/js/activity.js.bak-ai": "docs/50-admin-ui/js-activity.js.bak-ai.md",
+    "admin/js/activity.js.bak-p2": "docs/50-admin-ui/js-activity.js.bak-p2.md",
+    "admin/js/activity.js.bak-p2b": "docs/50-admin-ui/js-activity.js.bak-p2b.md",
     "admin/js/apikeys.js": "docs/50-admin-ui/js-apikeys.js.md",
     "admin/js/appearance.js": "docs/50-admin-ui/js-appearance.js.md",
     "admin/js/chat.js": "docs/50-admin-ui/js-chat.js.md",
@@ -138,13 +141,16 @@
     "admin/js/sources.js": "docs/50-admin-ui/js-sources.js.md",
     "admin/js/threads.js": "docs/50-admin-ui/js-threads.js.md",
     "admin/js/threads.js.bak-activity": "docs/50-admin-ui/js-threads.js.bak-activity.md",
+    "admin/js/threads.js.bak-p2": "docs/50-admin-ui/js-threads.js.bak-p2.md",
     "admin/login.html": "docs/50-admin-ui/login.html.md",
     "admin/manifest.json": "docs/50-admin-ui/manifest.json.md",
     "admin/premium.css": "docs/50-admin-ui/premium.css.md",
     "admin/premium.css.bak-activity": "docs/50-admin-ui/premium.css.bak-activity.md",
+    "admin/premium.css.bak-p2": "docs/50-admin-ui/premium.css.bak-p2.md",
     "admin/pwa.css": "docs/50-admin-ui/pwa.css.md",
     "admin/pwa.js": "docs/50-admin-ui/pwa.js.md",
     "admin/service-worker.js": "docs/50-admin-ui/service-worker.js.md",
+    "admin/service-worker.js.bak-p2": "docs/50-admin-ui/service-worker.js.bak-p2.md",
     "admin/start.html": "docs/50-admin-ui/start.html.md",
     "admin/styles.css": "docs/50-admin-ui/styles.css.md",
     "admin/test-pwa.html": "docs/50-admin-ui/test-pwa.html.md",
@@ -163,5 +169,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 162
+  "count": 168
 }
