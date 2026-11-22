@@ -29,6 +29,7 @@
 - `agent`
 - `clients`
 - `core`
+- `core.api_calls`
 - `core.cache`
 - `core.circuit_breaker`
 - `core.events`

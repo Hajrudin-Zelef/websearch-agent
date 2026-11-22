@@ -23,6 +23,7 @@
 - `core.settings`
 - `routes.guards`
 - `routes.oauth`
+- `routes.rate_limit`
 - `sources`
 - `sources.deepsearch_answer`
 - `sources.pipeline`

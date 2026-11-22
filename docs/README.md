@@ -140,6 +140,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`admin/index.html.bak-ai`](50-admin-ui/index.html.bak-ai.md)
 - [`admin/index.html.bak-chart`](50-admin-ui/index.html.bak-chart.md)
 - [`admin/index.html.bak-infer`](50-admin-ui/index.html.bak-infer.md)
+- [`admin/index.html.bak-label`](50-admin-ui/index.html.bak-label.md)
 - [`admin/index.html.bak-logs-v2`](50-admin-ui/index.html.bak-logs-v2.md)
 - [`admin/index.html.bak-noise`](50-admin-ui/index.html.bak-noise.md)
 - [`admin/install.html`](50-admin-ui/install.html.md)

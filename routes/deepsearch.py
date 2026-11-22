@@ -27,6 +27,7 @@ from sources import corpus
 from sources.deepsearch_answer import build_sources, synthesize
 from sources.pipeline import retrieve_web
 
+from routes.rate_limit import get_client_ip
 logger = logging.getLogger("websearch-agent.deepsearch")
 router = APIRouter(tags=["Deepsearch"])
 
@@ -161,7 +162,7 @@ async def _handle(payload: DeepSearchRequest, request: Request) -> dict:
         if not plans_plan.deepsearch:
             raise HTTPException(403, f"Deepsearch non inclus dans le plan {plans_plan.name}.")
     plan_client = client or admin_as_client(request)
-    client_ip = request.client.host if request and request.client else "unknown"
+    client_ip = get_client_ip(request)
     client_id = client["id"] if client else "admin"
 
     key = _cache_key(payload)

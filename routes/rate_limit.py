@@ -6,11 +6,15 @@ Extrait de server.py lors du refactoring.
 
 from __future__ import annotations
 
+import ipaddress
+import logging
 import math
 import os
 import threading
 import time
 from collections import defaultdict, deque
+
+logger = logging.getLogger("websearch-agent.rate_limit")
 
 _RATE_WINDOW = 60
 _RATE_MAX = 30  # Default limit (per IP or per client)
@@ -79,3 +83,18 @@ def _cleanup_rate_history():
 def _get_rate_lock():
     """Retourne le lock pour le partage avec auth.py."""
     return _rate_lock
+
+
+def get_client_ip(request) -> str:
+    """IP reelle du client : X-Real-IP (pose par nginx), sinon peer direct."""
+    if request is None:
+        return "unknown"
+    peer = request.client.host if request.client else "unknown"
+    cand = (request.headers.get("x-real-ip") or "").strip()
+    if cand:
+        try:
+            if ipaddress.ip_address(peer).is_private:
+                return str(ipaddress.ip_address(cand))
+        except ValueError:
+            logger.debug("IP X-Real-IP invalide ignoree: %r", cand)
+    return peer

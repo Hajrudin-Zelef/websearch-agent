@@ -17,11 +17,12 @@
 - `class TokenResponse`
 - `async def token(req: TokenRequest, request: Request)`
 - `class RefreshRequest`
-- `async def refresh_token(req: RefreshRequest)`
+- `async def refresh_token(req: RefreshRequest, request: Request)`
 
 ## Dépendances
 
 - `clients`
+- `core.api_calls`
 - `routes.rate_limit`
 
 ## Données et effets de bord

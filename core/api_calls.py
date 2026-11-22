@@ -106,7 +106,7 @@ def _real_ip(peer: str, headers: dict) -> str:
 def _skip(method: str, path: str) -> bool:
     if method == "OPTIONS" or path == "/" or path.startswith(SKIP_PREFIXES):
         return True
-    return method == "GET" and path.startswith("/threads")
+    return method == "GET" and (path.startswith("/threads") or path in ("/rag/status", "/rag/corpora", "/api"))
 
 
 def _st(state, key):
@@ -179,6 +179,6 @@ def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: flo
         "tools": ",".join(meta.get("tools_used") or [])[:300],
         "sources": json.dumps(_slim_sources(meta.get("sources"))),
         "error": error,
-        "extra": json.dumps({"llm": llm[:20]}, default=str),
+        "extra": json.dumps({"llm": llm[:20], "results": meta.get("results"), "covered": meta.get("covered")}, default=str),
     }
     _pool.submit(_insert, row)

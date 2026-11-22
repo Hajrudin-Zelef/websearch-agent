@@ -47,6 +47,7 @@ _SOURCE_KEY_OF_TOOL: dict[str, str] = {
     tool: var for tool, var in _SOURCE_API_KEYS.items() if var
 }
 
+from routes.rate_limit import get_client_ip
 logger = logging.getLogger("websearch-agent")
 _audit_logger = logging.getLogger("websearch-agent.audit")
 router = APIRouter(tags=["Admin"])
@@ -120,7 +121,7 @@ async def login_info():
 
 @router.post("/admin/api/login", summary="Connexion admin", description="Authentifie l'admin avec username/password et 2FA, cree une session.")
 async def login(req: auth_mod.LoginRequest, request: Request):
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
 
     if not auth_mod._check_login_rate(client_ip):
         log_event(logger, "auth.ratelimit", level=logging.WARNING, msg="trop de tentatives", ip=client_ip)
@@ -1000,7 +1001,7 @@ def _log_service_audit(action: str, request: Request):
     """Écrit un log d'audit pour les commandes systemctl (fichier séparé)."""
     token = request.cookies.get("admin_session", "")
     token_prefix = token[:8] if token else "unknown"
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
     _audit_logger.warning(
         "AUDIT: service %s — session=%s ip=%s timestamp=%.0f",
         action, token_prefix, client_ip, time.time(),

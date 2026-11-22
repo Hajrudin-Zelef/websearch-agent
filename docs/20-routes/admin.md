@@ -78,6 +78,7 @@
 - `core.source_health`
 - `core.ssrf`
 - `routes.auth`
+- `routes.rate_limit`
 - `sources`
 - `sources.groups`
 - `sources.registry`

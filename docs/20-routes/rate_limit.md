@@ -7,7 +7,7 @@
 
 ## API publique
 
-- Aucune API publique (module interne).
+- `def get_client_ip(request)` — IP reelle du client : X-Real-IP (pose par nginx), sinon peer direct.
 
 ## Dépendances
 

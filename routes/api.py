@@ -25,6 +25,7 @@ from core.events import fire_webhook
 from core.opencode import session_id as opencode_session
 from core.settings import _get_setting
 from core.monitoring import agent_stats, rate_limit_stats
+from core.api_calls import note as _note
 from core.prompts import _get_refusal_markers
 from routes.oauth import extract_and_verify_client, require_scope
 from routes.guards import (
@@ -44,6 +45,7 @@ from threads import (
     list_threads,
 )
 
+from routes.rate_limit import get_client_ip
 logger = logging.getLogger("websearch-agent")
 router = APIRouter(tags=["API"])
 
@@ -232,7 +234,7 @@ def _chat_stream(req, client, client_id: str, client_ip: str, thread_id: str, re
 @router.post("/chat", response_model=ChatResponse, summary="Envoyer un message", description="Envoie un message a l'agent et retourne la reponse. Cree automatiquement un thread.")
 async def chat(req: ChatRequest, request: Request) -> ChatResponse:
     req_id = uuid.uuid4().hex[:8]
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
     client_id = ""
 
     # Auth centralisée (JWT ou API key)
@@ -362,7 +364,7 @@ async def list_datasets(
     request: Request = None,
 ):
     """Recherche datasets. En production: admin ou scope 'read' requis."""
-    client_ip = request.client.host if request and request.client else "unknown"
+    client_ip = get_client_ip(request)
 
     if ENVIRONMENT == "production":
         from routes.auth import _validate_session
@@ -380,6 +382,8 @@ async def list_datasets(
     logger.info("Datasets query: %.100s", query)
     try:
         results = datasets_search(query=query, max_results=max_results)
+        _note(path="datasets", results=len(results),
+              sources=[{"source": str(r.get("source") or r.get("provider") or "datasets")} for r in results[:12] if isinstance(r, dict)])
         return {"query": query, "count": len(results), "datasets": results}
     except Exception as e:
         logger.error("Erreur datasets: %s: %s", type(e).__name__, e)
@@ -479,7 +483,7 @@ async def search(
     parsed_include = _parse_domains(include_domains)
     parsed_exclude = _parse_domains(exclude_domains)
 
-    client_ip = request.client.host if request and request.client else "unknown"
+    client_ip = get_client_ip(request)
     client_id = ""
 
     # Auth centralisée (JWT ou API key)

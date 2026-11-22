@@ -14,6 +14,7 @@
 
 ## Dépendances
 
+- `core.api_calls`
 - `routes.oauth`
 - `sources`
 

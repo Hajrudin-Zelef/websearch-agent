@@ -14,6 +14,7 @@ import jwt
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from routes.rate_limit import get_client_ip
 logger = logging.getLogger("websearch-agent.oauth")
 router = APIRouter(tags=["OAuth2"])
 
@@ -181,11 +182,13 @@ async def token(req: TokenRequest, request: Request) -> TokenResponse:
     from routes.rate_limit import _check_rate
 
     # Rate limit per IP on token endpoint
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
     rate_limit_ok, retry_after = _check_rate(f"oauth_token:{client_ip}", max_requests=10)
     if not rate_limit_ok:
         raise HTTPException(status_code=429, detail=f"Trop de tentatives. Retry dans {retry_after}s.")
 
+    from core.api_calls import note as _n
+    _n(path="oauth/token")
     client = authenticate_client(req.client_id, req.client_secret)
     if not client:
         raise HTTPException(
@@ -196,6 +199,9 @@ async def token(req: TokenRequest, request: Request) -> TokenResponse:
     scopes = client.get("scopes", [])
     access_token = create_access_token(client["id"], client["name"], scopes)
 
+    request.state.client = client
+    from core.api_calls import note
+    note(path="oauth/token", sources=[{"source": "oauth", "name": client["name"]}])
     logger.info("Token issued for client: %s (%s)", client["name"], client["id"])
 
     return TokenResponse(
@@ -218,8 +224,10 @@ class RefreshRequest(BaseModel):
 
 @router.post("/oauth/token/refresh", response_model=TokenResponse, summary="Rafraichir un access token",
              description="Échange un access token (valide ou récemment expiré) contre un nouveau token.")
-async def refresh_token(req: RefreshRequest) -> TokenResponse:
+async def refresh_token(req: RefreshRequest, request: Request) -> TokenResponse:
     from clients import get_client
+    from core.api_calls import note as _n
+    _n(path="oauth/token/refresh")
 
     if not _OAUTH_ALLOW_ACCESS_TOKEN_REFRESH:
         raise HTTPException(status_code=404, detail="Endpoint desactive.")
@@ -247,6 +255,7 @@ async def refresh_token(req: RefreshRequest) -> TokenResponse:
     scopes = client.get("scopes", [])
     new_token = create_access_token(client["id"], client["name"], scopes)
 
+    request.state.client = client
     logger.info("Token refreshed for client: %s (%s)", client["name"], client["id"])
 
     return TokenResponse(

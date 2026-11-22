@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 
 from routes.oauth import extract_and_verify_client, require_scope
 from sources import corpus
+from core.api_calls import note
 
 logger = logging.getLogger("websearch-agent")
 router = APIRouter(tags=["RAG"])
@@ -39,7 +40,9 @@ class RagSearchRequest(BaseModel):
 
 def _require_read(request: Request) -> None:
     """Exige une cle client valide avec le scope `read` (401/403 sinon)."""
-    require_scope("read")(extract_and_verify_client(request))
+    client = extract_and_verify_client(request)
+    require_scope("read")(client)
+    request.state.client = client
 
 
 @router.post(
@@ -51,11 +54,19 @@ def _require_read(request: Request) -> None:
 async def rag_search(payload: RagSearchRequest, request: Request):
     _require_read(request)
     try:
-        return await run_in_threadpool(
+        res = await run_in_threadpool(
             corpus.search, payload.query, payload.limit, payload.corpus
         )
+        _ok = isinstance(res, dict)
+        hits = (res.get("hits") if _ok else None) or []
+        note(path="rag/search", results=len(hits), covered=bool(res.get("covered")) if _ok else None,
+             sources=[{"source": str(h.get("corpus") or h.get("source") or payload.corpus or "corpus"),
+                       "title": h.get("title") or h.get("path") or h.get("id")}
+                      for h in hits if isinstance(h, dict)])
+        return res
     except Exception as exc:  # fail-open
         logger.warning("rag_search: %s", exc)
+        note(path="rag/search", results=0)
         return dict(_EMPTY)
 
 
