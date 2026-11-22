@@ -27,6 +27,7 @@ Index genere par `scripts/gen_docs.py`.
 - [docs/90-adr/0006-limites-memoire.md](90-adr/0006-limites-memoire.md)
 - [docs/90-adr/0007-politique-sources.md](90-adr/0007-politique-sources.md)
 - [docs/90-adr/0008-api-externe.md](90-adr/0008-api-externe.md)
+- [docs/90-adr/0009-confidentialite.md](90-adr/0009-confidentialite.md)
 - [docs/95-runbooks/corpus-corrompu.md](95-runbooks/corpus-corrompu.md)
 - [docs/95-runbooks/incident.md](95-runbooks/incident.md)
 - [docs/95-runbooks/oom.md](95-runbooks/oom.md)

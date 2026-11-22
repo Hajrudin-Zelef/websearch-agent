@@ -26,6 +26,7 @@
 
 ## Tests associés
 
+- `tests/test_activity.py`
 - `tests/test_completion_budget.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_overlay.py`

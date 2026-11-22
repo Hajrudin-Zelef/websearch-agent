@@ -243,3 +243,63 @@ def test_anonymize_existing_and_backfill_once(temp_db):
     assert ac.meta_get("privacy_backfill") == "1"
     ac.maybe_backfill()  # ne rejoue pas
     assert ac.meta_get("privacy_backfill") == "1"
+
+
+# ─── T4 : aucun prompt ni reponse en base ─────────────────────────────────
+
+FORBIDDEN_COLUMNS = {"prompt", "response", "content", "message", "question", "body", "answer", "query"}
+
+
+def test_schema_has_no_content_columns(temp_db):
+    cols = {r["name"].lower() for r in _rows(temp_db, "PRAGMA table_info(api_calls)")}
+    assert not (cols & FORBIDDEN_COLUMNS), cols & FORBIDDEN_COLUMNS
+    span_cols = {r["name"].lower() for r in _rows(temp_db, "PRAGMA table_info(api_spans)")}
+    assert not (span_cols & FORBIDDEN_COLUMNS), span_cols & FORBIDDEN_COLUMNS
+
+
+def _all_text(db: Path) -> str:
+    chunks = []
+    for table in ("api_calls", "api_spans"):
+        rows = _rows(db, f"SELECT * FROM {table}")
+        for row in rows:
+            chunks.extend(str(v) for v in tuple(row) if v is not None)
+    return "\n".join(chunks)
+
+
+def test_sentinel_never_stored(temp_db, monkeypatch):
+    """Un contenu utilisateur ne doit jamais atterrir dans le journal."""
+    from fastapi.testclient import TestClient
+
+    from routes import api as api_routes
+    from server import app
+
+    sentinel = "SENTINELLE-INTERDITE-42"
+
+    async def fake_agent(message, thread_id=None, request_id="", model_override=None, session=None):
+        return {"response": "reponse factice", "refused": False, "thread_id": thread_id or "t1",
+                "metadata": {"model": "test"}}
+
+    monkeypatch.setattr(api_routes, "run_agent_async", fake_agent)
+    with TestClient(app) as client:
+        client.post("/chat", json={"message": sentinel})
+
+    ac.flush()
+    assert sentinel not in _all_text(temp_db)
+
+
+def test_llm_log_metadata_only(temp_db):
+    """Les entrees LLM stockees ne contiennent que des metadonnees."""
+    ctx = ac.new_ctx()
+    ctx["llm"].append({
+        "kind": "synthesis", "model": "m1", "provider": "go",
+        "duration_ms": 12.0, "prompt_tokens": 10, "completion_tokens": 5,
+    })
+    ac.record_http(_scope(), "req-llm", ctx, 200, 15.0)
+    ac.flush()
+    row = _rows(temp_db, "SELECT extra FROM api_calls WHERE request_id='req-llm'")[0]
+    import json as _json
+
+    extra = _json.loads(row["extra"])
+    allowed = {"kind", "model", "provider", "duration_ms", "prompt_tokens", "completion_tokens", "cost_usd", "error"}
+    for entry in extra["llm"]:
+        assert set(entry) <= allowed, set(entry) - allowed
