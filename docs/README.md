@@ -46,6 +46,7 @@ Index genere par `scripts/gen_docs.py`.
 ## 10-core
 
 - [`core/__init__.py`](10-core/__init__.md)
+- [`core/activity_rollup.py`](10-core/activity_rollup.md)
 - [`core/alerts.py`](10-core/alerts.md)
 - [`core/api_calls.py`](10-core/api_calls.md)
 - [`core/cache.py`](10-core/cache.md)

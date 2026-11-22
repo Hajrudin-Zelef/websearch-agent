@@ -3,6 +3,7 @@
     "agent.py": "docs/05-application/agent.md",
     "clients.py": "docs/05-application/clients.md",
     "core/__init__.py": "docs/10-core/__init__.md",
+    "core/activity_rollup.py": "docs/10-core/activity_rollup.md",
     "core/alerts.py": "docs/10-core/alerts.md",
     "core/api_calls.py": "docs/10-core/api_calls.md",
     "core/cache.py": "docs/10-core/cache.md",
@@ -174,5 +175,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 173
+  "count": 174
 }

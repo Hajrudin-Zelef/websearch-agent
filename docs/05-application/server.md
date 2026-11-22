@@ -22,6 +22,7 @@
 ## Dépendances
 
 - `core`
+- `core.activity_rollup`
 - `core.alerts`
 - `core.logging_setup`
 - `core.monitoring`

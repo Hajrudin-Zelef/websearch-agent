@@ -27,6 +27,7 @@
 
 ## Tests associés
 
+- `tests/test_activity.py`
 - `tests/test_corpus_ui.py`
 
 ## Points de vigilance

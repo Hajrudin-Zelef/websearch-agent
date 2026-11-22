@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import Response
 
+from core import activity_rollup as rollup
 from core import api_calls as ac
 
 logger = logging.getLogger("websearch-agent.activity")
@@ -89,9 +90,66 @@ def _top(rows, key, limit=8):
     return out[:limit]
 
 
+def _overview_accelerated(rng, since, now, b, start, n, ai):
+    """Vue agrégée (heures complètes) : séries et KPI sans scan du brut.
+
+    Les champs qui exigent les lignes brutes (top, by_model, errors détaillées)
+    ne sont pas disponibles : ils sont signalés dans `truncated_fields`.
+    """
+    rows = rollup.hours(since, now)
+    if ai:
+        rows = [r for r in rows if (r["llm_calls"] or 0) > 0]
+    buckets = [start + i * b for i in range(n)]
+    spark = {k: [0] * n for k in ("requests", "errors", "tokens", "cost")}
+    lat_sum = [0.0] * n
+    lat_n = [0] * n
+    ok_s, err_s = [0] * n, [0] * n
+    totals = {"requests": 0, "errors": 0, "tokens": 0, "cost": 0.0, "cache": 0, "p95": 0.0}
+    for r in rows:
+        i = _idx(r["hour"], start, b, n)
+        calls = r["calls"] or 0
+        spark["requests"][i] += calls
+        spark["errors"][i] += r["errors"] or 0
+        tokens = (r["tokens_in"] or 0) + (r["tokens_out"] or 0)
+        spark["tokens"][i] += tokens
+        spark["cost"][i] += r["cost"] or 0
+        ok_s[i] += calls - (r["errors"] or 0)
+        err_s[i] += r["errors"] or 0
+        lat_sum[i] += r["sum_ms"] or 0
+        lat_n[i] += calls
+        totals["requests"] += calls
+        totals["errors"] += r["errors"] or 0
+        totals["tokens"] += tokens
+        totals["cost"] += r["cost"] or 0
+        totals["cache"] += r["cache_hits"] or 0
+        totals["p95"] = max(totals["p95"], r["p95_ms"] or 0)
+    spark["latency"] = [round(lat_sum[i] / lat_n[i]) if lat_n[i] else 0 for i in range(n)]
+    nreq = totals["requests"]
+    kpi = {
+        "requests": nreq,
+        "errors": totals["errors"],
+        "error_rate": round(totals["errors"] * 100 / nreq, 1) if nreq else 0,
+        "tokens": totals["tokens"],
+        "cost": round(totals["cost"], 6),
+        "p50": round(sum(lat_sum) / nreq) if nreq else 0,
+        "p95": round(totals["p95"]),
+        "cache_rate": round(totals["cache"] * 100 / nreq, 1) if nreq else 0,
+    }
+    return {
+        "range": rng, "bucket": b, "buckets": buckets,
+        "kpi": kpi, "prev": _kpi([]), "spark": spark,
+        "by_model": {}, "by_status": {"ok": ok_s, "error": err_s},
+        "top": {}, "errors": [],
+        "approx": True,
+        "truncated_fields": ["top", "by_model", "errors"],
+    }
+
+
 @router.get("/admin/api/activity/overview")
 def overview(rng_q: str = Query("24h", alias="range"), ai: int = 0):
     rng, now, since, b, start, n = _span(rng_q)
+    if rollup.enabled() and (now - since) > rollup.RAW_WINDOW:
+        return _overview_accelerated(rng, since, now, b, start, n, bool(ai))
     span = RANGES[rng]
     rows = _fetch(since - span, now + 1, bool(ai))
     cur = [r for r in rows if r["ts"] >= since]
@@ -370,11 +428,23 @@ def budget():
     lt = time.localtime()
     start = time.mktime((lt.tm_year, lt.tm_mon, 1, 0, 0, 0, 0, 0, -1))
     dim = calendar.monthrange(lt.tm_year, lt.tm_mon)[1]
-    with ac._lock:
-        rows = ac._conn().execute(
-            "SELECT ts,cost FROM api_calls WHERE ts>=? AND cost>0 ORDER BY ts", (start,)).fetchall()
+    cutoff = time.time() - rollup.RAW_WINDOW
+    if rollup.enabled():
+        # Au-dela de la fenetre brute : sommes horaires pre-calculees.
+        with ac._lock:
+            raw = ac._conn().execute(
+                "SELECT ts,cost FROM api_calls WHERE ts>=? AND cost>0 ORDER BY ts",
+                (max(start, cutoff),)).fetchall()
+        hourly = rollup.hours(start, cutoff)
+    else:
+        with ac._lock:
+            raw = ac._conn().execute(
+                "SELECT ts,cost FROM api_calls WHERE ts>=? AND cost>0 ORDER BY ts", (start,)).fetchall()
+        hourly = []
     daily = [0.0] * dim
-    for r in rows:
+    for r in hourly:
+        daily[min(dim - 1, int((r["hour"] - start) // 86400))] += r["cost"] or 0
+    for r in raw:
         daily[min(dim - 1, int((r["ts"] - start) // 86400))] += r["cost"]
     cum, t = [], 0.0
     for v in daily:

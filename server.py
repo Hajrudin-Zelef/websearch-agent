@@ -469,6 +469,10 @@ async def startup_event():
     from core.alerts import run_loop as _alerts_loop
     app.state.alerts_task = asyncio.create_task(_alerts_loop())
 
+    # Agregation horaire (active seulement au-dela du seuil de volume).
+    from core.activity_rollup import run_loop as _rollup_loop
+    app.state.rollup_task = asyncio.create_task(_rollup_loop())
+
     from core.monitoring import start_snapshot_thread
     start_snapshot_thread()
 

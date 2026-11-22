@@ -303,3 +303,111 @@ def test_llm_log_metadata_only(temp_db):
     allowed = {"kind", "model", "provider", "duration_ms", "prompt_tokens", "completion_tokens", "cost_usd", "error"}
     for entry in extra["llm"]:
         assert set(entry) <= allowed, set(entry) - allowed
+
+
+# ─── T5 : agrégation horaire ──────────────────────────────────────────────
+
+from core import activity_rollup as rollup_mod
+
+
+def _call(ts, request_id, ok=1, ms=10.0, tin=0, tout=0, cost=0.0, llm=0, cache=0):
+    with ac._lock:
+        c = ac._conn()
+        c.execute(
+            "INSERT INTO api_calls (request_id, ts, method, route, status, ok, duration_ms, "
+            "tokens_in, tokens_out, cost, llm_calls, cache_hit) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (request_id, ts, "POST", "/chat", 200 if ok else 500, ok, ms, tin, tout, cost, llm, cache),
+        )
+        c.commit()
+
+
+def test_rollup_sums_and_p95(temp_db):
+    base = 1_700_000_000 - (1_700_000_000 % 3600)
+    for i in range(3):
+        _call(base + i * 60, f"h1-{i}", ok=1 if i < 2 else 0, ms=[10, 20, 30][i], tin=10, tout=5, cost=0.1, llm=1, cache=1)
+    _call(base + 3600 + 60, "h2-0", ok=1, ms=50, tin=1, tout=1, cost=0.5)
+
+    inserted = rollup_mod.rollup(now=base + 3 * 3600)
+    assert inserted == 2
+    rows = {r["hour"]: r for r in rollup_mod.hours(base, base + 3 * 3600)}
+    first = rows[base]
+    assert first["calls"] == 3
+    assert first["errors"] == 1
+    assert first["tokens_in"] == 30
+    assert first["tokens_out"] == 15
+    assert abs(first["cost"] - 0.3) < 1e-9
+    assert first["llm_calls"] == 3
+    assert first["cache_hits"] == 3
+    assert first["max_ms"] == 30
+    assert first["p95_ms"] == 30
+    assert rows[base + 3600]["calls"] == 1
+
+
+def test_rollup_is_idempotent(temp_db):
+    base = 1_700_010_000 - (1_700_010_000 % 3600)
+    _call(base + 10, "idem")
+    assert rollup_mod.rollup(now=base + 7200) == 1
+    assert rollup_mod.rollup(now=base + 7200) == 1  # recalcule, pas de doublon
+    rows = rollup_mod.hours(base, base + 7200)
+    assert len(rows) == 1
+    assert rows[0]["calls"] == 1
+
+
+def test_rollup_excludes_current_hour(temp_db):
+    now = 1_700_020_000
+    base = now - (now % 3600)
+    _call(base + 5, "current")
+    assert rollup_mod.rollup(now=now) == 0
+    assert rollup_mod.hours(base, base + 3600) == []
+
+
+def test_rollup_disabled_below_threshold(temp_db, monkeypatch):
+    monkeypatch.setattr(rollup_mod, "ROLLUP_THRESHOLD", 10_000)
+    monkeypatch.setattr(rollup_mod, "_enabled_cache", (0.0, False))
+    _call(time.time() - 7200, "below")
+    assert rollup_mod.enabled() is False
+    assert rollup_mod.rollup_if_needed() == 0
+
+
+def test_rollup_enabled_above_threshold(temp_db, monkeypatch):
+    monkeypatch.setattr(rollup_mod, "ROLLUP_THRESHOLD", 1)
+    monkeypatch.setattr(rollup_mod, "_enabled_cache", (0.0, False))
+    now = time.time()
+    _call(now - 7200, "above")
+    assert rollup_mod.enabled(now) is True
+    assert rollup_mod.rollup_if_needed() >= 1
+
+
+def test_overview_accelerated_uses_hourly(temp_db, monkeypatch):
+    from routes import activity as activity_routes
+
+    monkeypatch.setattr(rollup_mod, "ROLLUP_THRESHOLD", 1)
+    monkeypatch.setattr(rollup_mod, "RAW_WINDOW", 0)
+    monkeypatch.setattr(rollup_mod, "_enabled_cache", (0.0, False))
+
+    now = time.time()
+    _call(now - 3 * 3600, "old-1")
+    _call(now - 2 * 3600, "old-2", ok=0)
+    rollup_mod.rollup(now=now)
+
+    data = activity_routes.overview("24h")
+    assert data["approx"] is True
+    assert data["truncated_fields"] == ["top", "by_model", "errors"]
+    assert data["kpi"]["requests"] >= 2
+    assert data["kpi"]["errors"] >= 1
+    assert sum(data["spark"]["requests"]) >= 2
+
+
+def test_budget_uses_hourly_when_enabled(temp_db, monkeypatch):
+    from routes import activity as activity_routes
+
+    monkeypatch.setattr(rollup_mod, "ROLLUP_THRESHOLD", 1)
+    monkeypatch.setattr(rollup_mod, "RAW_WINDOW", 0)
+    monkeypatch.setattr(rollup_mod, "_enabled_cache", (0.0, False))
+
+    now = time.time()
+    _call(now - 3 * 3600, "budget-1", cost=0.25)
+    rollup_mod.rollup(now=now)
+
+    data = activity_routes.budget()
+    assert data["db_spent"] >= 0.25
