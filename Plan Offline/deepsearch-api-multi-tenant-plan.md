@@ -120,3 +120,19 @@ le plan `unlimited` dispose de 100 % de la capacité.
 - `core/memory.py` : résumé glissant **asynchrone** (planifié après la réponse, zéro latence).
 - Sources des outils persistées dans `messages.metadata`.
 - Live : `/chat` 200 (10,9 s / 15,5 s avec recherche), `/deepsearch` 200 (20,3 s, 10 sources, 0,00084 $).
+
+## Reconciliation avec le routeur v2 (2026-11-22)
+
+Une autre session a remplace `sources/router.py` : contrat **1 source par requete**,
+groupes `payant/gratuit/data/autre` et rotation (`sources/groups.py`).
+`TOOL_LEVELS` et `_select_top_sources` ont disparu.
+
+Adaptations faites :
+- `/health` : inventaire via `sources.registry.REGISTRY` (14 sources).
+- `sources/pipeline.py` (deepsearch) : selectionne plusieurs **membres du groupe**
+  actif (au lieu d'un seul tirage), sans melanger les groupes, puis RRF.
+- Synthese deepsearch : `max_tokens` 2500 puis 4000 si reponse vide (le
+  raisonnement consommait le budget), log du `finish_reason`.
+
+Verifie en live : `/deepsearch` 200, 8 sources, synthese reelle, cout 0,00132 $.
+Suite de tests : **526 passed**.

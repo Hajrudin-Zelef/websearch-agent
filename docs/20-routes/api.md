@@ -49,6 +49,7 @@
 - `sources.content_extractor`
 - `sources.datasets`
 - `sources.merge`
+- `sources.registry`
 - `sources.router`
 - `threads`
 

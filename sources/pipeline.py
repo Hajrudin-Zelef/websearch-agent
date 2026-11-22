@@ -108,7 +108,7 @@ def retrieve_web(
     merged = rrf_merge(filtered, limit=max(max_results * 3, 10))
     return {
         "level": routing["level"],
-        "intents": routing["intents"],
+        "intents": routing.get("intents", []),
         "tools": tools,
         "by_source": filtered,
         "results": merged,

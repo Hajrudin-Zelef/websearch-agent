@@ -395,9 +395,10 @@ async def health():
     """Health check verifie DB + memoire (+ version et sources actives)."""
     checks = {"status": "ok", "db": "ok", "version": "1.0.0"}
     try:
-        from sources.router import TOOL_LEVELS, _has_valid_key, _is_tool_disabled
+        from sources.registry import REGISTRY
+        from sources.router import _has_valid_key, _is_tool_disabled
 
-        tools = {tool for level in TOOL_LEVELS.values() for tool in level}
+        tools = set(REGISTRY)
         active = [t for t in tools if not _is_tool_disabled(t) and _has_valid_key(t)]
         checks["sources_active"] = len(active)
         checks["sources_total"] = len(tools)

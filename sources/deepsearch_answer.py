@@ -102,16 +102,25 @@ async def synthesize(question: str, sources: list[dict], model_id: str | None = 
                 "usage": {"prompt_tokens": 0, "completion_tokens": 0, "cost_usd": 0.0}, "fallback": True}
     try:
         client = client_for(meta["id"], 45.0, session_id(client_id, thread_key))
-        response = await client.chat.completions.create(
-            model=meta["id"],
-            messages=_prompt(question, sources),
-            max_tokens=1200,
-            timeout=45,
-            **reasoning_kwargs(meta["id"]),
-        )
-        text = (response.choices[0].message.content or "").strip()
+        text = ""
+        finish = None
+        for budget in (2500, 4000):
+            response = await client.chat.completions.create(
+                model=meta["id"],
+                messages=_prompt(question, sources),
+                max_tokens=budget,
+                timeout=60,
+                **reasoning_kwargs(meta["id"]),
+            )
+            finish = response.choices[0].finish_reason
+            text = (response.choices[0].message.content or "").strip()
+            if text:
+                break
+            logger.warning(
+                "synthese vide (budget %d, finish %s), nouvel essai", budget, finish,
+            )
         if not text:
-            raise RuntimeError("reponse vide")
+            raise RuntimeError(f"reponse vide (finish={finish})")
         answer = _validate_citations(text, sources)
         usage = getattr(response, "usage", None)
         cost = _cost(meta["id"], usage)
