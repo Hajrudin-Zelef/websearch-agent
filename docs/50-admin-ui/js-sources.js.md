@@ -51,6 +51,7 @@
 - `tests/test_logging_instrumentation.py`
 - `tests/test_merge.py`
 - `tests/test_no_prints.py`
+- `tests/test_observability_ui.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_refusal.py`
 - `tests/test_router.py`

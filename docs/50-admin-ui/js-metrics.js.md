@@ -39,6 +39,7 @@
 ## Tests associés
 
 - `tests/test_integration.py`
+- `tests/test_observability_ui.py`
 
 ## Points de vigilance
 

@@ -55,6 +55,7 @@
 - `tests/test_logging_redaction.py`
 - `tests/test_merge.py`
 - `tests/test_oauth.py`
+- `tests/test_observability_ui.py`
 - `tests/test_parser.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_rag_auth.py`

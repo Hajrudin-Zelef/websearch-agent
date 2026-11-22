@@ -173,6 +173,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`admin/js/logs.js.bak-logs-v2`](50-admin-ui/js-logs.js.bak-logs-v2.md)
 - [`admin/js/logs.js.bak-noise`](50-admin-ui/js-logs.js.bak-noise.md)
 - [`admin/js/metrics.js`](50-admin-ui/js-metrics.js.md)
+- [`admin/js/observability.js`](50-admin-ui/js-observability.js.md)
 - [`admin/js/pwa.js`](50-admin-ui/js-pwa.js.md)
 - [`admin/js/service.js`](50-admin-ui/js-service.js.md)
 - [`admin/js/settings.js`](50-admin-ui/js-settings.js.md)

@@ -37,6 +37,7 @@
 - `tests/test_memory_tokens.py`
 - `tests/test_no_prints.py`
 - `tests/test_oauth.py`
+- `tests/test_observability_ui.py`
 - `tests/test_provider_breaker.py`
 - `tests/test_routes.py`
 - `tests/test_search_read_top.py`

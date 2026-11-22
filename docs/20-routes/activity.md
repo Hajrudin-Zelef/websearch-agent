@@ -34,7 +34,7 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_observability_ui.py`
 
 ## Points de vigilance
 

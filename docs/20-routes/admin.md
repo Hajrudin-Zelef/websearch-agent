@@ -101,6 +101,7 @@
 
 ## Tests associés
 
+- `tests/test_activity_alerts.py`
 - `tests/test_admin_keys.py`
 - `tests/test_admin_sources.py`
 - `tests/test_auth_security.py`
@@ -113,6 +114,7 @@
 - `tests/test_integration.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_oauth.py`
+- `tests/test_observability_ui.py`
 - `tests/test_rag_routes.py`
 - `tests/test_routes.py`
 - `tests/test_settings_contract.py`

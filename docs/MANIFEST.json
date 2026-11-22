@@ -138,6 +138,7 @@
     "admin/js/logs.js.bak-logs-v2": "docs/50-admin-ui/js-logs.js.bak-logs-v2.md",
     "admin/js/logs.js.bak-noise": "docs/50-admin-ui/js-logs.js.bak-noise.md",
     "admin/js/metrics.js": "docs/50-admin-ui/js-metrics.js.md",
+    "admin/js/observability.js": "docs/50-admin-ui/js-observability.js.md",
     "admin/js/pwa.js": "docs/50-admin-ui/js-pwa.js.md",
     "admin/js/service.js": "docs/50-admin-ui/js-service.js.md",
     "admin/js/settings.js": "docs/50-admin-ui/js-settings.js.md",
@@ -173,5 +174,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 172
+  "count": 173
 }

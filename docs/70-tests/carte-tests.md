@@ -4,6 +4,7 @@
 
 | Fichier | Tests | Premiere intention |
 |---|---|---|
+| `tests/test_activity_alerts.py` | 7 | test_alerts_section_is_accepted_with_types |
 | `tests/test_admin_keys.py` | 5 | test_api_key_goes_to_secret_store_not_dotenv |
 | `tests/test_admin_sources.py` | 7 | test_peek_ne_consomme_pas |
 | `tests/test_apikeys.py` | 11 | La table clients ne doit plus avoir de colonne api_key en clair. |
@@ -43,6 +44,7 @@
 | `tests/test_no_prints.py` | 1 | test_no_runtime_prints |
 | `tests/test_no_silent_errors.py` | 1 | test_no_silent_except_handlers |
 | `tests/test_oauth.py` | 37 | JWT créé puis vérifié avec succès. |
+| `tests/test_observability_ui.py` | 9 | test_metrics_page_has_observability_tabs |
 | `tests/test_parser.py` | 8 | Retourne [] pour texte vide. |
 | `tests/test_plans_concurrency.py` | 14 | test_plans_have_expected_limits |
 | `tests/test_provider_breaker.py` | 6 | test_breaker_starts_open |

@@ -67,7 +67,7 @@
 
 ## Tests associés
 
-- Tests statiques UI (`tests/test_corpus_ui.py`).
+- `tests/test_observability_ui.py`
 
 ## Points de vigilance
 

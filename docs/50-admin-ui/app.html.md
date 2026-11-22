@@ -23,6 +23,7 @@
 
 ## Tests associés
 
+- `tests/test_activity_alerts.py`
 - `tests/test_admin_keys.py`
 - `tests/test_admin_sources.py`
 - `tests/test_auth_security.py`
@@ -45,6 +46,7 @@
 - `tests/test_no_prints.py`
 - `tests/test_no_silent_errors.py`
 - `tests/test_oauth.py`
+- `tests/test_observability_ui.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_rag_auth.py`
 - `tests/test_refusal.py`

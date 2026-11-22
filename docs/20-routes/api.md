@@ -65,6 +65,7 @@
 
 ## Tests associés
 
+- `tests/test_activity_alerts.py`
 - `tests/test_admin_keys.py`
 - `tests/test_admin_sources.py`
 - `tests/test_apikeys.py`
@@ -83,6 +84,7 @@
 - `tests/test_logging_instrumentation.py`
 - `tests/test_logging_redaction.py`
 - `tests/test_oauth.py`
+- `tests/test_observability_ui.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_routes.py`
