@@ -49,6 +49,42 @@ title: "🧠 **RECHERCHE**"
 Court.
 """
 
+
+CHUNK_TABLEAU_GLM = """---
+id: demo/tableau
+title: "GLM-5.3 — besoins matériels (VRAM et RAM)"
+keywords: "glm-5.3, vram, quantification"
+domain: demo
+role: reference
+---
+
+# GLM-5.3 — besoins matériels
+
+| Quantification | Mémoire totale nécessaire (RAM + VRAM) |
+|---|---|
+| 1-bit | 223 GB |
+| 2-bit | 239 GB |
+| 8-bit | 810 GB |
+
+La mémoire totale doit dépasser la taille du fichier quantifié d'une marge confortable.
+"""
+
+CHUNK_TITRE_SEUL = """---
+id: demo/titre
+title: "GLM-5.3 — présentation"
+keywords: "glm-5.3, pense, penses, avis"
+domain: demo
+role: reference
+---
+
+# GLM-5.3 — présentation
+
+GLM-5.3 est un modèle de 744 B de paramètres, 40 B actifs, avec un contexte de 1 M.
+Il est orienté code et travail agentique, avec des poids ouverts publiés sur Hugging Face.
+Ses gains viennent du post-entraînement, pas d'une nouvelle architecture de base.
+"""
+
+
 CHUNK_PRIX = """---
 id: demo/prix
 title: "Terra pricing"
@@ -467,3 +503,19 @@ def test_extrait_classement_montre_le_rang(tmp_path, monkeypatch):
     result = idx.search("GPT-6.2 Astra est-il le meilleur ?", limit=1)
     assert result["covered"] is True
     assert "#2" in result["hits"][0]["snippet"]
+
+def test_extrait_tableau_inclut_les_donnees(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """L'en-tete de tableau ne suffit pas : l'extrait doit porter la ligne de donnees."""
+    corpus = _build_index(tmp_path, monkeypatch, {"tableau.md": CHUNK_TABLEAU_GLM})
+    result = corpus.search("Quel est le poids en VRAM de GLM-5.3 ?", limit=1)
+    assert result["covered"]
+    snippet = result["hits"][0]["snippet"]
+    assert "239" in snippet
+
+
+def test_extrait_titre_ajoute_la_prose(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Un titre retenu seul ne repond pas : la premiere phrase de prose suit."""
+    corpus = _build_index(tmp_path, monkeypatch, {"titre.md": CHUNK_TITRE_SEUL})
+    result = corpus.search("Que penses-tu de GLM-5.3 ?", limit=1)
+    assert result["covered"]
+    assert "744" in result["hits"][0]["snippet"]

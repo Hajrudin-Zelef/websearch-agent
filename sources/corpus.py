@@ -1249,6 +1249,12 @@ def _release_sentence(
     return best
 
 
+def _is_table_separator(line: str) -> bool:
+    """Ligne de separation d'un tableau Markdown (« | --- | :--: | »)."""
+    cells = line.replace("|", "").strip()
+    return bool(cells) and not (set(cells) - set("-: "))
+
+
 def _line_block(lines: list[str], idx: int) -> str:
     """Ligne seule, ou ligne de tableau precedee de son en-tete.
 
@@ -1270,6 +1276,14 @@ def _line_block(lines: list[str], idx: int) -> str:
     if sep > 0 and lines[sep - 1].strip().startswith("|"):
         block.append(lines[sep - 1])
     block.append(lines[idx])
+    # Si la ligne retenue est l'en-tete, les donnees sont juste apres : sans
+    # elles l'extrait annonce « | Quantification | Memoire | » et jamais
+    # « 239 GB » (constate sur la fiche GLM-5.3, 2026-11-22).
+    if idx + 1 < len(lines) and _is_table_separator(lines[idx + 1]):
+        for j in range(idx + 2, min(len(lines), idx + 6)):
+            if not lines[j].strip().startswith("|"):
+                break
+            block.append(lines[j])
     return "\n".join(block)
 
 
@@ -1380,7 +1394,17 @@ def _best_excerpt(
         parts.append(_line_block(lines, table_idx))
         covered.add(table_idx)
     if prose_idx >= 0 and prose_idx not in covered:
-        parts.append(lines[prose_idx])
+        prose_line = lines[prose_idx]
+        parts.append(prose_line)
+        # Un titre retenu seul ne dit rien : on ajoute la premiere phrase de
+        # prose qui suit (cas « GLM-5.3 — presentation » -> aucun fait).
+        if prose_line.lstrip().startswith("#"):
+            for j in range(prose_idx + 1, min(len(lines), prose_idx + 12)):
+                cand = lines[j].strip()
+                if not cand or cand.startswith(("#", "|")):
+                    continue
+                parts.append(cand)
+                break
     if not parts:
         return _clean_snippet(body, limit)
     return _clean_snippet("\n".join(parts), limit)
