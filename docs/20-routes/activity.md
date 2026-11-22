@@ -16,6 +16,7 @@
 - `def sources_view(rng_q: str=Query('24h', alias='range'))`
 - `def slow(rng_q: str=Query('24h', alias='range'), by: str='duration', limit: int=10, ai: int=0)`
 - `def budget()`
+- `def anonymize_ips()` — Masque les IP des lignes existantes (idempotent).
 - `def alerts_view()`
 - `def call_detail(call_id: int)`
 

@@ -203,6 +203,73 @@ def _insert_spans(request_id: str, spans: list, t0: float) -> None:
         logger.warning("api_spans: ecriture impossible: %s", exc)
 
 
+def mask_ip(value: str | None) -> str:
+    """Masque une IP : IPv4 -> dernier octet a 0, IPv6 -> /48, invalide -> ""."""
+    if not value:
+        return ""
+    try:
+        addr = ipaddress.ip_address(str(value).strip())
+    except ValueError:  # silent-ok: entree non-IP (hostname, "testclient")
+        return ""
+    if isinstance(addr, ipaddress.IPv4Address):
+        parts = str(addr).split(".")
+        parts[-1] = "0"
+        return ".".join(parts)
+    # IPv6 : on conserve les 48 premiers bits (prefixe reseau).
+    masked = ipaddress.IPv6Address((int(addr) >> 80) << 80)
+    return str(masked)
+
+
+def _anonymize_enabled() -> bool:
+    try:
+        from core.settings import _get_setting
+
+        return bool(_get_setting("privacy", "anonymize_ip", True))
+    except Exception as exc:
+        logger.debug("option d'anonymisation illisible, active par defaut: %s", exc)
+        return True
+
+
+def _mask_chain(value: str) -> str:
+    parts = [mask_ip(p) for p in str(value or "").split(",")]
+    return ",".join(p for p in parts if p)
+
+
+def anonymize_existing() -> int:
+    """Masque les IP deja stockees (idempotent). Retourne le nombre de lignes."""
+    changed = 0
+    with _lock:
+        db = _conn()
+        rows = db.execute(
+            "SELECT id, ip, xff FROM api_calls WHERE (ip IS NOT NULL AND ip != '') "
+            "OR (xff IS NOT NULL AND xff != '')"
+        ).fetchall()
+        updates = []
+        for row in rows:
+            new_ip = mask_ip(row["ip"]) if row["ip"] else ("" if row["ip"] is not None else None)
+            new_xff = _mask_chain(row["xff"]) if row["xff"] else ""
+            if new_ip != row["ip"] or new_xff != row["xff"]:
+                updates.append((new_ip, new_xff, row["id"]))
+        if updates:
+            db.executemany("UPDATE api_calls SET ip=?, xff=? WHERE id=?", updates)
+            db.commit()
+            changed = len(updates)
+    if changed:
+        logger.info("api_calls: %d IP anonymisees", changed)
+    return changed
+
+
+def maybe_backfill() -> int:
+    """Anonymise une seule fois les lignes anterieures a l'activation."""
+    if not _anonymize_enabled():
+        return 0
+    if meta_get("privacy_backfill") == "1":
+        return 0
+    changed = anonymize_existing()
+    meta_set("privacy_backfill", "1")
+    return changed
+
+
 def _real_ip(peer: str, headers: dict) -> str:
     try:
         if ipaddress.ip_address(peer).is_private:
@@ -260,6 +327,11 @@ def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: flo
         error = f"HTTP {status}"
 
     route = getattr(scope.get("route"), "path", None) or path
+    ip_value = _real_ip((scope.get("client") or ("",))[0], headers)
+    xff_value = (headers.get("x-forwarded-for") or headers.get("x-real-ip") or "")[:100]
+    if _anonymize_enabled():
+        ip_value = mask_ip(ip_value)
+        xff_value = _mask_chain(xff_value)
     row = {
         "request_id": request_id,
         "ts": time.time(),
@@ -268,8 +340,8 @@ def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: flo
         "status": status,
         "ok": 1 if status < 400 else 0,
         "duration_ms": round(duration_ms, 1),
-        "ip": _real_ip((scope.get("client") or ("",))[0], headers),
-        "xff": (headers.get("x-forwarded-for") or headers.get("x-real-ip") or "")[:100],
+        "ip": ip_value,
+        "xff": xff_value,
         "user_agent": headers.get("user-agent", "")[:200],
         "auth": "api_key" if client else ("admin" if admin else "anon"),
         "client_id": client.get("id") if isinstance(client, dict) else None,

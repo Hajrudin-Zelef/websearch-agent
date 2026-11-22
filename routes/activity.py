@@ -388,6 +388,14 @@ def budget():
             "forecast_pct": round(forecast * 100 / snap["cap_usd"], 1) if snap["cap_usd"] else None}
 
 
+@router.post("/admin/api/activity/anonymize-ips", summary="Anonymiser les IP stockees")
+def anonymize_ips():
+    """Masque les IP des lignes existantes (idempotent)."""
+    updated = ac.anonymize_existing()
+    ac.meta_set("privacy_backfill", "1")
+    return {"updated": updated}
+
+
 @router.get("/admin/api/activity/alerts")
 def alerts_view():
     from core import alerts

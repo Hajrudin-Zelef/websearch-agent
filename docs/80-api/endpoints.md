@@ -2,7 +2,7 @@
 
 > Document généré par `scripts/gen_api_docs.py`. Ne pas éditer à la main.
 
-107 operations.
+108 operations.
 
 | Methode | Chemin | Resume | Tags |
 |---|---|---|---|
@@ -17,6 +17,7 @@
 | POST | `/admin/api-keys` | Update Api Keys | Admin |
 | GET | `/admin/api/2fa/setup` | Setup 2Fa | Admin |
 | GET | `/admin/api/activity/alerts` | Alerts View |  |
+| POST | `/admin/api/activity/anonymize-ips` | Anonymiser les IP stockees |  |
 | GET | `/admin/api/activity/budget` | Budget |  |
 | GET | `/admin/api/activity/call/{call_id}` | Call Detail |  |
 | GET | `/admin/api/activity/explore` | Explore |  |

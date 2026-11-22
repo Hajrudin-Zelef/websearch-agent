@@ -23,6 +23,7 @@
 
 ## Tests associés
 
+- `tests/test_activity.py`
 - `tests/test_apikeys.py`
 - `tests/test_auth_security.py`
 - `tests/test_chat_stream.py`

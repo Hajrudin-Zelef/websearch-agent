@@ -165,3 +165,81 @@ def test_meta_roundtrip(temp_db):
     ac.meta_set("privacy_backfill", "1")
     assert ac.meta_get("privacy_backfill") == "1"
     assert ac.meta_get("absent", "defaut") == "defaut"
+
+
+# ─── T3 : anonymisation des IP ────────────────────────────────────────────
+
+
+def test_mask_ipv4():
+    assert ac.mask_ip("203.0.113.77") == "203.0.113.0"
+    assert ac.mask_ip(" 10.1.2.3 ") == "10.1.2.0"
+
+
+def test_mask_ipv6():
+    assert ac.mask_ip("2001:db8:abcd:12::1") == "2001:db8:abcd::"
+    assert ac.mask_ip("::1") == "::"
+
+
+def test_mask_invalid():
+    for value in ("", "testclient", "nope", None):
+        assert ac.mask_ip(value) == ""
+
+
+def test_write_masks_ip_and_xff_when_enabled(temp_db):
+    from core.settings import _load_settings, _save_settings
+
+    settings = _load_settings()
+    settings["privacy"] = {"anonymize_ip": True}
+    _save_settings(settings)
+
+    headers = [(b"x-real-ip", b"203.0.113.77"), (b"x-forwarded-for", b"203.0.113.77, 10.0.0.9")]
+    ac.record_http(_scope(headers=headers, client=("172.18.0.1", 1)), "req-mask", ac.new_ctx(), 200, 3.0)
+    ac.flush()
+    row = _rows(temp_db, "SELECT ip, xff FROM api_calls WHERE request_id='req-mask'")[0]
+    assert row["ip"] == "203.0.113.0"
+    assert "77" not in (row["xff"] or "")
+    assert row["xff"] == "203.0.113.0,10.0.0.0"
+
+
+def test_write_keeps_ip_when_disabled(temp_db):
+    from core.settings import _load_settings, _save_settings
+
+    settings = _load_settings()
+    settings["privacy"] = {"anonymize_ip": False}
+    _save_settings(settings)
+
+    headers = [(b"x-real-ip", b"203.0.113.77")]
+    ac.record_http(_scope(headers=headers, client=("172.18.0.1", 1)), "req-raw", ac.new_ctx(), 200, 3.0)
+    ac.flush()
+    row = _rows(temp_db, "SELECT ip FROM api_calls WHERE request_id='req-raw'")[0]
+    assert row["ip"] == "203.0.113.77"
+
+
+def test_anonymize_existing_and_backfill_once(temp_db):
+    from core.settings import _load_settings, _save_settings
+
+    settings = _load_settings()
+    settings["privacy"] = {"anonymize_ip": True}
+    _save_settings(settings)
+
+    with ac._lock:
+        c = ac._conn()
+        c.execute(
+            "INSERT INTO api_calls (request_id, ts, ip, xff) VALUES (?,?,?,?)",
+            ("legacy", time.time(), "198.51.100.42", "198.51.100.42"),
+        )
+        c.commit()
+
+    updated = ac.anonymize_existing()
+    assert updated == 1
+    row = _rows(temp_db, "SELECT ip, xff FROM api_calls WHERE request_id='legacy'")[0]
+    assert row["ip"] == "198.51.100.0"
+    assert row["xff"] == "198.51.100.0"
+
+    assert ac.anonymize_existing() == 0  # idempotent
+
+    ac.meta_set("privacy_backfill", "0")
+    ac.maybe_backfill()
+    assert ac.meta_get("privacy_backfill") == "1"
+    ac.maybe_backfill()  # ne rejoue pas
+    assert ac.meta_get("privacy_backfill") == "1"

@@ -785,6 +785,23 @@
         "summary": "Alerts View"
       }
     },
+    "/admin/api/activity/anonymize-ips": {
+      "post": {
+        "description": "Masque les IP des lignes existantes (idempotent).",
+        "operationId": "anonymize_ips_admin_api_activity_anonymize_ips_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Anonymiser les IP stockees"
+      }
+    },
     "/admin/api/activity/budget": {
       "get": {
         "operationId": "budget_admin_api_activity_budget_get",

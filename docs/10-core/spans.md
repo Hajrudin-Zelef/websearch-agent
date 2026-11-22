@@ -25,7 +25,7 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_activity.py`
 
 ## Points de vigilance
 

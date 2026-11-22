@@ -47,6 +47,7 @@
 
 ## Tests associés
 
+- `tests/test_activity.py`
 - `tests/test_chat_stream.py`
 - `tests/test_completion_budget.py`
 - `tests/test_empty_completion.py`

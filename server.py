@@ -453,6 +453,7 @@ async def startup_event():
         from core import api_calls as _api_calls
 
         _api_calls.purge_now()
+        _api_calls.maybe_backfill()
     except Exception as exc:
         logger.warning("purge du journal d'appels impossible: %s", exc)
 
