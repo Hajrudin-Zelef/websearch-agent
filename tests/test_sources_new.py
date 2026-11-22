@@ -107,3 +107,17 @@ def test_get_secret_pool_ordre_dedup(monkeypatch):
 def test_get_secret_pool_vide(monkeypatch):
     monkeypatch.setattr(secrets_mod, "get_secret", lambda name: "")
     assert secrets_mod.get_secret_pool("YOUCOM_API_KEY") == []
+
+def test_tavily_status_attr_dabord():
+    from sources import tavily as tav_mod
+
+    class FakeResp:
+        status_code = 429
+
+    class FakeErr(Exception):
+        def __init__(self):
+            self.response = FakeResp()
+
+    assert tav_mod._status_of(FakeErr()) == 429
+    assert tav_mod._status_of(RuntimeError("tavily 403")) == 403
+    assert tav_mod._status_of(RuntimeError("boom")) is None

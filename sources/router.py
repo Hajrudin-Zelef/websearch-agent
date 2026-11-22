@@ -767,8 +767,17 @@ def _get_source_type(tool: str) -> str:
     return _SOURCE_TYPE_MAP.get(tool, "web")
 
 
-def route_query(query: str) -> dict:
-    """Choisit UNE source : groupe actif + tirage aleatoire."""
+# Intentions a source canonique : si elle est utilisable, on la prend
+# (pas de tirage). Sinon, tirage dans le groupe.
+_CANONICAL = {"news": "news_search", "definition": "wikipedia_search"}
+
+
+def route_query(query: str, pick_tool: bool = True) -> dict:
+    """Choisit UNE source : groupe actif + tirage aleatoire.
+
+    pick_tool=False : resout le groupe sans tirer (pas de consommation
+    de la rotation, pour un usage pre-cache).
+    """
     from sources import groups
 
     score = _compute_complexity(query)
@@ -782,7 +791,15 @@ def route_query(query: str) -> dict:
     else:
         group = groups.active_group()
 
-    tool = groups.pick(group)
+    tool = None
+    if pick_tool:
+        for intent in intents:
+            cand = _CANONICAL.get(intent)
+            if cand and cand in groups.members(group):
+                tool = cand
+                break
+        if tool is None:
+            tool = groups.pick(group)
     logger.info(
         "Route: score=%d, level=%d, intents=%s, group=%s, tool=%s",
         score, level, intents, group, tool,

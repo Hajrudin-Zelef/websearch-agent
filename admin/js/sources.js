@@ -18,6 +18,12 @@ async function loadSources() {
                     </div>
                     <div class="toggle-desc">${escapeHtml(s.description)}</div>
                 </div>
+                <select class="input" title="Groupe de la source" onchange="setSourceGroup('${s.name}', this.value)">
+                    <option value="payant"${s.group === 'payant' ? ' selected' : ''}>Payant</option>
+                    <option value="gratuit"${s.group === 'gratuit' ? ' selected' : ''}>Gratuit</option>
+                    <option value="data"${s.group === 'data' ? ' selected' : ''}>Data</option>
+                    <option value="autre"${s.group === 'autre' ? ' selected' : ''}>Autre</option>
+                </select>
                 <div class="toggle ${s.enabled ? 'on' : ''}" onclick="toggleSource('${s.name}', this)" role="switch" aria-checked="${s.enabled}" tabindex="0"></div>
             </div>
         `;
@@ -32,6 +38,17 @@ async function loadSources() {
         initIcons();
         loadSourceHealth();
     } catch (e) { console.error('[sources.js]', e); }
+}
+
+async function setSourceGroup(name, group) {
+    try {
+        const body = {};
+        body[name.endsWith('_search') ? name : name + '_search'] = group;
+        await api('/admin/settings', { method: 'POST', body: JSON.stringify({ source_groups: body }) });
+        toast(name + ' \u2192 ' + group, 'success');
+    } catch (e) {
+        toast('Erreur groupe source', 'error');
+    }
 }
 
 async function toggleSource(name, el) {

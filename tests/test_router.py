@@ -91,6 +91,19 @@ class TestSingleToolRouting(unittest.TestCase):
     def test_actualites_groupe_autre(self):
         self.assertEqual(route_query("actualites IA")["group"], "autre")
 
+    def test_news_canonique_si_utilisable(self):
+        r = route_query("actualites IA")
+        self.assertEqual(r["tools"], ["news_search"])
+
+    def test_definition_canonique_si_utilisable(self):
+        r = route_query("qu'est-ce que le W3C")
+        self.assertEqual(r["tools"], ["wikipedia_search"])
+
+    def test_pick_differe_ne_tire_pas(self):
+        r = route_query("python", pick_tool=False)
+        self.assertEqual(r["tools"], [])
+        self.assertEqual(r["group"], "gratuit")
+
 
 class TestStructuralCoverage(unittest.TestCase):
     """Test structurel : toute source doit apparaître dans au moins un niveau."""

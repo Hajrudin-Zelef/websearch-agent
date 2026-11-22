@@ -504,10 +504,11 @@ async def search(
 
     logger.info("Search query (%d chars): %.100s", len(q), q)
 
-    # Routage avant le cache : la cle est par groupe (le tirage tourne a chaque miss).
+    # Groupe avant le cache (la cle est par groupe). Le tirage a lieu
+    # apres le miss, ci-dessous : les hits ne consomment pas la rotation.
     from sources.router import route_query
 
-    routing = route_query(q)
+    routing = route_query(q, pick_tool=False)
 
     # ——— Cache recherche (Lru + single-flight + negative caching) ———
     cache_key = search_cache._make_key(q, max_results, time_range)
@@ -549,6 +550,7 @@ async def search(
 
                 from sources import get_source
 
+                routing = route_query(q)
                 tools = routing["tools"]
                 logger.info("Search routing: group=%s tools=%s", routing["group"], tools)
 

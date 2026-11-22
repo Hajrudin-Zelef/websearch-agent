@@ -25,6 +25,10 @@ def _get_client(api_key: str):
 
 
 def _status_of(exc: Exception) -> int | None:
+    for obj in (exc, getattr(exc, "response", None)):
+        status = getattr(obj, "status_code", None)
+        if isinstance(status, int):
+            return status
     m = re.search(r"\b(401|402|403|429)\b", str(exc))
     return int(m.group(1)) if m else None
 
