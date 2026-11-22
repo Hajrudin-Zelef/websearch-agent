@@ -144,32 +144,37 @@ def _user_context() -> str:
     return "\n".join(lines)
 
 
-def _group_lines() -> str:
-    """Listes d'outils par groupe, recalculees a chaque requete."""
+def _group_lines(tools: list[str] | None = None) -> str:
+    """Outil fourni mis en avant, puis contexte des groupes."""
     try:
         from core.tools import TOOLS_REGISTRY
         from sources.groups import members
 
-        def names(group: str) -> str:
-            tools = [t for t in members(group) if t in TOOLS_REGISTRY]
-            return ", ".join(tools) if tools else "(aucune source utilisable)"
+        fourni = ", ".join(tools or []) or "(aucun)"
+        lines = ["• OUTIL FOURNI : " + fourni]
 
-        return (
-            "• PAYANT : " + names("payant") + "\n"
-            "• GRATUIT : " + names("gratuit") + "\n"
-            "• DATA : " + names("data") + "\n"
-            "• AUTRE : " + names("autre")
-        )
+        def names(group: str) -> str:
+            present = [t for t in members(group) if t in TOOLS_REGISTRY]
+            return ", ".join(present) if present else "(aucune source utilisable)"
+
+        lines += [
+            "Contexte des groupes :",
+            "• PAYANT : " + names("payant"),
+            "• GRATUIT : " + names("gratuit"),
+            "• DATA : " + names("data"),
+            "• AUTRE : " + names("autre"),
+        ]
+        return "\n".join(lines)
     except Exception as exc:
         logger.warning("groupes indisponibles pour le prompt (%s)", exc)
         return "(groupes indisponibles)"
 
 
-def _get_system_prompt() -> str:
+def _get_system_prompt(tools: list[str] | None = None) -> str:
     custom = _get_setting("agent", "system_prompt", "")
     base = custom if custom else _SYSTEM_PROMPT_DEFAULT
     if "__OUTILS_PAR_GROUPE__" in base:
-        base = base.replace("__OUTILS_PAR_GROUPE__", _group_lines())
+        base = base.replace("__OUTILS_PAR_GROUPE__", _group_lines(tools))
     # Add enabled modules
     modules = _get_setting("plugins", "enabled_modules", [])
     if modules:

@@ -496,7 +496,7 @@ def run_agent(user_message: str, request_id: str = "") -> str:
     )
 
     messages: list[dict] = [
-        {"role": "system", "content": _get_system_prompt()},
+        {"role": "system", "content": _get_system_prompt(routed_tools)},
         {"role": "user", "content": user_message},
     ]
 
@@ -673,7 +673,7 @@ async def run_agent_async(user_message: str, thread_id: str = None, request_id: 
             logger.warning("contexte thread indisponible: %s", exc)
 
     messages: list[dict] = [
-        {"role": "system", "content": _get_system_prompt()},
+        {"role": "system", "content": _get_system_prompt(routed_tools)},
     ]
     if thread_context:
         messages.append({"role": "user", "content": f"Contexte de la conversation precedente:\n{thread_context}"})
@@ -789,7 +789,7 @@ async def run_agent_stream(user_message: str, thread_id: str | None = None, requ
         except Exception as exc:
             logger.warning("[%s] contexte thread indisponible: %s", request_id, exc)
 
-    messages: list[dict] = [{"role": "system", "content": _get_system_prompt()}]
+    messages: list[dict] = [{"role": "system", "content": _get_system_prompt(routed_tools)}]
     if thread_context:
         messages.append({"role": "user", "content": f"Contexte de la conversation precedente:\n{thread_context}"})
     messages.append({"role": "user", "content": user_message})
