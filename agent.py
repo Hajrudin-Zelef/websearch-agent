@@ -212,7 +212,8 @@ def _execute_fallback_tools(
 
     fallback_results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
-        futures = {executor.submit(_run_fallback, t): t for t in remaining}
+        from core import spans as _sp
+        futures = {_sp.submit_with_ctx(executor, _run_fallback, t): t for t in remaining}
         for future in concurrent.futures.as_completed(futures):
             try:
                 fallback_results.append(future.result())
@@ -224,6 +225,14 @@ def _execute_fallback_tools(
 
 def _tool_log(event, name, started, request_id="", level=logging.INFO, **extra):
     """Evenement structure pour un appel d'outil (sans contenu des requetes)."""
+    try:
+        from core import spans as _sp
+        _n = extra.get("results")
+        _d = ("repli ; " if extra.get("fallback") else "") + (("%s resultats" % _n) if _n is not None else str(extra.get("error_type") or ""))
+        _sp.add("source:" + name, "source", started, (time.time() - started) * 1000,
+                ok=(event != "tool.call.error"), detail=_d.strip(" ;") or None)
+    except Exception:
+        logger.debug("span source indisponible", exc_info=True)
     from core.logging_setup import log_event, request_id_var
     token = None
     if request_id and request_id_var.get() is None:
@@ -304,7 +313,8 @@ def _execute_tools_parallel(tool_calls: list, request_id: str = "") -> list[dict
 
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
-        futures = {executor.submit(_execute_single_tool, tc, request_id): tc for tc in tool_calls}
+        from core import spans as _sp
+        futures = {_sp.submit_with_ctx(executor, _execute_single_tool, tc, request_id): tc for tc in tool_calls}
         for future in concurrent.futures.as_completed(futures):
             try:
                 results.append(future.result())
@@ -468,6 +478,10 @@ def _llm_log(event: str, kind: str, model: str, provider, started: float,
                 _x = _sys.exc_info()[1]
                 _e["error"] = type(_x).__name__ if _x else "error"
             _ac.add_llm(_e)
+            from core import spans as _sp
+            _k = "synthese" if kind == "synthesis" else "llm"
+            _sp.add(_k + ":" + str(model), _k, time.time() - fields["duration_ms"] / 1000.0,
+                    fields["duration_ms"], ok=not error, detail=str(provider or "") or None)
         except Exception:
             logger.debug("metriques LLM indisponibles", exc_info=True)
     log_event(
@@ -660,7 +674,11 @@ async def _synthesize_async(client, model: str, messages: list[dict], timeout: f
 
 async def run_agent_async(user_message: str, thread_id: str = None, request_id: str = "", model_override: str | None = None, session: str | None = None) -> dict:
     """Version async — fast path (1 appel LLM) + fallback agent complet (2 appels)."""
+    _rt0 = time.time()
     route = route_query(user_message)
+    from core import spans as _sp
+    _sp.add("routage", "route", _rt0, (time.time() - _rt0) * 1000,
+            detail="niveau %s ; %s" % (route.get("level"), ",".join(route.get("tools") or [])[:120]))
     routed_tools = route["tools"]
 
     # Cache check
@@ -789,7 +807,11 @@ async def _stream_synthesis(client, model: str, messages: list[dict], timeout: f
 
 async def run_agent_stream(user_message: str, thread_id: str | None = None, request_id: str = "", model_override: str | None = None, session: str | None = None):
     """Genere la reponse en flux : events `meta`, `delta`, `done`, `error`."""
+    _rt0 = time.time()
     route = route_query(user_message)
+    from core import spans as _sp
+    _sp.add("routage", "route", _rt0, (time.time() - _rt0) * 1000,
+            detail="niveau %s ; %s" % (route.get("level"), ",".join(route.get("tools") or [])[:120]))
     routed_tools = route["tools"]
 
     thread_context = ""

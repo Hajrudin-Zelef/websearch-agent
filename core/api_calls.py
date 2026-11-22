@@ -39,6 +39,16 @@ CREATE INDEX IF NOT EXISTS idx_ac_app ON api_calls(app, ts);
 CREATE INDEX IF NOT EXISTS idx_ac_status ON api_calls(status, ts);
 """
 
+SPANS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS api_spans (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    request_id TEXT NOT NULL, idx INTEGER, name TEXT, kind TEXT,
+    start_ms REAL, dur_ms REAL, ok INTEGER DEFAULT 1, detail TEXT, ts REAL
+);
+CREATE INDEX IF NOT EXISTS idx_sp_req ON api_spans(request_id, idx);
+CREATE INDEX IF NOT EXISTS idx_sp_kind ON api_spans(kind, ts);
+"""
+
 _lock = threading.Lock()
 _db: sqlite3.Connection | None = None
 _count = 0
@@ -46,7 +56,7 @@ _pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="api-calls")
 
 
 def new_ctx() -> dict:
-    return {"llm": [], "error": None, "meta": {}}
+    return {"llm": [], "error": None, "meta": {}, "spans": []}
 
 
 def note(**kw) -> None:
@@ -71,6 +81,7 @@ def _conn() -> sqlite3.Connection:
         _db.execute("PRAGMA journal_mode=WAL")
         _db.execute("PRAGMA synchronous=NORMAL")
         _db.executescript(SCHEMA)
+        _db.executescript(SPANS_SCHEMA)
         _cols = {r[1] for r in _db.execute("PRAGMA table_info(api_calls)")}
         if "thread_id" not in _cols:
             _db.execute("ALTER TABLE api_calls ADD COLUMN thread_id TEXT")
@@ -88,11 +99,28 @@ def _insert(row: dict) -> None:
             db.execute(f"INSERT INTO api_calls ({cols}) VALUES ({marks})", list(row.values()))
             _count += 1
             if _count % 500 == 0:
+                db.execute("DELETE FROM api_spans WHERE ts < ?", (time.time() - RETENTION_DAYS * 86400,))
                 db.execute("DELETE FROM api_calls WHERE ts < ?",
                            (time.time() - RETENTION_DAYS * 86400,))
             db.commit()
     except Exception as exc:
         logger.warning("api_calls: ecriture impossible: %s", exc)
+
+
+def _insert_spans(request_id: str, spans: list, t0: float) -> None:
+    if not spans or not request_id:
+        return
+    try:
+        rows = [(request_id, i, s["name"], s["kind"], max(0.0, round((s["start"] - t0) * 1000, 1)),
+                 s["dur_ms"], s["ok"], s.get("detail"), t0)
+                for i, s in enumerate(sorted(spans, key=lambda x: x["start"]))]
+        with _lock:
+            db = _conn()
+            db.executemany(
+                "INSERT INTO api_spans (request_id,idx,name,kind,start_ms,dur_ms,ok,detail,ts) VALUES (?,?,?,?,?,?,?,?,?)", rows)
+            db.commit()
+    except Exception as exc:
+        logger.warning("api_spans: ecriture impossible: %s", exc)
 
 
 def _real_ip(peer: str, headers: dict) -> str:
@@ -187,3 +215,4 @@ def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: flo
         "extra": json.dumps({"llm": llm[:20], "results": meta.get("results"), "covered": meta.get("covered")}, default=str),
     }
     _pool.submit(_insert, row)
+    _pool.submit(_insert_spans, request_id, ctx.get("spans") or [], row["ts"] - duration_ms / 1000.0)

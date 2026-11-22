@@ -328,4 +328,8 @@ def call_detail(call_id: int):
             d[k] = json.loads(d[k]) if d.get(k) else None
         except Exception:
             logger.debug("champ JSON invalide ignore: %s", k)
+    with ac._lock:
+        d["spans"] = [dict(x) for x in ac._conn().execute(
+            "SELECT name,kind,start_ms,dur_ms,ok,detail FROM api_spans WHERE request_id=? ORDER BY idx",
+            (d.get("request_id"),))]
     return d

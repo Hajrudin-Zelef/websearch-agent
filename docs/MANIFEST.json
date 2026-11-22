@@ -23,6 +23,7 @@
     "core/settings.py": "docs/10-core/settings.md",
     "core/source_health.py": "docs/10-core/source_health.md",
     "core/source_telemetry.py": "docs/10-core/source_telemetry.md",
+    "core/spans.py": "docs/10-core/spans.md",
     "core/ssrf.py": "docs/10-core/ssrf.md",
     "core/tokens.py": "docs/10-core/tokens.md",
     "core/tools.py": "docs/10-core/tools.md",
@@ -169,5 +170,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 168
+  "count": 169
 }

@@ -65,6 +65,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`core/settings.py`](10-core/settings.md)
 - [`core/source_health.py`](10-core/source_health.md)
 - [`core/source_telemetry.py`](10-core/source_telemetry.md)
+- [`core/spans.py`](10-core/spans.md)
 - [`core/ssrf.py`](10-core/ssrf.md)
 - [`core/tokens.py`](10-core/tokens.md)
 - [`core/tools.py`](10-core/tools.md)
