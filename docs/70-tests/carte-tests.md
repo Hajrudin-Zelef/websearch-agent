@@ -49,7 +49,7 @@
 | `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |
 | `tests/test_rate_limit.py` | 6 | Premiere requete autorisee. |
 | `tests/test_refusal.py` | 4 | test_short_valid_answer_is_not_a_refusal |
-| `tests/test_router.py` | 28 | test_python |
+| `tests/test_router.py` | 20 | test_python |
 | `tests/test_routes.py` | 5 | Endpoint /health repond 200. |
 | `tests/test_search_read_top.py` | 2 | test_read_top_ajoute_content |
 | `tests/test_secrets.py` | 10 | test_env_has_priority_over_settings |
@@ -60,8 +60,8 @@
 | `tests/test_source_telemetry.py` | 5 | test_results_are_a_success |
 | `tests/test_sources_adapters.py` | 4 | test_searxng_parses_and_truncates |
 | `tests/test_sources_health_api.py` | 6 | test_health_endpoint_shape |
-| `tests/test_sources_new.py` | 7 | test_youcom_parsing |
-| `tests/test_sources_registry.py` | 7 | test_registry_covers_every_routed_tool |
+| `tests/test_sources_new.py` | 8 | test_youcom_parsing |
+| `tests/test_sources_registry.py` | 7 | test_registry_tools_all_have_a_group |
 | `tests/test_ssrf.py` | 44 | test_file_scheme_blocked |
 | `tests/test_systemctl.py` | 8 | service_restart doit écrire dans le fichier d'audit. |
 | `tests/test_totp_persistence.py` | 3 | test_runtime_env_lives_in_data_dir |

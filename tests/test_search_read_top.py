@@ -13,8 +13,9 @@ from routes import api as mod
 def client(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(
         "sources.router.route_query",
-        lambda q: {"tools": ["searxng_search"], "level": 1,
-                   "group": "gratuit", "complexity_score": 0},
+        lambda q, pick_tool=True: {"tools": ["searxng_search"] if pick_tool else [],
+                                   "level": 1, "group": "gratuit",
+                                   "complexity_score": 0},
     )
 
     def fake_get_source(name):

@@ -23,6 +23,7 @@
 - `core.prompts`
 - `core.settings`
 - `core.tools`
+- `sources`
 - `sources.router`
 - `threads`
 

@@ -36,6 +36,7 @@
 
 - `tests/test_corpus_dedup.py`
 - `tests/test_groups.py`
+- `tests/test_sources_registry.py`
 
 ## Points de vigilance
 

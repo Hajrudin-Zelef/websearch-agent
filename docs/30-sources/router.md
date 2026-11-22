@@ -7,11 +7,10 @@
 
 ## API publique
 
-- `def route_query(query: str)` — Choisit UNE source : groupe actif + tirage aleatoire.
+- `def route_query(query: str, pick_tool: bool=True)` — Choisit UNE source : groupe actif + tirage aleatoire.
 
 ## Dépendances
 
-- `core.circuit_breaker`
 - `core.logging_setup`
 - `core.secrets`
 - `core.settings`
@@ -19,11 +18,10 @@
 
 ## Données et effets de bord
 
-- Lit ou ecrit des fichiers sur disque.
+- Aucun effet de bord persistant identifie par l'analyse statique.
 
 ## Événements loggés
 
-- `exception.suppressed`
 - `router.decision`
 
 ## Tests associés
@@ -44,10 +42,9 @@
 - `tests/test_secrets.py`
 - `tests/test_settings_contract.py`
 - `tests/test_sources_health_api.py`
-- `tests/test_sources_registry.py`
 - `tests/test_systemctl.py`
 
 ## Points de vigilance
 
-- 3 bloc(s) `except Exception` (chacun est journalise).
+- 1 bloc(s) `except Exception` (chacun est journalise).
 - Contient des `print()` (verifier qu'ils sont dans `__main__`).

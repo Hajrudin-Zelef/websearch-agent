@@ -8,12 +8,11 @@ from sources import registry
 from sources._base import classify_error, validate_results
 
 
-def test_registry_covers_every_routed_tool():
-    from sources.router import TOOL_LEVELS
+def test_registry_tools_all_have_a_group():
+    from sources.groups import GROUPS, group_of
 
-    routed = {tool for tools in TOOL_LEVELS.values() for tool in tools}
-    missing = routed - set(registry.REGISTRY)
-    assert not missing, f"sources sans metadonnees: {sorted(missing)}"
+    for tool in registry.REGISTRY:
+        assert group_of(tool) in GROUPS, tool
 
 
 def test_registry_entries_are_consistent():

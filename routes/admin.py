@@ -39,9 +39,6 @@ from core.logging_setup import log_event
 from core.settings import _load_settings, _save_settings
 from sources import SOURCES
 from sources.router import (
-    DOMAIN_INDEX,
-    INTENT_INDEX,
-    TOOL_LEVELS,
     _disabled_source_names,
 )
 
@@ -452,28 +449,26 @@ async def update_models(request: Request):
 
 @router.get("/admin/router")
 async def get_router():
-    intents = {}
-    for name, data in INTENT_INDEX.items():
-        intents[name] = {
-            "weight": data["weight"],
-            "patterns": data["patterns"][:2],
-            "tools_boost": data["tools_boost"],
-        }
-    domains = {}
-    for name, data in DOMAIN_INDEX.items():
-        domains[name] = {
-            "keywords": data["keywords"][:8],
-            "tools_boost": data["tools_boost"],
-        }
-    levels = []
-    for level, tools in TOOL_LEVELS.items():
-        score_map = {1: "0-39", 2: "40-64", 3: "65-100"}
-        levels.append({
-            "level": level,
-            "score_range": score_map.get(level, "?"),
-            "max_tools": len(tools),
-        })
-    return {"intents": intents, "domains": domains, "levels": levels}
+    from sources.groups import GROUPS, active_group, group_of, members
+
+    return {
+        "active_group": active_group(),
+        "groups": {
+            group: {
+                "members": members(group),
+                "tools": sorted(
+                    t for t in _all_group_tools() if group_of(t) == group
+                ),
+            }
+            for group in GROUPS
+        },
+    }
+
+
+def _all_group_tools() -> list[str]:
+    from sources.registry import REGISTRY
+
+    return list(REGISTRY)
 
 
 import hashlib as _lg_hl, json as _lg_json, os as _lg_os

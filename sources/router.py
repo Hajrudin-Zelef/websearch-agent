@@ -11,50 +11,8 @@ from core.logging_setup import log_event
 import os
 import re
 
-from core.circuit_breaker import circuit_breaker
 
 logger = logging.getLogger("websearch-agent.router")
-
-# ============================================================================
-# NIVEAUX D'OUTILS — plus restrictif pour les requetes simples
-# ============================================================================
-
-TOOL_LEVELS: dict[int, list[str]] = {
-    1: [
-        "brave_search",
-        "searxng_search",
-        "research_search",
-        "querit_search",
-        "langsearch_search",
-        "exa_search",
-    ],
-    2: [
-        "searxng_search",
-        "research_search",
-        "tavily_search",
-        "wikipedia_search",
-        "wikipedia_en_search",
-        "querit_search",
-        "langsearch_search",
-        "exa_search",
-    ],
-    3: [
-        "searxng_search",
-        "research_search",
-        "tavily_search",
-        "wikipedia_search",
-        "wikipedia_en_search",
-        "news_search",
-        "datasets_search",
-        "brave_search",
-        "querit_search",
-        "langsearch_search",
-        "exa_search",
-        "youcom_search",
-        "parallel_search",
-        "oxylabs_search",
-    ],
-}
 
 # ============================================================================
 # INDEX D'INTENT — patterns optimises, poids ajustes
@@ -67,7 +25,6 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(info|information|details?|detaille)\b",
         ],
         "weight": 0,
-        "tools_boost": ["tavily_search"],
     },
 
     "explain": {
@@ -76,7 +33,6 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(comment (ça|cela|ca) (marche|fonctionne|works))\b",
         ],
         "weight": 15,
-        "tools_boost": ["wikipedia_search", "wikipedia_en_search"],
     },
 
     "compare": {
@@ -88,7 +44,6 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(prefer|choisir entre|choose between)\b",
         ],
         "weight": 25,
-        "tools_boost": ["tavily_search", "wikipedia_search"],
     },
 
     "news": {
@@ -100,7 +55,6 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(que se passe|what happening|what's new)\b",
         ],
         "weight": 20,
-        "tools_boost": ["news_search"],
     },
 
     "code": {
@@ -111,7 +65,6 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(exemple|example|template|boilerplate)\b",
         ],
         "weight": 15,
-        "tools_boost": [],
     },
 
     "data": {
@@ -121,7 +74,6 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(api|endpoint|streaming|temps r[ée]el|real-time)\b",
         ],
         "weight": 15,
-        "tools_boost": ["datasets_search"],
     },
 
     "recommend": {
@@ -131,7 +83,6 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(quoi utiliser|what to use|which tool)\b",
         ],
         "weight": 20,
-        "tools_boost": ["tavily_search"],
     },
 
     "howto": {
@@ -140,7 +91,6 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(tutoriel|tutorial|guide|step by step|étape)\b",
         ],
         "weight": 15,
-        "tools_boost": ["tavily_search"],
     },
 
     "definition": {
@@ -150,7 +100,6 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(qu'est-ce que|what is|what are)\b",
         ],
         "weight": 10,
-        "tools_boost": ["wikipedia_search", "wikipedia_en_search"],
     },
 
     "history": {
@@ -160,7 +109,6 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(depuis quand|since when|when was|quand)\b",
         ],
         "weight": 10,
-        "tools_boost": ["wikipedia_search", "wikipedia_en_search"],
     },
 
     "technical": {
@@ -171,7 +119,6 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(microservice|api|rest|graphql|grpc)\b",
         ],
         "weight": 20,
-        "tools_boost": [],
     },
 
     "finance": {
@@ -180,7 +127,6 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(cours|price|market|march[ée]|trading)\b",
         ],
         "weight": 15,
-        "tools_boost": ["news_search"],
     },
 
     "science": {
@@ -190,263 +136,8 @@ INTENT_INDEX: dict[str, dict] = {
             r"\b(exp[ée]riment|experiment|th[ée]orie|theory)\b",
         ],
         "weight": 15,
-        "tools_boost": ["wikipedia_en_search"],
     },
 }
-
-# ============================================================================
-# INDEX DE DOMAINES
-# ============================================================================
-
-DOMAIN_INDEX: dict[str, dict] = {
-    "tech": {
-        "keywords": [
-            "python", "javascript", "typescript", "react", "vue", "angular",
-            "node", "django", "fastapi", "flask", "rust", "golang", "java",
-            "docker", "kubernetes", "aws", "gcp", "azure", "linux", "git",
-            "github", "langchain", "ai", "ml", "llm", "gpt", "claude", "gemini", "openai",
-            "html", "css", "sql", "nosql", "mongodb", "postgres",
-            "redis", "kafka", "nginx", "apache", "webpack", "vite",
-        ],
-        "tools_boost": [],
-    },
-    "science": {
-        "keywords": [
-            "physique", "chimie", "biologie", "astronomie", "mathematiques",
-            "physics", "chemistry", "biology", "astronomy",
-            "quantum", "evolution", "genetique", "adn",
-            "neuroscience", "ecologie", "climat",
-        ],
-        "tools_boost": ["wikipedia_search", "wikipedia_en_search"],
-    },
-    "history": {
-        "keywords": [
-            "histoire", "guerre", "revolution", "empire", "civilisation",
-            "history", "war", "civilization",
-            "medieval", "antiquite", "renaissance",
-        ],
-        "tools_boost": ["wikipedia_search", "wikipedia_en_search"],
-    },
-    "geography": {
-        "keywords": [
-            "pays", "ville", "continent", "ocean", "montagne", "fleuve",
-            "country", "city", "mountain", "river",
-            "carte", "geographie",
-        ],
-        "tools_boost": ["wikipedia_search"],
-    },
-    "philosophy": {
-        "keywords": [
-            "philosophie", "philosophy", "ethique", "ethics",
-            "existence", "conscience", "pensee",
-        ],
-        "tools_boost": ["wikipedia_search", "wikipedia_en_search"],
-    },
-    "art": {
-        "keywords": [
-            "art", "peinture", "musique", "cinema",
-            "litterature", "theatre", "danse", "sculpture",
-        ],
-        "tools_boost": ["wikipedia_search"],
-    },
-    "code": {
-        "keywords": [
-            "programmation", "algorithme", "variable", "fonction", "classe",
-            "compil", "debug", "code", "developpeur", "ide", "editor",
-            "bug", "refactor", "test", "unitaire", "module", "package",
-        ],
-        "tools_boost": ["searxng_search"],
-    },
-    "info": {
-        "keywords": [
-            "information", "c'est quoi", "definition", "definir",
-            "expliquer", "fonctionner", "comment marche", "pourquoi",
-            "principe", "concept", "notion", "signification",
-        ],
-        "tools_boost": ["wikipedia_search", "research_search"],
-    },
-    "actualite": {
-        "keywords": [
-            "actualite", "news", "breaking", "derniere",
-            "dernier", "aujourd'hui", "hier", "ce matin", "ce soir",
-            "recent", "nouveau", "nouvelle", "sujet du jour",
-        ],
-        "tools_boost": ["news_search", "searxng_search"],
-    },
-    "reseau": {
-        "keywords": [
-            "internet", "site web", "serveur", "dns", "cloud",
-            "vpn", "firewall", "proxy", "ssl", "https",
-            "reseau", "network", "bande passante", "latence",
-        ],
-        "tools_boost": ["searxng_search"],
-    },
-    "finance": {
-        "keywords": [
-            "bourse", "crypto", "bitcoin", "ethereum", "investissement",
-            "trading", "action", "portefeuille", "dividende",
-            "marche", "economie", "inflation", "taux", "interet",
-        ],
-        "tools_boost": ["news_search", "searxng_search", "research_search"],
-    },
-    "sante": {
-        "keywords": [
-            "medecine", "sante", "symptome", "traitement", "medicament",
-            "maladie", "diagnostic", "docteur", "hopital", "pharmacie",
-            "alimentation", "sport", "sommeil", "stress",
-        ],
-        "tools_boost": ["wikipedia_search", "research_search"],
-    },
-    "education": {
-        "keywords": [
-            "cours", "tutoriel", "formation", "apprendre", "etude",
-            "ecole", "universite", "diplome", "examen", "exercice",
-            "professeur", "eleve", "matiere", "programme",
-        ],
-        "tools_boost": ["searxng_search", "research_search"],
-    },
-    "sport": {
-        "keywords": [
-            "football", "basketball", "tennis", "match", "score",
-            "championnat", "olympique", "joueur", "equipe", "entraineur",
-            "coupe", "liga", "premier league", "nba", "atp",
-        ],
-        "tools_boost": ["news_search"],
-    },
-    "cuisine": {
-        "keywords": [
-            "recette", "cuisson", "ingredient", "plat",
-            "four", "cuisine", "mijoter", "griller",
-            "dessert", "entree", "menu", "chef",
-        ],
-        "tools_boost": ["searxng_search"],
-    },
-    "mode": {
-        "keywords": [
-            "vetement", "tendance", "style", "fashion",
-            "luxe", "couture", "marque", "collection", "accessoire",
-            "chaussure", "montre", "bijou", "sac",
-        ],
-        "tools_boost": ["searxng_search"],
-    },
-    "musique": {
-        "keywords": [
-            "chanson", "album", "concert", "artiste", "playlist",
-            "guitare", "piano", "batterie", "melodie", "rythme",
-            "rap", "rock", "jazz", "classique", "electro",
-        ],
-        "tools_boost": ["searxng_search"],
-    },
-    "cinema": {
-        "keywords": [
-            "film", "serie", "acteur", "actrice", "realisateur",
-            "netflix", "critique", "bande-annonce", "oscar",
-            "comedie", "drame", "thriller", "horreur", "documentaire",
-        ],
-        "tools_boost": ["searxng_search", "wikipedia_search"],
-    },
-    "jeu_video": {
-        "keywords": [
-            "jeu", "ps5", "xbox", "nintendo", "steam",
-            "rpg", "fps", "mmo", "gaming", "console",
-            "joueur", "partie", "niveau", "boss",
-        ],
-        "tools_boost": ["searxng_search"],
-    },
-    "voyage": {
-        "keywords": [
-            "hotel", "vol", "touristique",
-            "visa", "bagage", "reservation", "croisiere",
-            "plage", "camping", "road trip",
-        ],
-        "tools_boost": ["searxng_search", "wikipedia_search"],
-    },
-    "immobilier": {
-        "keywords": [
-            "appartement", "maison", "loyer", "achat", "terrain",
-            "copropriete", "notaire", "hypothèque", "investissement locatif",
-            "surface", "chambre", "salon", "jardin",
-        ],
-        "tools_boost": ["searxng_search", "research_search"],
-    },
-    "automobile": {
-        "keywords": [
-            "voiture", "vehicule", "essence", "electrique",
-            "permis", "entretien", "pneu", "moteur", "cote",
-            "marque", "conso", "garage",
-        ],
-        "tools_boost": ["searxng_search"],
-    },
-    "juridique": {
-        "keywords": [
-            "loi", "droit", "contrat", "avocat", "tribunal",
-            "juridique", "justice", "reglement", "norme",
-            "procedure", "litige", "contentieux", "amende",
-        ],
-        "tools_boost": ["research_search", "wikipedia_search"],
-    },
-    "animaux": {
-        "keywords": [
-            "chien", "chat", "animal", "veterinaire",
-            "race", "nourriture",
-            "poisson", "oiseau", "hamster", "cheval",
-        ],
-        "tools_boost": ["searxng_search"],
-    },
-    "jardinage": {
-        "keywords": [
-            "plante", "jardin", "fleur", "arrosage", "terre",
-            "potager", "taille", "semis", "recolte", "compost",
-            "arbuste", "gazon", "roseraie", "serre",
-        ],
-        "tools_boost": ["searxng_search"],
-    },
-    "maison": {
-        "keywords": [
-            "decoration", "bricolage", "renovation", "meuble", "design",
-            "peinture", "carrelage", "plomberie", "electricite",
-            "salle de bain", "salon", "chambre",
-        ],
-        "tools_boost": ["searxng_search"],
-    },
-}
-
-# ============================================================================
-# REGEX PRE-COMPILES — detection ultra-rapide des domaines
-# ============================================================================
-
-_DOMAIN_PATTERNS: dict[str, re.Pattern] = {}
-for _name, _data in DOMAIN_INDEX.items():
-    _pattern = "|".join(re.escape(kw) for kw in _data["keywords"])
-    _DOMAIN_PATTERNS[_name] = re.compile(r"\b(" + _pattern + r")\b", re.IGNORECASE)
-
-
-# ============================================================================
-# CHARGEMENT DOMAINES CUSTOM — data/custom_domains.json
-# ============================================================================
-
-def _load_custom_domains() -> dict[str, dict]:
-    """Charge les domaines custom depuis data/custom_domains.json."""
-    try:
-        import json
-        import os
-        path = os.path.join(os.path.dirname(__file__), '..', 'data', 'custom_domains.json')
-        if os.path.exists(path):
-            with open(path) as f:
-                custom = json.load(f)
-            for name, data in custom.items():
-                DOMAIN_INDEX[name] = data
-                pattern = "|".join(re.escape(kw) for kw in data.get("keywords", []))
-                _DOMAIN_PATTERNS[name] = re.compile(r"\b(" + pattern + r")\b", re.IGNORECASE)
-            logger.info("Loaded %d custom domains from custom_domains.json", len(custom))
-            return custom
-    except Exception as e:
-        logger.warning("Failed to load custom domains: %s", e)
-    return {}
-
-
-# Charger au démarrage
-CUSTOM_DOMAINS = _load_custom_domains()
 
 # ============================================================================
 # SIGNAUX DE COMPLEXITE — calibres pour un scoring precis
@@ -508,59 +199,6 @@ _COMPILED_SIMPLIFICATION: list[tuple[re.Pattern, int]] = [
     (re.compile(p), w) for p, w in SIMPLIFICATION_SIGNALS
 ]
 
-# ============================================================================
-# INDEX DE MOTS-CLES PAR OUTIL — scoring differentiel
-# ============================================================================
-
-TOOL_KEYWORD_INDEX: dict[str, dict] = {
-    "news_search": {
-        "primary": ["actualit", "news", "breaking", "headline"],
-        "secondary": ["dernier", "récent", "aujourd'hui", "hier", "sujet du jour", "flash"],
-        "boost": 25,
-    },
-    "datasets_search": {
-        "primary": ["dataset", "data", "donnees", "open data"],
-        "secondary": ["csv", "json", "excel", "database", "api", "streaming", "climat", "economie"],
-        "boost": 20,
-    },
-    "wikipedia_search": {
-        "primary": ["définition", "definition", "concept", "principe", "histoire"],
-        "secondary": ["biographie", "qui est", "théorie", "encyclopédie", "origine"],
-        "boost": 15,
-    },
-    "wikipedia_en_search": {
-        "primary": ["technical", "scientific", "research", "specification"],
-        "secondary": ["academic", "journal", "methodology", "thesis", "algorithm"],
-        "boost": 15,
-    },
-    "tavily_search": {
-        "primary": ["recherche", "search", "information", "comparatif", "comparaison"],
-        "secondary": ["récent", "source", "article", "meilleur", "avis", "review"],
-        "boost": 10,
-    },
-    "brave_search": {
-        "primary": ["recherche", "search", "information", "privé", "private"],
-        "secondary": ["web", "internet", "rapide", "sans tracking", "sécurisé"],
-        "boost": 10,
-    },
-    "searxng_search": {
-        "primary": ["recherche", "search", "trouver", "chercher", "info"],
-        "secondary": ["métamoteur", "meta search", "open source", "multi-source", "privacy"],
-        "boost": 15,
-    },
-    "research_search": {
-        "primary": ["recherche approfondie", "deep research", "analyse", "comparatif", "comparaison"],
-        "secondary": ["académique", "scientifique", "encyclopédique", "étude", "étude de cas"],
-        "boost": 15,
-    },
-    "exa_search": {
-        "primary": ["recherche", "search", "sémantique", "semantic", "intelligent"],
-        "secondary": ["web", "internet", "contenu", "articles", "documents"],
-        "boost": 10,
-    },
-}
-
-
 def _compute_complexity(query: str) -> int:
     """Score de complexite optimise (0-100)."""
     score = 25
@@ -581,12 +219,6 @@ def _compute_complexity(query: str) -> int:
                 score += intent_data["weight"]
                 break
 
-    domain_count = sum(
-        1 for name, pat in _DOMAIN_PATTERNS.items()
-        if pat.search(q)
-    )
-    if domain_count > 1:
-        score += domain_count * 5
 
     return max(0, min(100, score))
 
@@ -600,171 +232,6 @@ def _detect_intent(query: str) -> list[str]:
                 intents.append(name)
                 break
     return intents
-
-
-def _detect_domain(query: str) -> list[str]:
-    """Détecte les domaines d'une requête using pre-compiled regex (ultra-rapide)."""
-    return [name for name, pat in _DOMAIN_PATTERNS.items() if pat.search(query)]
-
-
-# ============================================================================
-# SIGNAUX DE FRAICHEUR — pour les requêtes événementielles récentes
-# ============================================================================
-
-_FRESHNESS_SIGNALS: list[tuple[re.Pattern, str]] = [
-    # Année récente + événement
-    (r"\b(20\d{2})\b.*\b(coupe|championnat|élection|election|oscar|oscars|nobel|grammy|olympique|olympic|finale|gagnant|winner|vainqueur)\b", "event_year"),
-    (r"\b(coupe|championnat|élection|election|oscar|oscars|nobel|grammy|olympique|olympic|finale|gagnant|winner|vainqueur)\b.*\b(20\d{2})\b", "event_year"),
-    # "qui a gagné" style
-    (r"\b(qui[a-z\s]*a?\s*gagn[ée]r|who won|which team won|quel est le gagnant)\b", "who_won"),
-    # Dernière actualité
-    (r"\b(derni[eè]re?s?\s+(nouvelle|r[ée]sultat|score|info|break|update)|latest |most recent )", "latest"),
-    # Score / match
-    (r"\b(score|r[és]ultat)\s+(du|de|d')\s+(match|jeu|partie)\b", "score"),
-    # Breaking / aujourd'hui
-    (r"\b(breaking|flash info|urgence|breaking news|live update|en direct)\b", "breaking"),
-    # Qui est le/la actuel(le) / champion
-    (r"\b(qui ?est ?le ?(actuel|champion|leader|roi)|who is the current)\b", "current_leader"),
-]
-
-_COMPILED_FRESHNESS: list[tuple[re.Pattern, str]] = [
-    (re.compile(p), label) for p, label in _FRESHNESS_SIGNALS
-]
-
-# Sources prioritaires pour les requêtes fraîches
-_FRESH_SOURCES: list[str] = [
-    "searxng_search",
-    "news_search",
-]
-
-
-def _detect_temporal_query(query: str) -> list[str]:
-    """Détecte si une requête nécessite des résultats frais/temps réel.
-    Retourne la liste des signaux temporels détectés."""
-    q = query.lower()
-    signals = []
-    for pattern, label in _COMPILED_FRESHNESS:
-        if pattern.search(q):
-            signals.append(label)
-    return signals
-
-
-def _boost_fresh_sources(tools: list[str]) -> list[str]:
-    """Décale les sources temps-réel en tête de liste pour les requêtes fraîches.
-    Préserve l'ordre relatif des autres outils."""
-    boosted = []
-    inserted = False
-    for tool in tools:
-        if not inserted and tool in _FRESH_SOURCES:
-            # Insérer les sources fraîches en premier
-            for fs in _FRESH_SOURCES:
-                if fs in tools and fs not in boosted:
-                    boosted.append(fs)
-            inserted = True
-    if inserted:
-        # Ajouter les outils non-fraîches dans l'ordre original
-        for t in tools:
-            if t not in _FRESH_SOURCES and t not in boosted:
-                boosted.append(t)
-        return boosted
-    return tools
-
-
-# ============================================================================
-# MODULE-BASED SOURCE BOOSTS — sources privilegiees par module metier
-# ============================================================================
-
-MODULE_SOURCE_BOOSTS: dict[str, list[str]] = {
-    "productivity": ["searxng_search"],
-    "design": ["research_search"],
-    "marketing": ["news_search", "searxng_search", "tavily_search"],
-    "engineering": ["searxng_search"],
-    "data": ["datasets_search"],
-    "finance": ["news_search", "tavily_search"],
-    "product_management": ["tavily_search", "research_search"],
-    "pdf_viewer": ["searxng_search"],
-    "sales": ["tavily_search", "news_search"],
-    "operations": ["searxng_search", "research_search"],
-    "legal": ["research_search", "wikipedia_search"],
-    "enterprise_search": ["searxng_search", "tavily_search"],
-    "small_business": ["news_search", "tavily_search"],
-    "human_resources": ["news_search", "research_search"],
-    "customer_support": ["searxng_search", "research_search"],
-    "bio_research": ["research_search", "wikipedia_search", "wikipedia_en_search"],
-}
-
-
-def _get_module_boosted_tools() -> list[str]:
-    """Retourne les outils boostes par les modules actifs."""
-    try:
-        from core.settings import _get_setting
-        enabled = _get_setting("plugins", "enabled_modules", [])
-        boosted = []
-        for mod in enabled:
-            if mod in MODULE_SOURCE_BOOSTS:
-                for tool in MODULE_SOURCE_BOOSTS[mod]:
-                    if tool not in boosted:
-                        boosted.append(tool)
-        return boosted
-    except Exception:
-        logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/router.py:772"}})
-        return []
-
-
-def _detect_specific_tools(query: str) -> list[str]:
-    q = query.lower()
-    scores = {}
-
-    for tool, idx in TOOL_KEYWORD_INDEX.items():
-        s = 0
-        for kw in idx["primary"]:
-            if kw in q:
-                s += idx["boost"] * 2
-        for kw in idx["secondary"]:
-            if kw in q:
-                s += idx["boost"]
-        if s > 0:
-            scores[tool] = s
-
-    return [t for t, _ in sorted(scores.items(), key=lambda x: x[1], reverse=True)]
-
-
-def _get_boosted_tools(intents: list[str], domains: list[str]) -> list[str]:
-    boosted = []
-    for intent in intents:
-        for tool in INTENT_INDEX.get(intent, {}).get("tools_boost", []):
-            if tool not in boosted:
-                boosted.append(tool)
-    for domain in domains:
-        for tool in DOMAIN_INDEX.get(domain, {}).get("tools_boost", []):
-            if tool not in boosted:
-                boosted.append(tool)
-    return boosted
-
-
-# ============================================================================
-# MoE (MIXTURE OF EXPERTS) — scoring dynamique par source
-# ============================================================================
-
-# Mapping tool -> type de source (pour la diversité)
-_SOURCE_TYPE_MAP: dict[str, str] = {
-    "searxng_search": "web",
-    "tavily_search": "web",
-    "brave_search": "web",
-    "querit_search": "web",
-    "langsearch_search": "web",
-    "exa_search": "web",
-    "research_search": "research",
-    "wikipedia_search": "encyclopedie",
-    "wikipedia_en_search": "encyclopedie",
-    "news_search": "news",
-    "datasets_search": "data",
-}
-
-
-def _get_source_type(tool: str) -> str:
-    """Retourne le type d'une source (web, research, code, news, etc.)."""
-    return _SOURCE_TYPE_MAP.get(tool, "web")
 
 
 # Intentions a source canonique : si elle est utilisable, on la prend

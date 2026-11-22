@@ -12,6 +12,7 @@
 - `loadSources()`
 - `renderSourceRow()`
 - `saveModelConfig()`
+- `setSourceGroup()`
 - `toggleSource()`
 
 ## Dépendances

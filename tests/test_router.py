@@ -1,9 +1,7 @@
 """
 Tests unitaires pour sources/router.py.
 
-Basé sur les 11 requêtes du bloc `if __name__ == "__main__":` de router.py,
-plus un test structurel vérifiant que toute source dans SOURCES apparaît
-dans au moins un niveau de TOOL_LEVELS.
+Contrat : 1 outil par requete, groupe + tirage.
 """
 
 import os
@@ -15,13 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sources import SOURCES
 from sources.registry import REGISTRY
-from sources.router import (
-    _FRESH_SOURCES,
-    TOOL_LEVELS,
-    _boost_fresh_sources,
-    _detect_temporal_query,
-    route_query,
-)
+from sources.router import route_query
 
 
 class TestRouterQueries(unittest.TestCase):
@@ -105,110 +97,8 @@ class TestSingleToolRouting(unittest.TestCase):
         self.assertEqual(r["group"], "gratuit")
 
 
-class TestStructuralCoverage(unittest.TestCase):
-    """Test structurel : toute source doit apparaître dans au moins un niveau."""
-
-    def test_all_sources_in_tool_levels(self):
-        """Vérifie que chaque source non-optionnelle de SOURCES a un tool dans TOOL_LEVELS."""
-        # Construire la map source -> tool_name attendu
-        source_to_tool = {}
-        for name, meta in SOURCES.items():
-            if meta.get("optional"):
-                continue
-            if name == "datasets":
-                source_to_tool[name] = "datasets_search"
-            else:
-                source_to_tool[name] = f"{name}_search"
-
-        # Collecter tous les tools de TOOL_LEVELS
-        all_level_tools = set()
-        for tools in TOOL_LEVELS.values():
-            all_level_tools.update(tools)
-
-        # Vérifier chaque source
-        missing = []
-        for source_name, tool_name in source_to_tool.items():
-            if tool_name not in all_level_tools:
-                missing.append(f"{source_name} -> {tool_name}")
-
-        self.assertEqual(
-            missing, [],
-            f"Sources absentes de TOOL_LEVELS : {missing}"
-        )
-
-    def test_levels_are_non_empty(self):
-        """Chaque niveau de TOOL_LEVELS contient au moins un outil."""
-        for level, tools in TOOL_LEVELS.items():
-            self.assertGreater(len(tools), 0, f"Niveau {level} est vide")
-
-    def test_level1_smaller_than_level3(self):
-        """Le niveau 1 a moins d'outils que le niveau 3."""
-        self.assertLess(
-            len(TOOL_LEVELS[1]),
-            len(TOOL_LEVELS[3]),
-            "Le niveau 1 devrait avoir moins d'outils que le niveau 3"
-        )
-
-
 class TestTemporalFreshness(unittest.TestCase):
-    """Tests pour la détection temporelle et le boost de fraîcheur."""
-
-    def test_detect_temporal_event_year(self):
-        """Détecte 'coupe du monde 2026' comme requête temporelle."""
-        signals = _detect_temporal_query("qui a gagner la coupe du monde 2026")
-        self.assertIn("event_year", signals)
-
-    def test_detect_temporal_who_won(self):
-        """Détecte 'qui a gagné' comme signal temporel."""
-        signals = _detect_temporal_query("qui a gagné l'election 2024")
-        self.assertIn("event_year", signals)  # année + événement
-
-    def test_detect_temporal_latest(self):
-        """Détecte 'dernière nouvelle' comme signal temporel."""
-        signals = _detect_temporal_query("dernière nouvelle sur le climat")
-        self.assertIn("latest", signals)
-
-    def test_detect_temporal_brief_news(self):
-        """Détecte 'breaking news' comme signal temporel."""
-        signals = _detect_temporal_query("breaking news tech")
-        self.assertIn("breaking", signals)
-
-    def test_detect_temporal_current_leader(self):
-        """Détecte 'champion actuel' comme signal temporel."""
-        signals = _detect_temporal_query("qui est le champion actuel du monde")
-        self.assertIn("current_leader", signals)
-
-    def test_detect_non_temporal_history(self):
-        """Une requête historique ne déclenche pas les signaux temporels."""
-        signals = _detect_temporal_query("histoire de la philosophie grecque")
-        self.assertEqual(signals, [])
-
-    def test_detect_non_tempal_generic_question(self):
-        """Une question générique ne déclenche pas les signaux temporels."""
-        signals = _detect_temporal_query("comment fonctionne un moteur de recherche")
-        self.assertEqual(signals, [])
-
-    def test_boost_fresh_sources_order(self):
-        """Les fresh sources sont déplacées en tête de liste."""
-        tools = [
-            "tavily_search", "wikipedia_search", "searxng_search",
-            "research_search", "news_search", "youtube_search",
-        ]
-        boosted = _boost_fresh_sources(tools)
-        
-        # Vérifier qu'aucune source non-fraîche n'apparaît AVANT une source fraîche
-        seen_fresh = False
-        non_fresh_before_fresh = []
-        for t in boosted:
-            if t in _FRESH_SOURCES:
-                seen_fresh = True
-            elif not seen_fresh:
-                non_fresh_before_fresh.append(t)
-        
-        self.assertEqual(
-            non_fresh_before_fresh, [],
-            f"Sources non-fraîches détectées avant les sources fraîches: {non_fresh_before_fresh}"
-        )
+    """Requetes temporelles : routees comme les autres (pas de boost)."""
 
     def test_route_temporal_prioritizes_fresh(self):
         """Une requete temporelle est routee comme les autres : 1 outil valide."""
@@ -216,13 +106,11 @@ class TestTemporalFreshness(unittest.TestCase):
         self.assertEqual(len(r["tools"]), 1)
         self.assertIn(r["tools"][0], REGISTRY)
 
-
     def test_route_non_temporal_unchanged(self):
         """Une requete non-temporelle est routee sans erreur, outils valides."""
         r_normal = route_query("histoire de la philosophie grecque")
         self.assertEqual(len(r_normal["tools"]), 1)
         self.assertIn(r_normal["tools"][0], REGISTRY)
-
 
 if __name__ == "__main__":
     unittest.main()
