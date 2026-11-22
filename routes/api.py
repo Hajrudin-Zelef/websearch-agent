@@ -502,11 +502,16 @@ async def search(
 
     logger.info("Search query (%d chars): %.100s", len(q), q)
 
+    # Routage avant le cache : la cle est par groupe (le tirage tourne a chaque miss).
+    from sources.router import route_query
+
+    routing = route_query(q)
+
     # ——— Cache recherche (Lru + single-flight + negative caching) ———
     cache_key = search_cache._make_key(q, max_results, time_range)
     parsed_include_str = ",".join(parsed_include) if parsed_include else ""
     parsed_exclude_str = ",".join(parsed_exclude) if parsed_exclude else ""
-    cache_key_full = f"{cache_key}:{parsed_include_str}:{parsed_exclude_str}"
+    cache_key_full = f"{cache_key}:{parsed_include_str}:{parsed_exclude_str}:{routing['group']}"
 
     # Hit cache → retour immédiat
     hit, cached_data = search_cache.get(cache_key_full)
@@ -541,11 +546,9 @@ async def search(
                 import concurrent.futures
 
                 from sources import get_source
-                from sources.router import _select_top_sources, route_query
 
-                routing = route_query(q)
-                tools = _select_top_sources(routing["tools"], routing["level"])
-                logger.info("Search filtered: candidates=%d -> selected=%d: %s", len(routing["tools"]), len(tools), tools)
+                tools = routing["tools"]
+                logger.info("Search routing: group=%s tools=%s", routing["group"], tools)
 
                 by_source: dict[str, list[dict]] = {}
                 from core.circuit_breaker import circuit_breaker
@@ -587,25 +590,38 @@ async def search(
                         logger.warning("Search source %s failed: %s", tool_name, e)
                         return []
 
-                executor = concurrent.futures.ThreadPoolExecutor(max_workers=6)
-                futures = {executor.submit(_run_source, t): t for t in tools}
-                try:
-                    for future in concurrent.futures.as_completed(futures, timeout=12):
-                        try:
-                            results = future.result(timeout=10)
-                            source_name = futures[future]
-                            if results:
-                                rows = [dict(r, _source=source_name) for r in results]
-                                by_source[source_name] = rows
-                        except concurrent.futures.TimeoutError:
-                            logger.warning("Source timeout (10s), skipping")
-                        except Exception:
-                            logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "routes/api.py:490"}})
-                            pass
-                except TimeoutError:
-                    logger.warning("Overall search timeout (12s), returning partial results")
-                finally:
-                    executor.shutdown(wait=False, cancel_futures=True)
+                def _execute(tool_list: list[str]) -> dict[str, list[dict]]:
+                    out: dict[str, list[dict]] = {}
+                    executor = concurrent.futures.ThreadPoolExecutor(max_workers=6)
+                    futures = {executor.submit(_run_source, t): t for t in tool_list}
+                    try:
+                        for future in concurrent.futures.as_completed(futures, timeout=12):
+                            try:
+                                results = future.result(timeout=10)
+                                source_name = futures[future]
+                                if results:
+                                    rows = [dict(r, _source=source_name) for r in results]
+                                    out[source_name] = rows
+                            except concurrent.futures.TimeoutError:
+                                logger.warning("Source timeout (10s), skipping")
+                            except Exception:
+                                logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "routes/api.py:490"}})
+                                pass
+                    except TimeoutError:
+                        logger.warning("Overall search timeout (12s), returning partial results")
+                    finally:
+                        executor.shutdown(wait=False, cancel_futures=True)
+                    return out
+
+                by_source = _execute(tools)
+                if not by_source and routing.get("group") == "payant":
+                    from sources import groups
+
+                    fallback = groups.pick("gratuit")
+                    if fallback and fallback not in tools:
+                        logger.info("Search fallback payant->gratuit: %s", fallback)
+                        tools = [fallback]
+                        by_source = _execute(tools)
 
                 # Filtrage par domaine (centralise), puis fusion RRF multi-sources
                 from core.tools import _filter_by_domains

@@ -47,7 +47,7 @@
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_deepsearch.py`
-- `tests/test_health_selection.py`
+- `tests/test_groups.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`

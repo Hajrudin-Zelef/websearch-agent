@@ -30,7 +30,7 @@
 | `tests/test_docs_quality.py` | 2 | test_every_generated_doc_has_filled_sections |
 | `tests/test_empty_completion.py` | 4 | test_empty_then_content_retries_with_more_room |
 | `tests/test_events.py` | 10 | test_webhook_enabled |
-| `tests/test_health_selection.py` | 12 | test_unknown_source_is_unknown |
+| `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
 | `tests/test_logging.py` | 8 | test_json_formatter_emits_expected_fields |
 | `tests/test_logging_instrumentation.py` | 4 | test_corpus_index_event |
@@ -48,7 +48,7 @@
 | `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |
 | `tests/test_rate_limit.py` | 6 | Premiere requete autorisee. |
 | `tests/test_refusal.py` | 4 | test_short_valid_answer_is_not_a_refusal |
-| `tests/test_router.py` | 28 | Requête simple 'python' → niveau 1, domaine tech. |
+| `tests/test_router.py` | 28 | test_python |
 | `tests/test_routes.py` | 5 | Endpoint /health repond 200. |
 | `tests/test_secrets.py` | 9 | test_env_has_priority_over_settings |
 | `tests/test_secrets_resilience.py` | 2 | test_stat_failure_keeps_cache |

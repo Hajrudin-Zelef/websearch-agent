@@ -23,6 +23,7 @@
 
 ## Tests associés
 
+- `tests/test_groups.py`
 - `tests/test_integration.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`

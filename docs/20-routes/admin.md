@@ -76,6 +76,8 @@
 - `core.ssrf`
 - `routes.auth`
 - `sources`
+- `sources.groups`
+- `sources.registry`
 - `sources.router`
 - `threads`
 

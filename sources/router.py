@@ -764,201 +764,36 @@ def _get_source_type(tool: str) -> str:
     return _SOURCE_TYPE_MAP.get(tool, "web")
 
 
-def _score_source(
-    query: str,
-    tool: str,
-    intents: list[str],
-    domains: list[str],
-    temporal_signals: list[str],
-) -> float:
-    """
-    Score une source pour une requête donnée.
-    Plus le score est élevé, plus la source est pertinente.
-    Score < -50 = source exclue (clé API manquante ou circuit breaker).
-    """
-    score = 0.0
-    q = query.lower()
-
-    # 0. Base priority for general-purpose sources (0-20 points)
-    _GENERAL_PRIORITY: dict[str, int] = {
-        "searxng_search": 40,
-        "research_search": 10,
-    }
-    score += _GENERAL_PRIORITY.get(tool, 0)
-
-    # 1. Keyword match (0-50 points)
-    if tool in TOOL_KEYWORD_INDEX:
-        idx = TOOL_KEYWORD_INDEX[tool]
-        for kw in idx["primary"]:
-            if kw in q:
-                score += idx["boost"] * 2
-        for kw in idx["secondary"]:
-            if kw in q:
-                score += idx["boost"]
-
-    # 2. Intent match (0-30 points)
-    for intent in intents:
-        if tool in INTENT_INDEX.get(intent, {}).get("tools_boost", []):
-            score += 30
-
-    # 3. Domain match (0-20 points)
-    for domain in domains:
-        if tool in DOMAIN_INDEX.get(domain, {}).get("tools_boost", []):
-            score += 20
-
-    # 4. Temporal match (0-40 points)
-    if temporal_signals and tool in _FRESH_SOURCES:
-        score += 40
-
-    # 5. Has valid API key (0 or -100)
-    if not _has_valid_key(tool):
-        score -= 100
-
-    # 6. Circuit breaker (0 or -100)
-    if circuit_breaker.is_open(tool):
-        score -= 100
-
-    # 7. Base score for free sources (0-10)
-    if not _SOURCE_API_KEYS.get(tool):
-        score += 10
-
-    return score
-
-
-def _select_moe_sources(
-    query: str,
-    intents: list[str],
-    domains: list[str],
-    temporal_signals: list[str],
-    max_sources: int = 3,
-) -> list[str]:
-    """
-    Sélectionne dynamiquement les N meilleures sources pour une requête.
-    Approche MoE : chaque source est scorée individuellement, puis les N
-    meilleures sont sélectionnées avec diversité de type.
-    """
-    from sources import SOURCES
-
-    # 1. Scorer toutes les sources
-    scores: dict[str, float] = {}
-    for source_name in SOURCES:
-        tool = f"{source_name}_search" if source_name != "datasets" else "datasets_search"
-        if _is_tool_disabled(tool):
-            continue
-        scores[tool] = _score_source(query, tool, intents, domains, temporal_signals)
-
-    # 2. Filtrer les sources exclues (score < -50)
-    valid = {t: s for t, s in scores.items() if s > -50}
-
-    # 3. Trier par score décroissant
-    ranked = sorted(valid.items(), key=lambda x: x[1], reverse=True)
-
-    # 4. Sélectionner avec diversité de type
-    selected: list[str] = []
-    types_used: set[str] = set()
-
-    for tool, score in ranked:
-        if len(selected) >= max_sources:
-            break
-        source_type = _get_source_type(tool)
-
-        # Prioriser la diversité : 1er du même type OK, 2ème du même type seulement si < max
-        if source_type not in types_used or len(selected) < 2:
-            selected.append(tool)
-            types_used.add(source_type)
-
-    # 5. Si pas assez de sources (toutes exclues), fallback sur les sources gratuites
-    if len(selected) < max_sources:
-        for source_name in SOURCES:
-            tool = f"{source_name}_search" if source_name != "datasets" else "datasets_search"
-            if _is_tool_disabled(tool):
-                continue
-            if tool not in selected and _has_valid_key(tool) and not circuit_breaker.is_open(tool):
-                selected.append(tool)
-                if len(selected) >= max_sources:
-                    break
-
-    logger.info(
-        "MoE selected %d sources: %s (scores: %s)",
-        len(selected),
-        selected,
-        {t: scores.get(t, 0) for t in selected},
-    )
-
-    return selected
-
-
 def route_query(query: str) -> dict:
-    """
-    Route intelligemment — MoE scoring dynamique pour chaque requête.
-    Sélectionne les 3 sources les plus pertinentes via scoring.
-    """
+    """Choisit UNE source : groupe actif + tirage aleatoire."""
+    from sources import groups
+
     score = _compute_complexity(query)
+    level = 1 if score < 40 else 2 if score < 65 else 3
     intents = _detect_intent(query)
-    domains = _detect_domain(query)
-    specific = _detect_specific_tools(query)
-    temporal_signals = _detect_temporal_query(query)
 
-    if score < 40:
-        level = 1
-    elif score < 65:
-        level = 2
+    if "data" in intents and groups.members("data"):
+        group = "data"
+    elif {"definition", "news"} & set(intents) and groups.members("autre"):
+        group = "autre"
     else:
-        level = 3
+        group = groups.active_group()
 
-    # MoE : scoring dynamique pour sélectionner les 3 meilleures sources
-    max_sources = _TOP_N_BY_LEVEL.get(level, 3)
-    moe_sources = _select_moe_sources(query, intents, domains, temporal_signals, max_sources)
-
-    # Garder la liste complète pour fallback (utilisé par _select_top_sources)
-    tools = list(TOOL_LEVELS[level])
-
-    for tool in specific:
-        if tool not in tools:
-            tools.append(tool)
-
-    boosted = _get_boosted_tools(intents, domains)
-    for tool in boosted:
-        if tool not in tools:
-            tools.append(tool)
-
-    module_boosted = _get_module_boosted_tools()
-    for tool in module_boosted:
-        if tool not in tools:
-            tools.append(tool)
-
-    if temporal_signals:
-        for fs in _FRESH_SOURCES:
-            if fs not in tools:
-                tools.append(fs)
-        tools = _boost_fresh_sources(tools)
-
+    tool = groups.pick(group)
     logger.info(
-        "Route: score=%d, level=%d, intents=%s, domains=%s, temporal=%s, moe=%s",
-        score, level, intents, domains, temporal_signals, moe_sources,
+        "Route: score=%d, level=%d, intents=%s, group=%s, tool=%s",
+        score, level, intents, group, tool,
     )
     log_event(
         logger, "router.decision", level=logging.DEBUG, msg="decision de routage",
-        level_num=level, intents=intents, domains=domains, tools=moe_sources,
-        temporal=bool(temporal_signals),
+        level_num=level, intents=intents, group=group, tool=tool,
     )
-
-    # Exclure definitivement les sources desactivees (DISABLED_SOURCES)
-    tools = [t for t in tools if not _is_tool_disabled(t)]
-
     return {
-        "complexity_score": score,
+        "tools": [tool] if tool else [],
         "level": level,
-        "tools": moe_sources,
-        "all_tools": tools,
-        "specific": specific,
-        "intents": intents,
-        "domains": domains,
-        "temporal_signals": temporal_signals,
+        "group": group,
+        "complexity_score": score,
     }
-
-
-_TOP_N_BY_LEVEL: dict[int, int] = {1: 4, 2: 5, 3: 6}
 
 # Mapping source -> variable d'env requise (None = pas de cle requise)
 _SOURCE_API_KEYS: dict[str, str | None] = {
@@ -1008,49 +843,6 @@ def _has_valid_key(source: str) -> bool:
         return True  # Pas de cle requise
     return has_secret(env_var)
 
-
-def _select_top_sources(tools: list[str], level: int) -> list[str]:
-    """Garde les N sources les plus pertinentes selon le niveau de complexite.
-
-    Filtre : desactivation, cle API, circuit breaker, sante, budget quotidien,
-    et exclut les sources lentes hors mode profond.
-    """
-    from core.source_health import health
-    from sources import budget
-    from sources.registry import is_paid, is_slow
-    from sources.selection import select
-
-    available = select(
-        tools,
-        level,
-        len(tools),
-        key_ok=_has_valid_key,
-        disabled=_is_tool_disabled,
-        circuit_open=circuit_breaker.is_open,
-        health=health.state,
-        budget_left=lambda tool: not budget.exhausted(tool),
-        slow=is_slow,
-        paid=is_paid,
-    )
-    if not available:
-        # Fallback: ignore circuit breaker mais garde les clés valides
-        available = [t for t in tools if _has_valid_key(t)][:3]
-    if not available:
-        # Dernier recours: sources sans clé requise depuis SOURCES
-        from sources import SOURCES
-        available = []
-        for name, meta in SOURCES.items():
-            if not meta.get("requires_key", False):
-                tool_name = f"{name}_search" if name != "datasets" else "datasets_search"
-                if _is_tool_disabled(tool_name):
-                    continue
-                available.append(tool_name)
-                if len(available) >= 3:
-                    break
-    n = _TOP_N_BY_LEVEL.get(level, len(available))
-    result = available[:n]
-    logger.info("Select sources: %d -> %d (level %d): %s", len(tools), len(result), level, result)
-    return result
 
 
 if __name__ == "__main__":

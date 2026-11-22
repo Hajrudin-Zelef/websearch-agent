@@ -14,6 +14,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sources import SOURCES
+from sources.registry import REGISTRY
 from sources.router import (
     _FRESH_SOURCES,
     TOOL_LEVELS,
@@ -24,95 +25,71 @@ from sources.router import (
 
 
 class TestRouterQueries(unittest.TestCase):
-    """Tests des 11 requêtes de démonstration de router.py."""
+    """Tests des requetes de demonstration (contrat : 1 outil, groupe)."""
+
+    def check(self, query, level=None, group=None):
+        r = route_query(query)
+        self.assertEqual(len(r["tools"]), 1, "1 seul outil attendu pour %r" % query)
+        self.assertIn(r["tools"][0], REGISTRY, "outil inconnu route: %s" % r["tools"][0])
+        if level is not None:
+            self.assertEqual(r["level"], level, query)
+        if group is not None:
+            self.assertEqual(r["group"], group, query)
+        return r
 
     def test_python(self):
-        """Requête simple 'python' → niveau 1, domaine tech."""
-        r = route_query("python")
-        self.assertEqual(r["level"], 1)
-        self.assertIn("tech", r["domains"])
-        self.assertTrue(len(r["tools"]) > 0, "aucun outil route")
+        self.check("python", level=1, group="gratuit")
 
     def test_w3c_definition(self):
-        """Question de définition → niveau 1, intention definition."""
-        r = route_query("qu'est-ce que le W3C")
-        self.assertEqual(r["level"], 1)
-        self.assertIn("definition", r["intents"])
-        self.assertIn("wikipedia_search", r["tools"])
+        self.check("qu'est-ce que le W3C", level=1, group="autre")
 
     def test_comparaison_react_vue(self):
-        """Comparaison technique → score modéré, domaine tech."""
-        r = route_query("comparaison entre React et Vue.js pour un projet SPA")
+        r = self.check("comparaison entre React et Vue.js pour un projet SPA")
         self.assertGreater(r["complexity_score"], 25)
-        self.assertIn("tech", r["domains"])
 
     def test_meilleur_framework_ai(self):
-        """Requête complexe multi-intentions → niveau 3, intentions multiples."""
-        r = route_query("quel est le meilleur framework AI en 2026 et pourquoi")
-        self.assertEqual(r["level"], 3)
-        self.assertIn("compare", r["intents"])
-        self.assertIn("recommend", r["intents"])
-        self.assertTrue(len(r["tools"]) > 0, "aucun outil route")
+        self.check("quel est le meilleur framework AI en 2026 et pourquoi", level=3, group="gratuit")
 
     def test_github_langchain(self):
-        """Requête code → intention code, domaine tech."""
-        r = route_query("github langchain")
-        self.assertEqual(r["level"], 1)
-        self.assertIn("code", r["intents"])
-        self.assertIn("tech", r["domains"])
-        self.assertTrue(len(r["tools"]) > 0, "aucun outil route")
+        self.check("github langchain", level=1, group="gratuit")
 
     def test_actualites_ia(self):
-        """Requête actualités → intention news."""
-        r = route_query("actualites IA")
-        self.assertEqual(r["level"], 1)
-        self.assertIn("news", r["intents"])
-        self.assertIn("news_search", r["tools"])
+        self.check("actualites IA", level=1, group="autre")
 
     def test_dataset_climat(self):
-        """Requête données → intention data, domaine science."""
-        r = route_query("dataset climat")
-        self.assertEqual(r["level"], 1)
-        self.assertIn("data", r["intents"])
-        self.assertIn("science", r["domains"])
-        self.assertIn("datasets_search", r["tools"])
+        r = self.check("dataset climat", level=1, group="data")
+        self.assertEqual(r["tools"], ["datasets_search"])
 
     def test_sql_vs_nosql(self):
-        """Comparaison technique → niveau 2, intention compare."""
-        r = route_query("difference entre SQL et NoSQL")
-        self.assertEqual(r["level"], 2)
-        self.assertIn("compare", r["intents"])
-        self.assertIn("tech", r["domains"])
+        self.check("difference entre SQL et NoSQL", level=2, group="gratuit")
 
     def test_installer_docker(self):
-        """Tutorial technique → niveau 3, intentions code + howto."""
-        r = route_query("comment installer Docker sur Ubuntu")
-        self.assertEqual(r["level"], 3)
-        self.assertIn("code", r["intents"])
-        self.assertIn("howto", r["intents"])
-        self.assertIn("tech", r["domains"])
+        self.check("comment installer Docker sur Ubuntu", level=3, group="gratuit")
 
     def test_histoire_philosophie(self):
-        """Requête historique → niveau 2, intentions history + domaines multiple."""
-        r = route_query("histoire de la philosophie grecque")
-        self.assertEqual(r["level"], 2)
-        self.assertIn("history", r["intents"])
-        self.assertIn("history", r["domains"])
-        self.assertIn("philosophy", r["domains"])
-        self.assertIn("wikipedia_search", r["tools"])
+        self.check("histoire de la philosophie grecque", level=2, group="gratuit")
 
     def test_securite_apis(self):
-        """Requête technique complexe → niveau 2, intention technical."""
-        r = route_query("recherche sur la securite des APIs REST")
-        self.assertEqual(r["level"], 2)
-        self.assertIn("technical", r["intents"])
+        self.check("recherche sur la securite des APIs REST", level=2, group="gratuit")
 
     def test_bonjour(self):
-        """Salutation simple → score très bas, niveau 1, pas d'intention."""
-        r = route_query("bonjour")
-        self.assertEqual(r["level"], 1)
+        r = self.check("bonjour", level=1, group="gratuit")
         self.assertEqual(r["complexity_score"], 0)
-        self.assertEqual(r["intents"], [])
+
+
+class TestSingleToolRouting(unittest.TestCase):
+    """Un seul outil par requete, groupe attendu."""
+
+    def test_python_un_seul_outil_groupe_gratuit(self):
+        r = route_query("python")
+        self.assertEqual(len(r["tools"]), 1)
+        self.assertEqual(r["group"], "gratuit")
+
+    def test_dataset_groupe_data(self):
+        self.assertEqual(route_query("dataset climat")["group"], "data")
+
+    def test_actualites_groupe_autre(self):
+        self.assertEqual(route_query("actualites IA")["group"], "autre")
 
 
 class TestStructuralCoverage(unittest.TestCase):
@@ -158,62 +135,6 @@ class TestStructuralCoverage(unittest.TestCase):
             len(TOOL_LEVELS[3]),
             "Le niveau 1 devrait avoir moins d'outils que le niveau 3"
         )
-
-
-class TestSelectTopSources(unittest.TestCase):
-    """Tests pour _select_top_sources — routage intelligent."""
-
-    def test_basic_selection(self):
-        """Sélectionne 4 sources pour niveau 1."""
-        from unittest.mock import patch
-        from sources.router import _select_top_sources
-        tools = ["searxng_search", "research_search", "wikipedia_search", "tavily_search"]
-        with patch("sources.router._has_valid_key", return_value=True):
-            result = _select_top_sources(tools, level=1)
-        self.assertEqual(len(result), 4)
-
-    def test_excludes_broken_circuit(self):
-        """Exclut les sources avec circuit breaker ouvert."""
-        from core.circuit_breaker import circuit_breaker
-        from sources.router import _select_top_sources
-
-        # Ouvrir le circuit pour une source
-        for _ in range(3):
-            circuit_breaker.record_failure("searxng_search")
-
-        tools = ["searxng_search", "research_search", "wikipedia_search"]
-        result = _select_top_sources(tools, level=1)
-        self.assertNotIn("searxng_search", result)
-        self.assertIn("research_search", result)
-
-        # Nettoyer
-        circuit_breaker._failures.clear()
-        circuit_breaker._circuit_open.clear()
-
-    def test_fallback_to_no_key_sources(self):
-        """Palier 3: si toutes les sources candidates ont des clés manquantes,
-        le fallback doit trouver des sources sans clé depuis SOURCES."""
-        from unittest.mock import patch
-
-        from sources.router import _select_top_sources
-
-        # Simuler: toutes les sources candidates nécessitent une clé absente
-        tools_with_missing_keys = ["tavily_search", "brave_search", "exa_search"]
-
-        # Mock _has_valid_key pour retourner False pour toutes les sources candidates
-        with patch("sources.router._has_valid_key", return_value=False):
-            result = _select_top_sources(tools_with_missing_keys, level=1)
-
-        # Le résultat doit contenir des sources SANS clé (depuis SOURCES)
-        self.assertGreater(len(result), 0)
-        for tool in result:
-            # Vérifier que c'est une source sans clé requise
-            source_name = tool.replace("_search", "") if tool != "datasets_search" else "datasets"
-            if source_name in SOURCES:
-                self.assertFalse(
-                    SOURCES[source_name].get("requires_key", False),
-                    f"{tool} a requires_key=True mais est dans le fallback"
-                )
 
 
 class TestTemporalFreshness(unittest.TestCase):
@@ -277,26 +198,17 @@ class TestTemporalFreshness(unittest.TestCase):
         )
 
     def test_route_temporal_prioritizes_fresh(self):
-        """Une requête temporelle place searxng/news en tête."""
+        """Une requete temporelle est routee comme les autres : 1 outil valide."""
         r = route_query("qui a gagner la coupe du monde 2026")
-        
-        fresh_in_tools = [t for t in r["tools"] if t in _FRESH_SOURCES]
-        self.assertGreater(len(fresh_in_tools), 0, 
-                          "Aucune source fraîche détectée dans les outils")
-        
-        # SearXNG doit être parmi les premiers
-        top_5 = r["tools"][:5]
-        has_fresh_in_top5 = any(t in top_5 for t in _FRESH_SOURCES)
-        self.assertTrue(has_fresh_in_top5, 
-                       f"Les sources fraîches ne sont pas dans le top 5: {top_5}")
+        self.assertEqual(len(r["tools"]), 1)
+        self.assertIn(r["tools"][0], REGISTRY)
+
 
     def test_route_non_temporal_unchanged(self):
-        """Une requête non-temporelle est routée sans erreur, outils valides."""
-        from sources.registry import REGISTRY
+        """Une requete non-temporelle est routee sans erreur, outils valides."""
         r_normal = route_query("histoire de la philosophie grecque")
-        self.assertTrue(len(r_normal["tools"]) > 0)
-        for tool in r_normal["tools"]:
-            self.assertIn(tool, REGISTRY, f"outils inconnu route: {tool}")
+        self.assertEqual(len(r_normal["tools"]), 1)
+        self.assertIn(r_normal["tools"][0], REGISTRY)
 
 
 if __name__ == "__main__":

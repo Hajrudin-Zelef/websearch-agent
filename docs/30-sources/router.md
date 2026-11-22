@@ -7,7 +7,7 @@
 
 ## API publique
 
-- `def route_query(query: str)` — Route intelligemment — MoE scoring dynamique pour chaque requête.
+- `def route_query(query: str)` — Choisit UNE source : groupe actif + tirage aleatoire.
 
 ## Dépendances
 
@@ -15,10 +15,7 @@
 - `core.logging_setup`
 - `core.secrets`
 - `core.settings`
-- `core.source_health`
 - `sources`
-- `sources.registry`
-- `sources.selection`
 
 ## Données et effets de bord
 

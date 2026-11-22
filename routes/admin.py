@@ -299,6 +299,8 @@ async def set_env(request: Request):
 
 @router.get("/admin/sources")
 async def get_sources():
+    from sources.groups import group_of
+
     disabled = _disabled_source_names()
     return [
         {
@@ -306,6 +308,7 @@ async def get_sources():
             "description": meta["description"],
             "requires_key": meta["requires_key"],
             "enabled": name not in disabled,
+            "group": group_of(name if name.endswith("_search") else f"{name}_search"),
         }
         for name, meta in SOURCES.items()
     ]
@@ -995,6 +998,7 @@ _SETTINGS_SCHEMA: dict[str, dict[str, type]] = {
     },
     "chat": {"model": str},
 }
+_SETTINGS_SCHEMA["source_groups"] = {}   # section dynamique, validee a part
 _SENSITIVE_SECTIONS = {"api_keys"}
 _LANGUAGES = {"fr", "en", "es"}
 _THEMES = {"dark", "light"}
@@ -1026,6 +1030,15 @@ def _valid_type(value, expected: type) -> bool:
 
 def _clean_section(section: str, payload: dict) -> dict | None:
     """Valide et borne une section. Retourne None si la section est inconnue."""
+    if section == "source_groups":
+        from sources.groups import GROUPS
+        from sources.registry import REGISTRY
+
+        clean = {}
+        for tool, group in payload.items():
+            if tool in REGISTRY and group in GROUPS:
+                clean[tool] = group
+        return clean
     allowed = _SETTINGS_SCHEMA.get(section)
     if allowed is None:
         return None

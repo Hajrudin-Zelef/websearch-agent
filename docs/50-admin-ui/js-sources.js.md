@@ -10,6 +10,7 @@
 - `loadModels()`
 - `loadSourceHealth()`
 - `loadSources()`
+- `renderSourceRow()`
 - `saveModelConfig()`
 - `toggleSource()`
 
@@ -40,7 +41,7 @@
 - `tests/test_corpus_verify.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs_quality.py`
-- `tests/test_health_selection.py`
+- `tests/test_groups.py`
 - `tests/test_integration.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_merge.py`

@@ -24,7 +24,7 @@
 ## Tests associés
 
 - `tests/test_budget.py`
-- `tests/test_health_selection.py`
+- `tests/test_groups.py`
 - `tests/test_merge.py`
 - `tests/test_router.py`
 - `tests/test_sources_adapters.py`
