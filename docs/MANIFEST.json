@@ -107,6 +107,7 @@
     "admin/index.html.bak-activity": "docs/50-admin-ui/index.html.bak-activity.md",
     "admin/index.html.bak-ai": "docs/50-admin-ui/index.html.bak-ai.md",
     "admin/index.html.bak-chart": "docs/50-admin-ui/index.html.bak-chart.md",
+    "admin/index.html.bak-dash": "docs/50-admin-ui/index.html.bak-dash.md",
     "admin/index.html.bak-infer": "docs/50-admin-ui/index.html.bak-infer.md",
     "admin/index.html.bak-label": "docs/50-admin-ui/index.html.bak-label.md",
     "admin/index.html.bak-logs-v2": "docs/50-admin-ui/index.html.bak-logs-v2.md",
@@ -130,6 +131,7 @@
     "admin/js/corpus/state.js": "docs/50-admin-ui/js-corpus-state.js.md",
     "admin/js/corpus.js": "docs/50-admin-ui/js-corpus.js.md",
     "admin/js/dashboard.js": "docs/50-admin-ui/js-dashboard.js.md",
+    "admin/js/dashboard.js.bak-dash": "docs/50-admin-ui/js-dashboard.js.bak-dash.md",
     "admin/js/deepsearch.js": "docs/50-admin-ui/js-deepsearch.js.md",
     "admin/js/init.js": "docs/50-admin-ui/js-init.js.md",
     "admin/js/logs.js": "docs/50-admin-ui/js-logs.js.md",
@@ -151,6 +153,7 @@
     "admin/manifest.json": "docs/50-admin-ui/manifest.json.md",
     "admin/premium.css": "docs/50-admin-ui/premium.css.md",
     "admin/premium.css.bak-activity": "docs/50-admin-ui/premium.css.bak-activity.md",
+    "admin/premium.css.bak-dash": "docs/50-admin-ui/premium.css.bak-dash.md",
     "admin/premium.css.bak-p2": "docs/50-admin-ui/premium.css.bak-p2.md",
     "admin/premium.css.bak-p3b": "docs/50-admin-ui/premium.css.bak-p3b.md",
     "admin/pwa.css": "docs/50-admin-ui/pwa.css.md",
@@ -175,5 +178,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 174
+  "count": 177
 }

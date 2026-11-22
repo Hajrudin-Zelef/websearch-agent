@@ -7,6 +7,8 @@
 
 ## API publique
 
+- `dashDonut()`
+- `dashSetRange()`
 - `loadDashboard()`
 
 ## Dépendances

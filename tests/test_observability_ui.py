@@ -84,9 +84,19 @@ def test_no_silent_js_catch():
 
 def test_css_scopes_act_variables_to_metrics_page():
     css = (ROOT / "admin" / "premium.css").read_text(encoding="utf-8")
-    assert "#page-threads,#page-metrics,.act-drawer{--act-bd:" in css
+    assert "#page-threads,#page-metrics," in css and ".act-drawer{--act-bd:" in css
 
 
 def test_nav_hook_calls_ob_init():
     init = (ROOT / "admin" / "js" / "init.js").read_text(encoding="utf-8")
     assert "obInit" in init
+
+
+def test_dashboard_uses_activity_overview():
+    html = _html()
+    assert 'id="dash-root"' in html
+    js = (ROOT / "admin" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    assert "/admin/api/activity/overview" in js
+    for legacy in ('id="stats-grid"', 'id="health-grid"', 'id="health-status"', 'id="recent-threads"'):
+        assert legacy not in html, legacy
+    assert 'id="page-dashboard"' in html

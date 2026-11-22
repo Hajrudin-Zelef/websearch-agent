@@ -194,7 +194,7 @@ body #page-corpus .corpus-spinner{display:inline-block;width:10px;height:10px;ma
 @media (prefers-reduced-motion: reduce){body #page-corpus .corpus-spinner{animation:none;border-top-color:var(--primary)}}
 
 /* ═══ Activité API ═══ */
-#page-threads,#page-metrics,.act-drawer{--act-bd:color-mix(in srgb,currentColor 12%,transparent);--act-bg:color-mix(in srgb,currentColor 4%,transparent);--act-mut:color-mix(in srgb,currentColor 55%,transparent);--act-ok:#22c55e;--act-warn:#f59e0b;--act-err:#ef4444;--act-acc:#3b82f6}
+#page-threads,#page-metrics,#page-dashboard,.act-drawer{--act-bd:color-mix(in srgb,currentColor 12%,transparent);--act-bg:color-mix(in srgb,currentColor 4%,transparent);--act-mut:color-mix(in srgb,currentColor 55%,transparent);--act-ok:#22c55e;--act-warn:#f59e0b;--act-err:#ef4444;--act-acc:#3b82f6}
 .act-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 .act-controls{display:flex;gap:8px;align-items:center}
 .act-select,.act-input{background:var(--act-bg);border:1px solid var(--act-bd);color:inherit;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;outline:none}
@@ -300,3 +300,15 @@ body #page-corpus .corpus-spinner{display:inline-block;width:10px;height:10px;ma
 #page-metrics .ob-state.open{color:var(--act-err)}
 #page-metrics .ob-state.closed{color:var(--act-ok)}
 #page-metrics .ob-msg{white-space:normal;word-break:break-word;text-align:left}
+
+/* Dashboard v2 */
+.dash-head{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:14px}
+.dash-split{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.dash-split .act-card{margin-bottom:0}
+.dash-donuts{display:flex;justify-content:space-around;align-items:center;gap:12px;flex-wrap:wrap;min-height:200px}
+.dash-donut{text-align:center}
+.dash-donut-ring{position:relative;width:104px;height:104px;margin:0 auto}
+.dash-donut-ring svg{width:100%;height:100%}
+.dash-donut-c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.dash-donut-s{margin-top:8px;font-size:12px;color:var(--act-mut)}
+@media(max-width:900px){.dash-split{grid-template-columns:1fr}}

@@ -18,7 +18,7 @@
     <title>WebSearch Agent — Administration</title>
     <link rel="icon" type="image/svg+xml" href="/admin/img/web.svg">
     <link rel="stylesheet" href="/admin/styles.css?v=20261122b">
-    <link rel="stylesheet" href="/admin/premium.css?v=15">
+    <link rel="stylesheet" href="/admin/premium.css?v=20261122d">
     <link rel="stylesheet" href="/admin/corpus.css?v=20261122a">
     <script src="/admin/vendor/lucide.js"></script>
     <script src="/admin/vendor/marked.min.js"></script>
@@ -167,52 +167,7 @@
                     <p class="dashboard-subtitle">Vue d'ensemble de votre infrastructure AI</p>
                 </div>
 
-                <div class="grid grid-4 mb-6" id="stats-grid">
-                    <div class="stat-card"><div class="skeleton skeleton-stat"></div></div>
-                    <div class="stat-card"><div class="skeleton skeleton-stat"></div></div>
-                    <div class="stat-card"><div class="skeleton skeleton-stat"></div></div>
-                    <div class="stat-card"><div class="skeleton skeleton-stat"></div></div>
-                </div>
-
-                <div class="section-header">
-                    <div>
-                        <div class="section-title">Etat du systeme</div>
-                        <div class="section-subtitle">Sante et metriques en temps reel</div>
-                    </div>
-                </div>
-                <div class="card-static mb-6">
-                    <div id="health-grid">
-                        <div class="health-grid">
-                            <div class="health-item"><div class="skeleton skeleton-text short"></div></div>
-                            <div class="health-item"><div class="skeleton skeleton-text short"></div></div>
-                            <div class="health-item"><div class="skeleton skeleton-text short"></div></div>
-                            <div class="health-item"><div class="skeleton skeleton-text short"></div></div>
-                            <div class="health-item"><div class="skeleton skeleton-text short"></div></div>
-                            <div class="health-item"><div class="skeleton skeleton-text short"></div></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-2">
-                    <div class="card-static">
-                        <div class="card-header">
-                            <div class="card-title"><i data-lucide="heart-pulse"></i> Sante du serveur</div>
-                        </div>
-                        <div id="health-status">
-                            <div class="skeleton skeleton-text wide"></div>
-                        </div>
-                    </div>
-                    <div class="card-static">
-                        <div class="card-header">
-                            <div class="card-title"><i data-lucide="activity"></i> Dernieres activites</div>
-                        </div>
-                        <div id="recent-threads">
-                            <div class="skeleton skeleton-text wide"></div>
-                            <div class="skeleton skeleton-text"></div>
-                            <div class="skeleton skeleton-text short"></div>
-                        </div>
-                    </div>
-                </div>
+                <div id="dash-root"><div class="act-empty">Chargement…</div></div>
             </div>
 
             <!-- ═══ API Keys ═══ -->
@@ -1986,7 +1941,7 @@
     </div>
 
     <script src="/admin/utils.js?v=2"></script>
-    <script src="/admin/js/dashboard.js"></script>
+    <script src="/admin/js/dashboard.js?v=20261122b"></script>
     <script src="/admin/js/apikeys.js?v=20261122a"></script>
     <script src="/admin/js/sources.js?v=20261122a"></script>
     <script src="/admin/js/threads.js"></script>
