@@ -22,6 +22,10 @@ os.environ["CORPUS_DIR"] = os.path.join(_CORPUS_PROBE, "corpus")
 os.environ["CORPUS_INDEX_PATH"] = os.path.join(_CORPUS_PROBE, "corpus.sqlite")
 os.environ["CORPUS_OVERLAY_DIR"] = os.path.join(_CORPUS_PROBE, "overlay")
 
+# Le journal des appels API ne doit jamais ecrire dans data/api_calls.db pendant
+# les tests : base jetable imposee (meme logique que le corpus ci-dessus).
+os.environ["API_CALLS_DB"] = os.path.join(_CORPUS_PROBE, "api_calls.db")
+
 os.environ.setdefault("ADMIN_USER", "admin")
 os.environ.setdefault("ADMIN_TOTP_SECRET", "JBSWY3DPEHPK3PXP")
 

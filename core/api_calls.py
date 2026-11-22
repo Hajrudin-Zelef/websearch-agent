@@ -5,6 +5,7 @@ import contextvars
 import ipaddress
 import json
 import logging
+import os
 import sqlite3
 import threading
 import time
@@ -13,7 +14,9 @@ from pathlib import Path
 
 logger = logging.getLogger("websearch-agent")
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "api_calls.db"
+_DEFAULT_DB = Path(__file__).resolve().parent.parent / "data" / "api_calls.db"
+# Base injectable : les tests et les deploiements peuvent la deplacer.
+DB_PATH = Path(os.getenv("API_CALLS_DB") or _DEFAULT_DB)
 RETENTION_DAYS = 30
 SKIP_PREFIXES = ("/admin", "/health", "/docs", "/redoc", "/openapi",
                  "/.well-known", "/metrics", "/favicon", "/static")
@@ -37,6 +40,9 @@ CREATE INDEX IF NOT EXISTS idx_ac_ts ON api_calls(ts DESC);
 CREATE INDEX IF NOT EXISTS idx_ac_model ON api_calls(model, ts);
 CREATE INDEX IF NOT EXISTS idx_ac_app ON api_calls(app, ts);
 CREATE INDEX IF NOT EXISTS idx_ac_status ON api_calls(status, ts);
+CREATE INDEX IF NOT EXISTS idx_ac_ts_ok ON api_calls(ts, ok);
+CREATE INDEX IF NOT EXISTS idx_ac_ip_ts ON api_calls(ip, ts);
+CREATE TABLE IF NOT EXISTS api_meta (key TEXT PRIMARY KEY, value TEXT);
 """
 
 SPANS_SCHEMA = """
@@ -52,7 +58,51 @@ CREATE INDEX IF NOT EXISTS idx_sp_kind ON api_spans(kind, ts);
 _lock = threading.Lock()
 _db: sqlite3.Connection | None = None
 _count = 0
+_last_purge = 0.0
 _pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="api-calls")
+
+
+def configure(db_path: str | Path) -> None:
+    """Bascule le journal sur une autre base (tests, deploiement)."""
+    global DB_PATH, _db, _count, _last_purge
+    flush()
+    with _lock:
+        if _db is not None:
+            try:
+                _db.close()
+            except sqlite3.Error as exc:
+                logger.debug("fermeture api_calls ignoree: %s", exc)
+            _db = None
+        DB_PATH = Path(db_path)
+        _count = 0
+        _last_purge = 0.0
+        # Cree le fichier et le schema immediatement (tests et bascule explicite).
+        _conn()
+
+
+def flush() -> None:
+    """Attend la fin des ecritures en file (utile aux tests)."""
+    try:
+        _pool.submit(lambda: None).result(timeout=10)
+    except Exception as exc:
+        logger.debug("flush api_calls: %s", exc)
+
+
+def meta_get(key: str, default: str | None = None) -> str | None:
+    with _lock:
+        row = _conn().execute("SELECT value FROM api_meta WHERE key=?", (key,)).fetchone()
+    return row["value"] if row else default
+
+
+def meta_set(key: str, value: str) -> None:
+    with _lock:
+        db = _conn()
+        db.execute(
+            "INSERT INTO api_meta(key, value) VALUES(?, ?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            (key, value),
+        )
+        db.commit()
 
 
 def new_ctx() -> dict:
@@ -161,8 +211,6 @@ def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: flo
     method = scope.get("method", "")
     path = scope.get("path", "")
     if _skip(method, path):
-        return
-    if (scope.get("client") or ("",))[0] == "testclient":
         return
     state = scope.get("state") or {}
     client = _st(state, "client") or {}
