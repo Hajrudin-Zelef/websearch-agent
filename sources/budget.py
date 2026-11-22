@@ -16,7 +16,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from sources.registry import quota
+from sources.registry import REGISTRY, quota
 
 logger = logging.getLogger("websearch-agent.budget")
 
@@ -28,10 +28,9 @@ _state: dict[str, int] = {}
 _day: str = ""
 
 QUOTAS: dict[str, int] = {
-    tool: q for tool in (
-        "tavily_search", "exa_search", "brave_search", "querit_search",
-        "langsearch_search",
-    ) if (q := quota(tool))
+    tool: meta.quota_per_day
+    for tool, meta in REGISTRY.items()
+    if meta.quota_per_day
 }
 
 

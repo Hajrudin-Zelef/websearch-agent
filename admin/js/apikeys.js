@@ -38,7 +38,9 @@ function buildProviderFields(field) {
     const iconName = isPassword ? 'lock' : 'link';
     const copyBtn = '<button type="button" class="btn btn-sm btn-ghost apikeys-copy-btn" onclick="copyApiKey(\'key-' + field.id + '\')" title="Copier"><i data-lucide="copy" style="width:13px;height:13px"></i></button>';
     var groupSel = '';
-    if (field.tool) {
+    if (field.tool && !window._groupDone) window._groupDone = {};
+    if (field.tool && !window._groupDone[field.tool]) {
+        window._groupDone[field.tool] = true;
         groupSel = '<select class="input" id="group-' + field.tool + '" data-group-select="1" title="Groupe de la source">' +
             '<option value="payant">Payant</option>' +
             '<option value="gratuit">Gratuit</option>' +
@@ -97,6 +99,7 @@ function buildAccordionGroup(group, fields) {
 function renderAPIKeysForm() {
     var form = document.getElementById('apikeys-form');
     if (!form) return;
+    window._groupDone = {};
 
     var grouped = {};
     var g, f;

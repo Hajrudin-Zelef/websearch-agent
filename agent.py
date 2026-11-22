@@ -165,11 +165,19 @@ def _execute_fallback_tools(
     failed_tool_names: set[str],
     query: str,
     request_id: str = "",
+    group: str = "",
 ) -> list[dict]:
     """Execute les outils restants (non essayes) quand tous les premiers ont echoue."""
     import concurrent.futures
 
     remaining = [t for t in routed_tools if t not in failed_tool_names and t in TOOL_FUNCTIONS]
+    if not remaining and failed_tool_names and group == "payant":
+        from sources import groups
+
+        alt = groups.pick("gratuit")
+        if alt and alt in TOOL_FUNCTIONS:
+            logger.info("[%s] Fallback payant->gratuit (chat): %s", request_id, alt)
+            remaining = [alt]
     if not remaining:
         return []
 
@@ -310,7 +318,7 @@ def _execute_tools_parallel(tool_calls: list, request_id: str = "") -> list[dict
 # MODEL CALL — un seul appel LLM
 # ============================================================================
 
-def _try_model_sync(model_info: dict, messages: list[dict], routed_tools: list[str], request_id: str = "") -> str | None:
+def _try_model_sync(model_info: dict, messages: list[dict], routed_tools: list[str], request_id: str = "", group: str = "") -> str | None:
     """Essaie un modele synchrone avec tool-calling. Retourne la reponse ou None."""
     model = model_info["model"]
     timeout = model_info["timeout"]
@@ -391,7 +399,7 @@ def _try_model_sync(model_info: dict, messages: list[dict], routed_tools: list[s
         if _all_tools_failed(tool_results):
             failed_names = {tc.function.name for tc in tool_calls}
             user_msg = _extract_user_query(messages)
-            fallback_results = _execute_fallback_tools(routed_tools, failed_names, user_msg, request_id)
+            fallback_results = _execute_fallback_tools(routed_tools, failed_names, user_msg, request_id, group)
             if fallback_results:
                 _clean_failed_tool_messages(messages, tool_calls)
                 messages.extend(fallback_results)
@@ -502,7 +510,7 @@ def run_agent(user_message: str, request_id: str = "") -> str:
         adjusted_timeout = model_info["timeout"] * speed_config["timeout_multiplier"]
         adjusted_info = {**model_info, "timeout": adjusted_timeout}
         logger.info("[%s] Essai: %s (timeout: %.0fs, tier: %s)", request_id, adjusted_info["model"], adjusted_timeout, adjusted_info["tier"])
-        result = _try_model_sync(adjusted_info, list(messages), routed_tools, request_id)
+        result = _try_model_sync(adjusted_info, list(messages), routed_tools, request_id, route["group"])
         if result is not None:
             logger.info("[%s] Modèle gagnant: %s (tier %s)", request_id, model_info["model"], model_info["tier"])
             _set_cached(user_message, routed_tools, result)
@@ -516,7 +524,7 @@ def run_agent(user_message: str, request_id: str = "") -> str:
 # AGENT ASYNC — version async pour FastAPI
 # ============================================================================
 
-async def _try_model_async(model_info: dict, messages: list[dict], routed_tools: list[str], request_id: str = "", client=None) -> str | None:
+async def _try_model_async(model_info: dict, messages: list[dict], routed_tools: list[str], request_id: str = "", client=None, group: str = "") -> str | None:
     """Essaie un modele asynchrone avec tool-calling."""
     model = model_info["model"]
     timeout = model_info["timeout"]
@@ -597,7 +605,7 @@ async def _try_model_async(model_info: dict, messages: list[dict], routed_tools:
         if _all_tools_failed(tool_results):
             failed_names = {tc.function.name for tc in tool_calls}
             user_msg = _extract_user_query(messages)
-            fallback_results = _execute_fallback_tools(routed_tools, failed_names, user_msg, request_id)
+            fallback_results = _execute_fallback_tools(routed_tools, failed_names, user_msg, request_id, group)
             if fallback_results:
                 # Retirer les messages d'erreur des outils echoues avant d'ajouter les fallback
                 _clean_failed_tool_messages(messages, tool_calls)
@@ -691,7 +699,7 @@ async def run_agent_async(user_message: str, thread_id: str = None, request_id: 
         adjusted_timeout = model_info["timeout"] * speed_config["timeout_multiplier"]
         adjusted_info = {**model_info, "timeout": adjusted_timeout}
         logger.info("[%s] Essai async: %s (timeout: %.0fs, tier: %s)", request_id, adjusted_info["model"], adjusted_timeout, adjusted_info["tier"])
-        result = await _try_model_async(adjusted_info, list(messages), routed_tools, request_id, client=forced_client)
+        result = await _try_model_async(adjusted_info, list(messages), routed_tools, request_id, client=forced_client, group=route["group"])
         if result is not None:
             logger.info("[%s] Modèle gagnant: %s (tier %s)", request_id, model_info["model"], model_info["tier"])
             _set_cached(user_message, routed_tools, result)
