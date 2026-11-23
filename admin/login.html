@@ -19,8 +19,8 @@
     .login-input { width: 100%; height: 48px; padding: 0 var(--sp-4); background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text); font-family: var(--font); font-size: var(--text-base); transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease); }
     .login-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-dim); }
     .login-input::placeholder { color: var(--text-faint); }
-    .login-btn { width: 100%; height: 48px; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); background: var(--primary); color: white; border: none; border-radius: var(--radius-lg); font-family: var(--font); font-size: var(--text-base); font-weight: 600; cursor: pointer; transition: all var(--duration) var(--ease); }
-    .login-btn:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4); }
+    .login-btn { width: 100%; height: 48px; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); font-family: var(--font); font-size: var(--text-base); font-weight: 600; cursor: pointer; transition: all var(--duration) var(--ease); }
+    .login-btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 0 0 3px var(--primary-dim); transform: none; }
     .login-btn:active { transform: translateY(0); }
     .login-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
     .login-error { display: none; padding: var(--sp-3); background: var(--danger-dim); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-md); color: var(--danger); font-size: var(--text-sm); margin-bottom: var(--sp-4); text-align: center; }
