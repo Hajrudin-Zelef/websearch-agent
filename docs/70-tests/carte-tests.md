@@ -7,7 +7,7 @@
 | `tests/test_activity.py` | 33 | test_db_path_comes_from_env |
 | `tests/test_activity_alerts.py` | 7 | test_alerts_section_is_accepted_with_types |
 | `tests/test_admin_keys.py` | 5 | test_api_key_goes_to_secret_store_not_dotenv |
-| `tests/test_admin_sources.py` | 7 | test_peek_ne_consomme_pas |
+| `tests/test_admin_sources.py` | 8 | test_peek_ne_consomme_pas |
 | `tests/test_apikeys.py` | 11 | La table clients ne doit plus avoir de colonne api_key en clair. |
 | `tests/test_auth.py` | 5 | Cree une session et retourne un token. |
 | `tests/test_auth_security.py` | 13 | Le code de login doit importer et utiliser secrets.compare_digest. |
@@ -61,6 +61,7 @@
 | `tests/test_settings.py` | 4 | Recupere une cle existante. |
 | `tests/test_settings_contract.py` | 12 | test_csrf_token_is_stable_and_reusable |
 | `tests/test_settings_resilience.py` | 3 | Un fichier illisible ne remonte pas : on repart des valeurs par defaut. |
+| `tests/test_source_groups.py` | 13 | test_registry_has_paid_sources |
 | `tests/test_source_telemetry.py` | 5 | test_results_are_a_success |
 | `tests/test_sources_adapters.py` | 4 | test_searxng_parses_and_truncates |
 | `tests/test_sources_health_api.py` | 6 | test_health_endpoint_shape |

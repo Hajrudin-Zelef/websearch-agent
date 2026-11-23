@@ -48,6 +48,7 @@
 - `tests/test_secrets_resilience.py`
 - `tests/test_settings_contract.py`
 - `tests/test_settings_resilience.py`
+- `tests/test_source_groups.py`
 - `tests/test_sources_health_api.py`
 
 ## Points de vigilance

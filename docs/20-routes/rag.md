@@ -37,6 +37,7 @@
 - `tests/test_router.py`
 - `tests/test_routes.py`
 - `tests/test_secrets_resilience.py`
+- `tests/test_source_groups.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_totp_persistence.py`
 

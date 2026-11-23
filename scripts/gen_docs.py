@@ -41,7 +41,11 @@ SECTIONS = ("## API publique", "## Dépendances", "## Données et effets de bord
 
 
 def _is_excluded(path: Path) -> bool:
-    return any(part in EXCLUDED_PARTS for part in path.relative_to(ROOT).parts)
+    """Exclut les dossiers techniques et les sauvegardes locales (*.bak*)."""
+    rel = path.relative_to(ROOT)
+    if any(part in EXCLUDED_PARTS for part in rel.parts):
+        return True
+    return any(part.startswith(".") is False and ".bak" in part for part in rel.parts)
 
 
 def _python_sources() -> list[Path]:

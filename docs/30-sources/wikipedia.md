@@ -26,6 +26,7 @@
 - `tests/test_groups.py`
 - `tests/test_router.py`
 - `tests/test_settings_contract.py`
+- `tests/test_source_groups.py`
 - `tests/test_sources_adapters.py`
 
 ## Points de vigilance

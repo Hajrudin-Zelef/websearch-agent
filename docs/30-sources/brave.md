@@ -26,6 +26,7 @@
 - `tests/test_budget.py`
 - `tests/test_merge.py`
 - `tests/test_secrets.py`
+- `tests/test_source_groups.py`
 
 ## Points de vigilance
 

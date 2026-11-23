@@ -24,6 +24,7 @@
 ## Tests associés
 
 - `tests/test_groups.py`
+- `tests/test_source_groups.py`
 
 ## Points de vigilance
 

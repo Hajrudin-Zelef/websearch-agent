@@ -23,7 +23,7 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_source_groups.py`
 
 ## Points de vigilance
 

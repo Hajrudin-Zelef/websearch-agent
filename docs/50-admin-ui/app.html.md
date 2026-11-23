@@ -54,6 +54,7 @@
 - `tests/test_routes.py`
 - `tests/test_search_read_top.py`
 - `tests/test_settings_contract.py`
+- `tests/test_source_groups.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_health_api.py`
