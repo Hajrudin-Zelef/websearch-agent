@@ -38,3 +38,5 @@ AGENTS.md
 # Sauvegardes locales (ne jamais embarquer dans l'image)
 *.bak
 *.bak-*
+**/*.bak
+**/*.bak-*
