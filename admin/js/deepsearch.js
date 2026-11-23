@@ -1,9 +1,13 @@
 // ─── Deepsearch : etat, formulaire, resultats, modeles, usage ───
 const DS_HISTORY_KEY = 'deepsearch_history_v1';
 const DS_TIER_BADGE = { free: 'badge-neutral', eco: 'badge-success', standard: 'badge-warning', high: 'badge-danger' };
+const DS_SOURCE_COLOR = { corpus: '', web: 'ds-source-secondary' };
+const DS_SOURCE_ICON = { corpus: 'database', web: 'globe' };
 let _dsCatalog = [];
 let _dsLastResult = null;
 let _dsAbort = null;
+
+function _dsIcons() { if (window.lucide && lucide.createIcons) lucide.createIcons(); }
 
 function dsSwitchTab(name) {
     $$('.ds-tab').forEach(t => t.classList.toggle('active', t.dataset.dsTab === name));
@@ -14,12 +18,29 @@ function dsSwitchTab(name) {
     if (name === 'help') dsRenderHelp();
 }
 
+function dsSetMode(mode) {
+    $('#ds-mode').value = mode;
+    $$('#ds-mode-seg .ds-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+}
+
+function dsFillExample(el) {
+    const q = $('#ds-question');
+    q.value = el.textContent.trim();
+    const n = $('#ds-char-count');
+    if (n) n.textContent = q.value.length;
+    q.focus();
+}
+
 function dsInit() {
     const q = $('#ds-question');
     if (q && !q.dataset.bound) {
         q.dataset.bound = '1';
         q.addEventListener('keydown', e => {
             if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) dsRun();
+        });
+        q.addEventListener('input', () => {
+            const n = $('#ds-char-count');
+            if (n) n.textContent = q.value.length;
         });
     }
     dsLoadModels();
@@ -83,6 +104,9 @@ async function dsRun() {
     const button = $('#ds-run');
     button.disabled = true;
     $('#ds-cancel').style.display = '';
+    $('#ds-empty').style.display = 'none';
+    $('#ds-result-card').style.display = 'none';
+    $('#ds-loading').style.display = '';
     const started = Date.now();
     _dsAbort = new AbortController();
     try {
@@ -96,44 +120,82 @@ async function dsRun() {
         if (e.name !== 'AbortError') {
             console.error('[deepsearch] run', e);
             error.textContent = e.message || 'Erreur inconnue';
+            $('#ds-empty').style.display = '';
         }
     } finally {
         button.disabled = false;
         $('#ds-cancel').style.display = 'none';
+        $('#ds-loading').style.display = 'none';
         _dsAbort = null;
     }
 }
 
-function dsCancel() { if (_dsAbort) _dsAbort.abort(); }
+function dsCancel() {
+    if (_dsAbort) _dsAbort.abort();
+    $('#ds-loading').style.display = 'none';
+    $('#ds-empty').style.display = _dsLastResult ? 'none' : '';
+}
+
+function _dsCoverageSvg(pct) {
+    const r = 26, c = Math.round(2 * Math.PI * r);
+    const ratio = Math.min(Math.max(pct || 0, 0), 1);
+    const offset = Math.round(c - ratio * c);
+    const color = ratio >= 0.7 ? 'success' : ratio >= 0.4 ? 'warning' : 'danger';
+    return `<div class="donut-wrap" style="width:64px;height:64px">
+        <svg viewBox="0 0 64 64" width="64" height="64">
+            <circle class="donut-track" cx="32" cy="32" r="${r}"></circle>
+            <circle class="donut-fill ${color}" cx="32" cy="32" r="${r}" style="stroke-dasharray:${c};stroke-dashoffset:${c};--donut-offset:${offset}"></circle>
+        </svg>
+        <div class="donut-center">${Math.round(ratio * 100)}%</div>
+    </div>`;
+}
+
+function _dsFavicon(url) {
+    try {
+        const host = new URL(url).hostname;
+        return `https://www.google.com/s2/favicons?sz=32&domain=${host}`;
+    } catch (e) { return ''; }
+}
 
 function dsRenderResult(result, elapsed) {
     $('#ds-result-card').style.display = '';
     const usage = result.usage || {};
-    $('#ds-meta').innerHTML = [
-        `modele ${escapeHtml(result.model || '—')}`,
-        `couverture ${Math.round((result.coverage || 0) * 100)}%`,
-        `${result.sources.length} sources`,
-        `cout ${Number(usage.cost_usd || 0).toFixed(6)} $`,
-        `${elapsed} ms`,
-        result.cached ? 'cache' : 'live',
-        result.fallback ? '<span class="badge badge-warning">repli extractif</span>' : '',
-    ].filter(Boolean).join(' · ');
+    const chips = [
+        { icon: 'cpu', label: result.model || '—' },
+        { icon: 'list', label: `${result.sources.length} sources` },
+        { icon: 'dollar-sign', label: `${Number(usage.cost_usd || 0).toFixed(6)} $` },
+        { icon: 'clock', label: `${elapsed} ms` },
+        { icon: result.cached ? 'zap' : 'radio', label: result.cached ? 'cache' : 'live' },
+    ];
+    if (result.fallback) chips.push({ icon: 'alert-triangle', label: 'repli extractif', warn: true });
+    $('#ds-meta').innerHTML = chips.map(c => `<span class="ds-chip-meta${c.warn ? ' warn' : ''}"><i data-lucide="${c.icon}"></i>${escapeHtml(String(c.label))}</span>`).join('');
+    $('#ds-coverage').innerHTML = _dsCoverageSvg(result.coverage || 0);
     $('#ds-answer').innerHTML = result.answer
         ? marked.parse(escapeHtml(result.answer))
         : '<em>Aucune synthese (sources seules).</em>';
-    $('#ds-sources').innerHTML = result.sources.map(s => `
-        <div class="ds-source">
-            <div style="min-width:34px"><span class="badge badge-neutral">[${s.id}]</span></div>
-            <div style="flex:1;min-width:0">
-                <div style="color:var(--text);font-weight:500">${escapeHtml(s.title || '')}</div>
-                <div class="ds-meta" style="margin:4px 0">
-                    <span class="ds-badge">${s.type}</span>
-                    ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">ouvrir</a>` : escapeHtml(s.path || '')}
+    $('#ds-sources').innerHTML = (result.sources || []).map(s => {
+        const kind = s.type || 'web';
+        const colorClass = DS_SOURCE_COLOR[kind] || '';
+        const icon = DS_SOURCE_ICON[kind] || 'link';
+        const favicon = s.url
+            ? `<img class="ds-favicon" src="${_dsFavicon(s.url)}" alt="" onerror="this.style.display='none'">`
+            : `<i data-lucide="${icon}" class="ds-source-icon"></i>`;
+        return `
+        <div class="ds-source ${colorClass}">
+            <div class="ds-source-id">[${s.id}]</div>
+            <div class="ds-source-favicon">${favicon}</div>
+            <div class="ds-source-body">
+                <div class="ds-source-title">${escapeHtml(s.title || '')}</div>
+                <div class="ds-source-meta">
+                    <span class="ds-badge">${escapeHtml(kind)}</span>
+                    ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i> ouvrir</a>` : `<span>${escapeHtml(s.path || '')}</span>`}
                     ${s.corpus ? `<span>${escapeHtml(s.corpus)}</span>` : ''}
                 </div>
-                <div style="color:var(--text-muted);font-size:var(--text-sm)">${escapeHtml(s.snippet || '')}</div>
+                <div class="ds-source-snippet">${escapeHtml(s.snippet || '')}</div>
             </div>
-        </div>`).join('') || '<div class="ds-meta">Aucune source.</div>';
+        </div>`;
+    }).join('') || '<div class="ds-meta">Aucune source.</div>';
+    _dsIcons();
 }
 
 function dsCopyAnswer() {
@@ -172,21 +234,35 @@ function dsPushHistory(payload, result) {
 
 function dsRenderHistory() {
     const node = $('#ds-history');
+    const kpis = $('#ds-history-kpis');
     const items = dsHistory();
-    if (!items.length) { node.innerHTML = '<div class="ds-meta">Aucune recherche pour le moment.</div>'; return; }
+    if (kpis) {
+        const totalCost = items.reduce((a, it) => a + Number((it.result.usage || {}).cost_usd || 0), 0);
+        const avgSources = items.length ? (items.reduce((a, it) => a + (it.result.sources || []).length, 0) / items.length) : 0;
+        kpis.innerHTML = `
+            <div class="ds-kpi"><i data-lucide="history"></i><div><b>${items.length}</b><span>Recherches</span></div></div>
+            <div class="ds-kpi"><i data-lucide="layers"></i><div><b>${avgSources.toFixed(1)}</b><span>Sources / recherche</span></div></div>
+            <div class="ds-kpi"><i data-lucide="dollar-sign"></i><div><b>${totalCost.toFixed(4)} $</b><span>Cout cumule</span></div></div>`;
+    }
+    if (!items.length) { node.innerHTML = '<div class="ds-meta">Aucune recherche pour le moment.</div>'; _dsIcons(); return; }
     node.innerHTML = items.map((item, i) => `
         <div class="ds-history-item" onclick="dsReplay(${i})">
-            <div style="color:var(--text)">${escapeHtml(item.payload.question)}</div>
+            <div class="ds-history-q">${escapeHtml(item.payload.question)}</div>
             <div class="ds-meta">${new Date(item.at).toLocaleString('fr-FR')} · ${escapeHtml(item.result.model || '—')} · ${(item.result.sources || []).length} sources</div>
         </div>`).join('');
+    _dsIcons();
 }
 
 function dsReplay(index) {
     const item = dsHistory()[index];
     if (!item) return;
     $('#ds-question').value = item.payload.question;
+    const n = $('#ds-char-count');
+    if (n) n.textContent = $('#ds-question').value.length;
+    if (item.payload.mode) dsSetMode(item.payload.mode);
     _dsLastResult = { ...item.result, question: item.payload.question };
     dsSwitchTab('ask');
+    $('#ds-empty').style.display = 'none';
     dsRenderResult(_dsLastResult, 0);
 }
 
@@ -200,7 +276,15 @@ async function dsLoadUsage() {
     try {
         const data = await api('/admin/api/deepsearch/usage');
         const b = data.budget || {};
-        $('#ds-usage-budget').innerHTML = `Mois ${b.month} · depense ${b.spent_usd}$ / ${b.cap_usd}$ · reste ${b.remaining_usd}$ ${b.alert ? '<span class="badge badge-warning">alerte 80%</span>' : ''}`;
+        const cap = Number(b.cap_usd || 0);
+        const spent = Number(b.spent_usd || 0);
+        const pct = cap ? Math.min(100, Math.round((spent / cap) * 100)) : 0;
+        $('#ds-usage-budget').innerHTML = `
+            <div class="ds-budget-top">
+                <span>Mois ${escapeHtml(String(b.month || ''))}</span>
+                <span>${b.spent_usd}$ / ${b.cap_usd}$ · reste ${b.remaining_usd}$ ${b.alert ? '<span class="badge badge-warning">alerte 80%</span>' : ''}</span>
+            </div>
+            <div class="ds-budget-bar"><i style="width:${pct}%"></i></div>`;
         $('#ds-usage-table').innerHTML = '<table class="corpus-table"><thead><tr><th>Date</th><th>Modele</th><th>Sources</th><th>Cout</th><th>Duree</th><th>Cache</th></tr></thead><tbody>'
             + (data.entries || []).slice().reverse().map(e => `<tr>
                 <td>${new Date(e.ts * 1000).toLocaleString('fr-FR')}</td>

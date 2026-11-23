@@ -8,11 +8,15 @@
 ## API publique
 
 - `_dsAsMarkdown()`
+- `_dsCoverageSvg()`
+- `_dsFavicon()`
+- `_dsIcons()`
 - `_dsPayload()`
 - `dsCancel()`
 - `dsClearHistory()`
 - `dsCopyAnswer()`
 - `dsExport()`
+- `dsFillExample()`
 - `dsHistory()`
 - `dsInit()`
 - `dsLoadModels()`
@@ -23,6 +27,7 @@
 - `dsRenderResult()`
 - `dsReplay()`
 - `dsRun()`
+- `dsSetMode()`
 - `dsSwitchTab()`
 
 ## Dépendances

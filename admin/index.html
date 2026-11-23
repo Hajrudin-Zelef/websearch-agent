@@ -18,7 +18,7 @@
     <title>WebSearch Agent — Administration</title>
     <link rel="icon" type="image/svg+xml" href="/admin/img/web.svg">
     <link rel="stylesheet" href="/admin/styles.css?v=20261122b">
-    <link rel="stylesheet" href="/admin/premium.css?v=20261122f">
+    <link rel="stylesheet" href="/admin/premium.css?v=20261123a">
     <link rel="stylesheet" href="/admin/corpus.css?v=20261122a">
     <script src="/admin/vendor/lucide.js"></script>
     <script src="/admin/vendor/marked.min.js"></script>
@@ -255,35 +255,6 @@
 
             <!-- ═══ Deepsearch ═══ -->
             <div class="page" id="page-deepsearch">
-                <style>
-                    #page-deepsearch .ds-tabs { display:flex; gap:var(--sp-1); padding:4px; background:var(--bg-elevated); border:1px solid var(--border); border-radius:var(--radius-lg); margin-bottom:var(--sp-5); overflow-x:auto; }
-                    #page-deepsearch .ds-tab { appearance:none; border:none; background:transparent; color:var(--text-secondary); font:inherit; font-size:var(--text-sm); font-weight:500; padding:8px 14px; border-radius:var(--radius-md); cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:8px; }
-                    #page-deepsearch .ds-tab:hover { color:var(--text); background:var(--bg-hover); }
-                    #page-deepsearch .ds-tab.active { color:var(--text); background:var(--bg-active); }
-                    #page-deepsearch .ds-panel { display:none; }
-                    #page-deepsearch .ds-panel.active { display:block; }
-                    #page-deepsearch .ds-field { display:flex; flex-direction:column; gap:6px; }
-                    #page-deepsearch .ds-label { font-size:var(--text-xs); font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
-                    #page-deepsearch .ds-input, #page-deepsearch .ds-select, #page-deepsearch .ds-textarea {
-                        width:100%; padding:0 var(--sp-3); height:38px; background:var(--bg-input); border:1px solid var(--border);
-                        border-radius:var(--radius-md); color:var(--text); font-family:var(--font); font-size:var(--text-sm); outline:none;
-                    }
-                    #page-deepsearch .ds-textarea { height:auto; min-height:96px; padding:var(--sp-3); resize:vertical; }
-                    #page-deepsearch .ds-input:focus, #page-deepsearch .ds-select:focus, #page-deepsearch .ds-textarea:focus { border-color:var(--border-focus); box-shadow:0 0 0 3px var(--primary-dim); }
-                    #page-deepsearch .ds-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--sp-3); }
-                    @media (max-width:900px){ #page-deepsearch .ds-row { grid-template-columns:1fr 1fr; } }
-                    #page-deepsearch .ds-answer { line-height:1.65; color:var(--text-secondary); }
-                    #page-deepsearch .ds-answer strong { color:var(--text); }
-                    #page-deepsearch .ds-source { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
-                    #page-deepsearch .ds-source:last-child { border-bottom:none; }
-                    #page-deepsearch .ds-badge { font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--border); color:var(--text-muted); }
-                    #page-deepsearch .ds-meta { display:flex; gap:var(--sp-4); flex-wrap:wrap; font-size:var(--text-xs); color:var(--text-muted); margin:var(--sp-3) 0; }
-                    #page-deepsearch .ds-history-item { padding:10px 0; border-bottom:1px solid var(--border); cursor:pointer; }
-                    #page-deepsearch .ds-history-item:hover { background:var(--bg-hover); }
-                    .source-group{margin-bottom:var(--sp-5)}
-                    .source-group-title{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);padding-bottom:var(--sp-2);border-bottom:1px solid var(--border)}
-                </style>
-
                 <div class="page-header">
                     <h2 class="page-title">Deepsearch</h2>
                     <p class="page-subtitle">Corpus + web + synthese citee, avec le modele de votre choix</p>
@@ -302,11 +273,17 @@
                         <div class="ds-field">
                             <label class="ds-label" for="ds-question">Question</label>
                             <textarea id="ds-question" class="ds-textarea" maxlength="500" placeholder="Pose ta question… (Ctrl+Entree pour lancer)"></textarea>
+                            <div class="ds-char-count"><span id="ds-char-count">0</span>/500</div>
                         </div>
-                        <div class="ds-row" style="margin-top:var(--sp-4)">
+
+                        <div class="ds-controls-grid">
                             <div class="ds-field">
                                 <label class="ds-label">Mode</label>
-                                <select id="ds-mode" class="ds-select"><option value="fast">Fast</option><option value="deep">Deep</option></select>
+                                <div class="ds-seg" id="ds-mode-seg">
+                                    <button type="button" class="ds-seg-btn active" data-mode="fast" onclick="dsSetMode('fast')"><i data-lucide="zap"></i> Fast</button>
+                                    <button type="button" class="ds-seg-btn" data-mode="deep" onclick="dsSetMode('deep')"><i data-lucide="layers"></i> Deep</button>
+                                </div>
+                                <input type="hidden" id="ds-mode" value="fast">
                             </div>
                             <div class="ds-field">
                                 <label class="ds-label">Modele</label>
@@ -320,46 +297,92 @@
                                 <label class="ds-label">Corpus max</label>
                                 <input id="ds-corpus-limit" class="ds-input" type="number" min="1" max="10" value="6">
                             </div>
+                            <div class="ds-field">
+                                <label class="ds-label">Periode</label>
+                                <select id="ds-time-range" class="ds-select">
+                                    <option value="">Toutes dates</option>
+                                    <option value="day">24 h</option>
+                                    <option value="week">7 jours</option>
+                                    <option value="month">30 jours</option>
+                                    <option value="year">1 an</option>
+                                </select>
+                            </div>
                         </div>
-                        <div style="display:flex;gap:var(--sp-4);flex-wrap:wrap;align-items:center;margin-top:var(--sp-4)">
-                            <label><input type="checkbox" id="ds-use-corpus" checked> Corpus</label>
-                            <label><input type="checkbox" id="ds-use-web" checked> Web</label>
-                            <label><input type="checkbox" id="ds-include-answer" checked> Reponse citee</label>
-                            <select id="ds-time-range" class="ds-select" style="max-width:180px">
-                                <option value="">Toutes dates</option>
-                                <option value="day">24 h</option>
-                                <option value="week">7 jours</option>
-                                <option value="month">30 jours</option>
-                                <option value="year">1 an</option>
-                            </select>
-                            <button id="ds-run" class="btn btn-primary" onclick="dsRun()"><i data-lucide="sparkles"></i> Lancer</button>
-                            <button id="ds-cancel" class="btn btn-ghost" onclick="dsCancel()" style="display:none">Annuler</button>
+
+                        <div class="ds-toggles-row">
+                            <label class="ds-switch">
+                                <input type="checkbox" id="ds-use-corpus" checked>
+                                <span class="ds-switch-track"><span class="ds-switch-thumb"></span></span>
+                                <span class="ds-switch-label"><i data-lucide="database"></i> Corpus</span>
+                            </label>
+                            <label class="ds-switch">
+                                <input type="checkbox" id="ds-use-web" checked>
+                                <span class="ds-switch-track"><span class="ds-switch-thumb"></span></span>
+                                <span class="ds-switch-label"><i data-lucide="globe"></i> Web</span>
+                            </label>
+                            <label class="ds-switch">
+                                <input type="checkbox" id="ds-include-answer" checked>
+                                <span class="ds-switch-track"><span class="ds-switch-thumb"></span></span>
+                                <span class="ds-switch-label"><i data-lucide="file-text"></i> Reponse citee</span>
+                            </label>
+
+                            <div class="ds-actions">
+                                <button id="ds-run" class="btn btn-primary" onclick="dsRun()"><i data-lucide="sparkles"></i> Lancer</button>
+                                <button id="ds-cancel" class="btn btn-ghost" onclick="dsCancel()" style="display:none">Annuler</button>
+                            </div>
                         </div>
                         <div id="ds-error" class="ds-meta" style="color:var(--danger)"></div>
                     </div>
 
-                    <div class="card-static" id="ds-result-card" style="margin-top:var(--sp-4);display:none">
+                    <div class="card-static ds-empty" id="ds-empty">
+                        <div class="ds-empty-icon"><i data-lucide="search-code"></i></div>
+                        <h3>Pose ta premiere question</h3>
+                        <p>Deepsearch combine ton corpus interne et le web pour une reponse citee, avec le modele de ton choix.</p>
+                        <div class="ds-suggestions">
+                            <button class="ds-chip" onclick="dsFillExample(this)">Comment configurer un VLAN sur FortiGate ?</button>
+                            <button class="ds-chip" onclick="dsFillExample(this)">Qui a gagne la coupe du monde 2026 ?</button>
+                            <button class="ds-chip" onclick="dsFillExample(this)">Quelles sont les bonnes pratiques BGP ?</button>
+                        </div>
+                    </div>
+
+                    <div class="card-static ds-loading" id="ds-loading" style="display:none">
+                        <div class="skeleton skeleton-text wide"></div>
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-text short"></div>
+                        <div class="ds-loading-sources">
+                            <div class="skeleton skeleton-card"></div>
+                            <div class="skeleton skeleton-card"></div>
+                            <div class="skeleton skeleton-card"></div>
+                        </div>
+                    </div>
+
+                    <div class="card-static ds-result" id="ds-result-card" style="display:none">
                         <div class="card-header">
                             <div class="card-title"><i data-lucide="file-text"></i> Reponse</div>
                             <div style="display:flex;gap:var(--sp-2)">
-                                <button class="btn btn-ghost btn-sm" onclick="dsCopyAnswer()">Copier</button>
+                                <button class="btn btn-ghost btn-sm" onclick="dsCopyAnswer()"><i data-lucide="copy"></i> Copier</button>
                                 <button class="btn btn-ghost btn-sm" onclick="dsExport('md')">.md</button>
                                 <button class="btn btn-ghost btn-sm" onclick="dsExport('json')">.json</button>
                             </div>
                         </div>
-                        <div id="ds-meta" class="ds-meta"></div>
+                        <div class="ds-result-top">
+                            <div id="ds-coverage"></div>
+                            <div id="ds-meta" class="ds-meta-chips"></div>
+                        </div>
                         <div id="ds-answer" class="ds-answer"></div>
-                        <div id="ds-sources" style="margin-top:var(--sp-4)"></div>
+                        <div class="ds-sources-head"><i data-lucide="list"></i> Sources</div>
+                        <div id="ds-sources" class="ds-sources-list"></div>
                     </div>
                 </section>
 
                 <section class="ds-panel" data-ds-panel="history">
+                    <div class="ds-kpis" id="ds-history-kpis"></div>
                     <div class="card-static">
                         <div class="card-header">
                             <div class="card-title"><i data-lucide="history"></i> Historique local</div>
-                            <button class="btn btn-ghost btn-sm" onclick="dsClearHistory()">Tout effacer</button>
+                            <button class="btn btn-ghost btn-sm" onclick="dsClearHistory()"><i data-lucide="trash-2"></i> Tout effacer</button>
                         </div>
-                        <div id="ds-history"></div>
+                        <div id="ds-history" class="ds-history-list"></div>
                     </div>
                 </section>
 
@@ -367,18 +390,18 @@
                     <div class="card-static">
                         <div class="card-header">
                             <div class="card-title"><i data-lucide="cpu"></i> Catalogue de modeles</div>
-                            <button class="btn btn-ghost btn-sm" onclick="dsLoadModels(true)">Rafraichir</button>
+                            <button class="btn btn-ghost btn-sm" onclick="dsLoadModels(true)"><i data-lucide="refresh-cw"></i> Rafraichir</button>
                         </div>
                         <div id="ds-models-summary" class="ds-meta"></div>
-                        <div style="overflow:auto;max-height:60vh" id="ds-models-table"></div>
+                        <div class="ds-table-wrap" id="ds-models-table"></div>
                     </div>
                 </section>
 
                 <section class="ds-panel" data-ds-panel="usage">
                     <div class="card-static">
                         <div class="card-header"><div class="card-title"><i data-lucide="receipt"></i> Usage et couts</div></div>
-                        <div id="ds-usage-budget" class="ds-meta"></div>
-                        <div style="overflow:auto;max-height:60vh" id="ds-usage-table"></div>
+                        <div id="ds-usage-budget" class="ds-budget"></div>
+                        <div class="ds-table-wrap" id="ds-usage-table"></div>
                     </div>
                 </section>
 
@@ -1961,7 +1984,7 @@
     <script src="/admin/js/corpus/search.js?v=2"></script>
     <script src="/admin/js/corpus/health.js?v=4"></script>
     <script src="/admin/js/corpus.js?v=2"></script>
-    <script src="/admin/js/deepsearch.js"></script>
+    <script src="/admin/js/deepsearch.js?v=20261123a"></script>
     <script src="/admin/js/init.js?v=1787087314"></script>
 
     <script>
