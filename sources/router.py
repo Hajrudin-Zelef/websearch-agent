@@ -360,3 +360,25 @@ if __name__ == "__main__":
         print(f"  Intentions: {r['intents']}")
         print(f"  Domaines: {r['domains']}")
         print(f"  Tools ({len(r['tools'])}): {r['tools']}")
+
+
+def route_multi(query: str, max_tools: int = 3) -> dict:
+    """Comme route_query, mais renvoie jusqu'a `max_tools` sources distinctes du groupe actif.
+
+    Usage : deepsearch (consolidation multi-sources). route_query reste inchange.
+    Les tirages supplementaires evitent wikipedia_* (extrait de recherche trop pauvre).
+    """
+    from sources import groups
+
+    routing = route_query(query)
+    tools = list(routing.get("tools", []))
+    group = routing.get("group") or groups.active_group()
+    for _ in range(max_tools * 4):
+        if len(tools) >= max_tools:
+            break
+        tool = groups.pick(group)
+        if not tool or tool in tools or tool.startswith("wikipedia"):
+            continue
+        tools.append(tool)
+    routing["tools"] = tools[:max_tools]
+    return routing

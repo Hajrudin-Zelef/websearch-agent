@@ -665,6 +665,9 @@ async def search(
                         if row.get("url") in page_by_url:
                             row["content"] = page_by_url[row["url"]][:3000]
 
+                from sources.clean import clean_results
+                unique_results = clean_results(unique_results, snippet_limit=300, content_limit=3000)
+
                 try:
                     from core import api_calls as _ac
                     _ac.note(

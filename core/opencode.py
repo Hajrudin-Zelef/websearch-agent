@@ -62,6 +62,8 @@ def reasoning_kwargs(model_id: str) -> dict:
     - `none` / `minimal` quand le modele sait desactiver sa reflexion
     - `low` sinon (modele qui raisonne toujours)
     """
+    if "claude" in (model_id or "").lower() or "anthropic" in (model_id or "").lower():
+        return {}  # passerelle anthropic-messages : pas de parametre reasoning
     meta = resolve(model_id)
     if meta.get("provider") not in ("go", "zen"):
         return {}

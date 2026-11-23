@@ -12,10 +12,10 @@ from routes import deepsearch as mod
 @pytest.fixture()
 def client(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(mod.corpus, "search", lambda q, limit: {
-        "covered": True, "hits": [{"title": "Chunk VLAN", "path": "a/b.md", "corpus": "reseau", "snippet": "vlan trunk"}],
+        "covered": True, "hits": [{"title": "Chunk VLAN", "path": "a/b.md", "corpus": "reseau", "snippet": "Un VLAN segmente un reseau local en domaines de diffusion distincts via le trunk 802.1Q."}],
     })
     monkeypatch.setattr(mod, "retrieve_web", lambda *a, **k: {
-        "results": [{"title": "Web VLAN", "url": "https://x.example/vlan", "snippet": "web", "sources": ["tavily_search"]}],
+        "results": [{"title": "Web VLAN", "url": "https://x.example/vlan", "snippet": "Un VLAN permet d'isoler logiquement des machines sur un meme switch sans cabler de reseaux separes.", "sources": ["tavily_search"]}],
         "tools": ["tavily_search"],
     })
 

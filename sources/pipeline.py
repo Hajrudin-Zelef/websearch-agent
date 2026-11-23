@@ -16,7 +16,8 @@ from core.source_telemetry import record_call
 from sources import budget, get_source
 from sources._base import classify_error, validate_results
 from sources.merge import rrf_merge
-from sources.router import route_query
+from sources.clean import clean_results
+from sources.router import route_multi, route_query
 
 logger = logging.getLogger("websearch-agent.pipeline")
 
@@ -33,8 +34,9 @@ def retrieve_web(
     exclude_domains: list[str] | None = None,
     max_sources: int | None = None,
     origin: str = "deepsearch",
+    multi: bool = False,
 ) -> dict:
-    routing = route_query(query)
+    routing = route_multi(query) if multi else route_query(query)
     tools = routing["tools"]
     if max_sources:
         tools = tools[:max_sources]
@@ -106,6 +108,7 @@ def retrieve_web(
         for name, rows in by_source.items()
     }
     merged = rrf_merge(filtered, limit=max(max_results * 3, 10))
+    merged = clean_results(merged)
     return {
         "level": routing["level"],
         "intents": routing.get("intents", []),

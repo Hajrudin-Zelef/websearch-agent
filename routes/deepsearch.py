@@ -132,6 +132,7 @@ async def _run(payload: DeepSearchRequest, client: dict, client_id: str) -> dict
             payload.exclude_domains,
             plan.max_sources,
             "deepsearch",
+            multi=True,
         )
 
     sources = build_sources(corpus_hits, web.get("results", []), limit=payload.max_sources + payload.corpus_limit)

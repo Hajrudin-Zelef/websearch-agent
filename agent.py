@@ -23,6 +23,7 @@ from dotenv import load_dotenv
 from core.cache import _get_cached, _set_cached
 from core.logging_setup import log_event
 from core.opencode import reasoning_kwargs
+from sources.clean import clean_tool_result
 from core.models import (
     _get_async_client,
     _get_client,
@@ -196,7 +197,7 @@ def _execute_fallback_tools(
             return {
                 "role": "tool",
                 "tool_call_id": f"fallback_{tool_name}",
-                "content": json.dumps(result, ensure_ascii=False, default=str),
+                "content": json.dumps(clean_tool_result(result), ensure_ascii=False, default=str),
             }
         except Exception as e:
             tool_duration = time.time() - tool_start
@@ -262,7 +263,7 @@ def _execute_single_tool(tc, request_id: str = "") -> dict:
             tool_duration = time.time() - tool_start
             logger.info("[%s] Outil %s terminé en %.1fs", request_id, func_name, tool_duration)
             _tool_log("tool.call.end", func_name, tool_start, request_id, results=len(result) if isinstance(result, (list, tuple, dict)) else None)
-            tool_result = json.dumps(result, ensure_ascii=False, default=str)
+            tool_result = json.dumps(clean_tool_result(result), ensure_ascii=False, default=str)
             source_stats.record(func_name, True, tool_duration, origin="chat")
         except Exception as e:
             tool_duration = time.time() - tool_start

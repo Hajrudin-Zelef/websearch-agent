@@ -525,3 +525,47 @@ function lgResetWin() {
     logsSig = ''; logsChartSig = '';
     fetchLogs(true);
 }
+
+
+/* ───────── Theme sombre ───────── */
+(function () {
+    const st = document.createElement('style');
+    st.textContent = `
+.lg-dark #log-output.lg-host,.lg-dark .lg-chart,.lg-dark #lg-drawer{background:#111827;border-color:#1f2937;color:#e5e7eb}
+.lg-dark .lg-table th{background:#0f172a;color:#94a3b8;border-color:#1f2937}
+.lg-dark .lg-row{border-color:#1a2233}
+.lg-dark .lg-row:hover{background:#172033}
+.lg-dark .lg-row.sel{background:#1e3a5f}
+.lg-dark .lg-row td,.lg-dark .lg-msg,.lg-dark .lg-title h3,.lg-dark .lg-sec h4,.lg-dark .lg-kv span:last-child,.lg-dark .lg-sub,.lg-dark .lg-card b{color:#e5e7eb}
+.lg-dark .lg-t,.lg-dark .lg-rid,.lg-dark .lg-num,.lg-dark .lg-ev,.lg-dark .lg-cat,.lg-dark .lg-ch-h,.lg-dark .lg-card span,.lg-dark .lg-kv span:first-child,.lg-dark .lg-title p,.lg-dark .lg-ax{color:#94a3b8}
+.lg-dark .lg-card{background:#0f172a;border-color:#1f2937}
+.lg-dark .lg-bar{background:#1a2233}
+.lg-dark .lg-bar.on{outline-color:#e5e7eb}
+.lg-dark .lg-tab,.lg-dark .lg-btn{background:#111827;border-color:#1f2937;color:#cbd5e1}
+.lg-dark .lg-tab:hover,.lg-dark .lg-btn:hover,.lg-dark .lg-ibtn:hover,.lg-dark .lg-rel:hover{background:#1a2233;color:#fff}
+.lg-dark .lg-tab.active{background:#e5e7eb;color:#0f172a;border-color:#e5e7eb}
+.lg-dark .lg-dh,.lg-dark .lg-title,.lg-dark .lg-sec{border-color:#1f2937}
+.lg-dark .lg-ibtn{color:#94a3b8}
+.lg-dark .lg-pre{background:#0b1220;border-color:#1f2937;color:#e5e7eb}
+.lg-dark .lg-info{background:#172554;color:#93c5fd}
+.lg-dark .lg-warning{background:#422006;color:#fbbf24}
+.lg-dark .lg-error{background:#450a0a;color:#f87171}
+.lg-dark .lg-ok{background:#052e16;color:#4ade80}
+.lg-dark .lg-debug{background:#1f2937;color:#9ca3af}
+.lg-dark #lg-drawer{box-shadow:-12px 0 40px rgba(0,0,0,.5)}
+.lg-dark .lg-empty{color:#64748b}`;
+    document.head.appendChild(st);
+})();
+
+function lgApplyTheme() {
+    const rgb = el => {
+        const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+        return m && (m.length < 4 || parseFloat(m[3]) > 0.1) ? m.map(Number) : null;
+    };
+    const c = rgb(document.body) || rgb(document.documentElement) || [255, 255, 255];
+    const lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+    document.documentElement.classList.toggle('lg-dark', lum < 0.5);
+}
+lgApplyTheme();
+new MutationObserver(lgApplyTheme).observe(document.documentElement, { attributes: true });
+new MutationObserver(lgApplyTheme).observe(document.body, { attributes: true });

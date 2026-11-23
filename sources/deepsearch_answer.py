@@ -27,29 +27,94 @@ _SYSTEM = (
 _CITATION = re.compile(r"\[(\d+)\]")
 
 
+import re as _re
+from urllib.parse import urlsplit as _urlsplit
+
+_NOISE = _re.compile(
+    r"(skip to (main )?content|accept (all )?cookies|cookie (policy|settings)|subscribe to our newsletter|"
+    r"sign up for|all rights reserved|aller au contenu|accepter les cookies|politique de confidentialit)",
+    _re.I,
+)
+
+
+def _norm_url(url: str) -> str:
+    try:
+        u = _urlsplit(url or "")
+    except ValueError:  # silent-ok: URL invalide, on renvoie la valeur brute
+        return url or ""
+    host = (u.netloc or "").lower().removeprefix("www.")
+    query = "&".join(
+        q for q in (u.query or "").split("&")
+        if q and not q.lower().startswith(("utm_", "fbclid", "gclid", "ref="))
+    )
+    return f"{host}{(u.path or '').rstrip('/')}" + (f"?{query}" if query else "")
+
+
+def _clean_snippet(text: str, limit: int = 500) -> str:
+    text = text or ""
+    text = _re.sub(r"^\s*\d+\s+(second|minute|hour|day|week|month|year)s?\s+ago\s*[-–—:]\s*", "", text, flags=_re.I)
+    text = _re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)
+    text = _re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+    text = _re.sub(r"https?://\S+", " ", text)
+    parts = [x for x in _re.split(r"(?<=[.!?])\s+|\n+", text) if x and not _NOISE.search(x)]
+    text = _re.sub(r"\s+", " ", " ".join(parts)).strip()
+    if len(text) > limit:
+        cut = text[:limit]
+        end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+        text = cut[: end + 1] if end > limit * 0.5 else cut.rsplit(" ", 1)[0] + "…"
+    return text
+
+
 def build_sources(corpus_hits: list[dict], web_results: list[dict], limit: int = 12) -> list[dict]:
-    sources: list[dict] = []
+    items: list[dict] = []
+    seen_url: set[str] = set()
+    seen_txt: set[str] = set()
+
+    def _add(entry: dict, key: str) -> None:
+        snippet = entry.get("snippet", "")
+        sig = _re.sub(r"\W+", "", snippet.lower())[:80]
+        if len(snippet) < 40 or (key and key in seen_url) or (sig and sig in seen_txt):
+            return
+        if key:
+            seen_url.add(key)
+        if sig:
+            seen_txt.add(sig)
+        items.append(entry)
+
     for hit in corpus_hits or []:
-        sources.append({
+        _add({
             "type": "corpus",
-            "title": hit.get("title") or hit.get("path", ""),
+            "title": (hit.get("title") or _re.sub(r"[-_]+", " ", str(hit.get("path", "")).rsplit("/", 1)[-1].rsplit(".", 1)[0])).strip(),
             "path": hit.get("path", ""),
             "corpus": hit.get("corpus", ""),
-            "snippet": (hit.get("snippet") or "")[:500],
-        })
+            "snippet": _clean_snippet(hit.get("snippet") or ""),
+            "score": hit.get("score"),
+        }, "corpus:" + str(hit.get("path", "")))
+
+    web = []
     for row in web_results or []:
-        sources.append({
+        url = row.get("url", "")
+        web.append({
             "type": "web",
-            "title": row.get("title", ""),
-            "url": row.get("url", ""),
-            "snippet": (row.get("snippet") or "")[:500],
+            "title": (row.get("title") or "").strip(),
+            "url": url.split("#")[0],
+            "domain": _norm_url(url).split("/")[0],
+            "snippet": _clean_snippet(row.get("snippet") or ""),
             "origins": row.get("sources", []),
+            "score": row.get("score"),
         })
-    numbered = []
-    for index, item in enumerate(sources[:limit], start=1):
-        item = dict(item, id=index)
-        numbered.append(item)
-    return numbered
+    web.sort(key=lambda r: -(r["score"] if isinstance(r.get("score"), (int, float)) else 0))
+    per_domain: dict[str, int] = {}
+    for r in web:
+        d = r["domain"]
+        if per_domain.get(d, 0) >= 3:
+            continue
+        before = len(items)
+        _add(r, _norm_url(r["url"]))
+        if len(items) > before:
+            per_domain[d] = per_domain.get(d, 0) + 1
+
+    return [dict(item, id=i) for i, item in enumerate(items[:limit], start=1)]
 
 
 def _prompt(question: str, sources: list[dict]) -> list[dict]:
