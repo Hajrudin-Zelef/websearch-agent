@@ -417,3 +417,61 @@ body #page-corpus .corpus-spinner{display:inline-block;width:10px;height:10px;ma
 
 .source-group{margin-bottom:var(--sp-5)}
 .source-group-title{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);padding-bottom:var(--sp-2);border-bottom:1px solid var(--border)}
+
+/* ─── Deepsearch : bouton Lancer discret ─── */
+#page-deepsearch #ds-run {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: var(--radius-full);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    box-shadow: none;
+    transition: all var(--duration) var(--ease);
+}
+#page-deepsearch #ds-run span,
+#page-deepsearch #ds-run:not(:has(i)) {
+    font-size: 0;
+}
+#page-deepsearch #ds-run i {
+    width: 16px;
+    height: 16px;
+}
+#page-deepsearch #ds-run:hover:not(:disabled) {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    transform: none;
+    box-shadow: 0 0 0 3px var(--primary-dim);
+}
+#page-deepsearch #ds-run:active:not(:disabled) { transform: scale(0.94); }
+
+/* ─── Deepsearch : segmented control Mode, plus raffine ─── */
+#page-deepsearch .ds-seg {
+    background: var(--bg-elevated);
+    border-color: var(--border);
+    padding: 3px;
+    gap: 3px;
+}
+#page-deepsearch .ds-seg-btn {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 0 10px;
+}
+#page-deepsearch .ds-seg-btn i {
+    width: 13px;
+    height: 13px;
+    opacity: 0.7;
+}
+#page-deepsearch .ds-seg-btn:hover {
+    color: var(--text-secondary);
+    background: rgba(255,255,255,0.04);
+}
+#page-deepsearch .ds-seg-btn.active {
+    background: var(--bg-surface);
+    color: var(--text);
+    box-shadow: var(--shadow-xs), 0 0 0 1px var(--border-hover);
+}
+#page-deepsearch .ds-seg-btn.active i { opacity: 1; color: var(--primary); }
