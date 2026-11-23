@@ -578,8 +578,12 @@ async def get_router():
     from sources.groups import GROUPS, active_group, group_of, last_used, members
     from sources.registry import REGISTRY
 
+    from sources import budget
+
     return {
         "active_group": active_group(),
+        "paid_used": budget.paid_used(),
+        "paid_cap": budget.paid_cap(),
         "groups": {
             group: {
                 "members": members(group),
@@ -1112,6 +1116,9 @@ _SETTINGS_SCHEMA: dict[str, dict[str, type]] = {
         "synthesis_timeout": float,
     },
     "chat": {"model": str},
+    "sources": {
+        "paid_daily_cap": int,
+    },
     "privacy": {
         "anonymize_ip": bool,
         "retention_days": int,
@@ -1150,6 +1157,7 @@ _BOUNDS = {
     ("alerts", "cooldown_min"): (1, 1440),
     ("alerts", "interval_s"): (15, 3600),
     ("privacy", "retention_days"): (1, 365),
+    ("sources", "paid_daily_cap"): (0, 100000),
 }
 _MAX_STRING = {"system_prompt": 8000, "refusal_markers": 2000, "webhook_url": 500}
 

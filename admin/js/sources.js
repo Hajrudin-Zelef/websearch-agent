@@ -30,8 +30,16 @@ async function loadSources() {
         var banner = $('#sources-banner');
         if (banner) {
             var nextPick = data.find(function (s) { return s.next; });
+            const cap = Number(router.paid_cap || 0);
+            const used = Number(router.paid_used || 0);
+            const capTxt = cap ? used + ' / ' + cap + ' appels payants' : used + ' appels payants';
             banner.innerHTML = 'Groupe actif : <b>' + escapeHtml(router.active_group || '?') + '</b>' +
                 ' · ' + ORDER.map(function (pair) { return pair[1] + ' ' + (byGroup[pair[0]] || []).length; }).join(' · ') +
+                ' · ' + capTxt +
+                ' · <label style="display:inline-flex;align-items:center;gap:6px">plafond/jour' +
+                ' <input type="number" min="0" max="100000" step="50" value="' + cap + '"' +
+                ' style="width:90px;height:26px;padding:0 6px;background:var(--bg-input);border:1px solid var(--border);' +
+                'border-radius:6px;color:var(--text)" onchange="setPaidCap(this.value)"></label>' +
                 ' · Prochain tirage : ' + (nextPick ? '<b>' + escapeHtml(nextPick.name) + '</b>' : '—');
         }
         function renderSourceRow(s) {
@@ -175,4 +183,17 @@ async function saveModelConfig() {
         toast('Configuration des modeles sauvegardee', 'success');
         loadModels();
     } catch (e) { toast(e.message || 'Erreur', 'error'); }
+}
+
+
+async function setPaidCap(value) {
+    const cap = Math.max(0, Math.min(100000, parseInt(value, 10) || 0));
+    try {
+        await api('/admin/settings', { method: 'POST', body: JSON.stringify({ sources: { paid_daily_cap: cap } }) });
+        toast(cap ? 'Plafond payant : ' + cap + ' appels/jour' : 'Plafond payant desactive', 'success');
+        loadSources();
+    } catch (e) {
+        console.error('[sources.js]', e);
+        toast('Enregistrement du plafond impossible', 'error');
+    }
 }

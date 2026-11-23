@@ -75,6 +75,15 @@ def _isolate_runtime_state(tmp_path, monkeypatch):
     from sources import budget
 
     monkeypatch.delenv("DISABLED_SOURCES", raising=False)
+    # Les tests ne doivent pas dependre des vraies cles du developpeur : sans cle,
+    # le groupe payant est vide et le routage reste deterministe (gratuit).
+    from core import secrets as core_secrets
+
+    for name in core_secrets.KNOWN_KEYS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(core_secrets, "_SETTINGS_PATH", tmp_path / "secrets.json")
+    monkeypatch.setattr(core_secrets, "_cache", {})
+    monkeypatch.setattr(core_secrets, "_cache_mtime", 0.0)
     monkeypatch.setattr(budget, "_PATH", tmp_path / "budget.json")
     monkeypatch.setattr(budget, "_state", {})
     monkeypatch.setattr(budget, "_day", "")

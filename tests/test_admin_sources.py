@@ -138,8 +138,23 @@ def test_update_settings_reset_groupes(client, monkeypatch):
     http, _ = client
     monkeypatch.setattr(groups, "members", lambda g: ["a_search", "b_search"])
     groups.reset()
-    groups.pick("gratuit")
-    assert groups._bags.get("gratuit") == ["b_search"] or len(groups._bags.get("gratuit", [])) == 1
+    first = groups.pick("gratuit")
+    assert groups.last_used("gratuit")["tool"] == first
+    # Un changement de groupes remet la rotation a zero.
     r = http.post("/admin/settings", json={"source_groups": {"tavily_search": "payant"}})
     assert r.status_code == 200
-    assert groups._bags == {}
+    assert groups.last_used("gratuit") is None
+
+
+def test_settings_accept_paid_cap(client):
+    http, _ = client
+    r = http.post("/admin/settings", json={"sources": {"paid_daily_cap": 2000}})
+    assert r.status_code == 200
+    assert "sources" in r.json()["sections"]
+    assert http.get("/admin/settings").json()["sources"]["paid_daily_cap"] == 2000
+
+    # Borne haute appliquee, puis 0 = illimite.
+    http.post("/admin/settings", json={"sources": {"paid_daily_cap": 999999}})
+    assert http.get("/admin/settings").json()["sources"]["paid_daily_cap"] == 100000
+    http.post("/admin/settings", json={"sources": {"paid_daily_cap": 0}})
+    assert http.get("/admin/settings").json()["sources"]["paid_daily_cap"] == 0

@@ -101,11 +101,36 @@ def exhausted(tool: str) -> bool:
     return left is not None and left <= 0
 
 
+def paid_used() -> int:
+    """Appels payants consommes aujourd'hui (somme des compteurs quotas)."""
+    with _LOCK:
+        _load()
+        return sum(_state.get(tool, 0) for tool in QUOTAS)
+
+
+def paid_cap() -> int:
+    """Plafond global d'appels payants / jour (0 = illimite)."""
+    try:
+        from core.settings import _get_setting
+
+        return max(0, int(_get_setting("sources", "paid_daily_cap", 0) or 0))
+    except (TypeError, ValueError) as exc:
+        logger.warning("plafond payant illisible, ignore: %s", exc)
+        return 0
+
+
+def paid_cap_reached() -> bool:
+    cap = paid_cap()
+    return cap > 0 and paid_used() >= cap
+
+
 def snapshot() -> dict:
     with _LOCK:
         _load()
         return {
             "date": _day,
+            "paid_used": sum(_state.get(tool, 0) for tool in QUOTAS),
+            "paid_cap": paid_cap(),
             "sources": {
                 tool: {
                     "used": _state.get(tool, 0),
