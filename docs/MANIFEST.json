@@ -62,6 +62,7 @@
     "sources/agent_reach_wrappers.py": "docs/30-sources/agent_reach_wrappers.md",
     "sources/brave.py": "docs/30-sources/brave.md",
     "sources/budget.py": "docs/30-sources/budget.md",
+    "sources/clean.py": "docs/30-sources/clean.md",
     "sources/content_extractor.py": "docs/30-sources/content_extractor.md",
     "sources/corpus.py": "docs/30-sources/corpus.md",
     "sources/corpus_dedup.py": "docs/30-sources/corpus_dedup.md",
@@ -152,5 +153,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 151
+  "count": 152
 }

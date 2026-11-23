@@ -7,7 +7,7 @@
 
 ## API publique
 
-- `def retrieve_web(query: str, max_results: int=8, time_range: str | None=None, include_domains: list[str] | None=None, exclude_domains: list[str] | None=None, max_sources: int | None=None, origin: str='deepsearch')`
+- `def retrieve_web(query: str, max_results: int=8, time_range: str | None=None, include_domains: list[str] | None=None, exclude_domains: list[str] | None=None, max_sources: int | None=None, origin: str='deepsearch', multi: bool=False)`
 
 ## Dépendances
 
@@ -16,6 +16,7 @@
 - `core.tools`
 - `sources`
 - `sources._base`
+- `sources.clean`
 - `sources.merge`
 - `sources.router`
 

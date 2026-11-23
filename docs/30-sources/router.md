@@ -8,6 +8,7 @@
 ## API publique
 
 - `def route_query(query: str, pick_tool: bool=True)` — Choisit UNE source : groupe actif + tirage aleatoire.
+- `def route_multi(query: str, max_tools: int=3)` — Comme route_query, mais renvoie jusqu'a `max_tools` sources distinctes du groupe actif.
 
 ## Dépendances
 

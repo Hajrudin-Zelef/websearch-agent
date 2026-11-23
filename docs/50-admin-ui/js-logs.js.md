@@ -13,6 +13,7 @@
 - `fetchLogs()`
 - `filterLogs()`
 - `injectLogsCss()`
+- `lgApplyTheme()`
 - `lgCopy()`
 - `lgDur()`
 - `lgDurCls()`

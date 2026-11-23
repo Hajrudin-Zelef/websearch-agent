@@ -24,6 +24,7 @@
 - `core.settings`
 - `core.tools`
 - `sources`
+- `sources.clean`
 - `sources.router`
 - `threads`
 

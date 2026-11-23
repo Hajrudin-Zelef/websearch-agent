@@ -97,6 +97,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`sources/agent_reach_wrappers.py`](30-sources/agent_reach_wrappers.md)
 - [`sources/brave.py`](30-sources/brave.md)
 - [`sources/budget.py`](30-sources/budget.md)
+- [`sources/clean.py`](30-sources/clean.md)
 - [`sources/content_extractor.py`](30-sources/content_extractor.md)
 - [`sources/corpus.py`](30-sources/corpus.md)
 - [`sources/corpus_dedup.py`](30-sources/corpus_dedup.md)

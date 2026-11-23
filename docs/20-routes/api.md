@@ -47,6 +47,7 @@
 - `routes.rate_limit`
 - `sources`
 - `sources._base`
+- `sources.clean`
 - `sources.content_extractor`
 - `sources.datasets`
 - `sources.merge`
