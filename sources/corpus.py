@@ -469,8 +469,87 @@ def build_match_query(query: str) -> str:
     phrases = _query_phrases(query)
     if not terms and not phrases:
         return ""
-    parts = phrases + ['"%s"' % term.replace('"', '""') for term in terms]
+    expanded: list[str] = []
+    for term in terms:
+        for variant in _expand_term(term):
+            if variant not in expanded:
+                expanded.append(variant)
+    parts = phrases + ['"%s"' % term.replace('"', '""') for term in expanded]
     return " OR ".join(parts)
+
+
+# Equivalents FR -> EN pour le retrieval. Le corpus est majoritairement
+# anglophone : sans cette table, une question française comme « prépayé pour
+# du calcul IA » ne retrouve pas une fiche « prepays ... AI computing »
+# (mesure 2026-11-28). Les cles sont normalisees (minuscules, sans accents) ;
+# chaque synonyme participe au MATCH et a la porte de couverture.
+_SYNONYMS: dict[str, tuple[str, ...]] = {
+    "prepaye": ("prepay", "prepays", "prepaid", "prepayment", "prepayments"),
+    "prepayee": ("prepay", "prepays", "prepaid", "prepayment", "prepayments"),
+    "prepayes": ("prepay", "prepays", "prepaid", "prepayment", "prepayments"),
+    "prepayer": ("prepay", "prepays", "prepaid", "prepayment"),
+    "prepaiement": ("prepayment", "prepay", "prepays", "prepaid"),
+    "prepaiements": ("prepayment", "prepay", "prepays", "prepaid"),
+    "calcul": ("computing", "compute", "computation", "calculation"),
+    "calculs": ("computing", "compute", "computation", "calculation"),
+    "informatique": ("computing", "computer", "software"),
+    "ia": ("ai",),
+    "milliard": ("billion",),
+    "milliards": ("billion", "billions"),
+    "million": ("million",),
+    "millions": ("million", "millions"),
+    "rachat": ("acquisition", "acquire", "acquired", "buyout"),
+    "acquisition": ("acquisition", "acquire", "acquired"),
+    "valorisation": ("valuation", "valued"),
+    "levee": ("raise", "raised", "funding"),
+    "fonds": ("fund", "funding"),
+    "financement": ("funding", "financing", "raise"),
+    "revenus": ("revenue", "revenues"),
+    "benefice": ("profit", "profits"),
+    "benefices": ("profit", "profits"),
+    "perte": ("loss", "losses"),
+    "pertes": ("loss", "losses"),
+    "puce": ("chip", "chips", "semiconductor"),
+    "puces": ("chip", "chips", "semiconductor"),
+    "processeur": ("processor", "chip", "cpu"),
+    "processeurs": ("processor", "chips", "cpu"),
+    "memoire": ("memory",),
+    "stockage": ("storage",),
+    "reseau": ("network", "networking"),
+    "reseaux": ("network", "networks", "networking"),
+    "securite": ("security",),
+    "vulnerabilite": ("vulnerability", "vulnerabilities"),
+    "vulnerabilites": ("vulnerability", "vulnerabilities"),
+    "modele": ("model", "models"),
+    "modeles": ("model", "models"),
+    "entreprise": ("company", "companies", "enterprise"),
+    "entreprises": ("company", "companies", "enterprise"),
+    "societe": ("company", "companies"),
+    "societes": ("company", "companies"),
+    "gouvernement": ("government",),
+    "regulation": ("regulation", "regulatory"),
+    "reglementation": ("regulation", "regulatory"),
+    "depense": ("spending", "expense", "expenditure"),
+    "depenses": ("spending", "expenses", "expenditure"),
+    "investissement": ("investment", "investments", "capex"),
+    "investissements": ("investment", "investments", "capex"),
+    "contrat": ("contract", "contracts", "deal"),
+    "accord": ("agreement", "deal"),
+    "partenariat": ("partnership", "partner"),
+    "prix": ("price", "pricing", "cost"),
+    "cout": ("cost", "pricing"),
+    "couts": ("cost", "costs", "pricing"),
+    "gratuit": ("free",),
+    "contexte": ("context",),
+    "parametre": ("parameter", "parameters"),
+    "parametres": ("parameter", "parameters"),
+}
+
+
+def _expand_term(term: str) -> tuple[str, ...]:
+    """Terme de requete suivi de ses synonymes EN (toujours le terme original)."""
+    extra = _SYNONYMS.get(term)
+    return (term, *extra) if extra else (term,)
 
 
 def _word_set(text: str) -> set[str]:
@@ -482,17 +561,17 @@ def _word_set(text: str) -> set[str]:
 
 
 def _anchored(title: str, keywords: str, terms: list[str]) -> bool:
-    """Au moins un terme de la requete doit figurer dans le titre ou les mots-cles."""
+    """Au moins un terme (ou son synonyme EN) figure dans le titre ou les mots-cles."""
     words = _word_set(f"{title or ''} {keywords or ''}")
-    return any(term in words for term in terms)
+    return any(variant in words for term in terms for variant in _expand_term(term))
 
 
 def _matched_terms(title: str, keywords: str, body: str, terms: list[str]) -> int:
-    """Nombre de termes de la requete présents en mots entiers (titre + corps)."""
+    """Nombre de termes de la requete (ou d'un synonyme EN) presents en mots entiers."""
     if not terms:
         return 0
     words = _word_set(f"{title or ''} {keywords or ''} {body or ''}")
-    return sum(1 for term in terms if term in words)
+    return sum(1 for term in terms if any(v in words for v in _expand_term(term)))
 
 
 def _ratio(title: str, keywords: str, body: str, terms: list[str]) -> float:

@@ -519,3 +519,38 @@ def test_extrait_titre_ajoute_la_prose(tmp_path: Path, monkeypatch: pytest.Monke
     result = corpus.search("Que penses-tu de GLM-5.3 ?", limit=1)
     assert result["covered"]
     assert "744" in result["hits"][0]["snippet"]
+
+
+CHUNK_ALIBABA_EN = """---
+id: demo/alibaba
+title: "Alibaba unit prepays $4.2 billion for AI computing amid US export scrutiny"
+domain: actu-business
+role: reference
+keywords: ["export", "computing", "alibaba", "megaspeed", "companies"]
+---
+
+A Singapore subsidiary of Alibaba paid about $4.2 billion in advance to
+Megaspeed and other companies to secure artificial intelligence infrastructure
+in Southeast Asia. Such advance payments are common between data centre
+companies and their customers, and Apex secured collateral rights over some of
+the companies' assets.
+"""
+
+
+def test_requete_francaise_couvre_une_fiche_anglaise(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """« prépayé » / « calcul IA » doit retrouver une fiche anglophone (prepays / AI computing)."""
+    idx = _build_index(tmp_path, monkeypatch, {"alibaba.md": CHUNK_ALIBABA_EN})
+    result = idx.search("Combien Alibaba a prépayé pour du calcul IA ?", limit=1)
+    assert result["covered"] is True
+    assert result["hits"]
+    assert "alibaba" in result["hits"][0]["path"]
+
+
+def test_synonymes_ne_couvrent_pas_une_question_hors_sujet(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    idx = _build_index(tmp_path, monkeypatch, {"alibaba.md": CHUNK_ALIBABA_EN})
+    for query in ("recette de crêpes bretonnes", "quel temps fait-il à Paris"):
+        result = idx.search(query, limit=3)
+        assert result["covered"] is False, query
+        assert result["hits"] == []

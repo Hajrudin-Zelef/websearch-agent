@@ -30,6 +30,7 @@
 | `CORPUS_INDEX_PATH` | `` | Definie dans `docker-compose.override.yml`. |
 | `CORPUS_OVERLAY_DIR` | `` | Definie dans `docker-compose.yml`. |
 | `PROVIDER` | `` | Definie dans `docker-compose.yml`. |
+| `RAG_CROSSLINGUAL` | `` | Definie dans `docker-compose.override.yml`. |
 | `RAG_MIN_RATIO` | `` | Definie dans `docker-compose.override.yml`. |
 | `SEARXNG_BASE_URL` | `` | Definie dans `docker-compose.yml`. |
 | `SEARXNG_URL` | `` | Definie dans `docker-compose.yml`. |
