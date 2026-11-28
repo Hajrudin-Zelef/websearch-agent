@@ -30,6 +30,7 @@
 - `tests/test_admin_sources.py`
 - `tests/test_cache.py`
 - `tests/test_corpus_ui.py`
+- `tests/test_crosslingual.py`
 - `tests/test_deepsearch.py`
 - `tests/test_integration.py`
 - `tests/test_no_silent_errors.py`

@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from routes.oauth import extract_and_verify_client, require_scope
 from sources import corpus
 from core.api_calls import note
+from core import crosslingual
 
 logger = logging.getLogger("websearch-agent")
 router = APIRouter(tags=["RAG"])
@@ -45,6 +46,24 @@ def _require_read(request: Request) -> None:
     request.state.client = client
 
 
+def _merge_hits(primary: dict, secondary: dict, limit: int) -> dict:
+    """Garde le classement d'origine, ajoute les fiches de la traduction."""
+    hits = list(primary.get("hits") or [])
+    seen = {h.get("path") for h in hits}
+    for hit in secondary.get("hits") or []:
+        path = hit.get("path")
+        if path in seen:
+            continue
+        hits.append(hit)
+        seen.add(path)
+        if len(hits) >= limit:
+            break
+    merged = dict(primary)
+    merged["hits"] = hits[:limit]
+    merged["covered"] = bool(primary.get("covered")) or bool(secondary.get("covered"))
+    return merged
+
+
 @router.post(
     "/rag/search",
     summary="Recherche dans le corpus local",
@@ -57,6 +76,42 @@ async def rag_search(payload: RagSearchRequest, request: Request):
         res = await run_in_threadpool(
             corpus.search, payload.query, payload.limit, payload.corpus
         )
+        if isinstance(res, dict) and crosslingual.enabled() and crosslingual.looks_french(payload.query):
+            original = res
+            translation = await run_in_threadpool(crosslingual.translate, payload.query)
+            if translation:
+                wide = max(payload.limit, 8)
+                translated_res = await run_in_threadpool(
+                    corpus.search, translation, wide, payload.corpus
+                )
+                keywords = crosslingual.keywords_en(translation)
+                keyword_res = None
+                if keywords and keywords != translation.lower():
+                    keyword_res = await run_in_threadpool(
+                        corpus.search, keywords, wide, payload.corpus
+                    )
+                # L'original garde la tete (fiches FR deja pertinentes), puis la
+                # phrase traduite, puis les mots-cles (recall large).
+                merged = original
+                if isinstance(translated_res, dict):
+                    merged = _merge_hits(merged, translated_res, wide)
+                if isinstance(keyword_res, dict):
+                    merged = _merge_hits(merged, keyword_res, wide)
+                merged["hits"] = (merged.get("hits") or [])[: max(payload.limit, 5)]
+                # La couverture d'origine fait foi, sauf si une recherche
+                # traduite est franchement meilleure (evite les faux positifs
+                # sur les questions hors corpus).
+                best_en = max(
+                    float((translated_res or {}).get("bm25Top") or 0.0),
+                    float((keyword_res or {}).get("bm25Top") or 0.0),
+                )
+                merged["covered"] = bool(original.get("covered")) or (
+                    best_en >= 25.0 and bool(merged["hits"])
+                )
+                merged["queryEn"] = translation
+                if keywords:
+                    merged["queryKw"] = keywords
+                res = merged
         _ok = isinstance(res, dict)
         hits = (res.get("hits") if _ok else None) or []
         note(path="rag/search", results=len(hits), covered=bool(res.get("covered")) if _ok else None,

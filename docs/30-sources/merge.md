@@ -24,6 +24,7 @@
 
 ## Tests associés
 
+- `tests/test_crosslingual.py`
 - `tests/test_merge.py`
 - `tests/test_settings_contract.py`
 

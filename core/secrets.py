@@ -26,6 +26,7 @@ _SECTION = "api_keys"
 
 KNOWN_KEYS: frozenset[str] = frozenset({
     "OPENROUTER_API_KEY",
+    "LITELLM_API_KEY",
     "DEEPSEEK_API_KEY",
     "TAVILY_API_KEY",
     "TAVILY_API_KEY_2",

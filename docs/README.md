@@ -53,6 +53,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`core/cache.py`](10-core/cache.md)
 - [`core/circuit_breaker.py`](10-core/circuit_breaker.md)
 - [`core/concurrency.py`](10-core/concurrency.md)
+- [`core/crosslingual.py`](10-core/crosslingual.md)
 - [`core/events.py`](10-core/events.md)
 - [`core/llm_budget.py`](10-core/llm_budget.md)
 - [`core/logging_setup.py`](10-core/logging_setup.md)

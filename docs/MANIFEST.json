@@ -9,6 +9,7 @@
     "core/cache.py": "docs/10-core/cache.md",
     "core/circuit_breaker.py": "docs/10-core/circuit_breaker.md",
     "core/concurrency.py": "docs/10-core/concurrency.md",
+    "core/crosslingual.py": "docs/10-core/crosslingual.md",
     "core/events.py": "docs/10-core/events.md",
     "core/llm_budget.py": "docs/10-core/llm_budget.md",
     "core/logging_setup.py": "docs/10-core/logging_setup.md",
@@ -153,5 +154,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 152
+  "count": 153
 }

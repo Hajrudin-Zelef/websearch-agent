@@ -37,6 +37,7 @@
 - `tests/test_corpus_overlay.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_ui.py`
+- `tests/test_crosslingual.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs_quality.py`
 - `tests/test_empty_completion.py`
