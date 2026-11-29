@@ -31,6 +31,7 @@ router = APIRouter(tags=["RAG"])
 _EMPTY = {
     "corpusVersion": "unknown",
     "covered": False,
+    "quality": False,
     "bm25Top": 0.0,
     "rerankTop": None,
     "hits": [],
@@ -66,6 +67,20 @@ def _merge_hits(primary: dict, secondary: dict, limit: int) -> dict:
     merged["hits"] = hits[:limit]
     merged["covered"] = bool(primary.get("covered")) or bool(secondary.get("covered"))
     return merged
+
+
+def _with_quality(res: dict) -> dict:
+    """Ajoute `quality` : couverture ET score au-dessus du seuil partage.
+
+    `covered` reste inchange (compatibilite) ; `quality` permet au consommateur
+    d'eviter les faux positifs mesures (ex. « quelle heure est-il », bm25 7.0).
+    """
+    try:
+        score = float(res.get("bm25Top") or 0.0)
+    except (TypeError, ValueError):  # silent-ok: score non numerique
+        score = 0.0
+    res["quality"] = bool(res.get("covered")) and score >= corpus.QUALITY_MIN_BM25
+    return res
 
 
 def _decorate_hits(hits: list[dict]) -> list[dict]:
@@ -166,6 +181,7 @@ async def rag_search(payload: RagSearchRequest, request: Request):
                 res = merged
         if isinstance(res, dict):
             res["hits"] = _decorate_hits(res.get("hits") or [])
+            _with_quality(res)
         _ok = isinstance(res, dict)
         hits = (res.get("hits") if _ok else None) or []
         covered = bool(res.get("covered")) if _ok else None

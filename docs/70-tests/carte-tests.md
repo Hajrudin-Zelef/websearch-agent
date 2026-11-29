@@ -51,7 +51,7 @@
 | `tests/test_plans_concurrency.py` | 14 | test_plans_have_expected_limits |
 | `tests/test_provider_breaker.py` | 6 | test_breaker_starts_open |
 | `tests/test_rag_auth.py` | 1 | test_rag_routes_require_client_key |
-| `tests/test_rag_contract.py` | 6 | test_rag_hit_contract_is_stable |
+| `tests/test_rag_contract.py` | 11 | test_rag_hit_contract_is_stable |
 | `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |
 | `tests/test_rate_limit.py` | 6 | Premiere requete autorisee. |
 | `tests/test_refusal.py` | 4 | test_short_valid_answer_is_not_a_refusal |

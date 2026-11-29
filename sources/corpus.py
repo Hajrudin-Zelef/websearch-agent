@@ -64,6 +64,11 @@ RERANK_KEY = os.getenv("RAG_RERANK_KEY", "").strip()
 RERANK_MIN = float(os.getenv("RAG_RERANK_MIN", "0.2"))
 RERANK_TOP = int(os.getenv("RAG_RERANK_TOP", "20"))
 
+# Seuil de qualite d'une correspondance. Calibre sur le corpus v2026-11-28 :
+# requetes pertinentes >= 10.2, faux positif « quelle heure est-il » = 7.0.
+# Utilise par /rag (`quality`) et par l'enrichissement de /search.
+QUALITY_MIN_BM25 = float(os.getenv("RAG_QUALITY_MIN_BM25", "9.0"))
+
 # Petits mots-outils FR/EN : ils polluent le MATCH sans rien apporter.
 _STOPWORDS = {
     "le", "la", "les", "un", "une", "des", "du", "de", "d", "l", "et", "ou",

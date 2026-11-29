@@ -139,3 +139,91 @@ def test_deepsearch_call_is_recorded_in_client_logs(monkeypatch):
         assert row["models_used"] == "m", row["models_used"]
     finally:
         clients.delete_client(created["id"])
+
+
+# ─── Qualite : /rag expose `quality` (seuil bm25 partage avec /search) ────
+
+
+def _rag_client(monkeypatch, result):
+    import clients
+    from routes import rag as rag_module
+
+    monkeypatch.setattr(rag_module.corpus, "search", lambda *a, **k: result)
+    monkeypatch.setattr(rag_module.corpus, "sources_for_paths", lambda paths: {})
+    monkeypatch.setattr(rag_module.crosslingual, "enabled", lambda: False)
+    created = clients.create_client("test-rag-quality", plan="standard")
+    app = FastAPI()
+    app.include_router(rag_module.router)
+    return created, TestClient(app)
+
+
+def _payload(covered, bm25):
+    return {
+        "corpusVersion": "t", "covered": covered, "bm25Top": bm25, "rerankTop": None,
+        "hits": [{"title": "A", "path": "c/a.md", "corpus": "d", "snippet": "s"}],
+    }
+
+
+def test_rag_quality_false_on_low_bm25(monkeypatch):
+    """Cas mesure « quelle heure est-il » : covered=true mais bm25=7.0."""
+    import clients
+
+    created, http = _rag_client(monkeypatch, _payload(True, 7.011))
+    try:
+        body = http.post("/rag/search", json={"query": "quelle heure est-il", "limit": 3},
+                         headers={"X-API-Key": created["api_key"]}).json()
+        assert body["covered"] is True
+        assert body["quality"] is False
+    finally:
+        clients.delete_client(created["id"])
+
+
+def test_rag_quality_true_on_solid_match(monkeypatch):
+    import clients
+
+    created, http = _rag_client(monkeypatch, _payload(True, 12.3))
+    try:
+        body = http.post("/rag/search", json={"query": "vlan fortigate", "limit": 3},
+                         headers={"X-API-Key": created["api_key"]}).json()
+        assert body["quality"] is True
+    finally:
+        clients.delete_client(created["id"])
+
+
+def test_rag_quality_false_when_not_covered(monkeypatch):
+    import clients
+
+    created, http = _rag_client(monkeypatch, _payload(False, 30.0))
+    try:
+        body = http.post("/rag/search", json={"query": "bonjour", "limit": 3},
+                         headers={"X-API-Key": created["api_key"]}).json()
+        assert body["quality"] is False
+    finally:
+        clients.delete_client(created["id"])
+
+
+def test_rag_failure_response_has_quality_false(monkeypatch):
+    import clients
+    from routes import rag as rag_module
+
+    def boom(*a, **k):
+        raise RuntimeError("index indisponible")
+
+    monkeypatch.setattr(rag_module.corpus, "search", boom)
+    monkeypatch.setattr(rag_module.crosslingual, "enabled", lambda: False)
+    created = clients.create_client("test-rag-quality-err", plan="standard")
+    try:
+        app = FastAPI()
+        app.include_router(rag_module.router)
+        body = TestClient(app).post("/rag/search", json={"query": "test", "limit": 3},
+                                    headers={"X-API-Key": created["api_key"]}).json()
+        assert body["quality"] is False
+        assert body["hits"] == []
+    finally:
+        clients.delete_client(created["id"])
+
+
+def test_quality_threshold_is_shared_with_search_enrichment():
+    from sources import enrich
+
+    assert enrich.MIN_BM25 == rag.corpus.QUALITY_MIN_BM25

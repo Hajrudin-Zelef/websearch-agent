@@ -19,9 +19,8 @@ from sources import corpus
 
 logger = logging.getLogger("websearch-agent.enrich")
 
-# Seuil calibre sur le corpus v2026-11-28 : les requetes pertinentes mesurent
-# bm25Top >= 10.2, le faux positif « quelle heure est-il » 7.0.
-MIN_BM25 = 9.0
+# Meme seuil que /rag : une seule verite (sources.corpus.QUALITY_MIN_BM25).
+MIN_BM25 = corpus.QUALITY_MIN_BM25
 MAX_CORPUS_ROWS = 3
 DEEP_CORPUS_ROWS = 5
 # Escalade « deep » : niveau >= 2 (comparaison, comment faire) et score >= 50.

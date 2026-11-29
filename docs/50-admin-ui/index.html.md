@@ -58,6 +58,7 @@
 - `tests/test_logging_instrumentation.py`
 - `tests/test_no_silent_errors.py`
 - `tests/test_observability_ui.py`
+- `tests/test_rag_contract.py`
 - `tests/test_rag_routes.py`
 - `tests/test_routes.py`
 - `tests/test_search_enrich.py`
