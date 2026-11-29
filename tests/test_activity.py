@@ -8,6 +8,7 @@ production (`data/api_calls.db`).
 
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 import time
@@ -541,3 +542,31 @@ def test_call_detail_includes_logs(temp_db, monkeypatch):
     monkeypatch.setattr(activity_routes, "__file__", str(Path(temp_db).parent / "routes" / "activity.py"))
     logs = activity_routes._app_logs("abcdef1234567890", now, "/chat", 500)
     assert logs and logs[0]["msg"] == "echec synthese"
+
+
+# ─── extra : les metadonnees de porte doivent y figurer ───────────────────
+
+
+def test_extra_payload_carries_rag_gate_fields():
+    from core import api_calls as ac
+
+    payload = json.loads(ac._extra_payload(
+        {"results": 4, "covered": True, "quality": True, "bm25": 19.947, "entities": 1}, []))
+    assert payload["quality"] is True
+    assert payload["bm25"] == 19.947
+    assert payload["entities"] == 1
+    assert payload["covered"] is True
+
+
+def test_extra_payload_keeps_false_quality():
+    from core import api_calls as ac
+
+    payload = json.loads(ac._extra_payload({"quality": False}, []))
+    assert payload["quality"] is False
+
+
+def test_extra_payload_omits_absent_fields():
+    from core import api_calls as ac
+
+    payload = json.loads(ac._extra_payload({"results": 0}, []))
+    assert "quality" not in payload and "bm25" not in payload and "entities" not in payload

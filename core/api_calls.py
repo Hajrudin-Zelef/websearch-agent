@@ -304,6 +304,22 @@ def _slim_sources(sources) -> list:
     return out
 
 
+_EXTRA_KEYS = ("results", "covered", "quality", "bm25", "entities")
+
+
+def _extra_payload(meta: dict, llm: list) -> str:
+    """`extra` : metadonnees d'appel, liste blanche explicite (ADR 0009).
+
+    Aucun contenu (prompt/reponse) ne doit y entrer ; on n'ajoute que des
+    champs scalaires connus quand ils sont presents.
+    """
+    payload: dict = {"llm": llm[:20]}
+    for key in _EXTRA_KEYS:
+        if meta.get(key) is not None:
+            payload[key] = meta[key]
+    return json.dumps(payload, default=str)
+
+
 def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: float) -> None:
     method = scope.get("method", "")
     path = scope.get("path", "")
@@ -362,7 +378,7 @@ def record_http(scope, request_id: str, ctx: dict, status: int, duration_ms: flo
         "tools": ",".join(meta.get("tools_used") or [])[:300],
         "sources": json.dumps(_slim_sources(meta.get("sources"))),
         "error": error,
-        "extra": json.dumps({"llm": llm[:20], "results": meta.get("results"), "covered": meta.get("covered")}, default=str),
+        "extra": _extra_payload(meta, llm),
     }
     _pool.submit(_insert, row)
     _pool.submit(_insert_spans, request_id, ctx.get("spans") or [], row["ts"] - duration_ms / 1000.0)

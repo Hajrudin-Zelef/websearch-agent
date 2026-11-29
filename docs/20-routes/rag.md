@@ -31,6 +31,7 @@
 
 ## Tests associés
 
+- `tests/test_activity.py`
 - `tests/test_auth_security.py`
 - `tests/test_corpus.py`
 - `tests/test_crosslingual.py`
