@@ -38,6 +38,7 @@
 ## Tests associés
 
 - `tests/test_admin_sources.py`
+- `tests/test_corpus.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_groups.py`
 - `tests/test_source_groups.py`

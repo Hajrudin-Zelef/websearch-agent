@@ -554,3 +554,44 @@ def test_synonymes_ne_couvrent_pas_une_question_hors_sujet(
         result = idx.search(query, limit=3)
         assert result["covered"] is False, query
         assert result["hits"] == []
+
+
+# ─── Priorite au titre + mots de remplissage conversationnels ─────────────
+
+
+def test_title_priority_surfaces_named_entity():
+    """Le bruit conversationnel ne doit pas passer devant la fiche nommee."""
+    from sources import corpus
+
+    hits = [
+        {"title": "§12. OpenAI (part 7)"},
+        {"title": "What Is GPT-6 Astra? OpenAI's Flagship Model Explained"},
+        {"title": "GPT-6.2 Astra Models - Comparison"},
+    ]
+    out = corpus._title_priority("gpt astra", hits)
+    assert "Astra" in out[0]["title"]
+    assert out[-1]["title"].startswith("§12")
+
+
+def test_title_priority_is_stable_within_groups():
+    from sources import corpus
+
+    hits = [{"title": "Astra one"}, {"title": "autre chose"}, {"title": "Astra two"}]
+    out = corpus._title_priority("astra", hits)
+    assert [h["title"] for h in out] == ["Astra one", "Astra two", "autre chose"]
+
+
+def test_title_priority_noop_without_title_match():
+    from sources import corpus
+
+    hits = [{"title": "alpha"}, {"title": "beta"}]
+    assert corpus._title_priority("zeta", hits) == hits
+
+
+def test_conversational_fillers_are_dropped():
+    from sources import corpus
+
+    for query in ("cherche gpt astra", "verifie sinon gpt astra", "bizzare pourtant gpt astra nest sortir"):
+        terms = corpus._query_terms(query)
+        assert "cherche" not in terms and "verifie" not in terms and "pourtant" not in terms
+        assert "gpt" in terms and "astra" in terms

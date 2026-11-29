@@ -105,6 +105,12 @@ _STOPWORDS = {
     # « Je m'appelle comment? » etaient couverts (3 extraits hors sujet).
     "va", "vas", "vont", "appelle", "appellent", "appeler", "appele", "appeles",
     "nomme", "nommes", "nomment",
+    # Imperatifs et bavardage observes dans les requetes brutes (CETAS, 29/11) :
+    # sans filtrage, « cherche gpt astra » remontait Mistral/Claude/Qwen.
+    "cherche", "chercher", "recherche", "recherches", "rechercher",
+    "verifie", "verifier", "confirme", "confirmer",
+    "regarde", "regarder", "bizarre", "bizzare", "pourtant", "sinon",
+    "nest", "til", "franchement", "plutot",
 }
 
 # Chunks artefacts produits par le scraper : titre de navigation, corps vide.
@@ -458,6 +464,30 @@ def _query_phrases(query: str) -> list[str]:
             seen.add(phrase)
             phrases.append('"%s"' % phrase)
     return phrases
+
+
+def _title_priority(query: str, hits: list[dict]) -> list[dict]:
+    """Place devant les fiches dont le titre porte un terme de la requete.
+
+    Tri stable : l'ordre relatif (bm25/ancrage) est conserve a l'interieur de
+    chaque groupe. Sans titre correspondant, la liste est renvoyee inchangee.
+    Corrige le bruit conversationnel : « gpt astra » remontait « §12. OpenAI
+    (part 7) » avant les fiches nommees Astra.
+    """
+    terms = _query_terms(query)
+    if not terms or not hits:
+        return hits
+    wanted = set(terms)
+
+    def matches(hit: dict) -> bool:
+        title = _normalize(str(hit.get("title") or ""))
+        return any(term in title for term in wanted)
+
+    flagged = [hit for hit in hits if matches(hit)]
+    if not flagged:
+        return hits
+    rest = [hit for hit in hits if not matches(hit)]
+    return flagged + rest
 
 
 def build_match_query(query: str) -> str:
@@ -1658,6 +1688,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
     if rerank_top is not None and rerank_top < RERANK_MIN:
         covered = False
 
+    candidates = _title_priority(query, candidates)
     hits = candidates[: max(1, min(limit, 10))]
     if fresh and not any(hit.get("fresh") for hit in hits):
         newest = next(hit for hit in candidates if hit.get("fresh"))

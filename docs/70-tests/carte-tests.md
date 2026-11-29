@@ -16,7 +16,7 @@
 | `tests/test_chat_stream.py` | 2 | test_stream_returns_sse_frames |
 | `tests/test_client_plans.py` | 8 | test_create_client_defaults_to_basic |
 | `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |
-| `tests/test_corpus.py` | 33 | test_match_query_drops_stopwords |
+| `tests/test_corpus.py` | 37 | test_match_query_drops_stopwords |
 | `tests/test_corpus_admin.py` | 18 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
 | `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |
