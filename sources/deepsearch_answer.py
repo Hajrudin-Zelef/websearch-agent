@@ -11,9 +11,10 @@ from __future__ import annotations
 import logging
 import re
 
-from core import model_catalog
+from core import chunk_links, model_catalog
 from core.opencode import client_for, reasoning_kwargs, session_id
 from core.secrets import get_secret
+from sources import corpus
 
 logger = logging.getLogger("websearch-agent.deepsearch")
 
@@ -81,15 +82,28 @@ def build_sources(corpus_hits: list[dict], web_results: list[dict], limit: int =
             seen_txt.add(sig)
         items.append(entry)
 
-    for hit in corpus_hits or []:
+    corpus_hits = [h for h in (corpus_hits or []) if isinstance(h, dict)]
+    paths = [str(h.get("path")) for h in corpus_hits if h.get("path")]
+    try:
+        origin_urls = corpus.sources_for_paths(paths)
+    except Exception as exc:  # fail-open : le lien signe suffit
+        logger.debug("sources_for_paths indisponible (deepsearch): %s", exc)
+        origin_urls = {}
+
+    for hit in corpus_hits:
+        path = str(hit.get("path") or "")
+        url = str(origin_urls.get(path) or "")
+        if not (url.startswith("http://") or url.startswith("https://")):
+            url = chunk_links.chunk_url(path) if path else ""
         _add({
             "type": "corpus",
-            "title": (hit.get("title") or _re.sub(r"[-_]+", " ", str(hit.get("path", "")).rsplit("/", 1)[-1].rsplit(".", 1)[0])).strip(),
-            "path": hit.get("path", ""),
+            "title": (hit.get("title") or _re.sub(r"[-_]+", " ", path.rsplit("/", 1)[-1].rsplit(".", 1)[0])).strip(),
+            "path": path,
             "corpus": hit.get("corpus", ""),
+            "url": url,
             "snippet": _clean_snippet(hit.get("snippet") or ""),
             "score": hit.get("score"),
-        }, "corpus:" + str(hit.get("path", "")))
+        }, "corpus:" + path)
 
     web = []
     for row in web_results or []:

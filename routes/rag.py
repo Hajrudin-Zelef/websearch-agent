@@ -16,6 +16,7 @@ from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
+from core import chunk_links
 from routes.oauth import extract_and_verify_client, require_scope
 from sources import corpus
 from core.api_calls import note
@@ -62,6 +63,32 @@ def _merge_hits(primary: dict, secondary: dict, limit: int) -> dict:
     merged["hits"] = hits[:limit]
     merged["covered"] = bool(primary.get("covered")) or bool(secondary.get("covered"))
     return merged
+
+
+def _decorate_hits(hits: list[dict]) -> list[dict]:
+    """Uniformise les fiches : `url` (source http ou lien signe) + `type`.
+
+    Permet au consommateur de reutiliser son panneau de sources sans savoir
+    qu'un chunk n'a pas d'URL publique.
+    """
+    clean = [h for h in (hits or []) if isinstance(h, dict)]
+    paths = [str(h.get("path")) for h in clean if h.get("path")]
+    try:
+        sources = corpus.sources_for_paths(paths)
+    except Exception as exc:  # fail-open : le lien signe suffit
+        logger.debug("sources_for_paths indisponible (rag): %s", exc)
+        sources = {}
+    out: list[dict] = []
+    for hit in clean:
+        row = dict(hit)
+        path = str(row.get("path") or "")
+        url = str(sources.get(path) or "")
+        if not (url.startswith("http://") or url.startswith("https://")):
+            url = chunk_links.chunk_url(path) if path else ""
+        row["url"] = url
+        row["type"] = "corpus"
+        out.append(row)
+    return out
 
 
 @router.post(
@@ -112,6 +139,8 @@ async def rag_search(payload: RagSearchRequest, request: Request):
                 if keywords:
                     merged["queryKw"] = keywords
                 res = merged
+        if isinstance(res, dict):
+            res["hits"] = _decorate_hits(res.get("hits") or [])
         _ok = isinstance(res, dict)
         hits = (res.get("hits") if _ok else None) or []
         note(path="rag/search", results=len(hits), covered=bool(res.get("covered")) if _ok else None,

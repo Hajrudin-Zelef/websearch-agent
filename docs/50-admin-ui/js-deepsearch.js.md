@@ -48,6 +48,7 @@
 - `tests/test_deepsearch.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_routes.py`
+- `tests/test_search_enrich.py`
 
 ## Points de vigilance
 

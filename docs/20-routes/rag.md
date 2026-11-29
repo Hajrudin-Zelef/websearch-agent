@@ -38,6 +38,7 @@
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
+- `tests/test_search_enrich.py`
 - `tests/test_secrets_resilience.py`
 - `tests/test_source_groups.py`
 - `tests/test_sources_health_api.py`
@@ -45,4 +46,4 @@
 
 ## Points de vigilance
 
-- 3 bloc(s) `except Exception` (chacun est journalise).
+- 4 bloc(s) `except Exception` (chacun est journalise).

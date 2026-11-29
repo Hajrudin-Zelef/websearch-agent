@@ -246,3 +246,67 @@ def test_admin_sets_and_exposes_enrich_mode():
         assert entry["search_enrich"] == "deep"
     finally:
         clients.delete_client(created["id"])
+
+
+# ─── Contrat /rag : hits uniformises (url + type) ─────────────────────────
+
+
+def test_rag_hits_are_decorated(monkeypatch):
+    from routes import rag
+
+    hits = [
+        {"title": "A", "path": "corpus/a.md", "corpus": "demo", "snippet": "s"},
+        {"title": "B", "path": "corpus/b.md", "corpus": "demo", "snippet": "s"},
+    ]
+    monkeypatch.setattr(rag.corpus, "sources_for_paths",
+                        lambda paths: {"corpus/a.md": "https://exemple.test/a"})
+    out = rag._decorate_hits(hits)
+    assert out[0]["url"] == "https://exemple.test/a"
+    assert out[0]["type"] == "corpus"
+    assert out[1]["url"].startswith(chunk_links.base_url() + "/c/")
+    token = out[1]["url"].rsplit("/", 1)[-1]
+    assert chunk_links.verify_token(token) == "corpus/b.md"
+    # l'entree d'origine n'est pas mutee
+    assert "url" not in hits[0]
+
+
+def test_rag_hits_without_path_are_kept(monkeypatch):
+    from routes import rag
+
+    monkeypatch.setattr(rag.corpus, "sources_for_paths", lambda paths: {})
+    out = rag._decorate_hits([{"title": "sans chemin", "snippet": "s"}])
+    assert out[0]["type"] == "corpus"
+    assert out[0]["url"] == ""
+
+
+# ─── Contrat /deepsearch : sources uniformisees (url pour corpus aussi) ───
+
+
+def test_deepsearch_corpus_sources_get_url(monkeypatch):
+    from sources import deepsearch_answer
+
+    monkeypatch.setattr(deepsearch_answer.corpus, "sources_for_paths",
+                        lambda paths: {"corpus/a.md": "https://exemple.test/a"})
+    sources = deepsearch_answer.build_sources(
+        [{"title": "A", "path": "corpus/a.md", "corpus": "demo",
+          "snippet": "extrait suffisamment long pour passer le filtre de quarante caracteres"}],
+        [],
+        limit=5,
+    )
+    assert sources and sources[0]["type"] == "corpus"
+    assert sources[0]["url"] == "https://exemple.test/a"
+
+
+def test_deepsearch_corpus_sources_signed_fallback(monkeypatch):
+    from sources import deepsearch_answer
+
+    monkeypatch.setattr(deepsearch_answer.corpus, "sources_for_paths", lambda paths: {})
+    sources = deepsearch_answer.build_sources(
+        [{"title": "B", "path": "corpus/b.md", "corpus": "demo",
+          "snippet": "un autre extrait assez long pour depasser quarante caracteres ici"}],
+        [],
+        limit=5,
+    )
+    assert sources[0]["url"].startswith(chunk_links.base_url() + "/c/")
+    token = sources[0]["url"].rsplit("/", 1)[-1]
+    assert chunk_links.verify_token(token) == "corpus/b.md"

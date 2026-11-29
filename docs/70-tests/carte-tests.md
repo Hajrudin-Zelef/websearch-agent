@@ -56,7 +56,7 @@
 | `tests/test_refusal.py` | 4 | test_short_valid_answer_is_not_a_refusal |
 | `tests/test_router.py` | 20 | test_python |
 | `tests/test_routes.py` | 9 | Endpoint /health repond 200. |
-| `tests/test_search_enrich.py` | 17 | test_mode_defaults_to_off |
+| `tests/test_search_enrich.py` | 21 | test_mode_defaults_to_off |
 | `tests/test_search_read_top.py` | 2 | test_read_top_ajoute_content |
 | `tests/test_secrets.py` | 10 | test_env_has_priority_over_settings |
 | `tests/test_secrets_resilience.py` | 2 | test_stat_failure_keeps_cache |

@@ -15,6 +15,7 @@
 - `core`
 - `core.opencode`
 - `core.secrets`
+- `sources`
 
 ## Données et effets de bord
 
@@ -26,8 +27,8 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_search_enrich.py`
 
 ## Points de vigilance
 
-- 1 bloc(s) `except Exception` (chacun est journalise).
+- 2 bloc(s) `except Exception` (chacun est journalise).
