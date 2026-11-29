@@ -47,6 +47,7 @@
 - `tests/test_corpus_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_plans_concurrency.py`
+- `tests/test_rag_contract.py`
 - `tests/test_routes.py`
 - `tests/test_search_enrich.py`
 

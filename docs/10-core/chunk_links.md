@@ -27,6 +27,7 @@
 
 ## Tests associés
 
+- `tests/test_rag_contract.py`
 - `tests/test_search_enrich.py`
 
 ## Points de vigilance

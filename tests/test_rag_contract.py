@@ -1,0 +1,141 @@
+"""
+Contrat et robustesse de /rag (consomme par NevaDots) et /deepsearch.
+
+Ce fichier fige ce qui ne doit pas casser en silence :
+- les cles minimales d'une fiche `/rag` (URL/type sont des ajouts optionnels) ;
+- l'isolation des journaux en test (aucune ecriture dans data/logs) ;
+- la trace des appels /rag et /deepsearch dans `client_logs` (panneau Clients) ;
+- l'absence de 500 si le secret de liens est indisponible.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from core import chunk_links
+from routes import rag
+
+
+MIN_HIT_KEYS = {"title", "path", "corpus", "snippet", "url", "type"}
+
+
+# ─── Contrat des fiches /rag ──────────────────────────────────────────────
+
+
+def test_rag_hit_contract_is_stable(monkeypatch):
+    monkeypatch.setattr(rag.corpus, "sources_for_paths", lambda paths: {})
+    hits = [{"title": "T", "path": "c/a.md", "corpus": "demo", "snippet": "s"}]
+    row = rag._decorate_hits(hits)[0]
+    assert MIN_HIT_KEYS <= set(row), MIN_HIT_KEYS - set(row)
+
+
+def test_rag_survives_missing_link_secret(monkeypatch):
+    """Un secret de liens indisponible ne doit jamais produire un 500."""
+    monkeypatch.setattr(rag.corpus, "sources_for_paths", lambda paths: {})
+
+    def boom(path):
+        raise OSError("settings.json en lecture seule")
+
+    monkeypatch.setattr(chunk_links, "chunk_url", boom)
+    row = rag._decorate_hits([{"title": "T", "path": "c/a.md", "corpus": "d", "snippet": "s"}])[0]
+    assert row["url"] == ""
+    assert row["type"] == "corpus"
+
+
+def test_deepsearch_survives_missing_link_secret(monkeypatch):
+    from sources import deepsearch_answer
+
+    monkeypatch.setattr(deepsearch_answer.corpus, "sources_for_paths", lambda paths: {})
+    monkeypatch.setattr(chunk_links, "chunk_url", lambda path: (_ for _ in ()).throw(OSError("x")))
+    sources = deepsearch_answer.build_sources(
+        [{"title": "T", "path": "c/a.md", "corpus": "d",
+          "snippet": "un extrait suffisamment long pour passer le filtre des quarante caracteres"}],
+        [], limit=5,
+    )
+    assert sources and sources[0]["url"] == ""
+
+
+# ─── Journaux : isolation en test + tracabilite client ────────────────────
+
+
+def test_log_dir_is_isolated_in_tests():
+    import server
+
+    assert "corpus-tests-" in str(server.LOG_DIR), server.LOG_DIR
+
+
+def _client_log_row(client_id: str, endpoint: str):
+    import clients
+
+    db = clients._get_db()
+    db.row_factory = sqlite3.Row
+    return db.execute(
+        "SELECT * FROM client_logs WHERE client_id=? AND endpoint=? ORDER BY timestamp DESC LIMIT 1",
+        (client_id, endpoint),
+    ).fetchone()
+
+
+def test_rag_call_is_recorded_in_client_logs(monkeypatch):
+    import clients
+
+    created = clients.create_client("test-rag-log", plan="standard")
+    try:
+        monkeypatch.setattr(rag.corpus, "search", lambda *a, **k: {
+            "corpusVersion": "t", "covered": True, "bm25Top": 12.0,
+            "rerankTop": None,
+            "hits": [{"title": "A", "path": "c/a.md", "corpus": "d", "snippet": "s"}],
+        })
+        monkeypatch.setattr(rag.corpus, "sources_for_paths", lambda paths: {})
+        monkeypatch.setattr(rag.crosslingual, "enabled", lambda: False)
+
+        app = FastAPI()
+        app.include_router(rag.router)
+        http = TestClient(app)
+        response = http.post("/rag/search", json={"query": "vlan", "limit": 3},
+                             headers={"X-API-Key": created["api_key"]})
+        assert response.status_code == 200
+        row = _client_log_row(created["id"], "/rag/search")
+        assert row is not None
+        assert row["query"] == "vlan"
+        assert row["tools_used"] == "corpus", row["tools_used"]
+    finally:
+        clients.delete_client(created["id"])
+
+
+def test_deepsearch_call_is_recorded_in_client_logs(monkeypatch):
+    import clients
+    from routes import deepsearch
+
+    created = clients.create_client("test-deep-log", plan="standard")
+    try:
+        fake = {
+            "question": "q", "answer": "", "sources": [], "queries": ["q"],
+            "coverage": 0.0, "fallback": False, "model": "m",
+            "usage": {"cost_usd": 0.0}, "tools": ["exa_search"], "budget": {},
+            "cached": False, "duration_ms": 5,
+        }
+
+        async def fake_run(payload, client, client_id):
+            return dict(fake)
+
+        monkeypatch.setattr(deepsearch, "_run", fake_run)
+        monkeypatch.setattr(deepsearch, "is_admin_request", lambda request: False)
+
+        app = FastAPI()
+        app.include_router(deepsearch.router)
+        http = TestClient(app)
+        response = http.post("/deepsearch", json={"question": "test log"},
+                             headers={"X-API-Key": created["api_key"]})
+        assert response.status_code == 200
+        row = _client_log_row(created["id"], "/deepsearch")
+        assert row is not None
+        assert row["tools_used"] == "exa_search", row["tools_used"]
+        assert row["models_used"] == "m", row["models_used"]
+    finally:
+        clients.delete_client(created["id"])

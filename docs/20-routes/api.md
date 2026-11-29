@@ -89,6 +89,7 @@
 - `tests/test_observability_ui.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_rag_auth.py`
+- `tests/test_rag_contract.py`
 - `tests/test_rag_routes.py`
 - `tests/test_refusal.py`
 - `tests/test_router.py`

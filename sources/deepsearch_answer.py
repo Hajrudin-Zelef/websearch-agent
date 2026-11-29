@@ -94,7 +94,12 @@ def build_sources(corpus_hits: list[dict], web_results: list[dict], limit: int =
         path = str(hit.get("path") or "")
         url = str(origin_urls.get(path) or "")
         if not (url.startswith("http://") or url.startswith("https://")):
-            url = chunk_links.chunk_url(path) if path else ""
+            url = ""
+            if path:
+                try:
+                    url = chunk_links.chunk_url(path)
+                except Exception as exc:  # fail-open
+                    logger.debug("lien de chunk indisponible (%s): %s", path, exc)
         _add({
             "type": "corpus",
             "title": (hit.get("title") or _re.sub(r"[-_]+", " ", path.rsplit("/", 1)[-1].rsplit(".", 1)[0])).strip(),

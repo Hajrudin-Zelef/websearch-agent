@@ -10,14 +10,17 @@ l'authentification ne l'est pas : un appelant non identifie recoit 401.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 
 from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
+from clients import log_request
 from core import chunk_links
 from routes.oauth import extract_and_verify_client, require_scope
+from routes.rate_limit import get_client_ip
 from sources import corpus
 from core.api_calls import note
 from core import crosslingual
@@ -84,11 +87,33 @@ def _decorate_hits(hits: list[dict]) -> list[dict]:
         path = str(row.get("path") or "")
         url = str(sources.get(path) or "")
         if not (url.startswith("http://") or url.startswith("https://")):
-            url = chunk_links.chunk_url(path) if path else ""
+            url = ""
+            if path:
+                try:
+                    url = chunk_links.chunk_url(path)
+                except Exception as exc:  # fail-open : la fiche reste lisible
+                    logger.debug("lien de chunk indisponible (%s): %s", path, exc)
         row["url"] = url
         row["type"] = "corpus"
         out.append(row)
     return out
+
+
+def _log_client(request: Request, payload: RagSearchRequest, hits: int, covered: bool | None) -> None:
+    """Trace l'appel dans `client_logs` (panneau Clients de l'admin)."""
+    client = getattr(request.state, "client", None)
+    if not client:
+        return
+    try:
+        asyncio.create_task(asyncio.to_thread(
+            log_request, client["id"], "/rag/search", "POST", 200,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent", ""),
+            metadata={"query": payload.query[:100], "path": "rag/search",
+                      "tools_used": ["corpus"]},
+        ))
+    except Exception as exc:  # ne jamais bloquer la reponse
+        logger.debug("journalisation client /rag indisponible: %s", exc)
 
 
 @router.post(
@@ -143,14 +168,17 @@ async def rag_search(payload: RagSearchRequest, request: Request):
             res["hits"] = _decorate_hits(res.get("hits") or [])
         _ok = isinstance(res, dict)
         hits = (res.get("hits") if _ok else None) or []
-        note(path="rag/search", results=len(hits), covered=bool(res.get("covered")) if _ok else None,
+        covered = bool(res.get("covered")) if _ok else None
+        note(path="rag/search", results=len(hits), covered=covered,
              sources=[{"source": str(h.get("corpus") or h.get("source") or payload.corpus or "corpus"),
                        "title": h.get("title") or h.get("path") or h.get("id")}
                       for h in hits if isinstance(h, dict)])
+        _log_client(request, payload, len(hits), covered)
         return res
     except Exception as exc:  # fail-open
         logger.warning("rag_search: %s", exc)
         note(path="rag/search", results=0)
+        _log_client(request, payload, 0, None)
         return dict(_EMPTY)
 
 

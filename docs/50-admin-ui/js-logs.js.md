@@ -61,6 +61,7 @@
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_logging_redaction.py`
+- `tests/test_rag_contract.py`
 - `tests/test_systemctl.py`
 
 ## Points de vigilance

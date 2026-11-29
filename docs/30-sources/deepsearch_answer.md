@@ -27,8 +27,9 @@
 
 ## Tests associés
 
+- `tests/test_rag_contract.py`
 - `tests/test_search_enrich.py`
 
 ## Points de vigilance
 
-- 2 bloc(s) `except Exception` (chacun est journalise).
+- 3 bloc(s) `except Exception` (chacun est journalise).

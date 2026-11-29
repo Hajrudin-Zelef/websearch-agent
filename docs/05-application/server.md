@@ -64,6 +64,7 @@
 - `tests/test_integration.py`
 - `tests/test_no_prints.py`
 - `tests/test_oauth.py`
+- `tests/test_rag_contract.py`
 - `tests/test_routes.py`
 - `tests/test_settings_contract.py`
 

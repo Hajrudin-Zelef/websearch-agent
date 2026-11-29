@@ -27,6 +27,10 @@ os.environ["CORPUS_OVERLAY_DIR"] = os.path.join(_CORPUS_PROBE, "overlay")
 os.environ["API_CALLS_DB"] = os.path.join(_CORPUS_PROBE, "api_calls.db")
 os.environ["THREADS_DB_PATH"] = os.path.join(_CORPUS_PROBE, "threads.db")
 
+# Les journaux de test ne doivent jamais polluer data/logs (alertes, taux
+# d'erreur et p95 de production fausses par des fixtures).
+os.environ["LOG_DIR"] = os.path.join(_CORPUS_PROBE, "logs")
+
 os.environ.setdefault("ADMIN_USER", "admin")
 os.environ.setdefault("ADMIN_TOTP_SECRET", "JBSWY3DPEHPK3PXP")
 

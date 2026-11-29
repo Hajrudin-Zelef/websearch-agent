@@ -34,6 +34,7 @@
 - `tests/test_memory_tokens.py`
 - `tests/test_models.py`
 - `tests/test_provider_breaker.py`
+- `tests/test_rag_contract.py`
 - `tests/test_settings.py`
 - `tests/test_settings_contract.py`
 

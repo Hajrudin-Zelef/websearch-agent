@@ -34,6 +34,7 @@
 - `tests/test_events.py`
 - `tests/test_jina_reader.py`
 - `tests/test_merge.py`
+- `tests/test_rag_contract.py`
 - `tests/test_refusal.py`
 - `tests/test_search_enrich.py`
 - `tests/test_search_read_top.py`

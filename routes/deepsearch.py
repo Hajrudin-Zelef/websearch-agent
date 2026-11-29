@@ -27,6 +27,7 @@ from sources import corpus
 from sources.deepsearch_answer import build_sources, synthesize
 from sources.pipeline import retrieve_web
 
+from clients import log_request
 from routes.rate_limit import get_client_ip
 logger = logging.getLogger("websearch-agent.deepsearch")
 router = APIRouter(tags=["Deepsearch"])
@@ -162,6 +163,26 @@ async def _run(payload: DeepSearchRequest, client: dict, client_id: str) -> dict
     }
 
 
+def _log_client(request: Request, client_id: str, payload: DeepSearchRequest,
+                result: dict, cached: bool) -> None:
+    """Trace l'appel dans `client_logs` (panneau Clients de l'admin)."""
+    if not client_id or client_id == "admin":
+        return
+    try:
+        asyncio.create_task(asyncio.to_thread(
+            log_request, client_id, "/deepsearch", "POST", 200,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent", ""),
+            metadata={"query": payload.question[:100], "path": "deepsearch/" + payload.mode,
+                      "tools_used": list(result.get("tools") or []),
+                      "models_used": [result.get("model")] if result.get("model") else [],
+                      "cached": bool(cached),
+                      "response_time_ms": result.get("duration_ms") or 0},
+        ))
+    except Exception as exc:  # ne jamais bloquer la reponse
+        logger.debug("journalisation client /deepsearch indisponible: %s", exc)
+
+
 async def _handle(payload: DeepSearchRequest, request: Request) -> dict:
     is_admin = is_admin_request(request)
     client = extract_and_verify_client(request) if request else None
@@ -179,6 +200,7 @@ async def _handle(payload: DeepSearchRequest, request: Request) -> dict:
     if cached and time.time() - cached[0] < CACHE_TTL:
         result = dict(cached[1], cached=True)
         _log_usage(payload, result, 0.0, True)
+        _log_client(request, client_id, payload, result, True)
         return result
 
     started = time.time()
@@ -197,6 +219,7 @@ async def _handle(payload: DeepSearchRequest, request: Request) -> dict:
     if len(_cache) > 500:
         _cache.pop(next(iter(_cache)))
     _log_usage(payload, result, duration, False)
+    _log_client(request, client_id, payload, result, False)
     log_event(
         logger, "deepsearch.end", msg="recherche consolidee",
         sources=len(result["sources"]), model=result.get("model"),

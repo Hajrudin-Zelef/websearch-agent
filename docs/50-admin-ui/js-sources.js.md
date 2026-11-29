@@ -54,6 +54,7 @@
 - `tests/test_no_prints.py`
 - `tests/test_observability_ui.py`
 - `tests/test_plans_concurrency.py`
+- `tests/test_rag_contract.py`
 - `tests/test_refusal.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`

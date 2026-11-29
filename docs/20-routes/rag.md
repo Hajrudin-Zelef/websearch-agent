@@ -14,9 +14,11 @@
 
 ## Dépendances
 
+- `clients`
 - `core`
 - `core.api_calls`
 - `routes.oauth`
+- `routes.rate_limit`
 - `sources`
 
 ## Données et effets de bord
@@ -35,6 +37,7 @@
 - `tests/test_csrf.py`
 - `tests/test_merge.py`
 - `tests/test_rag_auth.py`
+- `tests/test_rag_contract.py`
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
@@ -46,4 +49,4 @@
 
 ## Points de vigilance
 
-- 4 bloc(s) `except Exception` (chacun est journalise).
+- 6 bloc(s) `except Exception` (chacun est journalise).

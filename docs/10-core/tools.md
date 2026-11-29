@@ -28,6 +28,7 @@
 - `tests/test_deepsearch.py`
 - `tests/test_parser.py`
 - `tests/test_plans_concurrency.py`
+- `tests/test_rag_contract.py`
 - `tests/test_router.py`
 - `tests/test_search_enrich.py`
 - `tests/test_search_read_top.py`

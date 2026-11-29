@@ -30,6 +30,7 @@
 ## Tests associés
 
 - `tests/test_crosslingual.py`
+- `tests/test_rag_contract.py`
 
 ## Points de vigilance
 

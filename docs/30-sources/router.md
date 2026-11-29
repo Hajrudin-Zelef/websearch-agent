@@ -38,6 +38,7 @@
 - `tests/test_memory_tokens.py`
 - `tests/test_provider_breaker.py`
 - `tests/test_rag_auth.py`
+- `tests/test_rag_contract.py`
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`
 - `tests/test_search_enrich.py`

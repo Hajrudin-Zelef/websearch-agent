@@ -17,6 +17,7 @@
 
 ## Dépendances
 
+- `clients`
 - `core`
 - `core.concurrency`
 - `core.logging_setup`
@@ -42,9 +43,10 @@
 - `tests/test_corpus_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_plans_concurrency.py`
+- `tests/test_rag_contract.py`
 - `tests/test_routes.py`
 - `tests/test_search_enrich.py`
 
 ## Points de vigilance
 
-- 1 bloc(s) `except Exception` (chacun est journalise).
+- 2 bloc(s) `except Exception` (chacun est journalise).

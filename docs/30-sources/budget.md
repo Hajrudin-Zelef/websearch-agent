@@ -38,6 +38,7 @@
 - `tests/test_empty_completion.py`
 - `tests/test_memory_tokens.py`
 - `tests/test_observability_ui.py`
+- `tests/test_rag_contract.py`
 - `tests/test_source_groups.py`
 - `tests/test_sources_health_api.py`
 
