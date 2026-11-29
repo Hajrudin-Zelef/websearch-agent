@@ -6,6 +6,10 @@ FROM python:3.13-slim AS builder
 WORKDIR /build
 
 COPY requirements.txt .
+# lxml : roue binaire imposee. Le stage builder n'a pas libxml2-dev ; si pip
+# resout une version sans roue cp313, la compilation source echoue
+# (constate le 29/11 : « Please make sure the libxml2 and libxslt ... »).
+RUN pip install --no-cache-dir --prefix=/install --only-binary=lxml "lxml>=6.1,<7"
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 # ============================================================================
