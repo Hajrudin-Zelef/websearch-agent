@@ -466,6 +466,35 @@ def _query_phrases(query: str) -> list[str]:
     return phrases
 
 
+def entity_labels(query: str) -> list[str]:
+    """Entites versionnees lisibles (« gpt 6 2 »), pour l'echo API et les logs."""
+    return [" ".join(tokens) for tokens in _query_entities(query)]
+
+
+def _entity_priority(query: str, hits: list[dict]) -> list[dict]:
+    """Place devant les fiches dont le titre nomme l'entite versionnee exacte.
+
+    Tri stable, deux niveaux visibles : entite versionnee, puis le reste dans
+    l'ordre recu (qui a deja ete trie par `_title_priority`). Sans entite
+    versionnee dans la requete, la liste est renvoyee inchangee — « gpt astra »
+    ne doit pas etre reordonne au nom d'une version absente.
+    """
+    entities = _query_entities(query)
+    if not entities or not hits:
+        return hits
+    patterns = [_entity_pattern(tokens) for tokens in entities]
+
+    def exact(hit: dict) -> bool:
+        title = _normalize(str(hit.get("title") or ""))
+        return any(pattern.search(title) for pattern in patterns)
+
+    first = [hit for hit in hits if exact(hit)]
+    if not first:
+        return hits
+    rest = [hit for hit in hits if not exact(hit)]
+    return first + rest
+
+
 def _title_priority(query: str, hits: list[dict]) -> list[dict]:
     """Place devant les fiches dont le titre porte un terme de la requete.
 
@@ -1688,7 +1717,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
     if rerank_top is not None and rerank_top < RERANK_MIN:
         covered = False
 
-    candidates = _title_priority(query, candidates)
+    candidates = _entity_priority(query, _title_priority(query, candidates))
     hits = candidates[: max(1, min(limit, 10))]
     if fresh and not any(hit.get("fresh") for hit in hits):
         newest = next(hit for hit in candidates if hit.get("fresh"))

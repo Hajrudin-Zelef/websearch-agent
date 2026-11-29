@@ -35,6 +35,8 @@ _EMPTY = {
     "bm25Top": 0.0,
     "rerankTop": None,
     "hits": [],
+    "query": "",
+    "entities": [],
 }
 
 
@@ -179,13 +181,19 @@ async def rag_search(payload: RagSearchRequest, request: Request):
                 if keywords:
                     merged["queryKw"] = keywords
                 res = merged
+        labels = corpus.entity_labels(payload.query)
         if isinstance(res, dict):
             res["hits"] = _decorate_hits(res.get("hits") or [])
             _with_quality(res)
+            res["query"] = payload.query[:200]
+            res["entities"] = labels
         _ok = isinstance(res, dict)
         hits = (res.get("hits") if _ok else None) or []
         covered = bool(res.get("covered")) if _ok else None
         note(path="rag/search", results=len(hits), covered=covered,
+             quality=res.get("quality") if _ok else None,
+             bm25=res.get("bm25Top") if _ok else None,
+             entities=len(labels),
              sources=[{"source": str(h.get("corpus") or h.get("source") or payload.corpus or "corpus"),
                        "title": h.get("title") or h.get("path") or h.get("id")}
                       for h in hits if isinstance(h, dict)])
@@ -195,7 +203,7 @@ async def rag_search(payload: RagSearchRequest, request: Request):
         logger.warning("rag_search: %s", exc)
         note(path="rag/search", results=0)
         _log_client(request, payload, 0, None)
-        return dict(_EMPTY)
+        return dict(_EMPTY, query=payload.query[:200])
 
 
 @router.get(

@@ -595,3 +595,49 @@ def test_conversational_fillers_are_dropped():
         terms = corpus._query_terms(query)
         assert "cherche" not in terms and "verifie" not in terms and "pourtant" not in terms
         assert "gpt" in terms and "astra" in terms
+
+
+# ─── Priorite versionnee : 6.2 devant 6 quand la version est demandee ─────
+
+
+def test_entity_priority_prefers_exact_version():
+    from sources import corpus
+
+    hits = [
+        {"title": "How to Use GPT-6 Astra: Get Access in ChatGPT"},
+        {"title": "OpenAI releases 'GPT-6.2 Astra' and 'GPT-6.2 Sol'"},
+        {"title": "GPT-6.2 Astra Models - Comparison"},
+    ]
+    out = corpus._entity_priority("GPT-6.2 Astra", hits)
+    assert "6.2" in out[0]["title"]
+    assert "6.2" in out[1]["title"]
+    assert out[2]["title"].startswith("How to Use GPT-6 Astra")
+
+
+def test_entity_priority_keeps_stable_order_within_tiers():
+    from sources import corpus
+
+    hits = [
+        {"title": "GPT-6.2 Astra one"},
+        {"title": "GPT-6 Astra old"},
+        {"title": "GPT-6.2 Astra two"},
+        {"title": "Autre chose"},
+    ]
+    out = corpus._entity_priority("GPT-6.2 Astra", hits)
+    assert [h["title"] for h in out] == [
+        "GPT-6.2 Astra one", "GPT-6.2 Astra two", "GPT-6 Astra old", "Autre chose",
+    ]
+
+
+def test_entity_priority_noop_without_version():
+    from sources import corpus
+
+    hits = [{"title": "How to Use GPT-6 Astra"}, {"title": "GPT-6.2 Astra Models"}]
+    assert corpus._entity_priority("gpt astra", hits) == hits
+
+
+def test_entity_labels_are_readable():
+    from sources import corpus
+
+    assert corpus.entity_labels("que vaut GPT-6.2 Astra?") == ["gpt 6 2"]
+    assert corpus.entity_labels("vaut gpt astra") == []

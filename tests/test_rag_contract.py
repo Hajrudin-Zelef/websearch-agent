@@ -279,3 +279,57 @@ def test_no_credential_does_not_log(caplog):
     with caplog.at_level(_logging.WARNING, logger="websearch-agent.oauth"):
         _rag_http().post("/rag/search", json={"query": "x", "limit": 2})
     assert not [r for r in caplog.records if "credential" in r.getMessage()]
+
+
+# ─── P2 : echo de la requete, entites et metadonnees d'activite ───────────
+
+
+def test_rag_echoes_query_and_entities(monkeypatch):
+    import clients
+
+    created, http = _rag_client(monkeypatch, _payload(True, 12.3))
+    try:
+        body = http.post("/rag/search", json={"query": "que vaut GPT-6.2 Astra ?", "limit": 3},
+                         headers={"X-API-Key": created["api_key"]}).json()
+        assert body["query"] == "que vaut GPT-6.2 Astra ?"
+        assert body["entities"] == ["gpt 6 2"]
+    finally:
+        clients.delete_client(created["id"])
+
+
+def test_rag_failure_echoes_query_without_entities(monkeypatch):
+    import clients
+    from routes import rag as rag_module
+
+    def boom(*a, **k):
+        raise RuntimeError("index indisponible")
+
+    monkeypatch.setattr(rag_module.corpus, "search", boom)
+    monkeypatch.setattr(rag_module.crosslingual, "enabled", lambda: False)
+    created = clients.create_client("test-rag-echo-err", plan="standard")
+    try:
+        app = FastAPI()
+        app.include_router(rag_module.router)
+        body = TestClient(app).post("/rag/search", json={"query": "vaut gpt astra", "limit": 2},
+                                    headers={"X-API-Key": created["api_key"]}).json()
+        assert body["query"] == "vaut gpt astra"
+        assert body["entities"] == []
+    finally:
+        clients.delete_client(created["id"])
+
+
+def test_rag_note_carries_quality_and_entities(monkeypatch):
+    import clients
+    from routes import rag as rag_module
+
+    captured: dict = {}
+    monkeypatch.setattr(rag_module, "note", lambda **kw: captured.update(kw))
+    created, http = _rag_client(monkeypatch, _payload(True, 12.3))
+    try:
+        http.post("/rag/search", json={"query": "GPT-6.2 Astra", "limit": 2},
+                  headers={"X-API-Key": created["api_key"]})
+        assert captured.get("quality") is True
+        assert captured.get("bm25") == 12.3
+        assert captured.get("entities") == 1
+    finally:
+        clients.delete_client(created["id"])
