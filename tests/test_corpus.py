@@ -641,3 +641,86 @@ def test_entity_labels_are_readable():
 
     assert corpus.entity_labels("que vaut GPT-6.2 Astra?") == ["gpt 6 2"]
     assert corpus.entity_labels("vaut gpt astra") == []
+
+
+# ─── P3a : bavardage complementaire ──────────────────────────────────────
+
+
+def test_extra_conversational_fillers_are_dropped():
+    from sources import corpus
+
+    assert corpus._query_terms("ete annoncer vaut gpt astra") == ["gpt", "astra"]
+    for query, banned in (
+        ("il parait que gpt 6 2 astra", "parait"),
+        ("selon toi gpt astra", "selon"),
+        ("raconte moi gpt astra", "raconte"),
+        ("demande a gpt astra", "demande"),
+        ("ca semble etre gpt astra", "semble"),
+    ):
+        assert banned not in corpus._query_terms(query)
+
+
+# ─── P3b : familles de modeles et couverture multi-entites ───────────────
+
+
+def test_model_families_detection():
+    from sources import corpus
+
+    assert corpus.model_families("compare gpt astra et qwen4") == ["gpt", "qwen"]
+    assert corpus.model_families("chatgpt et gpt 6 2") == ["gpt"]
+    assert corpus.model_families("quelle heure est-il") == []
+
+
+def test_interleave_keeps_order_and_dedupes():
+    from sources import corpus
+
+    primary = [{"path": "a", "title": "A"}, {"path": "b", "title": "B"}]
+    secondary = [[{"path": "x", "title": "X"}, {"path": "b", "title": "B"}]]
+    out = corpus._interleave(primary, secondary, limit=4)
+    paths = [h["path"] for h in out]
+    assert paths[0] == "a"
+    assert "x" in paths
+    assert paths.count("b") == 1
+    assert len(paths) <= 4
+
+
+def test_search_multi_covers_second_family(monkeypatch):
+    from sources import corpus
+
+    calls = []
+
+    def fake_search(query, limit=3, corpus_name=None):
+        calls.append(query)
+        if query.strip().lower().startswith("qwen"):
+            return {"corpusVersion": "t", "covered": True, "bm25Top": 20.0, "rerankTop": None,
+                    "hits": [{"path": "q1", "title": "Qwen 4 Max", "snippet": "s"},
+                             {"path": "q2", "title": "Qwen4 pricing", "snippet": "s"}]}
+        return {"corpusVersion": "t", "covered": True, "bm25Top": 12.0, "rerankTop": None,
+                "hits": [{"path": "g1", "title": "GPT-6.2 Astra", "snippet": "s"},
+                         {"path": "g2", "title": "Astra specs", "snippet": "s"}]}
+
+    monkeypatch.setattr(corpus, "search", fake_search)
+    res = corpus.search_multi("compare gpt astra et qwen4", 5)
+    paths = [h["path"] for h in res["hits"]]
+    assert any(p.startswith("q") for p in paths), paths
+    assert any(p.startswith("g") for p in paths), paths
+    # la famille nue « gpt » est combinee au sujet pour rester sur Astra
+    assert any("astra" in call.lower() for call in calls), calls
+    assert len(calls) >= 2
+    assert res["covered"] is True
+
+
+def test_search_multi_single_family_is_noop(monkeypatch):
+    from sources import corpus
+
+    calls = []
+
+    def fake_search(query, limit=3, corpus_name=None):
+        calls.append(query)
+        return {"corpusVersion": "t", "covered": True, "bm25Top": 12.0, "rerankTop": None,
+                "hits": [{"path": "g1", "title": "GPT-6.2 Astra", "snippet": "s"}]}
+
+    monkeypatch.setattr(corpus, "search", fake_search)
+    res = corpus.search_multi("gpt astra", 5)
+    assert len(calls) == 1
+    assert [h["path"] for h in res["hits"]] == ["g1"]

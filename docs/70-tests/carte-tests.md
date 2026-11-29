@@ -16,7 +16,7 @@
 | `tests/test_chat_stream.py` | 2 | test_stream_returns_sse_frames |
 | `tests/test_client_plans.py` | 8 | test_create_client_defaults_to_basic |
 | `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |
-| `tests/test_corpus.py` | 41 | test_match_query_drops_stopwords |
+| `tests/test_corpus.py` | 46 | test_match_query_drops_stopwords |
 | `tests/test_corpus_admin.py` | 18 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
 | `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |
@@ -51,7 +51,7 @@
 | `tests/test_plans_concurrency.py` | 14 | test_plans_have_expected_limits |
 | `tests/test_provider_breaker.py` | 6 | test_breaker_starts_open |
 | `tests/test_rag_auth.py` | 1 | test_rag_routes_require_client_key |
-| `tests/test_rag_contract.py` | 18 | test_rag_hit_contract_is_stable |
+| `tests/test_rag_contract.py` | 19 | test_rag_hit_contract_is_stable |
 | `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |
 | `tests/test_rate_limit.py` | 6 | Premiere requete autorisee. |
 | `tests/test_refusal.py` | 4 | test_short_valid_answer_is_not_a_refusal |

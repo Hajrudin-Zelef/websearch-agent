@@ -333,3 +333,24 @@ def test_rag_note_carries_quality_and_entities(monkeypatch):
         assert captured.get("entities") == 1
     finally:
         clients.delete_client(created["id"])
+
+
+def test_rag_uses_multi_family_search(monkeypatch):
+    import clients
+    from routes import rag as rag_module
+
+    seen: list[str] = []
+    monkeypatch.setattr(rag_module.corpus, "search_multi",
+                        lambda q, limit=3, corpus_name=None: (seen.append(q) or _payload(True, 12.0)))
+    monkeypatch.setattr(rag_module.corpus, "sources_for_paths", lambda paths: {})
+    monkeypatch.setattr(rag_module.crosslingual, "enabled", lambda: False)
+    created = clients.create_client("test-rag-multi", plan="standard")
+    try:
+        app = FastAPI()
+        app.include_router(rag_module.router)
+        body = TestClient(app).post("/rag/search", json={"query": "compare gpt astra et qwen4", "limit": 4},
+                                    headers={"X-API-Key": created["api_key"]}).json()
+        assert seen == ["compare gpt astra et qwen4"]
+        assert body["quality"] is True
+    finally:
+        clients.delete_client(created["id"])

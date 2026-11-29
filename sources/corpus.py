@@ -111,6 +111,9 @@ _STOPWORDS = {
     "verifie", "verifier", "confirme", "confirmer",
     "regarde", "regarder", "bizarre", "bizzare", "pourtant", "sinon",
     "nest", "til", "franchement", "plutot",
+    "ete", "annoncer", "annonce", "parait", "paraitre", "semble", "sembler",
+    "selon", "demande", "demander", "raconte", "raconter",
+    "compare", "comparer", "comparaison", "versus", "vs",
 }
 
 # Chunks artefacts produits par le scraper : titre de navigation, corps vide.
@@ -1551,6 +1554,113 @@ def _best_excerpt(
     if not parts:
         return _clean_snippet(body, limit)
     return _clean_snippet("\n".join(parts), limit)
+
+
+# Familles de modeles reconnues pour la couverture multi-entites. Volontairement
+# ferme : on ne veut pas transformer n'importe quel mot en entite.
+_MODEL_FAMILIES: dict[str, str] = {
+    "chatgpt": "gpt", "gpt": "gpt", "claude": "claude", "gemini": "gemini",
+    "qwen": "qwen", "kimi": "kimi", "deepseek": "deepseek", "mistral": "mistral",
+    "grok": "grok", "llama": "llama", "fable": "fable", "mythos": "mythos",
+    "nemotron": "nemotron", "sora": "sora", "veo": "veo",
+}
+
+
+def _family_tokens(query: str) -> dict[str, str]:
+    """Token brut -> famille, dans l'ordre d'apparition (« qwen4 » -> qwen)."""
+    found: dict[str, str] = {}
+    for raw in re.findall(r"[\w]+", _normalize(query)):
+        family = _MODEL_FAMILIES.get(raw) or _MODEL_FAMILIES.get(re.sub(r"[^a-z]", "", raw))
+        if family and family not in found.values():
+            found[raw] = family
+    return found
+
+
+def model_families(query: str, max_families: int = 3) -> list[str]:
+    """Familles de modeles citees dans la requete, dans l'ordre, dedoublonnees."""
+    found: list[str] = []
+    for raw in re.findall(r"[\w]+", _normalize(query)):
+        # « qwen4 », « gpt6.2 » : la famille est la partie alphabetique
+        family = _MODEL_FAMILIES.get(raw) or _MODEL_FAMILIES.get(re.sub(r"[^a-z]", "", raw))
+        if family and family not in found:
+            found.append(family)
+            if len(found) >= max_families:
+                break
+    return found
+
+
+def _interleave(primary: list[dict], secondary: list[list[dict]], limit: int) -> list[dict]:
+    """Entrelace le resultat principal et un apport par famille secondaire.
+
+    Ordre deterministe : une fiche principale, puis une de chaque famille
+    secondaire, et on recommence. Dedoublonnage par `path`, plafond `limit`.
+    """
+    queues = [list(group) for group in secondary if group]
+    out: list[dict] = []
+    seen: set[str] = set()
+
+    def take(hit: dict) -> None:
+        key = str(hit.get("path") or hit.get("title") or "")
+        if key in seen or len(out) >= limit:
+            return
+        seen.add(key)
+        out.append(hit)
+
+    index = 0
+    while len(out) < limit and (index < len(primary) or any(queues)):
+        if index < len(primary):
+            take(primary[index])
+            index += 1
+        for queue in queues:
+            if queue and len(out) < limit:
+                take(queue.pop(0))
+    return out
+
+
+def search_multi(query: str, limit: int = 3, corpus_name: str | None = None) -> dict[str, Any]:
+    """`search` + apport par famille quand la requete en cite plusieurs.
+
+    « compare gpt astra et qwen4 » ne doit pas rendre uniquement Qwen : une
+    recherche ciblee par famille secondaire (max 2) complete le resultat.
+    Cout mesure : +50 a 150 ms par famille, sans appel externe.
+    """
+    base = search(query, limit, corpus_name)
+    families = model_families(query)
+    if len(families) < 2:
+        return base
+
+    # Sujet hors familles (« astra » dans « gpt astra ») : une famille nue
+    # (« gpt ») ramenerait Terra/Codex au lieu d'Astra.
+    family_raws = set(_family_tokens(query))
+    terms = _query_terms(query)
+    subject = [term for term in terms if term not in family_raws and not _MODEL_FAMILIES.get(term)]
+
+    groups: list[list[dict]] = []
+    best_bm25 = float(base.get("bm25Top") or 0.0)
+    covered = bool(base.get("covered"))
+    for family in families[:2]:
+        raw = next((r for r, f in _family_tokens(query).items() if f == family), family)
+        # Modele versionne (« qwen4 ») : le numero suffit a cibler. Famille nue
+        # (« gpt ») : on la combine au sujet pour rester sur Astra.
+        target = raw if re.search(r"\d", raw) else " ".join([raw] + subject)
+        try:
+            extra = search(target, 3, corpus_name)
+        except Exception as exc:  # fail-open
+            logger.debug("recherche famille %s indisponible: %s", family, exc)
+            continue
+        if not extra.get("hits"):
+            continue
+        groups.append(list(extra["hits"])[:2])
+        best_bm25 = max(best_bm25, float(extra.get("bm25Top") or 0.0))
+        covered = covered or bool(extra.get("covered"))
+
+    if not groups:
+        return base
+    merged = dict(base)
+    merged["hits"] = _interleave(list(base.get("hits") or []), groups, max(limit, 5))
+    merged["bm25Top"] = round(best_bm25, 3)
+    merged["covered"] = covered
+    return merged
 
 
 def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, Any]:

@@ -15,6 +15,8 @@
 - `def index_path(rel: str, trigger: str='mutation')` — Met a jour l'index pour un seul chunk (ajout, edition, suppression).
 - `def build_index(force: bool=False, trigger: str='manual')` — Construit/actualise l'index. Fail-open : retourne l'etat, jamais d'exception.
 - `def ensure_index()` — Construit l'index au premier usage (idempotent, un seul build).
+- `def model_families(query: str, max_families: int=3)` — Familles de modeles citees dans la requete, dans l'ordre, dedoublonnees.
+- `def search_multi(query: str, limit: int=3, corpus_name: str | None=None)` — `search` + apport par famille quand la requete en cite plusieurs.
 - `def search(query: str, limit: int=3, corpus: str | None=None)` — Recherche dans le corpus. Fail-open : resultat vide si tout echoue.
 - `def sources_for_paths(paths: list[str])` — URL d'origine (champ `source`) des chunks demandes, par chemin.
 - `def corpora()` — Liste des corpus indexes avec leur nombre de chunks.
@@ -60,5 +62,5 @@
 
 ## Points de vigilance
 
-- 11 bloc(s) `except Exception` (chacun est journalise).
+- 12 bloc(s) `except Exception` (chacun est journalise).
 - Contient des `print()` (verifier qu'ils sont dans `__main__`).

@@ -143,7 +143,7 @@ async def rag_search(payload: RagSearchRequest, request: Request):
     _require_read(request)
     try:
         res = await run_in_threadpool(
-            corpus.search, payload.query, payload.limit, payload.corpus
+            corpus.search_multi, payload.query, payload.limit, payload.corpus
         )
         if isinstance(res, dict) and crosslingual.enabled() and crosslingual.looks_french(payload.query):
             original = res
