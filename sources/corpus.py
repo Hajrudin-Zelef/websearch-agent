@@ -1676,6 +1676,24 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
     }
 
 
+def sources_for_paths(paths: list[str]) -> dict[str, str]:
+    """URL d'origine (champ `source`) des chunks demandes, par chemin."""
+    wanted = [str(p) for p in (paths or []) if p]
+    if not wanted:
+        return {}
+    try:
+        conn = _connect()
+        marks = ",".join("?" for _ in wanted)
+        rows = conn.execute(
+            f"SELECT path, source FROM chunks WHERE path IN ({marks})", wanted
+        ).fetchall()
+        conn.close()
+    except Exception as exc:  # fail-open
+        logger.debug("sources_for_paths indisponible: %s", exc)
+        return {}
+    return {row["path"]: (row["source"] or "") for row in rows}
+
+
 def corpora() -> list[dict[str, Any]]:
     """Liste des corpus indexes avec leur nombre de chunks."""
     ensure_index()

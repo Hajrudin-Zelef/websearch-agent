@@ -60,6 +60,7 @@
 - `tests/test_observability_ui.py`
 - `tests/test_rag_routes.py`
 - `tests/test_routes.py`
+- `tests/test_search_enrich.py`
 
 ## Points de vigilance
 

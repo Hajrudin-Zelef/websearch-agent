@@ -379,6 +379,11 @@
             "title": "Title",
             "type": "string"
           },
+          "type": {
+            "default": "web",
+            "title": "Type",
+            "type": "string"
+          },
           "url": {
             "title": "Url",
             "type": "string"
@@ -2718,6 +2723,47 @@
         ]
       }
     },
+    "/admin/clients/{client_id}/enrich": {
+      "post": {
+        "description": "off (defaut) | corpus (2-3 fiches quand la couverture est bonne) | deep (consolidation corpus+web sur les requetes complexes).",
+        "operationId": "set_client_enrich_admin_clients__client_id__enrich_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Regler l'enrichissement corpus du /search d'un client",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/admin/clients/{client_id}/logs": {
       "get": {
         "operationId": "get_client_logs_admin_clients__client_id__logs_get",
@@ -3874,6 +3920,46 @@
         "summary": "Index public de l'API",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/c/{token}": {
+      "get": {
+        "operationId": "get_chunk_c__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Consulter un chunk du corpus via un lien signe",
+        "tags": [
+          "Chunk"
         ]
       }
     },

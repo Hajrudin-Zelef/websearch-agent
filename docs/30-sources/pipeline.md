@@ -30,7 +30,7 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_search_enrich.py`
 
 ## Points de vigilance
 

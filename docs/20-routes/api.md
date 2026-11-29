@@ -93,6 +93,7 @@
 - `tests/test_refusal.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
+- `tests/test_search_enrich.py`
 - `tests/test_search_read_top.py`
 - `tests/test_secrets.py`
 - `tests/test_settings_contract.py`
@@ -100,4 +101,4 @@
 
 ## Points de vigilance
 
-- 9 bloc(s) `except Exception` (chacun est journalise).
+- 10 bloc(s) `except Exception` (chacun est journalise).

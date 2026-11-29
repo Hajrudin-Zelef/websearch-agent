@@ -116,6 +116,25 @@ class SearchResponseCache:
         }
 
 
+def _search_cache_key(
+    query: str,
+    max_results: int,
+    time_range: str | None,
+    include: str = "",
+    exclude: str = "",
+    group: str = "",
+    enrich: str = "off",
+) -> str:
+    """Cle de cache de /search : le mode d'enrichissement en fait partie.
+
+    Sans cela, un client enrichi et un client non enrichi se serviraient
+    mutuellement leurs reponses mises en cache.
+    """
+    normalized = query.lower().strip()
+    raw = f"{normalized}|{max_results}|{time_range or ''}|{include}|{exclude}|{group}|{enrich}"
+    return hashlib.md5(raw.encode()).hexdigest()
+
+
 search_cache = SearchResponseCache(max_entries=1000, ttl_seconds=60)
 
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
@@ -452,6 +471,7 @@ class SearchSource(BaseModel):
     title: str = ""
     snippet: str = ""
     content: str = ""
+    type: str = "web"   # "web" | "corpus" (enrichissement CETAS Lite)
 
 
 class SearchResponse(BaseModel):
@@ -527,10 +547,15 @@ async def search(
     routing = route_query(q, pick_tool=False)
 
     # ——— Cache recherche (Lru + single-flight + negative caching) ———
-    cache_key = search_cache._make_key(q, max_results, time_range)
+    from core import search_enrich
+
+    enrich_mode = search_enrich.mode_for(client)
     parsed_include_str = ",".join(parsed_include) if parsed_include else ""
     parsed_exclude_str = ",".join(parsed_exclude) if parsed_exclude else ""
-    cache_key_full = f"{cache_key}:{parsed_include_str}:{parsed_exclude_str}:{routing['group']}"
+    cache_key_full = _search_cache_key(
+        q, max_results, time_range, parsed_include_str, parsed_exclude_str,
+        routing["group"], enrich_mode,
+    )
 
     # Hit cache → retour immédiat
     hit, cached_data = search_cache.get(cache_key_full)
@@ -655,10 +680,51 @@ async def search(
                 }
                 unique_results = rrf_merge(filtered, limit=max(max_results * 3, 10))
 
+                # Enrichissement corpus (client CETAS Lite) : ajoute des fiches
+                # du corpus local, dedupliquees par URL canonique avec le web.
+                enrich_applied = "off"
+                if enrich_mode != "off":
+                    from sources import enrich
+
+                    try:
+                        if enrich_mode == "deep" and enrich.is_complex(q):
+                            merged_rows = await asyncio.wait_for(
+                                asyncio.to_thread(enrich.deep_rows, q, max_results),
+                                timeout=15,
+                            )
+                            if merged_rows:
+                                unique_results = merged_rows
+                                enrich_applied = "deep"
+                        else:
+                            corpus_rows = await asyncio.wait_for(
+                                asyncio.to_thread(enrich.corpus_rows, q),
+                                timeout=2,
+                            )
+                            if corpus_rows:
+                                unique_results = rrf_merge(
+                                    {"web": unique_results, "corpus": corpus_rows},
+                                    weights={"corpus": 0.9},
+                                    limit=max(max_results * 3, 10),
+                                )
+                                enrich_applied = "corpus"
+                        if enrich_applied != "off":
+                            logger.info(
+                                "Enrichissement %s: %d fiche(s) corpus",
+                                enrich_applied,
+                                sum(1 for r in unique_results if r.get("type") == "corpus"),
+                            )
+                    except asyncio.TimeoutError:
+                        logger.warning("Enrichissement %s: delai depasse", enrich_mode)
+                    except Exception:
+                        logger.warning("enrichissement /search ignore", exc_info=True)
+
                 if read_top:
                     from sources.content_extractor import extract_content_async
 
-                    urls = [r["url"] for r in unique_results[:read_top] if r.get("url")]
+                    urls = [
+                        r["url"] for r in unique_results[:read_top]
+                        if r.get("url") and r.get("type") != "corpus"
+                    ]
                     pages = await extract_content_async(urls)
                     page_by_url = {p["url"]: p["text"] for p in pages if p.get("url")}
                     for row in unique_results:
@@ -672,7 +738,8 @@ async def search(
                     from core import api_calls as _ac
                     _ac.note(
                         path="search/" + str(routing.get("group", "")),
-                        tools_used=list(filtered.keys()) or list(tools),
+                        tools_used=(list(filtered.keys()) or list(tools))
+                        + ([f"enrich:{enrich_applied}"] if enrich_applied != "off" else []),
                         sources=[{"tool": n, "title": f"{len(r)} résultats"} for n, r in filtered.items()]
                                 or [{"tool": t, "title": "aucun résultat"} for t in tools],
                     )
@@ -685,6 +752,8 @@ async def search(
                     per_source={name: len(rows) for name, rows in filtered.items()},
                     candidates=len(tools),
                     merged=len(unique_results),
+                    enrich=enrich_applied,
+                    corpus=sum(1 for r in unique_results if r.get("type") == "corpus"),
                 )
 
                 sources = [
@@ -693,6 +762,7 @@ async def search(
                         title=r.get("title", ""),
                         snippet=r.get("snippet", "")[:300],
                         content=r.get("content", ""),
+                        type=r.get("type") or "web",
                     )
                     for r in unique_results[:max_results]
                 ]

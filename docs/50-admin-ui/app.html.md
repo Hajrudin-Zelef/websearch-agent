@@ -53,6 +53,7 @@
 - `tests/test_rag_auth.py`
 - `tests/test_refusal.py`
 - `tests/test_routes.py`
+- `tests/test_search_enrich.py`
 - `tests/test_search_read_top.py`
 - `tests/test_settings_contract.py`
 - `tests/test_source_groups.py`

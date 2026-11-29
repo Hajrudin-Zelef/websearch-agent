@@ -26,6 +26,7 @@
 
 - `tests/test_crosslingual.py`
 - `tests/test_merge.py`
+- `tests/test_search_enrich.py`
 - `tests/test_settings_contract.py`
 
 ## Points de vigilance

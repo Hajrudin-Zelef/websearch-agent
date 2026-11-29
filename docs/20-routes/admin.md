@@ -26,6 +26,7 @@
 - `def get_logs_v2(limit: int=Query(300, ge=1, le=1000), level: str=Query(''), category: str=Query(''), q: str=Query(''), minutes: int=Query(0, ge=0, le=43200), noise: bool=Query(False), event_prefix: str=Query(''), ts_from: str=Query(''), ts_to: str=Query(''))`
 - `async def get_logs(lines: int=Query(200, ge=1, le=1000))`
 - `async def get_clients()`
+- `async def set_client_enrich(client_id: str, request: Request)`
 - `async def create_new_client(request: Request)`
 - `async def get_client_detail(client_id: str)`
 - `async def set_client_plan(client_id: str, request: Request)`
@@ -118,6 +119,7 @@
 - `tests/test_observability_ui.py`
 - `tests/test_rag_routes.py`
 - `tests/test_routes.py`
+- `tests/test_search_enrich.py`
 - `tests/test_settings_contract.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_ssrf.py`

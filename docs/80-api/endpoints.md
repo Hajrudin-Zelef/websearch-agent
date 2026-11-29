@@ -2,7 +2,7 @@
 
 > Document généré par `scripts/gen_api_docs.py`. Ne pas éditer à la main.
 
-108 operations.
+110 operations.
 
 | Methode | Chemin | Resume | Tags |
 |---|---|---|---|
@@ -61,6 +61,7 @@
 | GET | `/admin/clients/{client_id}` | Get Client Detail | Admin |
 | POST | `/admin/clients/{client_id}/activate` | Activate | Admin |
 | POST | `/admin/clients/{client_id}/deactivate` | Deactivate | Admin |
+| POST | `/admin/clients/{client_id}/enrich` | Regler l'enrichissement corpus du /search d'un client | Admin |
 | GET | `/admin/clients/{client_id}/logs` | Get Client Logs | Admin |
 | POST | `/admin/clients/{client_id}/plan` | Set Client Plan | Admin |
 | PUT | `/admin/clients/{client_id}/rate-limit` | Update Rate Limit | Admin |
@@ -99,6 +100,7 @@
 | POST | `/admin/sources/{tool}/test` | Tester une source (1 appel reel) | Admin |
 | GET | `/admin/{filename}` | Serve Admin Static | Admin |
 | GET | `/api` | Index public de l'API | meta |
+| GET | `/c/{token}` | Consulter un chunk du corpus via un lien signe | Chunk |
 | POST | `/chat` | Envoyer un message | API |
 | GET | `/datasets` | Rechercher des datasets | API |
 | POST | `/deepsearch` | Recherche consolidee corpus + web avec synthese citee | Deepsearch |

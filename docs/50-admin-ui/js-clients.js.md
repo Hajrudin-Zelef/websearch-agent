@@ -9,6 +9,7 @@
 
 - `activateClient()`
 - `buildClientLogsContent()`
+- `changeClientEnrich()`
 - `changeClientPlan()`
 - `closeLogsPanel()`
 - `copyClientKey()`
@@ -44,6 +45,7 @@
 - `tests/test_no_prints.py`
 - `tests/test_oauth.py`
 - `tests/test_plans_concurrency.py`
+- `tests/test_search_enrich.py`
 
 ## Points de vigilance
 

@@ -61,3 +61,6 @@ memoire.md
 
 # Sauvegardes locales horodatees
 *.bak-*
+
+# Operator Memory (brain local, jamais publie)
+.operator/

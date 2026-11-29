@@ -65,6 +65,7 @@ ADMIN_ALLOW_LOCAL_CORS = os.getenv("ADMIN_ALLOW_LOCAL_CORS", "false").lower() ==
 from routes.admin import router as admin_router
 from routes.api import router as api_router
 from routes.auth import _cleanup_sessions
+from routes.chunk import router as chunk_router
 from routes.corpus_admin import router as corpus_admin_router
 from routes.deepsearch import router as deepsearch_router
 from routes.oauth import router as oauth_router
@@ -319,6 +320,7 @@ app.include_router(activity_router)
 app.include_router(admin_router)
 app.include_router(oauth_router)
 app.include_router(rag_router)
+app.include_router(chunk_router)
 
 
 # --- Index public de l'API (decouverte pour les apps externes) ---

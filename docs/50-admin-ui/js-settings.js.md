@@ -57,6 +57,7 @@
 - `tests/test_admin_sources.py`
 - `tests/test_integration.py`
 - `tests/test_observability_ui.py`
+- `tests/test_search_enrich.py`
 - `tests/test_secrets.py`
 - `tests/test_secrets_resilience.py`
 - `tests/test_settings.py`

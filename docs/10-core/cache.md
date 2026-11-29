@@ -34,6 +34,7 @@
 - `tests/test_deepsearch.py`
 - `tests/test_integration.py`
 - `tests/test_no_silent_errors.py`
+- `tests/test_search_enrich.py`
 - `tests/test_secrets.py`
 - `tests/test_secrets_resilience.py`
 - `tests/test_settings.py`

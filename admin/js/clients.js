@@ -54,6 +54,7 @@ async function loadClients() {
                     <div class="client-card-stats">
                         <span class="client-card-requests">${c.request_count} requetes</span>
                         <span class="badge ${c.plan === 'unlimited' ? 'badge-success' : (c.plan === 'standard' ? 'badge-warning' : 'badge-neutral')}">${escapeHtml(c.plan || 'basic')}</span>
+                        ${c.search_enrich && c.search_enrich !== 'off' ? `<span class="badge badge-neutral" title="Enrichissement /search">corpus+${escapeHtml(c.search_enrich)}</span>` : ''}
                         <span class="client-card-status ${c.active ? 'active' : 'inactive'}">${c.active ? 'Active' : 'Desactivee'}</span>
                     </div>
                 </div>
@@ -63,6 +64,9 @@ async function loadClients() {
                     </button>
                     <button onclick="changeClientPlan('${c.id}')" class="btn btn-sm btn-ghost" title="Changer de plan">
                         <i data-lucide="gauge" style="width:14px;height:14px"></i>
+                    </button>
+                    <button onclick="changeClientEnrich('${c.id}', '${escapeHtml(c.search_enrich || 'off')}')" class="btn btn-sm btn-ghost" title="Enrichissement /search (off, corpus, deep)">
+                        <i data-lucide="layers" style="width:14px;height:14px"></i>
                     </button>
                     <button onclick="copyClientKey('${c.id}')" class="btn btn-sm btn-ghost" title="Cle securisee (non recuperable)">
                         <i data-lucide="eye" style="width:14px;height:14px"></i>
@@ -482,6 +486,28 @@ curl -H "Authorization: Bearer eyJ..." http://localhost:4500/chat \\
         document.querySelector('.page[id="page-clients"]')?.prepend(card);
     }
     initIcons();
+}
+
+
+async function changeClientEnrich(clientId, current) {
+    const mode = prompt('Enrichissement /search (off, corpus, deep) :', current || 'off');
+    if (mode === null) return;
+    const value = mode.trim().toLowerCase();
+    if (!['off', 'corpus', 'deep'].includes(value)) {
+        toast('Mode invalide (off, corpus, deep)', 'error');
+        return;
+    }
+    try {
+        await api('/admin/clients/' + clientId + '/enrich', {
+            method: 'POST',
+            body: JSON.stringify({ mode: value }),
+        });
+        toast('Enrichissement /search : ' + value, 'success');
+        loadClients();
+    } catch (e) {
+        console.error('[clients.js] enrich', e);
+        toast('Erreur : ' + e.message, 'error');
+    }
 }
 
 

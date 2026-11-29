@@ -852,8 +852,33 @@ async def get_logs(lines: int = Query(200, ge=1, le=1000)):
 
 @router.get("/admin/clients", summary="Lister les clients API", description="Retourne la liste des clients API avec statistiques.")
 async def get_clients():
+    from core import search_enrich
+
     clients, stats = await run_in_threadpool(lambda: (list_clients(), get_global_client_stats()))
+    for client in clients:
+        client["search_enrich"] = search_enrich.mode_for(client)
     return {"clients": clients, "stats": stats}
+
+
+@router.post(
+    "/admin/clients/{client_id}/enrich",
+    summary="Regler l'enrichissement corpus du /search d'un client",
+    description="off (defaut) | corpus (2-3 fiches quand la couverture est bonne) | "
+    "deep (consolidation corpus+web sur les requetes complexes).",
+)
+async def set_client_enrich(client_id: str, request: Request):
+    from core import search_enrich
+
+    data = await request.json()
+    mode = str(data.get("mode", "")).strip().lower()
+    client = await run_in_threadpool(get_client, client_id)
+    if not client:
+        raise HTTPException(status_code=404, detail="Client introuvable.")
+    try:
+        applied = search_enrich.set_mode(client_id, mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"client_id": client_id, "client": client.get("name", ""), "mode": applied}
 
 
 @router.post("/admin/clients", summary="Creer un client API", description="Cree un nouveau client API avec une cle generee automatiquement.")

@@ -15,6 +15,7 @@
 - `def build_index(force: bool=False, trigger: str='manual')` — Construit/actualise l'index. Fail-open : retourne l'etat, jamais d'exception.
 - `def ensure_index()` — Construit l'index au premier usage (idempotent, un seul build).
 - `def search(query: str, limit: int=3, corpus: str | None=None)` — Recherche dans le corpus. Fail-open : resultat vide si tout echoue.
+- `def sources_for_paths(paths: list[str])` — URL d'origine (champ `source`) des chunks demandes, par chemin.
 - `def corpora()` — Liste des corpus indexes avec leur nombre de chunks.
 - `def status()` — Etat de l'index pour la supervision.
 
@@ -53,8 +54,9 @@
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_rag_routes.py`
+- `tests/test_search_enrich.py`
 
 ## Points de vigilance
 
-- 10 bloc(s) `except Exception` (chacun est journalise).
+- 11 bloc(s) `except Exception` (chacun est journalise).
 - Contient des `print()` (verifier qu'ils sont dans `__main__`).

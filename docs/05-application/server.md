@@ -31,6 +31,7 @@
 - `routes.admin`
 - `routes.api`
 - `routes.auth`
+- `routes.chunk`
 - `routes.corpus_admin`
 - `routes.deepsearch`
 - `routes.oauth`

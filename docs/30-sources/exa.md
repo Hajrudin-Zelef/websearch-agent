@@ -35,6 +35,7 @@
 - `tests/test_jina_reader.py`
 - `tests/test_merge.py`
 - `tests/test_refusal.py`
+- `tests/test_search_enrich.py`
 - `tests/test_search_read_top.py`
 - `tests/test_secrets.py`
 - `tests/test_source_telemetry.py`
