@@ -41,6 +41,7 @@
 - `tests/test_oauth.py`
 - `tests/test_provider_breaker.py`
 - `tests/test_rag_auth.py`
+- `tests/test_rag_contract.py`
 - `tests/test_routes.py`
 - `tests/test_settings_contract.py`
 - `tests/test_sources_health_api.py`

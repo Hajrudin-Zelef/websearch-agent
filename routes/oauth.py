@@ -4,6 +4,7 @@ OAuth2 Token Endpoint — authentification client_credentials avec JWT + scopes.
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
 import secrets
@@ -100,6 +101,57 @@ def decode_expired_token(token: str) -> dict | None:
         return None
 
 
+_CRED_HEADER_HINTS = ("authorization", "x-api-key", "api-key", "x-apikey", "x-api-token", "apikey")
+
+
+def _credential_kind(value: str) -> str:
+    if not value:
+        return "none"
+    if value.startswith("ws_"):
+        return "ws_"
+    if value.startswith("cs_"):
+        return "cs_"
+    if value.startswith("eyJ"):
+        return "jwt"
+    return "autre"
+
+
+def _log_rejected_credentials(request: Request) -> None:
+    """Trace une empreinte non reversible quand un identifiant est rejete.
+
+    Jamais la valeur en clair : uniquement la classe (ws_/cs_/jwt/autre ou none),
+    la longueur, un SHA-256 tronque et les NOMS d'en-tetes ressemblant a un
+    identifiant. Permet de diagnostiquer un secret envoye a la place d'une cle
+    ou un nom d'en-tete errone sans exposer de secret dans les journaux.
+    """
+    values: list[str] = []
+    auth = request.headers.get("Authorization", "")
+    if auth.startswith("Bearer "):
+        values.append(auth[7:])
+    api_key = request.headers.get("X-API-Key")
+    if api_key:
+        values.append(api_key)
+    names = sorted(
+        name for name in request.headers.keys()
+        if name.lower() in _CRED_HEADER_HINTS
+    )
+    if not names:
+        # Aucun en-tete d'identification : requete anonyme, pas une erreur.
+        return
+    if not values:
+        logger.warning(
+            "auth: credential rejete route=%s kind=none headers=%s x-api-key=no",
+            request.url.path, names,
+        )
+        return
+    for value in values:
+        digest = hashlib.sha256(value.encode("utf-8", "ignore")).hexdigest()[:8]
+        logger.warning(
+            "auth: credential rejete route=%s kind=%s len=%d sha8=%s headers=%s",
+            request.url.path, _credential_kind(value), len(value), digest, names or "aucun",
+        )
+
+
 def extract_and_verify_client(request: Request) -> dict | None:
     """Extrait et vérifie l'identité du client via JWT ou API key.
     Retourne le dict client ou None."""
@@ -134,6 +186,7 @@ def extract_and_verify_client(request: Request) -> dict | None:
         if client:
             return client
 
+    _log_rejected_credentials(request)
     return None
 
 
@@ -146,7 +199,11 @@ def require_scope(required_scope: str):
     """Decorator pour vérifier qu'un client a un scope donné."""
     def checker(client: dict | None):
         if not client:
-            raise HTTPException(status_code=401, detail="Non authentifie.")
+            raise HTTPException(
+                status_code=401,
+                detail="Non authentifie.",
+                headers={"WWW-Authenticate": 'ApiKey header="X-API-Key"'},
+            )
         scopes = get_client_scopes(client)
         if required_scope not in scopes:
             raise HTTPException(

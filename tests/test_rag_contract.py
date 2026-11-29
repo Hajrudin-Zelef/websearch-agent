@@ -227,3 +227,55 @@ def test_quality_threshold_is_shared_with_search_enrichment():
     from sources import enrich
 
     assert enrich.MIN_BM25 == rag.corpus.QUALITY_MIN_BM25
+
+
+# ─── Diagnostic d'authentification (empreinte non reversible) ─────────────
+
+
+def _rag_http():
+    app = FastAPI()
+    app.include_router(rag.router)
+    return TestClient(app)
+
+
+def test_rejected_api_key_is_logged_with_fingerprint(caplog):
+    import logging as _logging
+
+    with caplog.at_level(_logging.WARNING, logger="websearch-agent.oauth"):
+        response = _rag_http().post("/rag/search", json={"query": "x", "limit": 2},
+                                    headers={"X-API-Key": "ws_mauvaisecle000000"})
+    assert response.status_code == 401
+    text = " ".join(r.getMessage() for r in caplog.records)
+    assert "kind=ws_" in text
+    assert "len=20" in text
+    assert "sha8=" in text
+    assert "ws_mauvaisecle000000" not in text   # jamais la valeur en clair
+
+
+def test_rejected_secret_is_identified_as_secret(caplog):
+    import logging as _logging
+
+    with caplog.at_level(_logging.WARNING, logger="websearch-agent.oauth"):
+        _rag_http().post("/rag/search", json={"query": "x", "limit": 2},
+                         headers={"X-API-Key": "cs_abcdef0123456789abcdef0123456789"})
+    text = " ".join(r.getMessage() for r in caplog.records)
+    assert "kind=cs_" in text
+
+
+def test_alternative_header_name_is_reported(caplog):
+    import logging as _logging
+
+    with caplog.at_level(_logging.WARNING, logger="websearch-agent.oauth"):
+        _rag_http().post("/rag/search", json={"query": "x", "limit": 2},
+                         headers={"api-key": "ws_quelquechose"})
+    text = " ".join(r.getMessage() for r in caplog.records)
+    assert "api-key" in text          # nom de l'en-tete presente
+    assert "kind=none" in text or "x-api-key=no" in text
+
+
+def test_no_credential_does_not_log(caplog):
+    import logging as _logging
+
+    with caplog.at_level(_logging.WARNING, logger="websearch-agent.oauth"):
+        _rag_http().post("/rag/search", json={"query": "x", "limit": 2})
+    assert not [r for r in caplog.records if "credential" in r.getMessage()]

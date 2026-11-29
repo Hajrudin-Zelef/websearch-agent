@@ -51,6 +51,7 @@
 - `tests/test_oauth.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_provider_breaker.py`
+- `tests/test_rag_contract.py`
 - `tests/test_settings.py`
 - `tests/test_settings_contract.py`
 

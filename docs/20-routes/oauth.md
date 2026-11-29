@@ -36,6 +36,7 @@
 ## Tests associés
 
 - `tests/test_oauth.py`
+- `tests/test_rag_contract.py`
 
 ## Points de vigilance
 
