@@ -7,17 +7,16 @@
 
 ## API publique
 
-- `ChatBot()`
-- `apiCall()`
-- `fetchWithRetry()`
+- `closeSidebar()`
+- `docFromHash()`
+- `escapeHtml()`
 - `filterDocs()`
-- `filterTS()`
-- `getStyle()`
-- `goTSPage()`
-- `render()`
-- `renderTS()`
-- `safeSearch()`
-- `showDoc()`
+- `groupBySection()`
+- `loadDoc()`
+- `renderNav()`
+- `scrollTop()`
+- `setActive()`
+- `setBreadcrumb()`
 - `toggleDocSidebar()`
 
 ## Dépendances
@@ -27,25 +26,11 @@
 ## Données et effets de bord
 
 - Element DOM `#doc-breadcrumb`
+- Element DOM `#doc-content`
 - Element DOM `#doc-nav`
+- Element DOM `#doc-scroll`
 - Element DOM `#doc-search`
 - Element DOM `#doc-sidebar`
-- Element DOM `#faq-container`
-- Element DOM `#faq-info`
-- Element DOM `#faq-pagination`
-- Element DOM `#faq-search`
-- Element DOM `#page-auth`
-- Element DOM `#page-changelog`
-- Element DOM `#page-endpoints`
-- Element DOM `#page-errors`
-- Element DOM `#page-faq`
-- Element DOM `#page-install`
-- Element DOM `#page-intro`
-- Element DOM `#page-quickstart`
-- Element DOM `#page-ratelimit`
-- Element DOM `#page-sdk-curl`
-- Element DOM `#page-sdk-js`
-- Element DOM `#page-sdk-python`
 
 ## Événements loggés
 
@@ -61,6 +46,7 @@
 - `tests/test_docs.py`
 - `tests/test_docs_coverage.py`
 - `tests/test_docs_quality.py`
+- `tests/test_docs_users.py`
 - `tests/test_logging_instrumentation.py`
 
 ## Points de vigilance

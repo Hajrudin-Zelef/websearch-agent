@@ -724,3 +724,56 @@ def test_search_multi_single_family_is_noop(monkeypatch):
     res = corpus.search_multi("gpt astra", 5)
     assert len(calls) == 1
     assert [h["path"] for h in res["hits"]] == ["g1"]
+
+
+CHUNK_SUJET_BEAM = """---
+id: demo/subject-beam
+title: "Beam (Reflection AI)"
+domain: subject
+task: routing
+role: canonical
+keywords: ["beam", "reflection beam", "501b"]
+aliases: ["Beam", "Reflection Beam", "Beam 1.0"]
+---
+
+Beam est un modele open-weight de Reflection AI. Il a ete annonce le 5 octobre
+2026 et ses poids ont ete publies le 16 octobre 2026 sous licence Apache 2.0.
+C'est un modele MoE de 501 milliards de parametres totaux et 23 milliards de
+parametres actifs, avec un contexte allant jusqu'a un million de tokens.
+"""
+
+CHUNK_ARTICLE_BEAM = """---
+id: demo/article-beam
+title: "Beam benchmarks et prix"
+domain: modeles-ia
+task: reference
+keywords: ["beam", "benchmark", "prix"]
+---
+
+Beam est un modele de Reflection AI. Beam atteint un score eleve sur les
+benchmarks de code et de raisonnement. Beam est propose par plusieurs
+fournisseurs. Beam est facture au token. Beam est disponible en open weights.
+Beam est un modele MoE avec 501 milliards de parametres. Beam a un contexte
+d'un million de tokens. Beam cible le codage agentique et les taches longues.
+"""
+
+
+def test_parse_chunk_merges_aliases_into_keywords():
+    parsed = corpus.parse_chunk(CHUNK_SUJET_BEAM)
+    lowered = parsed["keywords"].lower()
+    assert "beam" in lowered
+    assert "reflection beam" in lowered
+
+
+def test_canonical_subject_card_ranks_first(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    _build_index(
+        tmp_path,
+        monkeypatch,
+        {"subject.md": CHUNK_SUJET_BEAM, "article.md": CHUNK_ARTICLE_BEAM},
+    )
+    result = corpus.search("Qu'est-ce que Beam de Reflection AI ?", limit=3)
+    assert result["covered"] is True
+    assert result["hits"][0]["path"] == "demo/subject.md"
+    assert result["hits"][0]["is_canonical"] is True
+    assert result["hits"][0]["subject"] == "Beam (Reflection AI)"
+    assert "Beam" in result["hits"][0]["keywords"]

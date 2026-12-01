@@ -16,7 +16,7 @@
 | `tests/test_chat_stream.py` | 2 | test_stream_returns_sse_frames |
 | `tests/test_client_plans.py` | 8 | test_create_client_defaults_to_basic |
 | `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |
-| `tests/test_corpus.py` | 46 | test_match_query_drops_stopwords |
+| `tests/test_corpus.py` | 48 | test_match_query_drops_stopwords |
 | `tests/test_corpus_admin.py` | 18 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
 | `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |
@@ -32,6 +32,7 @@
 | `tests/test_docs.py` | 2 | Vérifie que le code de server.py gère correctement docs_url. |
 | `tests/test_docs_coverage.py` | 3 | test_docs_cover_every_source |
 | `tests/test_docs_quality.py` | 2 | test_every_generated_doc_has_filled_sections |
+| `tests/test_docs_users.py` | 5 | test_docs_file_serves_markdown |
 | `tests/test_empty_completion.py` | 4 | test_empty_then_content_retries_with_more_room |
 | `tests/test_events.py` | 10 | test_webhook_enabled |
 | `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |

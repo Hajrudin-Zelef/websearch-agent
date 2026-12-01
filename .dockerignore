@@ -16,7 +16,6 @@ docker-compose.yml
 .idea/
 tests/
 docs/
-docs-users/
 .agents/
 .github/
 Rapport dev/

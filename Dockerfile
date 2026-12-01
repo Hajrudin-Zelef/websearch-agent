@@ -39,6 +39,7 @@ COPY core/ ./core/
 COPY routes/ ./routes/
 COPY sources/ ./sources/
 COPY admin/ ./admin/
+COPY docs-users/ ./docs-users/
 COPY agent.py server.py threads.py clients.py ./
 COPY scripts/ ./scripts/
 COPY migrations/ ./migrations/

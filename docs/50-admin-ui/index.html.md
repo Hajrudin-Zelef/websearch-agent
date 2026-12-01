@@ -54,6 +54,7 @@
 - `tests/test_corpus_ui.py`
 - `tests/test_corpus_verify.py`
 - `tests/test_docs_quality.py`
+- `tests/test_docs_users.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_no_silent_errors.py`

@@ -10,6 +10,7 @@ services:
       - ./routes:/app/routes:ro
       - ./migrations:/app/migrations:ro
       - ./admin:/app/admin:ro
+      - ./docs-users:/app/docs-users:ro
       - ./server.py:/app/server.py:ro
       - ./agent.py:/app/agent.py:ro
       - ./clients.py:/app/clients.py:ro

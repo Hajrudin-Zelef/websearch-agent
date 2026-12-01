@@ -3177,6 +3177,47 @@
         ]
       }
     },
+    "/admin/docs/file/{filename}": {
+      "get": {
+        "description": "Sert un document Markdown de docs-users/ pour la page Documentation.",
+        "operationId": "docs_file_admin_docs_file__filename__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Document public de documentation",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/admin/env": {
       "get": {
         "description": "Liste les variables d'environnement (valeurs masquees).",

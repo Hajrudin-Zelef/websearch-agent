@@ -1,6 +1,6 @@
 # WebSearch Agent
 
-Agent IA de recherche web ultra-rapide avec function-calling. Routage intelligent MoE (Mixture of Experts), 22 sources de données, authentification OAuth2/JWT avec scopes, rate limiting par client, et panneau d'administration complet avec 2FA.
+Agent IA de recherche web ultra-rapide avec function-calling. Routage intelligent par intention, 14 sources de données, authentification OAuth2/JWT avec scopes, rate limiting par client, et panneau d'administration complet avec 2FA.
 
 ## Démarrage rapide
 
@@ -35,14 +35,21 @@ chmod +x install.sh && ./install.sh
 
 ## Documentation
 
+Index complet : [docs-users/README.md](docs-users/README.md).
+
 | Document | Contenu |
 |----------|---------|
-| [docs-users/README.md](docs-users/README.md) | Présentation complète |
+| [docs-users/README.md](docs-users/README.md) | Présentation et index |
 | [docs-users/ARCHITECTURE.md](docs-users/ARCHITECTURE.md) | Architecture technique |
 | [docs-users/INSTALL.md](docs-users/INSTALL.md) | Guide d'installation |
 | [docs-users/DEPLOYMENT.md](docs-users/DEPLOYMENT.md) | Déploiement et maintenance |
+| [docs-users/CONFIGURATION.md](docs-users/CONFIGURATION.md) | Configuration |
+| [docs-users/SECURITY.md](docs-users/SECURITY.md) | Sécurité |
 | [docs-users/API.md](docs-users/API.md) | Guide d'intégration API |
 | [docs-users/OAUTH.md](docs-users/OAUTH.md) | Authentification OAuth2 |
+| [docs-users/SEARCH_SOURCES.md](docs-users/SEARCH_SOURCES.md) | Sources et routage |
+| [docs-users/CORPUS.md](docs-users/CORPUS.md) | Corpus et RAG |
+| [docs-users/DEEPSEARCH.md](docs-users/DEEPSEARCH.md) | Deepsearch |
 | [docs-users/TROUBLESHOOT.md](docs-users/TROUBLESHOOT.md) | Guide de dépannage |
 
 ## Endpoints

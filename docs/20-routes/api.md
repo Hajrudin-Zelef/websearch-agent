@@ -81,6 +81,7 @@
 - `tests/test_corpus_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs_coverage.py`
+- `tests/test_docs_users.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`

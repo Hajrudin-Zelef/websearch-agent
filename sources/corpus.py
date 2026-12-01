@@ -186,10 +186,20 @@ def parse_chunk(text: str) -> dict[str, Any]:
     if match:
         front = match.group(1)
         body = text[match.end():]
+    keywords = _parse_list(front, "keywords")
+    aliases = _parse_list(front, "aliases")
+    if aliases:
+        merged = [item.strip() for item in keywords.split(",") if item.strip()]
+        seen = {item.casefold() for item in merged}
+        for alias in (item.strip() for item in aliases.split(",")):
+            if alias and alias.casefold() not in seen:
+                merged.append(alias)
+                seen.add(alias.casefold())
+        keywords = ", ".join(merged)
     return {
         "id": _parse_scalar(front, "id"),
         "title": _parse_scalar(front, "title"),
-        "keywords": _parse_list(front, "keywords"),
+        "keywords": keywords,
         "domain": _parse_scalar(front, "domain"),
         "task": _parse_scalar(front, "task"),
         "role": _parse_scalar(front, "role"),
@@ -1454,6 +1464,10 @@ def _best_excerpt(
     if not body:
         return ""
     lines = body.splitlines()
+    for line in lines:
+        if line.strip().lower().startswith("**reponse courte**") or line.strip().lower().startswith("**réponse courte**"):
+            if not terms or any(term in _normalize(line) for term in terms):
+                return _clean_snippet(line[:limit])
     norm_terms = [t for t in terms if t]
     patterns = [_entity_pattern(tokens) for tokens in (entities or [])]
     table_idx = -1
@@ -1681,6 +1695,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         conn.row_factory = sqlite3.Row
         sql = (
             "SELECT c.path, c.corpus, c.title, c.keywords, c.body, c.dates, "
+            "c.role, c.domain, "
             "snippet(chunks_fts, 2, '', '', '…', 80) AS snippet, "
             "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
             "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
@@ -1696,7 +1711,26 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         retrieval_limit = RAG_TEMPORAL_CANDIDATES if (_pre_temporal and _pre_entities) else 20
         sql += " ORDER BY score LIMIT ?"
         params.append(retrieval_limit)
-        rows = conn.execute(sql, params).fetchall()
+        rows = list(conn.execute(sql, params).fetchall())
+        canonical_sql = (
+            "SELECT c.path, c.corpus, c.title, c.keywords, c.body, c.dates, "
+            "c.role, c.domain, "
+            "snippet(chunks_fts, 2, '', '', '…', 80) AS snippet, "
+            "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
+            "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
+            "WHERE chunks_fts MATCH ? "
+            "AND (c.role = 'canonical' OR c.domain = 'subject')"
+        )
+        canonical_params: list[Any] = [match]
+        if corpus:
+            canonical_sql += " AND c.corpus = ?"
+            canonical_params.append(corpus)
+        canonical_sql += " ORDER BY score LIMIT 10"
+        seen_paths = {row["path"] for row in rows}
+        rows.extend(
+            row for row in conn.execute(canonical_sql, canonical_params).fetchall()
+            if row["path"] not in seen_paths
+        )
         conn.close()
     except Exception as exc:
         logger.warning("recherche corpus echouee: %s", exc)
@@ -1715,10 +1749,19 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
     entities = _query_entities(query)
     patterns = [_entity_pattern(tokens) for tokens in entities]
     temporal = bool(_TEMPORAL_RE.search(_normalize(query)))
-    scored: list[tuple[int, int, float, sqlite3.Row]] = []
+    scored: list[tuple[int, int, int, int, int, float, sqlite3.Row]] = []
     for row in rows:
         haystack = _normalize(
             f'{row["title"] or ""} {row["keywords"] or ""} {row["body"] or ""}'
+        )
+        canonical = int(
+            (row["role"] or "") == "canonical"
+            or (row["domain"] or "") == "subject"
+        )
+        title_words = _word_set(row["title"] or "")
+        canonical_title = (
+            sum(1 for term in terms if any(variant in title_words for variant in _expand_term(term)))
+            if canonical else 0
         )
         entity_hits = sum(1 for pattern in patterns if pattern.search(haystack))
         # Une entite versionnee exacte vaut ancrage : un titre de tableau
@@ -1746,7 +1789,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             if temporal and entity_hits
             else 0
         )
-        scored.append((entity_hits, released, dated, ratio, row))
+        scored.append((entity_hits, canonical, canonical_title, released, dated, ratio, row))
 
     # Aucune entite versionnee trouvee : le corpus ne couvre pas la version
     # demandee (« Fable 5.1 » absent, seul « Fable 5 » existe). Mieux vaut ne
@@ -1770,10 +1813,12 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             -item[1],
             -item[2],
             -item[3],
-            item[4]["score"],
+            -item[4],
+            -item[5],
+            item[6]["score"],
         )
     )
-    rows = [item[4] for item in scored]
+    rows = [item[6] for item in scored]
 
     # FTS5 bm25() est negatif : on expose une valeur positive (plus grand = mieux).
     bm25_top = max(0.0, -float(rows[0]["score"]))
@@ -1799,6 +1844,17 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "snippet": _clean_snippet(row["snippet"] or ""),
             "_body": row["body"] or "",
             "dates": _row_date(row),
+            "keywords": row["keywords"] or "",
+            "role": row["role"] or "",
+            "domain": row["domain"] or "",
+            "is_canonical": bool(
+                (row["role"] or "") == "canonical"
+                or (row["domain"] or "") == "subject"
+            ),
+            "subject": (row["title"] or "") if (
+                (row["role"] or "") == "canonical"
+                or (row["domain"] or "") == "subject"
+            ) else "",
         }
         for row in rows
     ]

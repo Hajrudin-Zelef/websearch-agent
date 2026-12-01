@@ -55,6 +55,7 @@ router = APIRouter(tags=["Admin"])
 # --- Paths ---
 BASE_DIR = Path(__file__).parent.parent
 ADMIN_DIR = BASE_DIR / "admin"
+DOCS_USERS_DIR = BASE_DIR / "docs-users"
 ENV_FILE = BASE_DIR / "data" / ".env"
 
 
@@ -1682,6 +1683,24 @@ async def docs_ui():
     if not docs.exists():
         raise HTTPException(status_code=404, detail="Docs not found")
     return FileResponse(docs, media_type="text/html")
+
+
+@router.get("/admin/docs/file/{filename:path}", summary="Document public de documentation")
+async def docs_file(filename: str):
+    """Sert un document Markdown de docs-users/ pour la page Documentation."""
+    if not filename or not filename.endswith(".md"):
+        raise HTTPException(status_code=404, detail="Document introuvable")
+    if ".." in Path(filename).parts or Path(filename).is_absolute():
+        raise HTTPException(status_code=400, detail="Chemin invalide")
+
+    root = DOCS_USERS_DIR.resolve()
+    target = (root / filename).resolve()
+    if root not in target.parents and target != root:
+        raise HTTPException(status_code=400, detail="Chemin invalide")
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail="Document introuvable")
+
+    return FileResponse(target, media_type="text/markdown; charset=utf-8")
 
 
 # ============================================================================

@@ -1,158 +1,120 @@
 # DEPLOYMENT — Déploiement et maintenance
 
-> Voir aussi : [ARCHITECTURE.md](ARCHITECTURE.md), [INSTALL.md](INSTALL.md), [TROUBLESHOOT.md](TROUBLESHOOT.md)
+> Voir aussi : [INSTALL](./INSTALL.md), [CONFIGURATION](./CONFIGURATION.md), [MIGRATIONS](./MIGRATIONS.md), [SECURITY](./SECURITY.md)
 
 ---
 
-## Environnements
+## 1. Modes de déploiement
 
-| Environnement | Usage | URL |
-|---------------|-------|-----|
-| **Development** | Local | `http://127.0.0.1:4500` |
-| **Docker** | Local/Prod | `http://localhost:4500` |
-| **Systemd** | Production (VPS) | `http://127.0.0.1:4500` (via reverse proxy) |
+| Mode | Écoute | Services |
+|---|---|---|
+| Docker Compose | `0.0.0.0:4500` | Agent, SearXNG, Nginx |
+| Systemd + Uvicorn | `127.0.0.1:4500` | Agent, reverse proxy externe |
+| Manuel | `127.0.0.1:4500` | Agent seul |
 
-> **Note** : En production, le serveur écoute sur `127.0.0.1` (pas `0.0.0.0`) et est exposé via un reverse proxy (Nginx/Caddy).
+En production, ne pas exposer directement le port applicatif : placer Nginx devant et restreindre SearXNG au réseau local.
 
-## Docker
+---
+
+## 2. Docker
 
 ### Démarrer
 
 ```bash
-git clone https://github.com/Hajrudin-Zelef/websearch_agent.git
-cd websearch_agent
-cp .env.example .env
-nano .env  # Configurer les clés API
 docker compose up -d
+docker compose ps
+curl http://127.0.0.1:4500/health
 ```
 
-### Commandes
+### Mettre à jour
 
 ```bash
-docker compose up -d          # Démarrer
-docker compose down           # Arrêter
-docker compose logs -f        # Voir les logs
-docker compose ps             # Status
-docker compose build --no-cache  # Reconstruire
+git pull
+docker compose up -d --build
 ```
 
-### docker-compose.yml
-
-```yaml
-services:
-  websearch-agent:
-    build: .
-    ports: ["127.0.0.1:4500:4500"]
-    env_file: .env
-    deploy:
-      resources:
-        limits: { cpus: '2.0', memory: 512M }
-
-  searxng:
-    image: searxng/searxng:latest
-    ports: ["127.0.0.1:8086:8080"]
-```
-
-## Manuel
+### Logs
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-nano .env
-uvicorn server:app --host 127.0.0.1 --port 4500 --loop uvloop --http httptools
+docker compose logs -f websearch-agent
+docker compose logs -f searxng
+docker compose logs -f nginx
 ```
 
-## Systemd
-
-```ini
-[Unit]
-Description=WebSearch Agent
-After=network.target
-
-[Service]
-Type=simple
-User=appuser
-WorkingDirectory=/opt/websearch-agent
-ExecStart=/opt/websearch-agent/venv/bin/uvicorn server:app --host 0.0.0.0 --port 4500
-Restart=always
-RestartSec=5
-
-[Install]
-WantedBy=multi-user.target
-```
+### Arrêter
 
 ```bash
-sudo systemctl enable websearch-agent
-sudo systemctl start websearch-agent
+docker compose down
+```
+
+Les volumes `data` ne sont pas supprimés. `docker compose down -v` supprime les volumes : opération irréversible.
+
+### Bind mounts de développement
+
+Le fichier `docker-compose.override.yml` monte :
+
+- `./data` ;
+- `core/`, `sources/`, `routes/`, `migrations/`, `admin/` ;
+- `server.py`, `agent.py`, `clients.py`, `threads.py` ;
+- le corpus en lecture seule.
+
+Un redémarrage suffit pour du Python. Un rebuild est requis pour les dépendances.
+
+---
+
+## 3. Systemd
+
+```bash
+sudo cp websearch-agent.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now websearch-agent
 sudo systemctl status websearch-agent
-sudo systemctl restart websearch-agent
-sudo systemctl stop websearch-agent
-journalctl -u websearch-agent -f
 ```
 
-## Variables d'environnement critiques
+Vérifier dans l'unité :
+
+- l'utilisateur ;
+- le répertoire de travail ;
+- le chemin du venv ;
+- l'hôte et le port.
+
+Après modification de l'unité :
 
 ```bash
-# .env
-PROVIDER=openrouter
-OPENROUTER_API_KEY=sk-or-v1-...
-PERPLEXITY_API_KEY=pplx-...
-TAVILY_API_KEY=tvly-...
-BRAVE_API_KEY=BSA...
-JWT_SECRET=your-secret-here
-ADMIN_USER=admin
-ADMIN_PASSWORD=your-strong-password
-ADMIN_TOTP_SECRET=your-totp-secret
+sudo systemctl daemon-reload
+sudo systemctl restart websearch-agent
 ```
 
 ---
 
-## Maintenance
+## 4. Reverse proxy et TLS
 
-### Quotidien
+Nginx termine TLS et transmet :
 
-| Tâche | Commande |
-|-------|----------|
-| Vérifier les logs | `tail -f data/websearch-agent.log` |
-| Vérifier l'espace disque | `df -h` |
-| Vérifier les tests | `pytest tests/ -v` |
+- `X-Real-IP` ;
+- `X-Forwarded-For` ;
+- `X-Forwarded-Proto`.
 
-### Hebdomadaire
+Points à vérifier :
 
-| Tâche | Commande |
-|-------|----------|
-| Nettoyer les logs | Auto (rotating 5MB, 3 backups) |
-| Vérifier les dépendances | `pip list --outdated` |
-| Review des erreurs | Dashboard admin → Logs |
+- certificat couvrant tous les domaines servis ;
+- `location` dédiée pour le SSE (`proxy_buffering off`, `X-Accel-Buffering: no`) ;
+- en-têtes de sécurité ;
+- taille maximale du corps ;
+- délais de lecture adaptés au streaming.
 
-### Mensuel
+Ne pas faire confiance à `X-Forwarded-For` si l'application est joignable directement.
 
-| Tâche | Commande |
-|-------|----------|
-| Mettre à jour les dépendances | `pip install --upgrade -r requirements.txt` |
-| Rotation des credentials | Admin → Clients → Regenerate |
-| Backup de la DB | `cp data/threads.db data/threads.db.backup` |
-| Review des métriques | Dashboard → Metrics |
+---
 
-### Sauvegarde
-
-```bash
-cp data/threads.db data/threads.db.$(date +%Y%m%d).backup
-cp data/settings.json data/settings.json.$(date +%Y%m%d).backup
-cp .env .env.$(date +%Y%m%d).backup
-```
-
-### Mise à jour
+## 5. Mise à jour
 
 ```bash
 # 1. Sauvegarder
-cp data/threads.db data/threads.db.backup
-cp .env .env.backup
+./backup.sh
 
-# 2. Pull
-git pull origin main
+# 2. Récupérer le code
+git pull
 
 # 3. Dépendances
 source venv/bin/activate
@@ -160,109 +122,110 @@ pip install -r requirements.txt
 
 # 4. Redémarrer
 sudo systemctl restart websearch-agent
-# ou
-docker compose up -d --build
 ```
 
-## CI/CD (GitHub Actions)
+Après un changement de code :
 
-Le déploiement automatique est configuré via GitHub Actions. Le workflow :
-1. Exécute les tests pytest
-2. Si OK → déploie sur le VPS via SSH + systemd
-
-> **Note** : Les tests ont `continue-on-error: true` — si les tests échouent, le déploiement continue quand même (permet de corriger en prod temporairement).
-
-```yaml
-# .github/workflows/deploy.yml
-name: Deploy to VPS
-on:
-  push:
-    branches: [main]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - run: pip install -r requirements.txt
-      - run: python -m pytest tests/ -v
-  deploy:
-    needs: test
-    runs-on: ubuntu-latest
-    if: success()
-    steps:
-      - uses: actions/checkout@v4
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          script: |
-            cd /home/sam/websearch_agent
-            git pull origin main
-            source venv/bin/activate
-            pip install -r requirements.txt
-            sudo systemctl restart websearch-agent
+```bash
+./venv/bin/python scripts/gen_docs.py --write
+./venv/bin/python scripts/gen_api_docs.py
+./venv/bin/python scripts/gen_config_docs.py
 ```
-
-### Secrets GitHub requis
-
-| Secret | Description |
-|--------|-------------|
-| `VPS_HOST` | IP du VPS |
-| `VPS_USER` | User SSH (ex: `sam`) |
-| `VPS_SSH_KEY` | Clé privée SSH |
 
 ---
 
-## Dépannage
+## 6. Sauvegarde
 
-### Le serveur ne démarre pas
+### À sauvegarder
+
+- `data/threads.db` avec `-wal` et `-shm` ;
+- `data/api_calls.db` ;
+- `data/corpus.sqlite` ;
+- `data/corpus-overlay/` ;
+- `data/settings.json` ;
+- `data/.env` ;
+- `data/budget.json`, `data/llm_usage.json` ;
+- `.env`, `nginx.conf`, compose, unit systemd.
+
+### Précautions
+
+- Chiffrer les archives : elles contiennent des secrets et des conversations.
+- Ne pas copier une base WAL sans ses fichiers annexes.
+- Ne pas faire `VACUUM` sur une base vivante.
+- Tester la restauration.
+
+`backup.sh` ne couvre pas tous les fichiers runtime. Vérifier son contenu avant de s'y fier.
+
+---
+
+## 7. Maintenance
+
+### Quotidien
+
+- Vérifier `/health`.
+- Consulter les erreurs récentes.
+- Vérifier le budget LLM.
+- Vérifier les sources `down`.
+
+### Hebdomadaire
+
+- Vérifier l'espace disque.
+- Contrôler la rotation des logs.
+- Vérifier les certificats TLS.
+- Vérifier les sauvegardes.
+
+### Mensuel
+
+- Mettre à jour les dépendances.
+- Tester une restauration.
+- Revoir les clients et les scopes.
+- Vérifier la rétention.
+- Auditer les accès admin.
+
+---
+
+## 8. Rétention
+
+| Donnée | Durée |
+|---|---|
+| Logs | 30 jours |
+| Journal d'appels | 30 jours |
+| Métriques | 7 jours |
+| Conversations | Aucune purge |
+| Deepsearch usage | Append-only |
+
+---
+
+## 9. CI/CD
+
+Deux workflows existent :
+
+- `tests.yml` : lint, tests, `gitleaks` ;
+- `deploy.yml` : tests puis déploiement SSH.
+
+Limites actuelles :
+
+- `tests.yml` utilise `unittest discover`, qui ne collecte pas la majorité des tests pytest ;
+- `deploy.yml` ne bloque pas le déploiement en cas d'échec des tests.
+
+En local, toujours lancer pytest avant de déployer.
+
+---
+
+## 10. Diagnostic post-déploiement
 
 ```bash
-lsof -i :4500
-tail -20 data/websearch-agent.log
-cat .env | grep -v "^#" | head -20
+curl -s http://127.0.0.1:4500/health
+curl -s http://127.0.0.1:4500/api
+docker compose ps
+docker compose logs --tail=100 websearch-agent
+sudo journalctl -u websearch-agent -n 100 --no-pager
 ```
 
-### Erreur 401 sur /admin
+Vérifier ensuite :
 
-```bash
-curl -v -c /tmp/cookies.txt http://127.0.0.1:4500/admin/api/auth/check
-CODE=$(python3 -c "import pyotp; print(pyotp.TOTP('your-totp-secret').now())")
-curl -c /tmp/cookies.txt -X POST http://127.0.0.1:4500/admin/api/login \
-  -H "Content-Type: application/json" \
-  -d "{\"username\":\"admin\",\"password\":\"your-password\",\"totp_code\":\"$CODE\"}"
-```
-
-### Erreur 429 Rate Limit
-
-```bash
-# Attendre 60 secondes
-# Ou régénérer l'API key
-curl -X POST http://127.0.0.1:4500/admin/clients/{id}/regenerate -H "Cookie: session=..."
-```
-
-### Erreur LLM
-
-```bash
-curl http://127.0.0.1:4500/admin/env | python3 -m json.tool
-curl http://127.0.0.1:4500/admin/models | python3 -m json.tool
-```
-
-### DB corrompue
-
-```bash
-sqlite3 data/threads.db "PRAGMA integrity_check;"
-cp data/threads.db.backup data/threads.db
-```
-
-### Memory leak
-
-```bash
-curl http://127.0.0.1:4500/metrics | python3 -c "import sys,json; print(json.load(sys.stdin)['cache'])"
-curl -X POST http://127.0.0.1:4500/admin/cache/clear
-```
+- la connexion admin ;
+- une requête `/chat` ;
+- une requête `/search` ;
+- le corpus ;
+- les métriques.

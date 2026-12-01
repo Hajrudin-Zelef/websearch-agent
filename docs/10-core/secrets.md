@@ -31,6 +31,7 @@
 - `tests/test_admin_keys.py`
 - `tests/test_admin_sources.py`
 - `tests/test_auth_security.py`
+- `tests/test_docs_users.py`
 - `tests/test_secrets.py`
 - `tests/test_secrets_resilience.py`
 - `tests/test_settings_contract.py`

@@ -1,22 +1,24 @@
 # WebSearch Agent
 
-Agent IA de recherche web ultra-rapide avec function-calling. Selection aleatoire des modeles par requete, routage intelligent MoE (Mixture of Experts), 22 sources de donnees, authentification OAuth2/JWT avec scopes, rate limiting par client, et panneau d'administration complet avec authentification 2FA.
+Agent IA de recherche web multi-sources avec interface d'administration. Il reçoit une question en langage naturel, sélectionne des sources, exécute des recherches, puis produit une réponse synthétique citée.
 
-## Screenshots
+---
 
-![Screenshot 1](img/web_s.png)
+## Fonctionnalités
 
-## Installation
+- **14 sources de recherche** : SearXNG, Tavily, Brave, Exa, You.com, Querit, LangSearch, Parallel, Oxylabs, Wikipédia FR/EN, actualités RSS, Research, datasets.
+- **Routage par intention** : 13 intentions, score de complexité, sélection équitable pondérée.
+- **Agent conversationnel** : appels d'outils, synthèse citée, follow-up, streaming SSE.
+- **Corpus RAG** : base lecture seule + overlay mutable, index SQLite FTS5, recherche cross-lingue optionnelle.
+- **Deepsearch** : recherche approfondie multi-sources avec budget et citations.
+- **API multi-tenant** : clés API, OAuth2 JWT, scopes, plans, concurrence, rate limiting.
+- **Administration** : dashboard, sources, clients, corpus, deepsearch, logs, métriques, alertes, paramètres.
+- **Observabilité** : journal d'appels, spans, logs JSONL rédigés, snapshots, alertes.
+- **Sécurité** : Argon2id, 2FA TOTP, CSRF, SSRF, anonymisation IP, rétention.
 
-### Installation automatique
+---
 
-```bash
-git clone https://github.com/Hajrudin-Zelef/websearch_agent.git
-cd websearch_agent
-./install.sh
-```
-
-Le script installe Docker, configure les cles API, et demarre tous les services.
+## Démarrage rapide
 
 ### Docker
 
@@ -24,339 +26,157 @@ Le script installe Docker, configure les cles API, et demarre tous les services.
 git clone https://github.com/Hajrudin-Zelef/websearch_agent.git
 cd websearch_agent
 cp .env.example .env
-nano .env
+# Éditer .env avec vos clés
 docker compose up -d
+curl http://127.0.0.1:4500/health
 ```
 
 ### Manuel
 
 ```bash
-git clone https://github.com/Hajrudin-Zelef/websearch_agent.git
-cd websearch_agent
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-nano .env
-uvicorn server:app --host 127.0.0.1 --port 4500 --loop uvloop --http httptools
+# Éditer .env
+uvicorn server:app --host 127.0.0.1 --port 4500
 ```
 
-Guide complet : [INSTALL.md](INSTALL.md)
+Guide complet : [INSTALL](./INSTALL.md).
+
+---
 
 ## Documentation
 
-La documentation est disponible dans `docs-users/` :
-
 | Document | Contenu |
-|----------|---------|
-| [README.md](README.md) | Ce fichier — presentation generale |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture technique, flux, conventions |
-| [OAUTH.md](OAUTH.md) | Authentification OAuth2, scopes, rate limiting |
-| [API.md](API.md) | Guide d'integration API (13 langages) |
-| [DEPLOYMENT.md](DEPLOYMENT.md) | Deploiement Docker/systemd, maintenance |
-| [INSTALL.md](INSTALL.md) | Guide d'installation complet |
-| [TROUBLESHOOT.md](TROUBLESHOOT.md) | Guide de depannage |
-| [AGENTS.md](AGENTS.md) | Instructions pour agents de dev |
-
-### Naviguer avec Obsidian
-
-La documentation est compatible avec [Obsidian](https://obsidian.md) — un outil de prise de notes avec vue graphe.
-
-```bash
-# Ouvrir le dossier docs-users/ dans Obsidian
-# File > Open Vault > Selectionner le dossier docs-users/
-```
-
-Les documents sont interconnectes avec des liens `[[nom]]` pour naviguer facilement entre eux.
-
-## Performance
-
-| Optimisation | Impact |
 |---|---|
-| uvloop + httptools | Event loop ~2-4x plus rapide |
-| GZip middleware | Reponses HTTP compressees (~70% moins de poids) |
-| Lazy loading sources | 0 modules charges au demarrage |
-| Fast path (1 LLM call) | Outils en parallele + 1 synthese au lieu de 2 appels LLM |
-| Content extractor async | aiohttp pour le fetch des pages web |
-| Cache LRU | 0ms sur un hit (TTL 60s, max 2000 entrees) |
-| Race models | Premier modele qui repond gagne |
-| Connection pooling | Clients HTTP reutilises |
-| Docker multi-stage | Image optimisee, Python bytecodes pre-compiles |
-| **MoE Routing** | **Selection dynamique de 3-4 sources par requete via scoring** |
-| **26 Domaines** | **Detection ultra-rapide avec regex pre-compile (221µs)** |
-| **Domaines custom** | **Chargement depuis data/custom_domains.json** |
-| **Temporel** | **Detection des requetes temporelles pour sources fraîches** |
+| [README](./README.md) | Présentation et index |
+| [QUICKSTART](./QUICKSTART.md) | Premiers pas en 10 minutes |
+| [INSTALL](./INSTALL.md) | Installation manuelle, Docker, systemd |
+| [DEPLOYMENT](./DEPLOYMENT.md) | Déploiement, mise à jour, sauvegarde |
+| [CONFIGURATION](./CONFIGURATION.md) | Sources de configuration et précédence |
+| [SECURITY](./SECURITY.md) | Modèle de menaces et durcissement |
+| [ARCHITECTURE](./ARCHITECTURE.md) | Architecture, flux, modules |
+| [AGENT](./AGENT.md) | Boucle agent, outils, streaming |
+| [MODELS](./MODELS.md) | Fournisseurs, catalogue, budgets |
+| [API](./API.md) | Guide d'intégration et exemples |
+| [OAUTH](./OAUTH.md) | Authentification OAuth2, scopes, jetons |
+| [CLIENTS_PLANS](./CLIENTS_PLANS.md) | Clients, clés, plans, concurrence |
+| [LIMITS](./LIMITS.md) | Toutes les limites et valeurs par défaut |
+| [SEARCH_SOURCES](./SEARCH_SOURCES.md) | Sources, groupes, rotation, quotas |
+| [SOURCE_HEALTH](./SOURCE_HEALTH.md) | Santé, circuit, télémétrie |
+| [DATASETS](./DATASETS.md) | Datasets et flux RSS |
+| [CORPUS](./CORPUS.md) | Base documentaire et index FTS5 |
+| [RAG_API](./RAG_API.md) | API RAG et liens de chunk |
+| [CORPUS_ADMIN](./CORPUS_ADMIN.md) | Administration, vérification, export |
+| [DEEPSEARCH](./DEEPSEARCH.md) | Recherche approfondie |
+| [ADMIN_UI](./ADMIN_UI.md) | Interface d'administration |
+| [OBSERVABILITY](./OBSERVABILITY.md) | Logs, métriques, alertes |
+| [PRIVACY](./PRIVACY.md) | Données, anonymisation, rétention |
+| [CACHING](./CACHING.md) | Caches et invalidation |
+| [DATA_MODEL](./DATA_MODEL.md) | Schémas SQLite et fichiers |
+| [MIGRATIONS](./MIGRATIONS.md) | Migrations et sauvegarde |
+| [WEBHOOKS](./WEBHOOKS.md) | Événements sortants |
+| [SCRIPTS](./SCRIPTS.md) | Scripts d'exploitation |
+| [TESTING](./TESTING.md) | Suite de tests et garanties |
+| [CONTRIBUTING](./CONTRIBUTING.md) | Conventions de contribution |
+| [TROUBLESHOOT](./TROUBLESHOOT.md) | Guide de dépannage |
+| [FAQ](./FAQ.md) | Questions fréquentes |
+| [GLOSSAIRE](./GLOSSARY.md) | Termes du projet |
 
-Temps de reponse :
-- Cache hit : **0ms**
-- Requete simple : **3-4s**
-- Requete complexe : **6-8s**
+---
 
-## Sources de donnees (22)
+## Sources de recherche
 
-| Source | Type | Cle API | Description |
-|--------|------|---------|-------------|
-| Perplexity | Web | Requise | Recherche web intelligente avec citations |
-| Tavily | Web | Requise | Recherche web optimisee pour agents IA |
-| Brave | Web | Requise | M prive sans tracking |
-| DuckDuckGo | Web | Non | M prive sans tracking, sans cle |
-| SearXNG | Web | Non | Meta-moteur open-source decentralise |
-| YaCy | Web | Non | Moteur decentralise, prioritaire (toujours 1er) |
-| Firecrawl | Web | Requise | Recherche avec extraction de contenu complet |
-| Just Scrape | Web | Optionnel | ScrapeGraph AI intelligent |
-| Exa | Web | Requise | Recherche semantique avancee |
-| Bright Data | Web | Requise | Scraping web professionnel |
-| Research | Research | Non | Recherche approfondie Wikipedia FR/EN |
-| Wikipedia FR | Encyclopedie | Non | Wikipedia francais |
-| Wikipedia EN | Encyclopedie | Non | Wikipedia anglais |
-| GitHub | Code | Optionnel | Repositories et code open-source |
-| Agent Reach Web | Web | Non | Recherche web multi-plateforme |
-| Agent Reach GitHub | Code | Non | Code et repos GitHub |
-| Agent Reach RSS | Actualites | Non | Flux RSS multi-sources |
-| News | Actualites | Non | 112 flux RSS (actu, tech, IA, cybersec, sciences) |
-| Datasets | Donnees | Non | ~1000 datasets publics (statiques + temps reel) |
-| YouTube | Video | Non | Recherche de videos YouTube |
-| Querit | Web | Optionnel | Recherche web avancee |
-| LangSearch | Web | Optionnel | Recherche linguistique |
+| Source | Type | Clé | Groupe |
+|---|---|---|---|
+| SearXNG | Web | non | gratuit |
+| Tavily | Web | oui | payant |
+| Brave | Web | oui | payant |
+| Exa | Web | oui | payant |
+| You.com | Web | oui | payant |
+| Querit | Web | oui | payant |
+| LangSearch | Web | oui | payant |
+| Parallel | Web | oui | payant |
+| Oxylabs | Web | oui | payant |
+| Wikipédia FR | Encyclopédie | non | autre |
+| Wikipédia EN | Encyclopédie | non | autre |
+| News RSS | Actualités | non | autre |
+| Research | Recherche | non | autre |
+| Datasets | Données | non | data |
 
-## Routeur intelligent (MoE)
+Les modules GitHub et YouTube existent encore mais ne sont plus routés.
 
-Le routeur detecte automatiquement l'intention, le domaine, et la complexite de la requete, puis utilise un scoring MoE (Mixture of Experts) pour selectionner dynamiquement les 3-4 sources les plus pertinentes parmi les 22 disponibles.
-
-### Intentions detectees
-
-search, explain, compare, news, code, data, recommend, howto, definition, history, technical, finance, science
-
-### Domaines (26)
-
-Detection ultra-rapide avec regex pre-compilee (~221µs). Domaines custom charges depuis `data/custom_domains.json`.
-
-### Niveaux de complexite
-
-| Niveau | Score | Outils | Exemple |
-|--------|-------|--------|---------|
-| 1 - Simple | 0-39 | 3 | "python", "bonjour" |
-| 2 - Moyen | 40-64 | 7 | "comparaison React vs Vue.js" |
-| 3 - Complexe | 65-100 | 13 | "quel est le meilleur framework AI en 2026 et pourquoi" |
-
-## Pool de modeles
-
-Selection aleatoire ponderee par requete. Si un modele echoue, le suivant est essaye automatiquement.
-
-| Modele | Poids | Timeout |
-|--------|-------|---------|
-| llama-4-maverick | 4 | 6s |
-| qwen-2.5-7b | 3 | 6s |
-| qwen3-8b | 2 | 8s |
-| deepseek-chat-v3 | 1 | 6s |
-| mistral-small-3.1 | 1 | 6s |
+---
 
 ## Authentification
 
-L'API supporte 3 modes d'authentification :
+| Mode | Usage |
+|---|---|
+| Clé API `ws_...` | Intégration serveur simple |
+| OAuth2 JWT | Intégration avec rotation et scopes |
+| Session admin | Interface `/admin` |
+| Anonyme | Compatibilité, limité par IP |
 
-### 1. API Key (simple)
+Détails : [OAUTH](./OAUTH.md).
+
+---
+
+## Endpoints publics
+
+| Méthode | Chemin | Auth |
+|---|---|---|
+| `POST` | `/chat` | `write` ou anonyme |
+| `GET` | `/search` | `read` ou anonyme |
+| `POST` | `/rag/search` | `read` |
+| `GET` | `/rag/status` | `read` |
+| `GET` | `/rag/corpora` | `read` |
+| `POST` | `/deepsearch` | `read` + plan |
+| `GET` | `/datasets` | `read` en production |
+| `GET` | `/threads` | `read` en production |
+| `GET` | `/threads/{id}` | `read` en production |
+| `DELETE` | `/threads/{id}` | `write` en production |
+| `GET` | `/threads/{id}/context` | `read` en production |
+| `GET` | `/health` | public |
+| `GET` | `/metrics` | admin ou `read` en production |
+| `POST` | `/oauth/token` | public |
+| `POST` | `/oauth/token/refresh` | public |
+| `GET` | `/api` | public |
+| `GET` | `/c/{token}` | jeton signé |
+
+Détails : [API](./API.md).
+
+---
+
+## Composants
+
+```text
+server.py            Bootstrap FastAPI, middlewares, montage
+agent.py             Boucle agent, outils, synthèse
+clients.py           Clients API, clés, plans
+threads.py           Conversations SQLite
+core/                Settings, secrets, logs, LLM, observabilité
+routes/              API publique et admin
+sources/             Sources de recherche, routage, corpus
+admin/               Interface statique
+migrations/          Migrations SQLite
+scripts/             Outils d'exploitation
+tests/               Suite pytest
+data/                Données runtime (non versionnées)
+```
+
+---
+
+## Tests
 
 ```bash
-curl -H "X-API-Key: ws_..." http://localhost:4500/chat -d '{"message":"test"}'
+./venv/bin/python -m pytest -q -p no:cacheprovider
 ```
 
-### 2. OAuth2 (recommande)
+Voir [TESTING](./TESTING.md).
 
-```bash
-# Obtenir un token
-curl -X POST http://localhost:4500/oauth/token \
-  -H "Content-Type: application/json" \
-  -d '{"client_id":"...","client_secret":"..."}'
+---
 
-# Utiliser le token
-curl -H "Authorization: Bearer eyJ..." http://localhost:4500/chat -d '{"message":"test"}'
-```
+## Licence et contribution
 
-### 3. Sans credentials (backward compatible)
-
-```bash
-curl http://localhost:4500/chat -d '{"message":"test"}'
-# Rate limit par IP (30 req/min)
-```
-
-Guide complet : [OAUTH.md](OAUTH.md)
-
-## Scopes & Permissions
-
-| Scope | Description | Endpoints |
-|-------|-------------|-----------|
-| `read` | Lire et rechercher | `/search`, `/threads`, `/datasets` |
-| `write` | Envoyer des messages | `/chat` |
-| `admin` | Gerer l'administration | `/admin/*` |
-
-## Rate Limiting
-
-| Type | Limite | Configurable |
-|------|--------|--------------|
-| Par client (API key/JWT) | 30 req/min (defaut) | Oui via admin |
-| Par IP (sans credentials) | 30 req/min | Non |
-
-## API Endpoints
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| POST | `/chat` | Recherche conversationnelle | write |
-| GET | `/search` | Recherche structuree | read |
-| POST | `/oauth/token` | Obtenir un access token | client_id/secret |
-| POST | `/oauth/token/refresh` | Rafraichir un token | refresh_token |
-| GET | `/threads` | Liste les threads | - |
-| GET | `/threads/{id}` | Detail d'un thread | - |
-| DELETE | `/threads/{id}` | Supprimer un thread | - |
-| GET | `/threads/{id}/context` | Contexte pour follow-up | - |
-| GET | `/datasets` | Datasets | - |
-| GET | `/health` | Health check | - |
-| GET | `/metrics` | Metriques agent | - |
-
-### Reponse `/chat`
-
-```json
-{
-  "response": "Le W3C est un organisme... [1] [2]",
-  "refused": false,
-  "thread_id": "5595c0fb-8ffe-41f7-a1d1-0eb4fc19f37a"
-}
-```
-
-### Citations
-
-Les reponses incluent des citations numerotees `[1]`, `[2]` correspondant aux sources extraites des pages web. Le systeme :
-1. Execute les outils de recherche en parallele
-2. Fetch les URLs trouvees et extrait le contenu lisible (trafilatura)
-3. Passe les extraits numerotes au LLM pour synthese avec citations
-4. Ne cite jamais une page qui n'a pas ete fetchee
-
-### Exemples
-
-```bash
-# Recherche simple
-curl -X POST /chat -H "Content-Type: application/json" -d '{"message": "qu\'est-ce que le W3C ?"}'
-
-# Follow-up
-curl -X POST /chat -H "Content-Type: application/json" -d '{"message": "et ses standards ?", "thread_id": "..."}'
-
-# Datasets
-curl "/datasets?query=climat&max_results=5"
-
-# Avec API key
-curl -H "X-API-Key: ws_..." /chat -d '{"message":"test"}'
-
-# Avec OAuth2
-curl -H "Authorization: Bearer eyJ..." /chat -d '{"message":"test"}'
-```
-
-Guide d'integration API complet : [API.md](API.md) (JavaScript, Python, PHP, Go, Rust, Flutter, Swift, Kotlin, C#, n8n, Make, Zapier)
-
-## Panneau d'administration
-
-Acces : `/admin`
-
-- Authentification avec 2FA (TOTP)
-- Gestion des cles API et client_secret pour les apps connectees
-- Configuration des scopes et rate limit par client
-- Activation/desactivation des sources de donnees
-- Configuration du pool de modeles et des timeouts
-- Logs en temps reel avec filtres
-- Settings runtime (system prompt, cache, rate limiting)
-- Dashboard metriques temps reel avec SVG
-- Circuit breaker par source
-- Webhooks automatiques
-- Export CSV des logs
-- Restart/stop du service
-
-## Flux RSS (112)
-
-- **Francophone** — Le Monde, France24, Mediapart, France Info, Nouvel Obs, HuffPost...
-- **International** — BBC, CNN, Guardian, Al Jazeera, NPR, Fox News...
-- **Tech** — TechCrunch, The Verge, Wired, Ars Technica, ZDNet, Hacker News...
-- **IA** — OpenAI, DeepMind, Google AI, Hugging Face, arXiv (cs.AI, cs.LG, cs.CL, cs.CV)...
-- **Cybersecurite** — Krebs, Schneier, BleepingComputer, Dark Reading, Unit42...
-- **Programmation** — Coding Horror, Overreacted, InfoQ, Martin Fowler, Stack Overflow...
-- **Langages** — Python, Rust, Go, Node.js, Deno, React, Vue, TypeScript, Swift, Kotlin...
-- **Newsletters** — JavaScript Weekly, Rust Weekly, Golang Weekly, ByteByteGo...
-- **Frontend** — Smashing, CSS-Tricks, Astro, Svelte, Next.js, Tailwind...
-- **Engineering blogs** — Netflix, Meta, Spotify, AWS, Cloudflare, GitHub, Vercel, Stripe...
-- **Sciences** — Nature, NASA, Space.com, Phys.org, Scientific American...
-
-## Variables d'environnement
-
-### Obligatoires
-
-| Variable | Description |
-|----------|-------------|
-| `PROVIDER` | Fournisseur LLM (`openrouter`) |
-| `OPENROUTER_API_KEY` | Cle API OpenRouter |
-
-### Optionnelles
-
-| Variable | Description |
-|----------|-------------|
-| `PERPLEXITY_API_KEY` | Cle API Perplexity |
-| `TAVILY_API_KEY` | Cle API Tavily |
-| `BRAVE_API_KEY` | Cle API Brave Search |
-| `SEARXNG_URL` | URL instance SearXNG |
-| `GITHUB_TOKEN` | Token GitHub (optionnel, 5000 req/h) |
-| `FIRECRAWL_API_KEY` | Cle API Firecrawl |
-| `SGAI_API_KEY` | Cle API ScrapeGraph AI (optionnel) |
-| `EXA_API_KEY` | Cle API Exa (recherche semantique) |
-| `BRIGHTDATA_API_KEY` | Cle API Bright Data (scraping pro) |
-| `JWT_SECRET` | Secret pour les tokens JWT (defaut: genere aleatoirement) |
-| `ADMIN_USER` | Identifiant admin |
-| `ADMIN_PASSWORD` | Mot de passe admin |
-| `ADMIN_TOTP_SECRET` | Secret TOTP pour 2FA |
-
-## Securite
-
-- Authentification admin avec 2FA (TOTP)
-- Authentification API : API Key, OAuth2 JWT, ou backward compatible (IP)
-- Scopes JWT (read, write, admin) pour controler l'acces par endpoint
-- Rate limiting configurables par client (defaut: 30 req/min)
-- Rate limiting par IP pour les clients non authentifies
-- Tokens JWT avec expiration (1h) et refresh (15 min grace period)
-- Validation Pydantic des entrees
-- Body size limit (10 KB max)
-- Headers de securite (X-Content-Type-Options, X-Frame-Options, Referrer-Policy)
-- CORS whitelist explicite
-- Cache-Control no-cache sur les pages HTML
-- Variables d'environnement pour les secrets
-- `.env` dans `.gitignore`
-- Docker non-root (appuser UID 1000)
-- Client secrets hashees (SHA-256) en base de donnees
-
-## Commandes utiles
-
-```bash
-# Sante
-curl /health
-
-# Recherche
-curl -X POST /chat -H "Content-Type: application/json" -d '{"message":"bonjour"}'
-
-# OAuth2 - Obtenir un token
-curl -X POST /oauth/token -H "Content-Type: application/json" \
-  -d '{"client_id":"...","client_secret":"..."}'
-
-# OAuth2 - Rafraichir un token
-curl -X POST /oauth/token/refresh -H "Content-Type: application/json" \
-  -d '{"refresh_token":"eyJ..."}'
-
-# Systemd
-systemctl --user status websearch-agent
-systemctl --user restart websearch-agent
-journalctl --user -u websearch-agent -f
-
-# Docker
-docker compose up -d
-docker compose logs -f
-docker compose down
-```
-
-## Support
-
-- GitHub : https://github.com/Hajrudin-Zelef/websearch_agent
-- Issues : https://github.com/Hajrudin-Zelef/websearch_agent/issues
+Voir [CONTRIBUTING](./CONTRIBUTING.md). La documentation de ce dossier est publique : ne jamais y inclure de secret, de jeton, de mot de passe, d'URL interne ou de donnée personnelle.

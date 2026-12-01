@@ -63,6 +63,7 @@
 - `async def disconnect_all(request: Request)`
 - `async def reset_settings()` — Remet les preferences a zero sans detruire les secrets du compte.
 - `async def docs_ui()` — Sert la documentation interactive.
+- `async def docs_file(filename: str)` — Sert un document Markdown de docs-users/ pour la page Documentation.
 - `async def serve_admin_static(filename: str)` — Sert les fichiers statiques du dossier admin (CSS, JS, images, etc.).
 
 ## Dépendances
@@ -113,6 +114,7 @@
 - `tests/test_csrf.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs.py`
+- `tests/test_docs_users.py`
 - `tests/test_integration.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_oauth.py`

@@ -2,7 +2,7 @@
 
 > Document généré par `scripts/gen_api_docs.py`. Ne pas éditer à la main.
 
-110 operations.
+111 operations.
 
 | Methode | Chemin | Resume | Tags |
 |---|---|---|---|
@@ -75,6 +75,7 @@
 | GET | `/admin/developer` | Settings developpeur | Admin |
 | POST | `/admin/developer` | Mettre a jour les settings developpeur | Admin |
 | GET | `/admin/docs` | Documentation interactive | Admin |
+| GET | `/admin/docs/file/{filename}` | Document public de documentation | Admin |
 | GET | `/admin/env` | Variables d'environnement | Admin |
 | POST | `/admin/env` | Mettre a jour l'environnement | Admin |
 | GET | `/admin/env/{key}/reveal` | Reveal Env Key | Admin |
