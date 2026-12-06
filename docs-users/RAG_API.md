@@ -55,13 +55,19 @@ L'authentification est **obligatoire** sur `/rag/*`. Le retrieval est **fail-ope
     }
   ],
   "query": "comment fonctionne le cache",
-  "entities": ["v2"]
+  "entities": ["v2"],
+  "retrievalMs": 180,
+  "translationMs": 0,
+  "translation": "skipped"
 }
 ```
 
 - `covered` : la porte de couverture est franchie.
-- `quality` : `covered` et BM25 au-dessus du seuil.
+- `quality` : `covered` et BM25 au-dessus du seuil. **C'est le bon signal pour décider d'injecter** : un `covered` à BM25 faible ramène souvent du hors-sujet.
 - `bm25Top` : score positif du meilleur résultat.
+- `retrievalMs` : durée de la recherche locale.
+- `translationMs` : durée de l'étape cross-lingue (`0` si ignorée).
+- `translation` : `skipped` (fiche FR déjà forte), `ok` ou `none` (échec).
 - `rerankTop` : `null` si le reranker n'est pas configuré ou échoue.
 - `url` : URL source HTTP ou lien signé `/c/{token}`.
 - `type` : toujours `corpus`.
@@ -107,6 +113,7 @@ Retourne la liste des collections avec leur nombre de chunks.
 | `RAG_TEMPORAL_CANDIDATES` | 60 | Candidats pour une question temporelle |
 | `RAG_STALE_DAYS` | — | Seuil d'ancienneté signalé |
 | `RAG_ALLOW_EMPTY_CORPUS` | `0` | Autorise la purge d'un index non vide si le corpus est absent |
+| `RAG_TRANSLATE_BUDGET_MS` | 2500 | Budget total de la traduction cross-lingue, tous étages confondus |
 
 ---
 
@@ -120,7 +127,7 @@ Activé par `RAG_CROSSLINGUAL=1`.
 4. Recherche de mots-clés.
 5. L'original garde la tête ; une recherche anglaise peut être promue si elle atteint un score de 25 avec des hits.
 
-La traduction utilise un cache de 24 h, des quotas par étage et un disjoncteur. En cas d'échec, la requête d'origine continue.
+La traduction utilise un cache de 24 h, des quotas par étage, un disjoncteur et un **budget total** (`RAG_TRANSLATE_BUDGET_MS`, 2 500 ms). L'étape est **ignorée** quand la recherche française est déjà couverte avec un BM25 ≥ `RAG_QUALITY_MIN_BM25`, pour éviter un aller-retour inutile de plusieurs secondes. En cas d'échec ou de budget épuisé, la requête d'origine continue.
 
 ---
 

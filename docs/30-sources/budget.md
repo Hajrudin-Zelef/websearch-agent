@@ -34,6 +34,7 @@
 - `tests/test_activity_alerts.py`
 - `tests/test_budget.py`
 - `tests/test_completion_budget.py`
+- `tests/test_crosslingual.py`
 - `tests/test_deepsearch.py`
 - `tests/test_empty_completion.py`
 - `tests/test_memory_tokens.py`

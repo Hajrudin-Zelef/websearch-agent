@@ -32,4 +32,4 @@
 
 ## Points de vigilance
 
-- 3 bloc(s) `except Exception` (chacun est journalise).
+- 2 bloc(s) `except Exception` (chacun est journalise).

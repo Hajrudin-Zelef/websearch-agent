@@ -27,7 +27,7 @@ def test_detection_francais():
 def test_rotation_sans_repetition(monkeypatch: pytest.MonkeyPatch):
     seen: list[str] = []
 
-    def fake_call(tier: int, model: str, query: str) -> str:
+    def fake_call(tier: int, model: str, query: str, timeout: float | None = None) -> str:
         seen.append(model)
         return "How much did Alibaba prepay for AI computing?"
 
@@ -42,7 +42,7 @@ def test_relais_intra_etage(monkeypatch: pytest.MonkeyPatch):
     crosslingual._bags[0] = ["m1", "m2", "m3"]
     tried: list[str] = []
 
-    def fake_call(tier: int, model: str, query: str) -> str:
+    def fake_call(tier: int, model: str, query: str, timeout: float | None = None) -> str:
         tried.append(model)
         if model == "m1":
             raise RuntimeError("http 429")
@@ -57,7 +57,7 @@ def test_relais_intra_etage(monkeypatch: pytest.MonkeyPatch):
 def test_disjoncteur_apres_trois_echecs(monkeypatch: pytest.MonkeyPatch):
     calls: list[str] = []
 
-    def fake_call(tier: int, model: str, query: str) -> str:
+    def fake_call(tier: int, model: str, query: str, timeout: float | None = None) -> str:
         calls.append(model)
         raise RuntimeError("http 429")
 
@@ -75,7 +75,7 @@ def test_disjoncteur_apres_trois_echecs(monkeypatch: pytest.MonkeyPatch):
 def test_cache_evite_le_second_appel(monkeypatch: pytest.MonkeyPatch):
     calls = {"n": 0}
 
-    def fake_call(tier: int, model: str, query: str) -> str:
+    def fake_call(tier: int, model: str, query: str, timeout: float | None = None) -> str:
         calls["n"] += 1
         return "What valuation is Stripe nearing?"
 
@@ -87,7 +87,7 @@ def test_cache_evite_le_second_appel(monkeypatch: pytest.MonkeyPatch):
 
 
 def test_panne_totale_renvoie_none(monkeypatch: pytest.MonkeyPatch):
-    def fake_call(tier: int, model: str, query: str) -> str:
+    def fake_call(tier: int, model: str, query: str, timeout: float | None = None) -> str:
         raise RuntimeError("down")
 
     monkeypatch.setattr(crosslingual, "_call", fake_call)
@@ -116,3 +116,36 @@ def test_mots_cles_retirent_les_mots_interrogatifs():
     assert crosslingual.keywords_en("How much did Alibaba prepay for AI computing?") == "alibaba prepay ai computing"
     assert crosslingual.keywords_en("What is Sierra's new valuation?") == "sierra new valuation"
     assert crosslingual.keywords_en("") == ""
+
+
+def test_budget_borne_la_traduction(monkeypatch: pytest.MonkeyPatch):
+    import time
+
+    def slow_call(tier: int, model: str, query: str, timeout: float | None = None) -> str:
+        time.sleep(0.2)
+        raise RuntimeError("slow")
+
+    monkeypatch.setattr(crosslingual, "_call", slow_call)
+    started = time.monotonic()
+    out = crosslingual.translate("Question francaise de test ?", budget_ms=350)
+    elapsed = time.monotonic() - started
+    assert out is None
+    assert elapsed < 1.0, elapsed
+
+
+def test_traduction_evitee_si_fiche_deja_couverte(monkeypatch: pytest.MonkeyPatch):
+    from routes import rag
+
+    monkeypatch.setenv("RAG_CROSSLINGUAL", "1")
+    assert rag._should_translate(
+        {"covered": True, "bm25Top": 12.0}, "le modele Beam est-il sorti ?"
+    ) is False
+    assert rag._should_translate(
+        {"covered": True, "bm25Top": 5.0}, "le modele Beam est-il sorti ?"
+    ) is True
+    assert rag._should_translate(
+        {"covered": False, "bm25Top": 0.0}, "le modele Beam est-il sorti ?"
+    ) is True
+    assert rag._should_translate(
+        {"covered": True, "bm25Top": 12.0}, "model beam release"
+    ) is False

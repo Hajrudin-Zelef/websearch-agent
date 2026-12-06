@@ -12,7 +12,7 @@
 - `def enabled()`
 - `def looks_french(query: str)`
 - `def keywords_en(text: str)` — Requete mots-cles : retire les mots interrogatifs de la traduction.
-- `def translate(query: str)`
+- `def translate(query: str, budget_ms: float | None=None)`
 - `def state()`
 
 ## Dépendances

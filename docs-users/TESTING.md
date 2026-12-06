@@ -10,7 +10,7 @@
 ./venv/bin/python -m pytest -q -p no:cacheprovider
 ```
 
-La suite contient environ **70 fichiers** et **667 tests**. Les tests réseau sont mockés : aucun accès Internet n'est requis.
+La suite contient environ **70 fichiers** et **669 tests**. Les tests réseau sont mockés : aucun accès Internet n'est requis.
 
 ---
 

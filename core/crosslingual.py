@@ -56,6 +56,11 @@ TIMEOUTS: dict[str, float] = {
     "glm-5.3-flash": 2.0,
 }
 
+# Budget total d'une traduction, tous etages confondus. Sans plafond, le pire
+# cas (3 modeles a 0.9 s puis 2 a 2.0 s) depassait le timeout de 4 s des
+# consommateurs et provoquait un fail-open silencieux (mesure 2026-12-01).
+TRANSLATE_BUDGET_MS = float(os.getenv("RAG_TRANSLATE_BUDGET_MS", "2500"))
+
 # Debit max par etage (requetes/minute) pour ne pas saturer les quotas gratuits.
 RATE_PER_MIN: tuple[int, int] = (15, 60)
 
@@ -226,17 +231,19 @@ def _post(url: str, key: str, model: str, query: str, timeout: float) -> str:
     return _clean(message.get("content") or "")
 
 
-def _call(tier: int, model: str, query: str) -> str:
-    timeout = TIMEOUTS.get(model, 1.0)
+def _call(tier: int, model: str, query: str, timeout: float | None = None) -> str:
+    limit = TIMEOUTS.get(model, 1.0)
+    if timeout is not None:
+        limit = min(limit, max(0.1, timeout))
     if TIERS[tier][1] == "openrouter":
         key = get_secret("OPENROUTER_API_KEY")
         if not key:
             raise RuntimeError("OPENROUTER_API_KEY absente")
-        return _post(OPENROUTER_URL, key, model, query, timeout)
+        return _post(OPENROUTER_URL, key, model, query, limit)
     key = get_secret("LITELLM_API_KEY")
     if not key:
         raise RuntimeError("LITELLM_API_KEY absente")
-    return _post(os.getenv("LITELLM_URL", LITELLM_URL_DEFAULT), key, model, query, timeout)
+    return _post(os.getenv("LITELLM_URL", LITELLM_URL_DEFAULT), key, model, query, limit)
 
 
 def _cache_get(key: str) -> str | None:
@@ -279,14 +286,19 @@ def _cooldown_model(model: str, exc: Exception) -> None:
             _cooldown[model] = time.time() + seconds
 
 
-def translate(query: str) -> str | None:
+def translate(query: str, budget_ms: float | None = None) -> str | None:
     _init_state()
     key = _norm(query)
     cached = _cache_get(key)
     if cached:
         return cached
 
+    budget = TRANSLATE_BUDGET_MS if budget_ms is None else float(budget_ms)
+    deadline = time.monotonic() + max(0.0, budget) / 1000.0
+
     for tier in range(len(TIERS)):
+        if time.monotonic() >= deadline:
+            break
         if time.time() < _tier_open_until[tier]:
             continue
         if not _take_token(tier):
@@ -294,13 +306,16 @@ def translate(query: str) -> str | None:
             continue
         tried: set[str] = set()
         for attempt in range(1, len(TIERS[tier][0]) + 1):
+            if time.monotonic() >= deadline:
+                break
             model = _draw(tier, tried)
             if model is None:
                 break
             tried.add(model)
             started = time.time()
+            remaining = deadline - time.monotonic()
             try:
-                text = _call(tier, model, query)
+                text = _call(tier, model, query, timeout=remaining)
             except Exception as exc:
                 _cooldown_model(model, exc)
                 logger.info("rag.translate model=%s tier=%d attempt=%d err=%s",
@@ -324,6 +339,8 @@ def translate(query: str) -> str | None:
             _tier_open_until[tier] = time.time() + _BREAKER_SECONDS
             logger.warning("rag.translate tier=%d disjoncteur ouvert %ds", tier + 1,
                            int(_BREAKER_SECONDS))
+    if time.monotonic() >= deadline:
+        logger.info("rag.translate budget epuise budget_ms=%d", int(budget))
     return None
 
 
