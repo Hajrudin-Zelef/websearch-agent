@@ -68,7 +68,12 @@ def rrf_merge(
                 continue
             key = canonical_url(str(row.get("url", "")))
             if not key:
-                continue
+                # Lignes sans URL (corpus sans source publique, fail-closed) :
+                # cle de fusion sur le chemin, jamais d'URL inventee.
+                path = str(row.get("path", "")).strip()
+                if not path:
+                    continue
+                key = "path:" + path
             if key in rank_seen:
                 continue
             rank += 1
@@ -87,7 +92,7 @@ def rrf_merge(
             continue
         domain_count[domain] = domain_count.get(domain, 0) + 1
         item = dict(payload[key])
-        item["url"] = payload[key].get("url") or key
+        item["url"] = payload[key].get("url") or ("" if key.startswith("path:") else key)
         item["sources"] = sorted(origins.get(key, set()))
         item["score"] = round(score, 6)
         merged.append(item)

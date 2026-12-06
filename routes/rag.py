@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 
 from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
@@ -104,12 +105,10 @@ def _decorate_hits(hits: list[dict]) -> list[dict]:
         path = str(row.get("path") or "")
         url = str(sources.get(path) or "")
         if not (url.startswith("http://") or url.startswith("https://")):
+            # Fail-closed (2026-12-06) : pas de lien public vers le brut
+            # interne. Un lien signe serait un acces permanent et anonyme
+            # au chunk via /c/<token> (route sans auth).
             url = ""
-            if path:
-                try:
-                    url = chunk_links.chunk_url(path)
-                except Exception as exc:  # fail-open : la fiche reste lisible
-                    logger.debug("lien de chunk indisponible (%s): %s", path, exc)
         row["url"] = url
         row["type"] = "corpus"
         out.append(row)
@@ -133,6 +132,19 @@ def _log_client(request: Request, payload: RagSearchRequest, hits: int, covered:
         logger.debug("journalisation client /rag indisponible: %s", exc)
 
 
+def _should_translate(res: dict, query: str) -> bool:
+    """Traduit seulement si la recherche FR n'est pas deja une bonne reponse.
+
+    Une fiche deja couverte avec un bm25 au-dessus du seuil qualite n'a pas
+    besoin d'un aller-retour de traduction : mesurer 4 s pour rien depassait
+    le timeout de 4 s des consommateurs et vidait l'injection.
+    """
+    if not (crosslingual.enabled() and crosslingual.looks_french(query)):
+        return False
+    strong = bool(res.get("covered")) and float(res.get("bm25Top") or 0.0) >= corpus.QUALITY_MIN_BM25
+    return not strong
+
+
 @router.post(
     "/rag/search",
     summary="Recherche dans le corpus local",
@@ -142,11 +154,16 @@ def _log_client(request: Request, payload: RagSearchRequest, hits: int, covered:
 async def rag_search(payload: RagSearchRequest, request: Request):
     _require_read(request)
     try:
+        retrieval_started = time.perf_counter()
         res = await run_in_threadpool(
             corpus.search_multi, payload.query, payload.limit, payload.corpus
         )
-        if isinstance(res, dict) and crosslingual.enabled() and crosslingual.looks_french(payload.query):
+        retrieval_ms = round((time.perf_counter() - retrieval_started) * 1000)
+        translation_ms = 0
+        translation_state = "skipped"
+        if isinstance(res, dict) and _should_translate(res, payload.query):
             original = res
+            translation_started = time.perf_counter()
             translation = await run_in_threadpool(crosslingual.translate, payload.query)
             if translation:
                 wide = max(payload.limit, 8)
@@ -181,12 +198,19 @@ async def rag_search(payload: RagSearchRequest, request: Request):
                 if keywords:
                     merged["queryKw"] = keywords
                 res = merged
+                translation_state = "ok"
+            else:
+                translation_state = "none"
+            translation_ms = round((time.perf_counter() - translation_started) * 1000)
         labels = corpus.entity_labels(payload.query)
         if isinstance(res, dict):
             res["hits"] = _decorate_hits(res.get("hits") or [])
             _with_quality(res)
             res["query"] = payload.query[:200]
             res["entities"] = labels
+            res["retrievalMs"] = retrieval_ms
+            res["translationMs"] = translation_ms
+            res["translation"] = translation_state
         _ok = isinstance(res, dict)
         hits = (res.get("hits") if _ok else None) or []
         covered = bool(res.get("covered")) if _ok else None

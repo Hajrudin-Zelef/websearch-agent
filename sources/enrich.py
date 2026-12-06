@@ -67,9 +67,10 @@ def corpus_rows(
         path = str(hit.get("path") or "")
         url = sources.get(path, "") if path else ""
         if not _is_http(url):
+            # Fail-closed (2026-12-06) : pas de lien signe vers le brut.
             if not path:
                 continue
-            url = chunk_links.chunk_url(path)
+            url = ""
         rows.append({
             "url": url,
             "title": str(hit.get("title") or path),

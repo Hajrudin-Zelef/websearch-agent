@@ -5,7 +5,8 @@ Regles verifiees ici (calibrees sur le corpus reel du 2026-11-28) :
 - injection seulement si `covered` ET `bm25Top >= 9` (le cas « quelle heure
   est-il » a bm25 7.0 et ne doit pas injecter) ;
 - plafond de 3 fiches, type « corpus » ;
-- URL = source http(s) d'origine si elle existe, sinon lien signe stable ;
+- URL = source http(s) d'origine si elle existe, sinon chaine vide
+  (fail-closed 2026-12-06 : aucun lien public vers le brut interne) ;
 - le mode d'enrichissement fait partie de la cle de cache de /search.
 """
 
@@ -70,7 +71,9 @@ def test_corpus_rows_caps_and_tags(monkeypatch):
     rows = enrich.corpus_rows("vlan fortigate")
     assert len(rows) == enrich.MAX_CORPUS_ROWS == 3
     assert {r["type"] for r in rows} == {"corpus"}
-    assert all(r["url"] and r["title"] for r in rows)
+    assert all(r["title"] for r in rows)
+    # Fail-closed (2026-12-06) : sans source publique, pas de lien.
+    assert all(r["url"] == "" for r in rows)
 
 
 def test_corpus_rows_prefers_original_url(monkeypatch):
@@ -79,14 +82,14 @@ def test_corpus_rows_prefers_original_url(monkeypatch):
                         lambda paths: {"corpus/doc0.md": "https://exemple.test/a"})
     rows = enrich.corpus_rows("vlan")
     assert rows[0]["url"] == "https://exemple.test/a"
-    assert rows[1]["url"].startswith(chunk_links.base_url() + "/c/")
+    # Fail-closed (2026-12-06) : pas de repli vers un lien signe.
+    assert rows[1]["url"] == ""
 
 
-def test_corpus_rows_signed_fallback_is_verifiable(monkeypatch):
+def test_corpus_rows_no_signed_fallback(monkeypatch):
     _patch_search(monkeypatch, covered=True, bm25=15.0, hits=_hits(1))
     row = enrich.corpus_rows("vlan")[0]
-    token = row["url"].rsplit("/", 1)[-1]
-    assert chunk_links.verify_token(token) == "corpus/doc0.md"
+    assert row["url"] == ""
 
 
 # ─── Jetons de lien ───────────────────────────────────────────────────────
@@ -263,9 +266,8 @@ def test_rag_hits_are_decorated(monkeypatch):
     out = rag._decorate_hits(hits)
     assert out[0]["url"] == "https://exemple.test/a"
     assert out[0]["type"] == "corpus"
-    assert out[1]["url"].startswith(chunk_links.base_url() + "/c/")
-    token = out[1]["url"].rsplit("/", 1)[-1]
-    assert chunk_links.verify_token(token) == "corpus/b.md"
+    # Fail-closed (2026-12-06) : pas de lien signe pour le brut interne.
+    assert out[1]["url"] == ""
     # l'entree d'origine n'est pas mutee
     assert "url" not in hits[0]
 
@@ -297,7 +299,7 @@ def test_deepsearch_corpus_sources_get_url(monkeypatch):
     assert sources[0]["url"] == "https://exemple.test/a"
 
 
-def test_deepsearch_corpus_sources_signed_fallback(monkeypatch):
+def test_deepsearch_corpus_sources_no_signed_fallback(monkeypatch):
     from sources import deepsearch_answer
 
     monkeypatch.setattr(deepsearch_answer.corpus, "sources_for_paths", lambda paths: {})
@@ -307,6 +309,4 @@ def test_deepsearch_corpus_sources_signed_fallback(monkeypatch):
         [],
         limit=5,
     )
-    assert sources[0]["url"].startswith(chunk_links.base_url() + "/c/")
-    token = sources[0]["url"].rsplit("/", 1)[-1]
-    assert chunk_links.verify_token(token) == "corpus/b.md"
+    assert sources[0]["url"] == ""
