@@ -221,6 +221,40 @@ body #page-corpus .corpus-spinner{display:inline-block;width:10px;height:10px;ma
 .act-card{padding:14px}
 .dash-donut-ring{width:88px;height:88px}
 .dash-donut-c{font-size:16px}
+/* Même densité que le dashboard sur les autres pages à cartes */
+.grid.grid-4{grid-template-columns:repeat(2,1fr);gap:8px}
+.apikeys-stat-card{padding:12px;gap:8px;border-radius:14px}
+.clients-stat-card{padding:12px;gap:8px;border-radius:14px}
+.logs-stat-card{padding:12px;gap:8px;border-radius:14px}
+.threads-stat-card{padding:12px;gap:8px;border-radius:14px}
+.apikeys-stat-icon{width:32px;height:32px;border-radius:9px}
+.clients-stat-icon{width:32px;height:32px;border-radius:9px}
+.logs-stat-icon{width:32px;height:32px;border-radius:9px}
+.threads-stat-icon{width:32px;height:32px;border-radius:9px}
+.apikeys-stat-icon i{width:15px;height:15px}
+.clients-stat-icon i{width:15px;height:15px}
+.logs-stat-icon i{width:15px;height:15px}
+.threads-stat-icon i{width:15px;height:15px}
+.apikeys-stat-value{font-size:20px;line-height:1.1}
+.clients-stat-value{font-size:20px;line-height:1.1;margin-bottom:2px}
+.logs-stat-value{font-size:20px;line-height:1.1}
+.threads-stat-value{font-size:20px;line-height:1.1}
+.apikeys-stat-label{font-size:11px;line-height:1.25;margin-top:2px}
+.clients-stat-label{font-size:11px;line-height:1.25}
+.logs-stat-label{font-size:11px;line-height:1.25;margin-top:2px}
+.threads-stat-label{font-size:11px;line-height:1.25;margin-top:2px}
+#metrics-cards .card{padding:12px;border-radius:14px}
+#metrics-cards .card-header{margin-bottom:6px}
+#metrics-cards .card-icon{width:30px;height:30px;border-radius:9px}
+#metrics-cards .card h3{font-size:12px;line-height:1.2}
+#metrics-cards .card-value{font-size:20px}
+#metrics-cards .card-label{font-size:11px;line-height:1.25;margin-top:3px}
+body #corpus-panel-overview .grid-4>.card{padding:12px;border-radius:14px}
+body #corpus-panel-overview .grid-4>.card .card-header{margin-bottom:6px}
+body #corpus-panel-overview .grid-4>.card .card-icon{width:30px;height:30px;border-radius:9px}
+body #corpus-panel-overview .grid-4>.card h3{font-size:12px;line-height:1.2}
+body #corpus-panel-overview .grid-4>.card .card-value{font-size:20px}
+body #corpus-panel-overview .grid-4>.card .card-label{font-size:11px;line-height:1.25;margin-top:3px}
 }
 .act-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-bottom:16px}
 .act-card{background:var(--act-bg);border:1px solid var(--act-bd);border-radius:16px;padding:16px;margin-bottom:16px}
@@ -233,7 +267,7 @@ body #page-corpus .corpus-spinner{display:inline-block;width:10px;height:10px;ma
 .act-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .act-toprow{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:12.5px;overflow:hidden;margin-bottom:2px}
 .act-toprow.link{cursor:pointer}.act-toprow.link:hover{background:var(--act-bg)}
-.act-toprow-bar{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--act-acc) 14%,transparent);z-index:0}
+.act-toprow-bar{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--act-acc) 8%,transparent);z-index:0}
 .act-toprow>span{position:relative;z-index:1}
 .act-toprow-n{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .act-toprow-m{color:var(--act-mut);white-space:nowrap;font-size:11.5px}

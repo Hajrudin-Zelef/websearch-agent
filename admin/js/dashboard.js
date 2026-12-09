@@ -74,10 +74,13 @@ function dashRender() {
         </select>
         <button class="act-select" onclick="loadDashboard()">Actualiser</button>
     </div>`;
+    const errSub = c.e5 === 0 && c.e4 === 0
+        ? '<span class="act-delta">aucune erreur</span>'
+        : `<span class="act-delta">dont ${c.e4} client (4xx)</span>`;
     const kpis = c.k ? `<div class="act-kpis">${[
         dashKpi('requests', 'Requêtes', actN(c.k.requests), actDelta(c.k.requests, c.p.requests), c.s.requests, null),
         dashKpi('tokens', 'Tokens', actN(c.k.tokens), actDelta(c.k.tokens, c.p.tokens), c.s.tokens, null),
-        dashKpi('errors', 'Erreurs serveur', String(c.e5), `<span class="act-delta">${c.e4} erreur(s) client 4xx</span>`, c.s.err5xx || c.s.errors, c.e5 > 0 ? 'var(--act-err)' : null),
+        dashKpi('errors', 'Erreurs serveur', String(c.e5), errSub, c.s.err5xx || c.s.errors, c.e5 > 0 ? 'var(--act-err)' : null),
         dashKpi('cost', 'Coût', actC(c.k.cost), actDelta(c.k.cost, c.p.cost), c.s.cost, null),
         dashKpi('latency', 'Latence p50', actMs(c.k.p50), `<span class="act-delta">p95 ${actMs(c.k.p95)}</span>`, c.s.latency, null),
         dashKpi('cache', 'Cache hit', actPct(c.k.cache_rate) + '%', actDelta(c.k.cache_rate, c.p.cache_rate), [], null),
@@ -94,9 +97,16 @@ function dashPane(tab, c) {
     if (tab === 'journal') return '<div id="dash-logs"></div>';
     if (tab === 'system') return dashSystem(c);
     if (!c.d) return '<div class="act-card"><div class="act-empty">Données d\'activité indisponibles</div></div>';
-    if (tab === 'top') return `
-        <div class="act-grid2">${dashTopCard('Top applications', c.top.app || [], 'app')}${dashTopCard('Top modèles', c.top.model || [], 'model')}</div>
-        <div class="act-grid2" style="margin-top:16px">${dashTopCard('Top IP', c.top.ip || [], 'ip')}${dashTopCard('Top routes', c.top.route || [], 'route')}</div>`;
+    if (tab === 'top') {
+        const cards = [
+            ['Top applications', c.top.app || [], 'app'],
+            ['Top modèles', c.top.model || [], 'model'],
+            ['Top IP', c.top.ip || [], 'ip'],
+            ['Top routes', c.top.route || [], 'route'],
+        ].filter(([, items]) => items.length);
+        if (!cards.length) return '<div class="act-card"><div class="act-empty">Aucun classement sur la période</div></div>';
+        return `<div class="act-grid2">${cards.map(([title, items, kind]) => dashTopCard(title, items, kind)).join('')}</div>`;
+    }
 
     const ms = Object.entries(c.d.by_model || {}).map(([name, values], i) => ({
         name, values, color: (name === 'Autres' || name === 'Sans LLM') ? ACT_GRAY : ACT_COLORS[i % ACT_COLORS.length],
