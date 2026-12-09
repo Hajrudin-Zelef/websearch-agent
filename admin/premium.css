@@ -571,3 +571,33 @@ body #corpus-panel-overview .grid-4>.card .card-label{font-size:11px;line-height
     .ob-alert-val{grid-area:val;justify-self:end;align-self:center}
     .ob-alert-chev{display:none}
 }
+
+/* ─── Paramètres : modal plein écran ─── */
+.settings-modal{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+.settings-modal:not([open]){display:none}
+.settings-modal::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+.settings-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:14px 18px;padding-top:calc(14px + env(safe-area-inset-top));border-bottom:1px solid var(--border);flex:none}
+.settings-modal-title{margin:0;font-size:16px;font-weight:700;color:var(--text)}
+.settings-modal-desc{margin-top:2px;font-size:12px;color:var(--text-muted)}
+.settings-modal-x{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:12px;background:var(--bg-elevated);color:var(--text);font-size:24px;line-height:1;cursor:pointer}
+.settings-modal-x:hover{background:var(--bg-hover)}
+.settings-modal-body{flex:1;min-height:0;overflow:auto;padding:18px;overscroll-behavior:contain}
+.settings-modal-body .settings-layout{min-height:0;gap:24px}
+.settings-modal-body .settings-sidebar{top:0;width:220px}
+.settings-modal-body .settings-content{max-width:720px}
+.settings-modal-body .settings-save-bar{position:sticky;bottom:0;z-index:2;background:var(--bg-surface);margin-top:16px}
+@media (max-width: 768px) {
+    .settings-modal-head{padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top))}
+    .settings-modal-desc{font-size:11px}
+    .settings-modal-body{padding:10px}
+    .settings-modal-body .settings-layout{flex-direction:row;gap:10px;min-height:0}
+    .settings-modal-body .settings-sidebar{width:136px;position:sticky;top:0;max-height:calc(100dvh - 130px);overflow-y:auto;border-right:1px solid var(--border);border-bottom:0;padding-right:6px}
+    .settings-modal-body .settings-sidebar-nav{display:flex;flex-direction:column;min-width:0;gap:2px;padding:0}
+    .settings-modal-body .settings-sidebar-item{white-space:normal;padding:8px 6px;font-size:11px;gap:6px;line-height:1.25;min-height:0}
+    .settings-modal-body .settings-sidebar-item i{width:14px;height:14px;flex:none}
+    .settings-modal-body .settings-content{padding:0;max-width:none}
+    .settings-modal-body .settings-card{padding:12px}
+    .settings-modal-body .settings-save-bar{position:sticky;bottom:0;left:auto;right:auto;padding:10px 0;background:var(--bg);border:0;z-index:2}
+    .settings-modal-body .settings-save-bar .btn-save-settings,
+    .settings-modal-body .settings-save-bar .btn-cancel-settings{flex:1;justify-content:center}
+}

@@ -4,11 +4,39 @@ function navigate(page) {
     if (item) item.click();
 }
 
+function openSettingsModal() {
+    const modal = document.getElementById('settings-modal');
+    if (!modal) return;
+    if (typeof loadSettings === 'function') loadSettings();
+    if (typeof modal.showModal === 'function') modal.showModal();
+    else modal.setAttribute('open', '');
+    const close = document.getElementById('settings-modal-x');
+    if (close) close.focus();
+}
+
+function closeSettingsModal() {
+    const modal = document.getElementById('settings-modal');
+    if (modal && modal.open) modal.close();
+}
+
+(function bindSettingsModal() {
+    const modal = document.getElementById('settings-modal');
+    if (!modal) return;
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) closeSettingsModal();
+    });
+})();
+
 function initNavigation() {
     $$('.nav-item').forEach(item => {
         item.addEventListener('click', () => {
             const page = item.dataset.page;
             if (!page) return; // lien non-nav (ex: Documentation)
+            if (page === 'settings') {
+                openSettingsModal();
+                if (window.innerWidth <= 768) closeSidebar();
+                return;
+            }
             $$('.nav-item').forEach(n => n.classList.remove('active'));
             $$('.page').forEach(p => p.classList.remove('active'));
             item.classList.add('active');
@@ -24,7 +52,6 @@ function initNavigation() {
             if (page === 'deepsearch' && typeof dsInit === 'function') dsInit();
             if (page === 'logs') startLogs();
             if (page === 'metrics') { startMetricsPolling(); if (typeof obInit === 'function') obInit(); }
-            if (page === 'settings') loadSettings();
             if (page === 'clients') loadClients();
             if (page !== 'logs') stopLogs();
             if (page !== 'metrics') stopMetricsPolling();

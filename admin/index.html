@@ -18,7 +18,7 @@
     <title>WebSearch Agent — Administration</title>
     <link rel="icon" type="image/svg+xml" href="/admin/img/web.svg">
     <link rel="stylesheet" href="/admin/styles.css?v=20261123b">
-    <link rel="stylesheet" href="/admin/premium.css?v=20261209g">
+    <link rel="stylesheet" href="/admin/premium.css?v=20261209h">
     <link rel="stylesheet" href="/admin/corpus.css?v=20261209c">
     <script src="/admin/vendor/lucide.js"></script>
     <script src="/admin/vendor/marked.min.js"></script>
@@ -1173,11 +1173,20 @@
             </div>
 
             <!-- ═══ Settings ═══ -->
-            <div class="page" id="page-settings">
-                <div class="settings-content-header">
-                    <h2 class="settings-content-title">Parametres</h2>
-                    <p class="settings-content-desc">Preferences et configuration de votre compte</p>
-                </div>
+
+        </main>
+    </div>
+
+    <dialog class="settings-modal" id="settings-modal" aria-modal="true" aria-labelledby="settings-modal-title">
+        <div class="settings-modal-head">
+            <div>
+                <h2 class="settings-modal-title" id="settings-modal-title">Paramètres</h2>
+                <p class="settings-modal-desc">Préférences et configuration de votre compte</p>
+            </div>
+            <button type="button" class="settings-modal-x" id="settings-modal-x" onclick="closeSettingsModal()" aria-label="Fermer les parametres" autofocus>×</button>
+        </div>
+        <div class="settings-modal-body">
+                
 
                 <div class="settings-layout">
                     <!-- Sidebar -->
@@ -1865,9 +1874,8 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </main>
-    </div>
+        </div>
+    </dialog>
 
     <script src="/admin/utils.js?v=2"></script>
     <script src="/admin/js/dashboard.js?v=20261209d"></script>
@@ -1891,7 +1899,7 @@
     <script src="/admin/js/corpus/health.js?v=4"></script>
     <script src="/admin/js/corpus.js?v=2"></script>
     <script src="/admin/js/deepsearch.js?v=20261123a"></script>
-    <script src="/admin/js/init.js?v=20261209a"></script>
+    <script src="/admin/js/init.js?v=20261209b"></script>
 
     <script>
       // Coquille PWA / TWA : le dashboard est le point d'entree installable.

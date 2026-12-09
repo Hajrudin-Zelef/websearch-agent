@@ -28,6 +28,7 @@
 - `tests/test_dashboard_ui.py`
 - `tests/test_metrics_ui.py`
 - `tests/test_observability_ui.py`
+- `tests/test_settings_modal.py`
 
 ## Points de vigilance
 

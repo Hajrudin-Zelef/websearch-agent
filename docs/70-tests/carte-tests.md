@@ -71,6 +71,7 @@
 | `tests/test_secrets_resilience.py` | 2 | test_stat_failure_keeps_cache |
 | `tests/test_settings.py` | 4 | Recupere une cle existante. |
 | `tests/test_settings_contract.py` | 12 | test_csrf_token_is_stable_and_reusable |
+| `tests/test_settings_modal.py` | 4 | test_settings_is_a_fullscreen_dialog |
 | `tests/test_settings_resilience.py` | 3 | Un fichier illisible ne remonte pas : on repart des valeurs par defaut. |
 | `tests/test_source_groups.py` | 13 | test_registry_has_paid_sources |
 | `tests/test_source_telemetry.py` | 5 | test_results_are_a_success |

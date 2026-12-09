@@ -7,10 +7,13 @@
 
 ## API publique
 
+- `bindSettingsModal()`
+- `closeSettingsModal()`
 - `closeSidebar()`
 - `initNavigation()`
 - `logout()`
 - `navigate()`
+- `openSettingsModal()`
 - `toggleSidebar()`
 
 ## Dépendances
@@ -39,6 +42,7 @@
 - `tests/test_observability_ui.py`
 - `tests/test_router.py`
 - `tests/test_settings_contract.py`
+- `tests/test_settings_modal.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_new.py`

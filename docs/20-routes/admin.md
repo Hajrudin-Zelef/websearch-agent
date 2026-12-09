@@ -134,6 +134,7 @@
 - `tests/test_routes.py`
 - `tests/test_search_enrich.py`
 - `tests/test_settings_contract.py`
+- `tests/test_settings_modal.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_ssrf.py`
 - `tests/test_system_health.py`

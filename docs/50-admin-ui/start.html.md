@@ -47,6 +47,7 @@
 - `tests/test_search_read_top.py`
 - `tests/test_secrets.py`
 - `tests/test_settings_contract.py`
+- `tests/test_settings_modal.py`
 - `tests/test_systemctl.py`
 
 ## Points de vigilance

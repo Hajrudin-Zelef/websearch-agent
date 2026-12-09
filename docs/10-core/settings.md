@@ -35,6 +35,7 @@
 - `tests/test_secrets_resilience.py`
 - `tests/test_settings.py`
 - `tests/test_settings_contract.py`
+- `tests/test_settings_modal.py`
 - `tests/test_settings_resilience.py`
 - `tests/test_source_groups.py`
 
