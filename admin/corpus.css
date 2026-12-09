@@ -198,3 +198,21 @@
     #page-corpus .corpus-kv dt { font-weight: 600; margin-top: 6px; }
     #page-corpus .corpus-preview { max-height: none; }
 }
+
+/* ── Mobile : liste -> détail (master-detail) ─────────────────────────── */
+#page-corpus .corpus-back { display: none; margin-bottom: var(--sp-3); }
+#page-corpus .corpus-reader { scroll-margin-top: 72px; }
+
+@media (max-width: 700px) {
+    #page-corpus .corpus-split.has-selection > :first-child { display: none; }
+    #page-corpus .corpus-back { display: inline-flex; }
+    #page-corpus .corpus-table { min-width: 0; }
+    #page-corpus .corpus-table-wrap { max-height: none; }
+    body #page-corpus .corpus-reader { max-height: none; overflow: visible; }
+    #page-corpus #corpus-panel-collections .corpus-table th:nth-child(n+3),
+    #page-corpus #corpus-panel-collections .corpus-table td:nth-child(n+3) { display: none; }
+    #page-corpus #corpus-panel-explorer .corpus-table th:nth-child(2),
+    #page-corpus #corpus-panel-explorer .corpus-table th:nth-child(3),
+    #page-corpus #corpus-panel-explorer .corpus-table td:nth-child(2),
+    #page-corpus #corpus-panel-explorer .corpus-table td:nth-child(3) { display: none; }
+}

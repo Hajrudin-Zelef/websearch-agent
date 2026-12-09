@@ -58,6 +58,35 @@ function corpusInitIcons() {
     if (typeof initIcons === 'function') initIcons();
 }
 
+function corpusDetailMotion() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'auto';
+    return 'smooth';
+}
+
+// Mobile : le lecteur est sous la liste. On bascule en master-detail pour que
+// le tap affiche immédiatement le contenu, sans chercher le scroll.
+function corpusRevealDetail(panel) {
+    if (!panel || !panel.closest) return;
+    const split = panel.closest('.corpus-split');
+    if (!split) return;
+    split.classList.add('has-selection');
+    panel.scrollTop = 0;
+    if (window.matchMedia && window.matchMedia('(max-width: 1100px)').matches) {
+        panel.scrollIntoView({ block: 'start', behavior: corpusDetailMotion() });
+    }
+}
+
+function corpusDetailBack(button) {
+    if (!button || !button.closest) return;
+    const split = button.closest('.corpus-split');
+    if (!split) return;
+    split.classList.remove('has-selection');
+    const list = split.firstElementChild;
+    if (list && list.scrollIntoView) {
+        list.scrollIntoView({ block: 'start', behavior: corpusDetailMotion() });
+    }
+}
+
 function corpusDebounce(fn, delay) {
     let timer = null;
     return (...args) => {
@@ -110,5 +139,8 @@ function corpusSwitchTab(name) {
     if (name === 'collections') corpusLoadCollections();
     if (name === 'explorer') corpusExplorerLoad(window.CorpusState.explorer.page || 1);
     if (name === 'health' && window.CorpusState.health) corpusRenderHealth(window.CorpusState.health);
+    document.querySelectorAll('#page-corpus .corpus-split.has-selection').forEach((split) => {
+        split.classList.remove('has-selection');
+    });
     corpusInitIcons();
 }

@@ -136,6 +136,7 @@ function corpusRenderReader(data) {
     const front = data.frontmatter || {};
     const title = front.title || chunk.title || data.path;
     panel.innerHTML = `
+        <button class="btn btn-ghost btn-sm corpus-back" onclick="corpusDetailBack(this)"><i data-lucide="arrow-left"></i> Retour aux chunks</button>
         <div class="corpus-reader-head">
             <div style="min-width:0">
                 <div class="corpus-reader-title">${escapeHtml(title)}</div>
@@ -165,6 +166,7 @@ function corpusRenderReader(data) {
         <div class="corpus-preview" id="cx-preview">${corpusRenderMarkdown(corpusSplitBody(data.content))}</div>`;
     corpusInitIcons();
     corpusLoadHistory(data.path);
+    corpusRevealDetail(panel);
 }
 
 async function corpusLoadHistory(path) {
