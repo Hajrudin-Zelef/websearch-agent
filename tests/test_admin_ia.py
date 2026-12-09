@@ -29,8 +29,9 @@ def test_dashboard_is_a_summary_with_links():
     assert "dashTab(" not in js
     assert "dashHealthStrip" in js
     assert "/admin/api/system/health" in js
-    for target in ("threads", "metrics", "logs"):
+    for target in ("threads", "metrics", "logs", "chat"):
         assert f"navigate('{target}')" in js, target
+    assert "function navigate" in _js("init.js"), "navigate() doit exister"
 
 
 def test_activity_owns_slow_calls_and_call_journal():

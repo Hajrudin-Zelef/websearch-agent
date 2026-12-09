@@ -113,6 +113,32 @@ function renderSystemHealth(data) {
     if (typeof initIcons === 'function') initIcons();
 }
 
+function renderSystemResources(data, current) {
+    const cache = (data && data.cache) || {};
+    const rate = (data && data.rate_limit) || {};
+    const row = (label, value) => `<div class="metric-row"><span>${label}</span><span>${value}</span></div>`;
+    const cacheBox = $('#system-cache');
+    if (cacheBox) {
+        const ratePct = cache.hit_rate != null ? `${(cache.hit_rate * 100).toFixed(1)} %` : '—';
+        cacheBox.innerHTML = [
+            row('Hits', cache.hits ?? '—'),
+            row('Misses', cache.misses ?? '—'),
+            row('Hit rate', ratePct),
+            row('Taille', `${cache.size ?? 0} / ${cache.max_size ?? '—'}`),
+        ].join('');
+    }
+    const rateBox = $('#system-rate');
+    if (rateBox) {
+        const clients = (rate.top_clients || []).slice(0, 4);
+        const clientsHtml = clients.length
+            ? clients.map((c) => `<div class="metric-row"><span>${escapeHtml(c.key)}</span><span>${c.count}</span></div>`).join('')
+            : '<div class="metric-row"><span>Top clients</span><span class="text-muted">aucun</span></div>';
+        rateBox.innerHTML = row('Déclenchements', rate.hits ?? '—')
+            + row('Port applicatif', (current && current.port) || '—')
+            + clientsHtml;
+    }
+}
+
 function renderSystemError(error) {
     const notice = $('#metrics-notice');
     if (!notice) return;
@@ -126,11 +152,17 @@ function renderSystemError(error) {
 
 async function loadSystemHealth() {
     try {
-        const data = await api('/admin/api/system/health');
+        const [health, resources] = await Promise.allSettled([
+            api('/admin/api/system/health'),
+            api('/metrics'),
+        ]);
+        if (health.status !== 'fulfilled') throw health.reason;
+        const data = health.value;
         setMetricsLive(true, 'Live');
         const notice = $('#metrics-notice');
         if (notice) notice.hidden = true;
         renderSystemHealth(data);
+        renderSystemResources(resources.status === 'fulfilled' ? resources.value : null, data.current || {});
     } catch (error) {
         setMetricsLive(false, 'Hors ligne');
         renderSystemError(error);

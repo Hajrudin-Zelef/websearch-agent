@@ -6,6 +6,7 @@
 |---|---|---|
 | `tests/test_activity.py` | 36 | test_db_path_comes_from_env |
 | `tests/test_activity_alerts.py` | 7 | test_alerts_section_is_accepted_with_types |
+| `tests/test_admin_ia.py` | 4 | test_dashboard_is_a_summary_with_links |
 | `tests/test_admin_keys.py` | 5 | test_api_key_goes_to_secret_store_not_dotenv |
 | `tests/test_admin_mobile_cards.py` | 7 | test_grid4_becomes_two_columns_on_phones |
 | `tests/test_admin_sources.py` | 8 | test_peek_ne_consomme_pas |

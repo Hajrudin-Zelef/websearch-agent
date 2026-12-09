@@ -34,6 +34,7 @@
 - `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_integration.py`
+- `tests/test_metrics_ui.py`
 - `tests/test_no_silent_errors.py`
 - `tests/test_rag_contract.py`
 - `tests/test_search_enrich.py`

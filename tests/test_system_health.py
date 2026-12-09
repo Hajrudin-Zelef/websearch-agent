@@ -12,6 +12,7 @@ def test_snapshot_shape(monkeypatch):
     for key in ("cpu", "memory", "disk", "temperature", "load", "threads",
                 "fds", "pids", "concurrency", "deps", "uptime_s"):
         assert key in snap, key
+    assert "port" in snap
     assert "pct" in snap["cpu"]
     assert "pct" in snap["memory"]
     assert "pct" in snap["disk"]

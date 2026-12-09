@@ -46,6 +46,10 @@ def test_metrics_use_the_system_health_endpoint():
     assert 'id="system-kpis"' in _html()
     assert 'id="system-deps"' in _html()
     assert 'id="system-saturation"' in _html()
+    assert 'id="system-cache"' in _html()
+    assert 'id="system-rate"' in _html()
+    assert "renderSystemResources" in js
+    assert "api('/metrics')" in js
 
 
 def test_system_health_collects_resources_without_psutil():

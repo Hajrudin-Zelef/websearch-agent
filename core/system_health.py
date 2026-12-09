@@ -243,6 +243,7 @@ def snapshot() -> dict:
     return {
         "ts": now,
         "uptime_s": round(now - _STARTED_AT, 1),
+        "port": os.getenv("PORT", "4500"),
         "host_uptime_s": _host_uptime(),
         "cpu": cpu,
         "memory": mem,

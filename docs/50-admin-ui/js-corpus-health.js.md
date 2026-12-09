@@ -30,6 +30,7 @@
 
 ## Tests associés
 
+- `tests/test_admin_ia.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_integration.py`
 - `tests/test_metrics_ui.py`

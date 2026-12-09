@@ -1,4 +1,9 @@
 // ─── Navigation ───
+function navigate(page) {
+    const item = document.querySelector(`.nav-item[data-page="${page}"]`);
+    if (item) item.click();
+}
+
 function initNavigation() {
     $$('.nav-item').forEach(item => {
         item.addEventListener('click', () => {

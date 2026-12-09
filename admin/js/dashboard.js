@@ -101,6 +101,7 @@ function dashRender() {
         <button class="act-select" onclick="navigate('threads')">Activité API</button>
         <button class="act-select" onclick="navigate('metrics')">Santé serveur</button>
         <button class="act-select" onclick="navigate('logs')">Logs</button>
+        <button class="act-select" onclick="navigate('chat')">Chat</button>
     </div>`;
     const errSub = c.e5 === 0 && c.e4 === 0
         ? '<span class="act-delta">aucune erreur</span>'

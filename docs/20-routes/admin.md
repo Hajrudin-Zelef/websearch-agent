@@ -108,6 +108,7 @@
 
 - `tests/test_activity.py`
 - `tests/test_activity_alerts.py`
+- `tests/test_admin_ia.py`
 - `tests/test_admin_keys.py`
 - `tests/test_admin_mobile_cards.py`
 - `tests/test_admin_sources.py`

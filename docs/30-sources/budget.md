@@ -32,6 +32,7 @@
 
 - `tests/test_activity.py`
 - `tests/test_activity_alerts.py`
+- `tests/test_admin_ia.py`
 - `tests/test_budget.py`
 - `tests/test_completion_budget.py`
 - `tests/test_crosslingual.py`

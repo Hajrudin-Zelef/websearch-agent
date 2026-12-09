@@ -10,6 +10,7 @@
 - `closeSidebar()`
 - `initNavigation()`
 - `logout()`
+- `navigate()`
 - `toggleSidebar()`
 
 ## Dépendances
@@ -26,6 +27,7 @@
 
 ## Tests associés
 
+- `tests/test_admin_ia.py`
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_sync.py`

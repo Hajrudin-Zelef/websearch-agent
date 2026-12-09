@@ -28,6 +28,7 @@
 ## Tests associés
 
 - `tests/test_activity.py`
+- `tests/test_admin_ia.py`
 - `tests/test_admin_mobile_cards.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_metrics_ui.py`
