@@ -7,19 +7,19 @@
 
 ## API publique
 
-- `buildMetricsDetailContent()`
-- `fetchMetrics()`
-- `loadMetricsHistory()`
-- `renderCallsChart()`
-- `renderCircuitBreakers()`
-- `renderLatencyChart()`
-- `renderMetricsDashboard()`
-- `renderOriginBreakdown()`
-- `renderOriginList()`
-- `renderSourceTable()`
-- `showMetricsDetail()`
+- `loadSystemHealth()`
+- `renderSystemDeps()`
+- `renderSystemError()`
+- `renderSystemHealth()`
+- `renderSystemSaturation()`
+- `setMetricsLive()`
 - `startMetricsPolling()`
 - `stopMetricsPolling()`
+- `sysBytes()`
+- `sysSeries()`
+- `sysStatus()`
+- `sysTone()`
+- `sysUptime()`
 
 ## Dépendances
 
@@ -27,10 +27,7 @@
 
 ## Données et effets de bord
 
-- Element DOM `#callsGrad`
-- Element DOM `#latGrad`
-- Element DOM `#logs-panel`
-- Element DOM `#metrics-detail-body`
+- Aucun element DOM statique.
 
 ## Événements loggés
 
@@ -39,6 +36,7 @@
 ## Tests associés
 
 - `tests/test_integration.py`
+- `tests/test_metrics_ui.py`
 - `tests/test_observability_ui.py`
 
 ## Points de vigilance

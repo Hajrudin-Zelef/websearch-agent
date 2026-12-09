@@ -22,6 +22,7 @@
 - Element DOM `#act-pane-explore`
 - Element DOM `#act-pane-logs`
 - Element DOM `#act-pane-overview`
+- Element DOM `#act-pane-slow`
 - Element DOM `#act-pane-trends`
 - Element DOM `#act-range`
 - Element DOM `#act-tabs`
@@ -34,7 +35,6 @@
 - Element DOM `#apikeys-stat-status`
 - Element DOM `#apikeys-stat-web`
 - Element DOM `#apikeys-stats`
-- Element DOM `#apikeys-status-badge`
 
 ## Événements loggés
 
@@ -43,12 +43,15 @@
 ## Tests associés
 
 - `tests/test_activity.py`
+- `tests/test_admin_mobile_cards.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_export.py`
 - `tests/test_corpus_guard.py`
+- `tests/test_corpus_mobile.py`
 - `tests/test_corpus_overlay.py`
+- `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_ui.py`
@@ -57,6 +60,7 @@
 - `tests/test_docs_users.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
+- `tests/test_metrics_ui.py`
 - `tests/test_no_silent_errors.py`
 - `tests/test_observability_ui.py`
 - `tests/test_rag_contract.py`

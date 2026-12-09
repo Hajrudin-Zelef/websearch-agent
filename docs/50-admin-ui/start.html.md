@@ -29,6 +29,7 @@
 - `tests/test_chat_stream.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_export.py`
+- `tests/test_corpus_render.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_crosslingual.py`
 - `tests/test_csrf.py`
@@ -37,6 +38,7 @@
 - `tests/test_integration.py`
 - `tests/test_logging.py`
 - `tests/test_memory_tokens.py`
+- `tests/test_metrics_ui.py`
 - `tests/test_no_prints.py`
 - `tests/test_oauth.py`
 - `tests/test_observability_ui.py`

@@ -1743,3 +1743,15 @@ async def serve_admin_static(filename: str):
     media_type = _MIME_TYPES.get(suffix, "application/octet-stream")
 
     return FileResponse(file_path, media_type=media_type)
+
+
+@router.get("/admin/api/system/health", summary="Santé système du conteneur")
+async def system_health(request: Request):
+    """CPU/RAM/disque/température, dépendances et saturation (session admin)."""
+    from routes.guards import is_admin_request
+
+    if not is_admin_request(request):
+        raise HTTPException(401, "Session admin requise.")
+    from core.system_health import get_health
+
+    return get_health()

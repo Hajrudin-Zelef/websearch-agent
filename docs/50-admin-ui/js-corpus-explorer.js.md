@@ -43,6 +43,8 @@
 
 ## Tests associés
 
+- `tests/test_corpus_mobile.py`
+- `tests/test_corpus_render.py`
 - `tests/test_corpus_ui.py`
 
 ## Points de vigilance

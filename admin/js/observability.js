@@ -33,7 +33,7 @@ const OB_LABELS = {
 };
 
 function obInit() {
-    mtTab('live');
+    mtTab('server');
 }
 
 function mtTab(name) {
@@ -41,13 +41,12 @@ function mtTab(name) {
     $$('#metrics-tabs .act-tab').forEach(b => b.classList.toggle('active', b.dataset.mt === name));
     $$('#page-metrics .ob-pane').forEach(p => { p.hidden = p.id !== 'mt-pane-' + name; });
 
-    if (name === 'live') {
+    if (name === 'server') {
         if (typeof startMetricsPolling === 'function') startMetricsPolling();
     } else {
         if (typeof stopMetricsPolling === 'function') stopMetricsPolling();
         if (name === 'sources') obSources();
         else if (name === 'budget') obBudget();
-        else if (name === 'slow') obSlow();
         else if (name === 'alerts') obAlerts();
     }
     if (typeof initIcons === 'function') initIcons();

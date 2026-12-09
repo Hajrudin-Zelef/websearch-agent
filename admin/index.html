@@ -18,7 +18,7 @@
     <title>WebSearch Agent — Administration</title>
     <link rel="icon" type="image/svg+xml" href="/admin/img/web.svg">
     <link rel="stylesheet" href="/admin/styles.css?v=20261123b">
-    <link rel="stylesheet" href="/admin/premium.css?v=20261209d">
+    <link rel="stylesheet" href="/admin/premium.css?v=20261209e">
     <link rel="stylesheet" href="/admin/corpus.css?v=20261209c">
     <script src="/admin/vendor/lucide.js"></script>
     <script src="/admin/vendor/marked.min.js"></script>
@@ -931,12 +931,13 @@
                     <button class="act-tab active" data-tab="overview" onclick="actTab('overview')">Vue d'ensemble</button>
                     <button class="act-tab" data-tab="explore" onclick="actTab('explore')">Explorer</button>
                     <button class="act-tab" data-tab="trends" onclick="actTab('trends')">Tendances</button>
-                    <button class="act-tab" data-tab="logs" onclick="actTab('logs')">Logs</button>
-                    <button class="act-tab" data-tab="convs" onclick="actTab('convs')">Conversations</button>
+                    <button class="act-tab" data-tab="slow" onclick="actTab('slow')">Appels lents</button>
+                    <button class="act-tab" data-tab="logs" onclick="actTab('logs')">Journal des appels</button>
                 </div>
                 <div class="act-pane" id="act-pane-overview"><div class="act-empty">Chargement…</div></div>
                 <div class="act-pane" id="act-pane-explore" hidden></div>
                 <div class="act-pane" id="act-pane-trends" hidden></div>
+                <div class="act-pane" id="act-pane-slow" hidden></div>
                 <div class="act-pane" id="act-pane-logs" hidden></div>
                 <div class="act-pane" id="act-pane-convs" hidden>
                     <div hidden>
@@ -961,6 +962,7 @@
                         <p class="dashboard-subtitle">Journal systeme en temps reel</p>
                     </div>
                     <div class="logs-header-right">
+                        <button class="btn btn-ghost btn-sm" onclick="navigate('threads')"><i data-lucide="list"></i> Appels API</button>
                         <div class="logs-live-indicator" id="logs-live-badge">
                             <span class="logs-live-dot"></span>
                             <span class="logs-live-text">Live</span>
@@ -1075,7 +1077,8 @@
 
                 <div class="card-static mb-6">
                     <div class="card-header">
-                        <div class="card-title"><i data-lucide="server"></i> Etat du service</div>
+                        <div class="card-title"><i data-lucide="server"></i> Contrôle du service</div>
+                        <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="navigate('metrics')"><i data-lucide="activity"></i> Santé serveur</button>
                     </div>
                     <div class="flex items-center gap-4 mb-4">
                         <div id="service-status">
@@ -1112,7 +1115,7 @@
                 <div class="dashboard-header">
                     <div>
                         <h2 class="dashboard-title">Metriques</h2>
-                        <p class="dashboard-subtitle">Activité API — toutes routes, toutes applications, scanners inclus</p>
+                        <p class="dashboard-subtitle">CPU, mémoire, disque, température, dépendances et saturation</p>
                     </div>
                     <div class="metrics-live-wrap">
                         <span class="live-dot" id="metrics-live-badge"></span>
@@ -1121,49 +1124,40 @@
                 </div>
 
                 <div class="act-tabs" id="metrics-tabs">
-                    <button class="act-tab active" data-mt="live" onclick="mtTab('live')">Temps réel</button>
+                    <button class="act-tab active" data-mt="server" onclick="mtTab('server')">Serveur</button>
                     <button class="act-tab" data-mt="sources" onclick="mtTab('sources')">Sources</button>
                     <button class="act-tab" data-mt="budget" onclick="mtTab('budget')">Budget</button>
-                    <button class="act-tab" data-mt="slow" onclick="mtTab('slow')">Lentes / Coûteuses</button>
                     <button class="act-tab" data-mt="alerts" onclick="mtTab('alerts')">Alertes</button>
                 </div>
 
-                <div class="ob-pane" id="mt-pane-live">
+                <div class="ob-pane" id="mt-pane-server">
 
                 <div class="metrics-notice" id="metrics-notice" hidden>
-                    <div class="metrics-notice-icon"><i data-lucide="info"></i></div>
+                    <div class="metrics-notice-icon"><i data-lucide="alert-triangle"></i></div>
                     <div class="metrics-notice-body">
-                        <div class="metrics-notice-title">Aucune requête API</div>
+                        <div class="metrics-notice-title">Santé serveur indisponible</div>
                         <div class="metrics-notice-desc" id="metrics-notice-desc"></div>
                     </div>
                 </div>
 
-                <div class="dash-head">
-                    <select class="act-select" id="metrics-range" onchange="metricsSetRange(this.value)">
-                        <option value="24h">24 heures</option>
-                        <option value="7d">7 jours</option>
-                        <option value="30d">30 jours</option>
-                    </select>
-                    <button class="act-select" onclick="loadMetricsActivity()">Actualiser</button>
-                </div>
-
-                <div class="act-kpis" id="metrics-activity-kpis"></div>
+                <div class="act-kpis" id="system-kpis"></div>
 
                 <div class="act-grid2">
-                    <div class="act-card"><div class="act-card-h">Requêtes</div><div id="metrics-chart-requests"></div></div>
-                    <div class="act-card"><div class="act-card-h">Erreurs 5xx</div><div id="metrics-chart-errors"></div></div>
+                    <div class="act-card">
+                        <div class="act-card-h">Dépendances</div>
+                        <div id="system-deps"></div>
+                    </div>
+                    <div class="act-card">
+                        <div class="act-card-h">Saturation & processus</div>
+                        <div id="system-saturation"></div>
+                    </div>
                 </div>
 
-                <div class="act-grid2">
-                    <div class="act-card"><div class="act-card-h">Top routes</div><div id="metrics-top-routes"></div></div>
-                    <div class="act-card"><div class="act-card-h">Top apps</div><div id="metrics-top-apps"></div></div>
-                </div>
-
-                </div><!-- /mt-pane-live -->
+                </div><!-- /mt-pane-server -->
 
                 <div class="ob-pane" id="mt-pane-sources" hidden></div>
                 <div class="ob-pane" id="mt-pane-budget" hidden></div>
-                <div class="ob-pane" id="mt-pane-slow" hidden></div>
+                
                 <div class="ob-pane" id="mt-pane-alerts" hidden></div>
             </div>
 
@@ -1865,19 +1859,19 @@
     </div>
 
     <script src="/admin/utils.js?v=2"></script>
-    <script src="/admin/js/dashboard.js?v=20261209b"></script>
+    <script src="/admin/js/dashboard.js?v=20261209c"></script>
     <script src="/admin/js/apikeys.js?v=20261122a"></script>
     <script src="/admin/js/sources.js?v=20261122a"></script>
     <script src="/admin/js/threads.js"></script>
-    <script src="/admin/js/activity.js?v=20261209a"></script>
+    <script src="/admin/js/activity.js?v=20261209b"></script>
     <script src="/admin/js/logs.js?v=dark1"></script>
     <script src="/admin/js/service.js"></script>
     <script src="/admin/js/chat.js"></script>
     <script src="/admin/js/appearance.js"></script>
     <script src="/admin/js/settings.js"></script>
     <script src="/admin/js/clients.js"></script>
-    <script src="/admin/js/metrics.js?v=4"></script>
-    <script src="/admin/js/observability.js?v=1"></script>
+    <script src="/admin/js/metrics.js?v=5"></script>
+    <script src="/admin/js/observability.js?v=2"></script>
     <script src="/admin/js/corpus/state.js?v=5"></script>
     <script src="/admin/js/corpus/overview.js?v=3"></script>
     <script src="/admin/js/corpus/collections.js?v=5"></script>

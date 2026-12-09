@@ -25,17 +25,15 @@ def test_metrics_page_has_observability_tabs():
     html = _html()
     assert 'id="metrics-tabs"' in html
     tabs = set(re.findall(r'data-mt="([^"]+)"', html))
-    assert tabs == {"live", "sources", "budget", "slow", "alerts"}
+    assert tabs == {"server", "sources", "budget", "alerts"}
     for name in tabs:
         assert f'id="mt-pane-{name}"' in html
 
 
-def test_live_content_is_wrapped_without_changing_ids():
+def test_server_tab_exposes_system_health_blocks():
     html = _html()
-    assert 'id="mt-pane-live"' in html
-    # L'onglet live lit l'activité API (api_calls) et n'a plus de doublons.
-    for keep in ("metrics-activity-kpis", "metrics-chart-requests", "metrics-chart-errors",
-                 "metrics-top-routes", "metrics-top-apps"):
+    assert 'id="mt-pane-server"' in html
+    for keep in ("system-kpis", "system-deps", "system-saturation"):
         assert f'id="{keep}"' in html
 
 

@@ -40,6 +40,7 @@
 
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
+- `tests/test_corpus_mobile.py`
 - `tests/test_corpus_overlay.py`
 - `tests/test_corpus_ui.py`
 

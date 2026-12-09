@@ -7,20 +7,40 @@
 
 ## API publique
 
+- `corpusAfterModalClose()`
 - `corpusApi()`
 - `corpusAttr()`
 - `corpusBadge()`
+- `corpusBuildToc()`
+- `corpusCloseDetail()`
 - `corpusDebounce()`
 - `corpusDecode()`
+- `corpusDetailMotion()`
 - `corpusEmpty()`
+- `corpusExternalLinks()`
 - `corpusFillSelects()`
+- `corpusFirstHeading()`
+- `corpusHasDirtyEditor()`
 - `corpusInitIcons()`
+- `corpusIsPhone()`
+- `corpusModalBack()`
+- `corpusModalBind()`
+- `corpusModalCancel()`
+- `corpusModalTitle()`
+- `corpusOpenDetailModal()`
 - `corpusPathUrl()`
+- `corpusRenderDocument()`
 - `corpusRenderMarkdown()`
+- `corpusRevealDetail()`
+- `corpusSanitizeHtml()`
 - `corpusSeverityBadge()`
+- `corpusSlug()`
 - `corpusSplitBody()`
+- `corpusStripDuplicateTitle()`
+- `corpusStructureMeta()`
 - `corpusSwitchTab()`
 - `corpusToast()`
+- `corpusWrapTables()`
 - `formatBytes()`
 - `formatNumber()`
 
@@ -42,6 +62,8 @@
 - `tests/test_admin_sources.py`
 - `tests/test_budget.py`
 - `tests/test_completion_budget.py`
+- `tests/test_corpus_mobile.py`
+- `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_crosslingual.py`

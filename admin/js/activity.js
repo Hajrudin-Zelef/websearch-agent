@@ -194,6 +194,31 @@ function actFillSel(id, label, list, cur) {
     s.innerHTML = `<option value="">${label}</option>` + items.map(v => `<option value="${actEsc(v)}"${v === cur ? ' selected' : ''}>${actEsc(v)}</option>`).join('');
 }
 
+async function actSlow() {
+    const pane = $('#act-pane-slow');
+    if (!pane) return;
+    pane.innerHTML = '<div class="act-empty">Chargement…</div>';
+    const d = await api(`/admin/api/activity/slow?range=${ACT.range}&by=duration&limit=50`);
+    const items = d.items || [];
+    if (!items.length) {
+        pane.innerHTML = '<div class="act-card"><div class="act-empty">Aucun appel sur la période.</div></div>';
+        return;
+    }
+    pane.innerHTML = `<div class="act-card"><div class="act-card-h">Appels les plus lents</div>
+        <div class="act-wrap"><table class="act-table">
+            <thead><tr><th>Date</th><th>Route</th><th>Modèle</th><th>Durée</th><th>Coût</th><th>Tokens</th></tr></thead>
+            <tbody>${items.map((r) => `<tr class="link" onclick="actOpen(${r.id})">
+                <td data-l="Date">${actDate(r.ts)}</td>
+                <td data-l="Route">${actEsc(r.route || '—')}</td>
+                <td data-l="Modèle">${actEsc(r.model || '—')}</td>
+                <td data-l="Durée">${actMs(r.duration_ms)}</td>
+                <td data-l="Coût">${actC(r.cost)}</td>
+                <td data-l="Tokens">${actN((r.tokens_in || 0) + (r.tokens_out || 0))}</td>
+            </tr>`).join('')}</tbody>
+        </table></div></div>`;
+    initIcons();
+}
+
 function actLogsShell() {
     const el = $('#act-pane-logs');
     if (el.dataset.ready) return;
@@ -429,7 +454,7 @@ async function actTrends() {
 function actTab(t) {
     ACT.tab = t;
     document.querySelectorAll('#act-tabs .act-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-    ['overview', 'explore', 'trends', 'logs', 'convs'].forEach(x => { const p = $('#act-pane-' + x); if (p) p.hidden = x !== t; });
+    ['overview', 'explore', 'trends', 'slow', 'logs', 'convs'].forEach(x => { const p = $('#act-pane-' + x); if (p) p.hidden = x !== t; });
     actLoad();
 }
 
@@ -438,6 +463,7 @@ async function actLoad() {
         if (ACT.tab === 'overview') await actOverview();
         else if (ACT.tab === 'explore') await actExplore();
         else if (ACT.tab === 'trends') await actTrends();
+        else if (ACT.tab === 'slow') await actSlow();
         else if (ACT.tab === 'logs') await actLogs();
         else if (typeof loadConversations === 'function') await loadConversations();
     } catch (e) {

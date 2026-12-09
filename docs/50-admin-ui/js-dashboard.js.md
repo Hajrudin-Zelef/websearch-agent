@@ -8,11 +8,13 @@
 ## API publique
 
 - `dashAppels()`
+- `dashBytes()`
 - `dashCalc()`
 - `dashDetail()`
 - `dashDonut()`
 - `dashDrawer()`
 - `dashGoJournal()`
+- `dashHealthStrip()`
 - `dashInt()`
 - `dashIp()`
 - `dashKpi()`
@@ -28,7 +30,6 @@
 - `dashRender()`
 - `dashSetRange()`
 - `dashSystem()`
-- `dashTab()`
 - `dashTopCard()`
 - `loadDashboard()`
 
@@ -53,6 +54,8 @@
 
 ## Tests associés
 
+- `tests/test_admin_mobile_cards.py`
+- `tests/test_dashboard_ui.py`
 - `tests/test_observability_ui.py`
 
 ## Points de vigilance

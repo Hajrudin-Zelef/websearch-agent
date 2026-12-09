@@ -32,6 +32,7 @@
 - `tests/test_no_prints.py`
 - `tests/test_observability_ui.py`
 - `tests/test_routes.py`
+- `tests/test_system_health.py`
 
 ## Points de vigilance
 

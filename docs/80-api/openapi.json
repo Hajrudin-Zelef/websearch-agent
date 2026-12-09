@@ -2507,6 +2507,26 @@
         ]
       }
     },
+    "/admin/api/system/health": {
+      "get": {
+        "description": "CPU/RAM/disque/température, dépendances et saturation (session admin).",
+        "operationId": "system_health_admin_api_system_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Santé système du conteneur",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/admin/cache/clear": {
       "post": {
         "description": "Vide le cache LRU.",

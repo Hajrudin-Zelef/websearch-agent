@@ -28,7 +28,8 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_metrics_ui.py`
+- `tests/test_system_health.py`
 
 ## Points de vigilance
 

@@ -27,6 +27,7 @@
 - `core.logging_setup`
 - `core.monitoring`
 - `core.settings`
+- `core.system_health`
 - `routes.activity`
 - `routes.admin`
 - `routes.api`
@@ -62,8 +63,10 @@
 - `tests/test_csrf.py`
 - `tests/test_docs.py`
 - `tests/test_integration.py`
+- `tests/test_metrics_ui.py`
 - `tests/test_no_prints.py`
 - `tests/test_oauth.py`
+- `tests/test_observability_ui.py`
 - `tests/test_rag_contract.py`
 - `tests/test_routes.py`
 - `tests/test_settings_contract.py`

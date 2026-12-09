@@ -27,6 +27,7 @@
 - `tests/test_events.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
+- `tests/test_metrics_ui.py`
 
 ## Points de vigilance
 

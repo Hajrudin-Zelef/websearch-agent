@@ -7,6 +7,7 @@
 | `tests/test_activity.py` | 36 | test_db_path_comes_from_env |
 | `tests/test_activity_alerts.py` | 7 | test_alerts_section_is_accepted_with_types |
 | `tests/test_admin_keys.py` | 5 | test_api_key_goes_to_secret_store_not_dotenv |
+| `tests/test_admin_mobile_cards.py` | 7 | test_grid4_becomes_two_columns_on_phones |
 | `tests/test_admin_sources.py` | 8 | test_peek_ne_consomme_pas |
 | `tests/test_apikeys.py` | 11 | La table clients ne doit plus avoir de colonne api_key en clair. |
 | `tests/test_auth.py` | 5 | Cree une session et retourne un token. |
@@ -21,13 +22,16 @@
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
 | `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |
 | `tests/test_corpus_guard.py` | 3 | test_rebuild_refuse_quand_corpus_absent |
+| `tests/test_corpus_mobile.py` | 10 | test_modal_is_a_native_dialog |
 | `tests/test_corpus_overlay.py` | 5 | test_parse_chunk_reads_every_frontmatter_field |
+| `tests/test_corpus_render.py` | 7 | test_markdown_is_parsed_before_being_escaped |
 | `tests/test_corpus_store.py` | 20 | test_rejects_escaping_paths |
 | `tests/test_corpus_sync.py` | 5 | test_skips_without_git_repo |
 | `tests/test_corpus_ui.py` | 7 | test_inline_handlers_are_defined |
 | `tests/test_corpus_verify.py` | 8 | test_clean_corpus_has_no_error |
 | `tests/test_crosslingual.py` | 11 | test_detection_francais |
 | `tests/test_csrf.py` | 16 | test_generate_csrf_token_returns_string |
+| `tests/test_dashboard_ui.py` | 8 | test_mobile_kpi_grid_is_two_compact_columns |
 | `tests/test_deepsearch.py` | 5 | test_deepsearch_returns_cited_answer |
 | `tests/test_docs.py` | 2 | Vérifie que le code de server.py gère correctement docs_url. |
 | `tests/test_docs_coverage.py` | 3 | test_docs_cover_every_source |
@@ -43,6 +47,7 @@
 | `tests/test_logging_redaction.py` | 5 | test_github_token_is_redacted |
 | `tests/test_memory_tokens.py` | 8 | test_count_and_fit_keep_system_and_recent |
 | `tests/test_merge.py` | 7 | test_canonical_url_strips_tracking_and_fragment |
+| `tests/test_metrics_ui.py` | 6 | test_live_badge_only_green_after_a_successful_fetch |
 | `tests/test_models.py` | 9 | Le pool contient au moins 1 modele. |
 | `tests/test_no_prints.py` | 1 | test_no_runtime_prints |
 | `tests/test_no_silent_errors.py` | 1 | test_no_silent_except_handlers |
@@ -72,5 +77,6 @@
 | `tests/test_sources_new.py` | 8 | test_youcom_parsing |
 | `tests/test_sources_registry.py` | 7 | test_registry_tools_all_have_a_group |
 | `tests/test_ssrf.py` | 44 | test_file_scheme_blocked |
+| `tests/test_system_health.py` | 3 | test_snapshot_shape |
 | `tests/test_systemctl.py` | 8 | service_restart doit écrire dans le fichier d'audit. |
 | `tests/test_totp_persistence.py` | 3 | test_runtime_env_lives_in_data_dir |

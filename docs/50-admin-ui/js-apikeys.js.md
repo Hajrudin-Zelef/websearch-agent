@@ -44,7 +44,7 @@
 
 ## Tests associés
 
-- Tests statiques UI (`tests/test_corpus_ui.py`).
+- `tests/test_admin_mobile_cards.py`
 
 ## Points de vigilance
 

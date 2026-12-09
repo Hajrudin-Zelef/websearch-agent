@@ -34,10 +34,13 @@
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_guard.py`
+- `tests/test_corpus_mobile.py`
 - `tests/test_corpus_overlay.py`
+- `tests/test_corpus_render.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_crosslingual.py`
+- `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs_quality.py`
 - `tests/test_docs_users.py`
@@ -49,7 +52,6 @@
 - `tests/test_no_prints.py`
 - `tests/test_no_silent_errors.py`
 - `tests/test_oauth.py`
-- `tests/test_observability_ui.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_contract.py`

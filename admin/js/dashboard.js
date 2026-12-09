@@ -1,7 +1,6 @@
 /* Dashboard — onglets, détails des cartes, journal (données api_calls) */
 const DASH = { range: '24h', tab: 'overview', timer: null, data: null };
 const DASH_RANGES = { '24h': '24 heures', '7d': '7 jours', '30d': '30 jours' };
-const DASH_TABS = [['overview', "Vue d'ensemble"], ['top', 'Classements'], ['system', 'Système'], ['journal', 'Journal']];
 
 function dashDonut(pct, color, label, sub) {
     const C = 2 * Math.PI * 38, p = Math.max(0, Math.min(100, Number(pct) || 0));
@@ -28,25 +27,51 @@ function dashCalc() {
         e5, e4,
         okRate: k && k.requests ? +(100 - e5 * 100 / k.requests).toFixed(1) : (D.isOnline ? 100 : 0),
         cacheRate: k ? (k.cache_rate || 0) : 0,
-        isOnline: !!D.isOnline, threads: D.threads || [],
+        isOnline: !!D.isOnline, threads: D.threads || [], system: D.system || null,
     };
 }
 
 function dashSetRange(r) { DASH.range = r; DASHLG.offset = 0; loadDashboard(); }
-function dashTab(t) { DASH.tab = t; dashRender(); }
+
+function dashBytes(value) {
+    const n = Number(value) || 0;
+    if (n <= 0) return '—';
+    const units = ['o', 'Ko', 'Mo', 'Go'];
+    const i = Math.min(units.length - 1, Math.floor(Math.log(n) / Math.log(1024)));
+    return `${(n / 1024 ** i).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+}
+
+function dashHealthStrip(system) {
+    const c = system && system.current;
+    if (!c) return '';
+    const cpu = c.cpu || {}, mem = c.memory || {}, disk = c.disk || {};
+    const temp = c.temperature || null;
+    const tone = (pct, warn, crit) => (pct == null ? '' : pct >= crit ? 'bad' : pct >= warn ? 'warn' : '');
+    const tile = (label, value, sub, pct, warn, crit) => `<div class="dash-health-item ${tone(pct, warn, crit)}">
+        <span class="dash-health-label">${label}</span><b>${value}</b><span class="dash-health-sub">${sub}</span></div>`;
+    return `<div class="dash-health">
+        ${tile('CPU', `${Math.round(cpu.pct || 0)} %`, cpu.limit ? `${cpu.limit} cœur` : 'hôte', cpu.pct, 80, 95)}
+        ${tile('RAM', `${Math.round(mem.pct || 0)} %`, `${dashBytes(mem.used)} / ${dashBytes(mem.total)}`, mem.pct, 85, 95)}
+        ${tile('Disque', `${Math.round(disk.pct || 0)} %`, `${dashBytes(disk.free)} libres`, disk.pct, 85, 95)}
+        ${tile('Temp', temp ? `${Math.round(temp.c)} °C` : '—', temp ? temp.source : 'non exposée', temp ? temp.c : null, 75, 85)}
+        <button class="act-select dash-health-link" onclick="navigate('metrics')">Détails</button>
+    </div>`;
+}
 
 async function loadDashboard() {
     const root = $('#dash-root');
     if (!root) return;
-    const [h, t, o] = await Promise.allSettled([
+    const [h, t, o, s] = await Promise.allSettled([
         api('/health'), api('/threads'),
         api('/admin/api/activity/overview?range=' + DASH.range),
+        api('/admin/api/system/health'),
     ]);
     const health = h.status === 'fulfilled' ? h.value : null;
     DASH.data = {
         isOnline: !!health && health.status === 'ok',
         threads: t.status === 'fulfilled' && Array.isArray(t.value) ? t.value : [],
         d: o.status === 'fulfilled' ? o.value : null,
+        system: s.status === 'fulfilled' ? s.value : null,
     };
     const dot = $('#server-dot');
     if (dot) {
@@ -73,6 +98,9 @@ function dashRender() {
             ${Object.entries(DASH_RANGES).map(([v, l]) => `<option value="${v}" ${DASH.range === v ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
         <button class="act-select" onclick="loadDashboard()">Actualiser</button>
+        <button class="act-select" onclick="navigate('threads')">Activité API</button>
+        <button class="act-select" onclick="navigate('metrics')">Santé serveur</button>
+        <button class="act-select" onclick="navigate('logs')">Logs</button>
     </div>`;
     const errSub = c.e5 === 0 && c.e4 === 0
         ? '<span class="act-delta">aucune erreur</span>'
@@ -85,12 +113,10 @@ function dashRender() {
         dashKpi('latency', 'Latence p50', actMs(c.k.p50), `<span class="act-delta">p95 ${actMs(c.k.p95)}</span>`, c.s.latency, null),
         dashKpi('cache', 'Cache hit', actPct(c.k.cache_rate) + '%', actDelta(c.k.cache_rate, c.p.cache_rate), [], null),
     ].join('')}</div>` : '<div class="act-card"><div class="act-empty">Données d\'activité indisponibles</div></div>';
-    const tabs = `<div class="act-tabs">${DASH_TABS.map(([id, l]) =>
-        `<button class="act-tab${DASH.tab === id ? ' active' : ''}" onclick="dashTab('${id}')">${l}</button>`).join('')}</div>`;
+    const health = dashHealthStrip(c.system);
 
-    root.innerHTML = head + kpis + tabs + `<div id="dash-pane">${dashPane(DASH.tab, c)}</div>`;
+    root.innerHTML = head + kpis + health + `<div id="dash-pane">${dashPane('overview', c)}</div>`;
     initIcons();
-    if (DASH.tab === 'journal') dashLogs();
 }
 
 function dashPane(tab, c) {

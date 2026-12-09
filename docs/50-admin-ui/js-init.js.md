@@ -26,6 +26,7 @@
 
 ## Tests associés
 
+- `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_csrf.py`

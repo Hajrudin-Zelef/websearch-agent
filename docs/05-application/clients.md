@@ -38,6 +38,7 @@
 
 ## Tests associés
 
+- `tests/test_admin_mobile_cards.py`
 - `tests/test_apikeys.py`
 - `tests/test_client_plans.py`
 - `tests/test_csrf.py`

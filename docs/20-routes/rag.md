@@ -34,6 +34,7 @@
 - `tests/test_activity.py`
 - `tests/test_auth_security.py`
 - `tests/test_corpus.py`
+- `tests/test_corpus_render.py`
 - `tests/test_crosslingual.py`
 - `tests/test_csrf.py`
 - `tests/test_merge.py`

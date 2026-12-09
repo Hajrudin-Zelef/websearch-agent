@@ -57,6 +57,7 @@
 ## Tests associés
 
 - `tests/test_activity.py`
+- `tests/test_admin_mobile_cards.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`

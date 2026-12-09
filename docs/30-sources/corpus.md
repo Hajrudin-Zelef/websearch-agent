@@ -43,16 +43,20 @@
 
 ## Tests associés
 
+- `tests/test_admin_mobile_cards.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_export.py`
 - `tests/test_corpus_guard.py`
+- `tests/test_corpus_mobile.py`
 - `tests/test_corpus_overlay.py`
+- `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_corpus_verify.py`
+- `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`

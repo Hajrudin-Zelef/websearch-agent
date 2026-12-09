@@ -477,6 +477,8 @@ async def startup_event():
 
     from core.monitoring import start_snapshot_thread
     start_snapshot_thread()
+    from core.system_health import start_sampler
+    start_sampler()
 
     # Overlay du corpus : initialise le depot git de la couche modifiable.
     try:

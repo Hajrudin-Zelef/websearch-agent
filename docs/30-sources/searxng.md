@@ -32,6 +32,7 @@
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_sources_registry.py`
+- `tests/test_system_health.py`
 
 ## Points de vigilance
 

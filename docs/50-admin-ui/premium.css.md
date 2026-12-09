@@ -23,6 +23,9 @@
 
 ## Tests associés
 
+- `tests/test_admin_mobile_cards.py`
+- `tests/test_dashboard_ui.py`
+- `tests/test_metrics_ui.py`
 - `tests/test_observability_ui.py`
 
 ## Points de vigilance

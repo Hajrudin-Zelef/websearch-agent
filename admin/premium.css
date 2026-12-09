@@ -526,3 +526,21 @@ body #corpus-panel-overview .grid-4>.card .card-label{font-size:11px;line-height
 @media (max-width: 640px) {
     .metrics-notice{flex-wrap:wrap}
 }
+
+/* ─── Métriques : dépendances ─── */
+.system-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+
+/* ─── Dashboard : bandeau santé serveur ─── */
+.dash-head{flex-wrap:wrap}
+.dash-health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:stretch;margin-bottom:16px}
+.dash-health-item{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-elevated)}
+.dash-health-label{display:block;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}
+.dash-health-item b{display:block;font-size:20px;line-height:1.1;color:var(--text);margin-top:4px;font-variant-numeric:tabular-nums}
+.dash-health-sub{display:block;font-size:11px;color:var(--text-muted);margin-top:2px}
+.dash-health-item.warn b{color:var(--warning)}
+.dash-health-item.bad b{color:var(--danger)}
+.dash-health-link{align-self:center;height:36px}
+@media (max-width: 640px) {
+    .dash-health{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .dash-health-link{grid-column:1/-1;justify-self:start}
+}

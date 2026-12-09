@@ -21,6 +21,7 @@
 - `core`
 - `core.concurrency`
 - `core.logging_setup`
+- `core.monitoring`
 - `core.settings`
 - `routes.guards`
 - `routes.oauth`
@@ -49,4 +50,4 @@
 
 ## Points de vigilance
 
-- 2 bloc(s) `except Exception` (chacun est journalise).
+- 3 bloc(s) `except Exception` (chacun est journalise).

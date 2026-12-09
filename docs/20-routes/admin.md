@@ -65,6 +65,7 @@
 - `async def docs_ui()` — Sert la documentation interactive.
 - `async def docs_file(filename: str)` — Sert un document Markdown de docs-users/ pour la page Documentation.
 - `async def serve_admin_static(filename: str)` — Sert les fichiers statiques du dossier admin (CSS, JS, images, etc.).
+- `async def system_health(request: Request)` — CPU/RAM/disque/température, dépendances et saturation (session admin).
 
 ## Dépendances
 
@@ -79,7 +80,9 @@
 - `core.settings`
 - `core.source_health`
 - `core.ssrf`
+- `core.system_health`
 - `routes.auth`
+- `routes.guards`
 - `routes.rate_limit`
 - `sources`
 - `sources.groups`
@@ -106,17 +109,22 @@
 - `tests/test_activity.py`
 - `tests/test_activity_alerts.py`
 - `tests/test_admin_keys.py`
+- `tests/test_admin_mobile_cards.py`
 - `tests/test_admin_sources.py`
 - `tests/test_auth_security.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
+- `tests/test_corpus_mobile.py`
+- `tests/test_corpus_render.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_csrf.py`
+- `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs.py`
 - `tests/test_docs_users.py`
 - `tests/test_integration.py`
 - `tests/test_logging_instrumentation.py`
+- `tests/test_metrics_ui.py`
 - `tests/test_oauth.py`
 - `tests/test_observability_ui.py`
 - `tests/test_rag_contract.py`
