@@ -215,9 +215,164 @@ function corpusSplitBody(content) {
     return match ? text.slice(match[0].length) : text;
 }
 
+const CORPUS_DROP_TAGS = 'script,style,iframe,object,embed,link,meta,base,form,button,textarea,select,option,template';
+const CORPUS_URL_ATTRS = ['href', 'src', 'xlink:href', 'action', 'formaction'];
+
+// Sanitisation après parsing : on garde le Markdown (citations, code, tableaux)
+// tout en neutralisant le HTML dangereux contenu dans un chunk.
+function corpusSanitizeHtml(html) {
+    if (typeof DOMParser === 'undefined') return escapeHtml(html || '');
+    const doc = new DOMParser().parseFromString(html || '', 'text/html');
+    doc.body.querySelectorAll(CORPUS_DROP_TAGS).forEach((node) => node.remove());
+    doc.body.querySelectorAll('input').forEach((node) => {
+        if ((node.getAttribute('type') || '').toLowerCase() !== 'checkbox') node.remove();
+        else {
+            node.setAttribute('disabled', '');
+            node.removeAttribute('onclick');
+        }
+    });
+    doc.body.querySelectorAll('*').forEach((node) => {
+        [...node.attributes].forEach((attr) => {
+            const name = attr.name.toLowerCase();
+            if (name.startsWith('on') || name === 'srcdoc' || name === 'style' || name === 'srcset' || name === 'formaction') {
+                node.removeAttribute(attr.name);
+                return;
+            }
+            if (CORPUS_URL_ATTRS.includes(name) && /^\s*(javascript|vbscript|data:text\/html)/i.test(attr.value)) {
+                node.removeAttribute(attr.name);
+            }
+        });
+    });
+    return doc.body.innerHTML;
+}
+
+function corpusSlug(text) {
+    return String(text || '').toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+        .slice(0, 60) || 'section';
+}
+
+function corpusFirstHeading(markdown) {
+    const match = String(markdown || '').match(/^\s*#\s+(.+)$/m);
+    return match ? match[1].trim() : '';
+}
+
+// Le titre est déjà affiché par l'en-tête du lecteur / du modal.
+function corpusStripDuplicateTitle(root) {
+    const first = root.querySelector('h1');
+    if (first) first.remove();
+}
+
+// `## Metadata` + liste à puces -> fiche 2 colonnes (label / valeur + badge).
+function corpusStructureMeta(root) {
+    const heading = [...root.querySelectorAll('h1, h2, h3')]
+        .find((node) => /^(metadata|m[ée]tadonn[ée]es)$/i.test(node.textContent.trim()));
+    if (!heading) return;
+    let list = heading.nextElementSibling;
+    let hops = 0;
+    while (list && list.tagName !== 'UL' && hops < 2) {
+        list = list.nextElementSibling;
+        hops += 1;
+    }
+    if (!list || list.tagName !== 'UL') return;
+    const card = document.createElement('dl');
+    card.className = 'md-meta';
+    [...list.children].forEach((li) => {
+        const strong = li.querySelector('strong');
+        const anchor = li.querySelector('a[href]');
+        let label = strong ? strong.textContent.replace(/[:\s]+$/, '').trim() : '';
+        let value;
+        if (strong) {
+            value = li.textContent.replace(strong.textContent, '').replace(/^\s*[:\s]+/, '').trim();
+        } else {
+            const raw = li.textContent.trim();
+            const colon = raw.indexOf(':');
+            value = colon > 0 ? raw.slice(colon + 1).trim() : raw;
+            if (colon > 0 && !label) label = raw.slice(0, colon).trim();
+        }
+        const dt = document.createElement('dt');
+        dt.textContent = label || '—';
+        const dd = document.createElement('dd');
+        const status = value.match(/^(✅|⚠️|⛔|❌)\s*(.*)$/);
+        if (status) {
+            const kind = status[1] === '✅' ? 'ok' : status[1] === '⚠️' ? 'warn' : 'err';
+            dd.innerHTML = `<span class="md-badge ${kind}">${status[1]} ${escapeHtml(status[2])}</span>`;
+        } else if (anchor && /^https?:/i.test(anchor.getAttribute('href') || '')) {
+            const link = document.createElement('a');
+            link.href = anchor.getAttribute('href');
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = value || anchor.getAttribute('href');
+            dd.appendChild(link);
+        } else {
+            dd.textContent = value || '—';
+        }
+        card.append(dt, dd);
+    });
+    heading.remove();
+    list.replaceWith(card);
+}
+
+function corpusWrapTables(root) {
+    root.querySelectorAll('table').forEach((table) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'md-table-wrap';
+        table.replaceWith(wrap);
+        wrap.appendChild(table);
+    });
+}
+
+function corpusExternalLinks(root) {
+    root.querySelectorAll('a[href]').forEach((link) => {
+        if (/^https?:/i.test(link.getAttribute('href') || '')) {
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+        }
+    });
+}
+
+function corpusBuildToc(root) {
+    const heads = [...root.querySelectorAll('h2, h3')];
+    if (heads.length < 2) return;
+    const box = document.createElement('details');
+    box.className = 'md-toc';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Sommaire';
+    const list = document.createElement('ol');
+    heads.forEach((heading, index) => {
+        const id = 'md-' + corpusSlug(heading.textContent) + '-' + index;
+        heading.id = id;
+        const li = document.createElement('li');
+        if (heading.tagName === 'H3') li.className = 'md-toc-3';
+        const link = document.createElement('a');
+        link.href = '#' + id;
+        link.textContent = heading.textContent.trim();
+        li.appendChild(link);
+        list.appendChild(li);
+    });
+    box.append(summary, list);
+    root.prepend(box);
+}
+
 function corpusRenderMarkdown(markdown) {
-    if (typeof marked === 'undefined') return `<pre>${escapeHtml(markdown || '')}</pre>`;
-    return marked.parse(escapeHtml(markdown || ''));
+    const source = String(markdown || '');
+    if (typeof marked === 'undefined') return `<pre>${escapeHtml(source)}</pre>`;
+    return corpusSanitizeHtml(marked.parse(source, { gfm: true, breaks: false }));
+}
+
+// Rendu final : markdown sûr + titre dédupliqué + fiche métadonnées + sommaire.
+function corpusRenderDocument(markdown) {
+    const safe = corpusRenderMarkdown(markdown);
+    if (typeof document === 'undefined') return safe;
+    const root = document.createElement('div');
+    root.innerHTML = safe;
+    corpusStructureMeta(root);
+    corpusStripDuplicateTitle(root);
+    corpusWrapTables(root);
+    corpusExternalLinks(root);
+    corpusBuildToc(root);
+    return root.innerHTML;
 }
 
 function corpusFillSelects(collections) {

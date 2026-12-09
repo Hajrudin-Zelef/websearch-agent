@@ -310,3 +310,128 @@ body.corpus-modal-open { overflow: hidden; }
     #page-corpus #corpus-panel-explorer .corpus-table td:nth-child(2),
     #page-corpus #corpus-panel-explorer .corpus-table td:nth-child(3) { display: none; }
 }
+
+/* ── Rendu documentaire du Markdown ───────────────────────────────────── */
+body #page-corpus .corpus-preview {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--text-secondary);
+    max-width: 70ch;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    margin: 0;
+}
+body #page-corpus .corpus-preview h1 {
+    font-size: 1.5rem; line-height: 1.25; margin: 0 0 .55em; color: var(--text);
+}
+body #page-corpus .corpus-preview h2 {
+    font-size: 1.2rem; line-height: 1.35; color: var(--text);
+    margin: 1.5em 0 .5em; padding-bottom: .35em; border-bottom: 1px solid var(--border);
+}
+body #page-corpus .corpus-preview h3 {
+    font-size: 1.02rem; line-height: 1.4; color: var(--text); margin: 1.2em 0 .4em;
+}
+body #page-corpus .corpus-preview h1:first-child,
+body #page-corpus .corpus-preview h2:first-child,
+body #page-corpus .corpus-preview h3:first-child { margin-top: 0; }
+body #page-corpus .corpus-preview p { margin: 0 0 1em; }
+body #page-corpus .corpus-preview p:last-child { margin-bottom: 0; }
+body #page-corpus .corpus-preview ul,
+body #page-corpus .corpus-preview ol { margin: 0 0 1em; padding-left: 1.4em; }
+body #page-corpus .corpus-preview li { margin: 0 0 .4em; }
+body #page-corpus .corpus-preview li > ul,
+body #page-corpus .corpus-preview li > ol { margin: .4em 0 0; }
+body #page-corpus .corpus-preview strong { color: var(--text); font-weight: 600; }
+body #page-corpus .corpus-preview a {
+    color: var(--primary); text-decoration: underline; text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+}
+body #page-corpus .corpus-preview hr {
+    border: 0; border-top: 1px solid var(--border); margin: 1.6em 0;
+}
+body #page-corpus .corpus-preview blockquote {
+    margin: 1em 0; padding: .65em 1em; border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0; background: var(--bg-elevated); color: var(--text-secondary);
+}
+body #page-corpus .corpus-preview blockquote p:last-child { margin-bottom: 0; }
+body #page-corpus .corpus-preview code {
+    font-family: var(--font-mono); font-size: .86em; color: var(--text);
+    background: var(--bg-active); padding: 2px 5px; border-radius: 4px;
+}
+body #page-corpus .corpus-preview pre {
+    margin: 1em 0; padding: 12px 14px; overflow: auto; line-height: 1.6;
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px;
+}
+body #page-corpus .corpus-preview pre code {
+    background: none; padding: 0; font-size: 12.5px; color: var(--text-secondary);
+}
+body #page-corpus .corpus-preview .md-table-wrap {
+    margin: 1em 0; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px;
+}
+body #page-corpus .corpus-preview .md-table-wrap table { margin: 0; border: 0; min-width: 420px; }
+body #page-corpus .corpus-preview table { border-collapse: collapse; width: 100%; }
+body #page-corpus .corpus-preview th,
+body #page-corpus .corpus-preview td {
+    border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top;
+}
+body #page-corpus .corpus-preview th { background: var(--bg-elevated); color: var(--text); font-weight: 600; }
+body #page-corpus .corpus-preview img { max-width: 100%; height: auto; border-radius: 8px; margin: 1em 0; }
+body #page-corpus .corpus-preview .md-meta {
+    display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px;
+    margin: 0 0 1.5em; padding: 12px 14px; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--bg-elevated); font-size: 13px;
+}
+body #page-corpus .corpus-preview .md-meta dt { color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+body #page-corpus .corpus-preview .md-meta dd { margin: 0; color: var(--text-secondary); overflow-wrap: anywhere; }
+body #page-corpus .corpus-preview .md-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px;
+    border-radius: 999px; font-size: 12px; font-weight: 600;
+}
+body #page-corpus .corpus-preview .md-badge.ok { background: var(--success-dim); color: var(--success); }
+body #page-corpus .corpus-preview .md-badge.warn { background: var(--warning-dim); color: var(--warning); }
+body #page-corpus .corpus-preview .md-badge.err { background: var(--danger-dim); color: var(--danger); }
+body #page-corpus .corpus-preview .md-toc {
+    margin: 0 0 1.5em; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--bg-elevated);
+}
+body #page-corpus .corpus-preview .md-toc > summary {
+    cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text); list-style: none;
+}
+body #page-corpus .corpus-preview .md-toc > summary::-webkit-details-marker { display: none; }
+body #page-corpus .corpus-preview .md-toc ol { margin: .6em 0 0; padding-left: 1.2em; }
+body #page-corpus .corpus-preview .md-toc li { margin: .2em 0; }
+body #page-corpus .corpus-preview .md-toc .md-toc-3 { margin-left: 1em; }
+body #page-corpus .corpus-preview h2[id],
+body #page-corpus .corpus-preview h3[id] { scroll-margin-top: 80px; }
+
+/* Replis : informations techniques / historique */
+body #page-corpus .corpus-fold {
+    margin-top: 14px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-elevated); overflow: hidden;
+}
+body #page-corpus .corpus-fold > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    cursor: pointer; list-style: none;
+}
+body #page-corpus .corpus-fold > summary::-webkit-details-marker { display: none; }
+body #page-corpus .corpus-fold > summary::after { content: '▸'; color: var(--text-muted); }
+body #page-corpus .corpus-fold[open] > summary::after { content: '▾'; }
+body #page-corpus .corpus-fold .corpus-kv,
+body #page-corpus .corpus-fold #cx-history { padding: 0 12px 12px; margin: 0; }
+
+/* Un seul titre dans le modal : celui de l'en-tête. */
+#page-corpus .corpus-modal .corpus-reader-title { display: none; }
+
+/* Task lists et métadonnées très étroites */
+body #page-corpus .corpus-preview li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.2em; }
+body #page-corpus .corpus-preview input[type="checkbox"] { accent-color: var(--primary); margin-right: .5em; }
+@media (max-width: 420px) {
+    body #page-corpus .corpus-preview .md-meta { grid-template-columns: 1fr; gap: 2px 0; }
+    body #page-corpus .corpus-preview .md-meta dt { margin-top: 8px; }
+    body #page-corpus .corpus-preview .md-meta dt:first-of-type { margin-top: 0; }
+}

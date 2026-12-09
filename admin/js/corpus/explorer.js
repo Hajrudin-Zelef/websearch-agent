@@ -134,7 +134,8 @@ function corpusRenderReader(data) {
     if (!panel) return;
     const chunk = data.chunk || {};
     const front = data.frontmatter || {};
-    const title = front.title || chunk.title || data.path;
+    const title = front.title || chunk.title || corpusFirstHeading(data.content) || data.path;
+    const documentHtml = corpusRenderDocument(corpusSplitBody(data.content));
     panel.innerHTML = `
         <div class="corpus-reader-head">
             <div style="min-width:0">
@@ -143,26 +144,31 @@ function corpusRenderReader(data) {
             </div>
             ${corpusBadge(data.layer, data.layer === 'override' ? 'badge-warning' : data.layer === 'add' ? 'badge-success' : 'badge-neutral')}
         </div>
-        <dl class="corpus-kv">
-            <dt>Corpus</dt><dd>${escapeHtml(chunk.corpus || '—')}</dd>
-            <dt>Domaine</dt><dd>${corpusKv(front.domain)}</dd>
-            <dt>Rôle</dt><dd>${corpusKv(front.role)}</dd>
-            <dt>Section</dt><dd>${escapeHtml(front.section || '—')}</dd>
-            <dt>Acteurs</dt><dd>${escapeHtml(front.actors || '—')}</dd>
-            <dt>Source</dt><dd class="mono">${escapeHtml(front.source || '—')}</dd>
-            <dt>Lignes</dt><dd class="mono">${(front.source_lines || []).join('–') || '—'}</dd>
-            <dt>sha256</dt><dd class="mono">${escapeHtml(String(data.sha256 || '').slice(0, 16))}…</dd>
-            <dt>Indexé</dt><dd>${data.indexed ? 'oui' : 'non'}</dd>
-        </dl>
         <div class="corpus-reader-actions">
             <button class="btn btn-primary btn-sm" onclick="corpusEnterEdit()"><i data-lucide="pencil"></i> Éditer</button>
             <button class="btn btn-secondary btn-sm" onclick="corpusCopyText(this.dataset.value)" data-value="${corpusAttr(data.path)}"><i data-lucide="copy"></i> Copier le chemin</button>
             <button class="btn btn-secondary btn-sm" onclick="corpusRestoreChunk()" title="Annule un tombstone ou une surcharge"><i data-lucide="rotate-ccw"></i> Restaurer</button>
             <button class="btn btn-ghost btn-sm text-danger" onclick="corpusDeleteChunk()"><i data-lucide="trash-2"></i> Supprimer</button>
         </div>
-        <div class="corpus-label" style="margin:var(--sp-3) 0 4px">Historique</div>
-        <div id="cx-history" class="corpus-hint">Chargement…</div>
-        <div class="corpus-preview" id="cx-preview">${corpusRenderMarkdown(corpusSplitBody(data.content))}</div>`;
+        <div class="corpus-preview" id="cx-preview">${documentHtml}</div>
+        <details class="corpus-fold">
+            <summary>Informations techniques</summary>
+            <dl class="corpus-kv">
+                <dt>Corpus</dt><dd>${escapeHtml(chunk.corpus || '—')}</dd>
+                <dt>Domaine</dt><dd>${corpusKv(front.domain)}</dd>
+                <dt>Rôle</dt><dd>${corpusKv(front.role)}</dd>
+                <dt>Section</dt><dd>${escapeHtml(front.section || '—')}</dd>
+                <dt>Acteurs</dt><dd>${escapeHtml(front.actors || '—')}</dd>
+                <dt>Source</dt><dd class="mono">${escapeHtml(front.source || '—')}</dd>
+                <dt>Lignes</dt><dd class="mono">${(front.source_lines || []).join('–') || '—'}</dd>
+                <dt>sha256</dt><dd class="mono">${escapeHtml(String(data.sha256 || '').slice(0, 16))}…</dd>
+                <dt>Indexé</dt><dd>${data.indexed ? 'oui' : 'non'}</dd>
+            </dl>
+        </details>
+        <details class="corpus-fold">
+            <summary>Historique</summary>
+            <div id="cx-history" class="corpus-hint">Chargement…</div>
+        </details>`;
     corpusInitIcons();
     corpusLoadHistory(data.path);
     corpusRevealDetail(panel);
