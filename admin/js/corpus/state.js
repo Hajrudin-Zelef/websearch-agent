@@ -63,29 +63,134 @@ function corpusDetailMotion() {
     return 'smooth';
 }
 
-// Mobile : le lecteur est sous la liste. On bascule en master-detail pour que
-// le tap affiche immédiatement le contenu, sans chercher le scroll.
+// Mobile : le lecteur est sous la liste. Sur téléphone on l'ouvre dans un
+// <dialog> natif (top layer) ; sur tablette on l'amène simplement à l'écran.
+let _corpusModal = { panel: null, parent: null, next: null, pushed: false, fromHistory: false };
+
+function corpusIsPhone() {
+    return !!(window.matchMedia && window.matchMedia('(max-width: 700px)').matches);
+}
+
+function corpusModalTitle(panel) {
+    const heading = panel && panel.querySelector ? panel.querySelector('.corpus-reader-title') : null;
+    return heading && heading.textContent ? heading.textContent.trim() : 'Détail';
+}
+
 function corpusRevealDetail(panel) {
     if (!panel || !panel.closest) return;
-    const split = panel.closest('.corpus-split');
-    if (!split) return;
-    split.classList.add('has-selection');
+    if (corpusIsPhone()) {
+        corpusOpenDetailModal(panel);
+        return;
+    }
     panel.scrollTop = 0;
     if (window.matchMedia && window.matchMedia('(max-width: 1100px)').matches) {
         panel.scrollIntoView({ block: 'start', behavior: corpusDetailMotion() });
     }
 }
 
-function corpusDetailBack(button) {
-    if (!button || !button.closest) return;
-    const split = button.closest('.corpus-split');
-    if (!split) return;
-    split.classList.remove('has-selection');
-    const list = split.firstElementChild;
-    if (list && list.scrollIntoView) {
-        list.scrollIntoView({ block: 'start', behavior: corpusDetailMotion() });
+function corpusOpenDetailModal(panel) {
+    const modal = document.getElementById('corpus-modal');
+    const body = document.getElementById('corpus-modal-body');
+    const title = document.getElementById('corpus-modal-title');
+    if (!modal || !body || !panel) return;
+    if (title) title.textContent = corpusModalTitle(panel);
+    if (_corpusModal.panel === panel) {
+        if (!modal.open && typeof modal.showModal === 'function') modal.showModal();
+        panel.scrollTop = 0;
+        return;
+    }
+    if (!_corpusModal.panel) {
+        _corpusModal = {
+            panel,
+            parent: panel.parentNode,
+            next: panel.nextSibling,
+            pushed: false,
+            fromHistory: false,
+        };
+        body.appendChild(panel);
+        document.body.classList.add('corpus-modal-open');
+        if (typeof modal.showModal === 'function') modal.showModal();
+        else modal.setAttribute('open', '');
+        try {
+            if (window.history && window.history.pushState) {
+                window.history.pushState({ corpusModal: true }, '');
+                _corpusModal.pushed = true;
+            }
+        } catch (error) { /* contexte sans history */ }
+    }
+    panel.scrollTop = 0;
+    const close = modal.querySelector('.corpus-modal-x');
+    if (close) close.focus();
+    corpusInitIcons();
+}
+
+function corpusHasDirtyEditor() {
+    const state = window.CorpusState && window.CorpusState.explorer;
+    const editor = document.getElementById('cx-editor');
+    return !!(state && state.mode === 'edit' && editor && editor.value !== state.content);
+}
+
+function corpusCloseDetail(fromHistory) {
+    const modal = document.getElementById('corpus-modal');
+    if (!modal || !modal.open) return;
+    if (corpusHasDirtyEditor() && !window.confirm('Modifications non enregistrées. Fermer quand même ?')) return;
+    _corpusModal.fromHistory = !!fromHistory;
+    modal.close();
+}
+
+function corpusAfterModalClose() {
+    const { panel, parent, next, pushed, fromHistory } = _corpusModal;
+    if (panel && parent) {
+        if (next && next.parentNode === parent) parent.insertBefore(panel, next);
+        else parent.appendChild(panel);
+    }
+    document.body.classList.remove('corpus-modal-open');
+    _corpusModal = { panel: null, parent: null, next: null, pushed: false, fromHistory: false };
+    const row = document.querySelector('#page-corpus .corpus-split tr.selected');
+    if (row) {
+        if (!row.hasAttribute('tabindex')) row.setAttribute('tabindex', '-1');
+        row.focus();
+    }
+    if (pushed && !fromHistory && window.history && window.history.back) {
+        window.history.back();
     }
 }
+
+// Échap : <dialog> gère la fermeture ; on intercepte seulement l'édition sale.
+function corpusModalCancel(event) {
+    if (corpusHasDirtyEditor() && !window.confirm('Modifications non enregistrées. Fermer quand même ?')) {
+        event.preventDefault();
+    }
+}
+
+function corpusModalBack(event) {
+    const modal = document.getElementById('corpus-modal');
+    if (!modal || !modal.open) return;
+    if (corpusHasDirtyEditor() && !window.confirm('Modifications non enregistrées. Fermer quand même ?')) {
+        if (window.history && window.history.pushState) window.history.pushState({ corpusModal: true }, '');
+        _corpusModal.pushed = true;
+        return;
+    }
+    _corpusModal.fromHistory = true;
+    modal.close();
+}
+
+function corpusModalBind() {
+    const modal = document.getElementById('corpus-modal');
+    if (!modal || modal.dataset.bound) return;
+    modal.dataset.bound = '1';
+    modal.addEventListener('cancel', corpusModalCancel);
+    modal.addEventListener('close', corpusAfterModalClose);
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) corpusCloseDetail();
+    });
+    window.addEventListener('popstate', corpusModalBack);
+    window.addEventListener('resize', () => {
+        if (_corpusModal.panel && !corpusIsPhone()) corpusCloseDetail(true);
+    });
+}
+
+corpusModalBind();
 
 function corpusDebounce(fn, delay) {
     let timer = null;
@@ -139,8 +244,5 @@ function corpusSwitchTab(name) {
     if (name === 'collections') corpusLoadCollections();
     if (name === 'explorer') corpusExplorerLoad(window.CorpusState.explorer.page || 1);
     if (name === 'health' && window.CorpusState.health) corpusRenderHealth(window.CorpusState.health);
-    document.querySelectorAll('#page-corpus .corpus-split.has-selection').forEach((split) => {
-        split.classList.remove('has-selection');
-    });
     corpusInitIcons();
 }

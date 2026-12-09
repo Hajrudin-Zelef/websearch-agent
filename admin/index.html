@@ -19,7 +19,7 @@
     <link rel="icon" type="image/svg+xml" href="/admin/img/web.svg">
     <link rel="stylesheet" href="/admin/styles.css?v=20261123b">
     <link rel="stylesheet" href="/admin/premium.css?v=20261209b">
-    <link rel="stylesheet" href="/admin/corpus.css?v=20261209a">
+    <link rel="stylesheet" href="/admin/corpus.css?v=20261209b">
     <script src="/admin/vendor/lucide.js"></script>
     <script src="/admin/vendor/marked.min.js"></script>
     <style>
@@ -665,6 +665,17 @@
                         <div id="ch-duplicates"><div class="corpus-empty">Analyse en lecture seule — aucun fichier n'est modifié.</div></div>
                     </div>
                 </section>
+
+                <!-- Détail corpus en modal natif (mobile) -->
+                <dialog class="corpus-modal" id="corpus-modal" aria-modal="true" aria-labelledby="corpus-modal-title">
+                    <div class="corpus-modal-panel">
+                        <header class="corpus-modal-head">
+                            <span class="corpus-modal-title" id="corpus-modal-title">Détail</span>
+                            <button type="button" class="corpus-modal-x" id="corpus-modal-x" onclick="corpusCloseDetail()" aria-label="Fermer le détail">×</button>
+                        </header>
+                        <div class="corpus-modal-body" id="corpus-modal-body"></div>
+                    </div>
+                </dialog>
 
             </div>
 
@@ -1977,10 +1988,10 @@
     <script src="/admin/js/clients.js"></script>
     <script src="/admin/js/metrics.js?v=2"></script>
     <script src="/admin/js/observability.js?v=1"></script>
-    <script src="/admin/js/corpus/state.js?v=3"></script>
+    <script src="/admin/js/corpus/state.js?v=4"></script>
     <script src="/admin/js/corpus/overview.js?v=3"></script>
-    <script src="/admin/js/corpus/collections.js?v=4"></script>
-    <script src="/admin/js/corpus/explorer.js?v=4"></script>
+    <script src="/admin/js/corpus/collections.js?v=5"></script>
+    <script src="/admin/js/corpus/explorer.js?v=5"></script>
     <script src="/admin/js/corpus/search.js?v=2"></script>
     <script src="/admin/js/corpus/health.js?v=4"></script>
     <script src="/admin/js/corpus.js?v=2"></script>

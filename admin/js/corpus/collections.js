@@ -155,7 +155,6 @@ async function corpusShowCollection(name) {
             ? (known ? `<a href="#" data-c="${corpusAttr(c.delta_of)}" onclick="corpusOpenCollection(this.dataset.c);return false">${escapeHtml(c.delta_of)}</a>` : escapeHtml(c.delta_of))
             : '';
         panel.innerHTML = `
-            <button class="btn btn-ghost btn-sm corpus-back" onclick="corpusDetailBack(this)"><i data-lucide="arrow-left"></i> Retour aux collections</button>
             <div class="corpus-reader-head">
                 <div style="min-width:0">
                     <div class="corpus-reader-title">${escapeHtml(c.corpus)}</div>
@@ -226,6 +225,7 @@ function corpusExploreEmpty(key, collection) {
 }
 
 function corpusExploreCollection(name) {
+    corpusCloseDetail();
     const state = window.CorpusState.explorer;
     state.emptyDomain = false;
     state.emptyRole = false;
