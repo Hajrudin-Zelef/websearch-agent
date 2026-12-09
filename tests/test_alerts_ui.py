@@ -46,3 +46,13 @@ def test_alert_rows_collapse_to_two_lines_on_mobile():
     blocks = re.findall(r"@media\s*\(max-width:\s*640px\)\s*\{(.*?)\n\}", css, re.S)
     assert any("grid-template-areas" in block and "ob-alert-chev" in block for block in blocks), \
         "les lignes d'alerte doivent se replier en 2 lignes sur mobile"
+
+
+def test_alert_rows_are_sober():
+    row = _fn("obAlertRow", "function obAlertOpen")
+    assert "ob-alert-dot" in row
+    assert "ob-alert-sev" not in row, "plus de badge dans la liste"
+    css = _css()
+    assert "border-left:3px solid var(--warning)" not in css
+    assert "border-left:3px solid var(--danger)" not in css
+    assert ".ob-alert-dot.critical" in css

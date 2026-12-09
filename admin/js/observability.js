@@ -244,11 +244,9 @@ function obAlertWhen(ts) {
 function obAlertRow(alert, index) {
     const kind = OB_LABELS[alert.kind] || alert.kind || 'Alerte';
     const severity = alert.severity === 'critical' ? 'critical' : 'warning';
-    const label = severity === 'critical' ? 'critique' : 'attention';
     return `<button type="button" class="ob-alert-row ${severity}" onclick="obAlertOpen(${index})">
         <span class="ob-alert-time">${actEsc(obAlertWhen(alert.ts))}</span>
-        <span class="ob-alert-type">${actEsc(kind)}</span>
-        <span class="ob-alert-sev"><span class="ob-sev ${severity}">${label}</span></span>
+        <span class="ob-alert-type"><i class="ob-alert-dot ${severity}" aria-hidden="true"></i>${actEsc(kind)}</span>
         <span class="ob-alert-val">${actN(alert.value)} / ${actN(alert.threshold)}</span>
         <span class="ob-alert-chev" aria-hidden="true">›</span>
     </button>`;
