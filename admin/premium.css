@@ -544,3 +544,33 @@ body #corpus-panel-overview .grid-4>.card .card-label{font-size:11px;line-height
     .dash-health{grid-template-columns:repeat(2,minmax(0,1fr))}
     .dash-health-link{grid-column:1/-1;justify-self:start}
 }
+
+/* ─── Alertes : liste compacte + panneau de détail ─── */
+.ob-alert-row{appearance:none;display:grid;grid-template-columns:140px minmax(0,1fr) 96px 120px 16px;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-bottom:6px;border:1px solid var(--border);border-radius:10px;background:var(--bg-surface);color:inherit;text-align:left;font:inherit;cursor:pointer;transition:background var(--duration) var(--ease),border-color var(--duration) var(--ease)}
+.ob-alert-row:hover{background:var(--bg-elevated);border-color:var(--border-hover)}
+.ob-alert-row.critical{border-left:3px solid var(--danger)}
+.ob-alert-row.warning{border-left:3px solid var(--warning)}
+.ob-alert-time,.ob-alert-val{font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted)}
+.ob-alert-type{font-size:12.5px;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ob-alert-sev{justify-self:start}
+.ob-alert-chev{justify-self:end;color:var(--text-muted);font-size:18px;line-height:1}
+.ob-alert-detail-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ob-alert-message{margin:0;font-size:13.5px;line-height:1.6;color:var(--text);overflow-wrap:anywhere}
+.ob-badge-live{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--success);border:1px solid var(--success);border-radius:999px;padding:1px 7px}
+.act-drawer .ob-sev{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.act-drawer .ob-sev.critical{color:var(--danger)}
+.act-drawer .ob-sev.warning{color:var(--warning)}
+.ob-fold{margin-top:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-surface);overflow:hidden}
+.ob-fold>summary{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font-size:12px;font-weight:600;color:var(--text-secondary);cursor:pointer;list-style:none}
+.ob-fold>summary::-webkit-details-marker{display:none}
+.ob-fold>summary::after{content:'▸';color:var(--text-muted)}
+.ob-fold[open]>summary::after{content:'▾'}
+.ob-fold .ob-form,.ob-fold .ob-actions{padding:0 12px 12px}
+@media (max-width:640px){
+    .ob-alert-row{grid-template-columns:1fr auto;grid-template-areas:"type sev" "time val";gap:2px 10px;padding:10px 12px}
+    .ob-alert-type{grid-area:type;white-space:normal}
+    .ob-alert-sev{grid-area:sev;justify-self:end}
+    .ob-alert-time{grid-area:time}
+    .ob-alert-val{grid-area:val;justify-self:end}
+    .ob-alert-chev{display:none}
+}

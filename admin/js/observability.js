@@ -8,6 +8,7 @@ const OB = {
     by: 'duration',
     ids: [],
     config: null,
+    alerts: [],
 };
 
 const OB_RANGES = [['1h', '1 heure'], ['24h', '24 heures'], ['7d', '7 jours'], ['30d', '30 jours']];
@@ -233,6 +234,68 @@ function obOpenCall(i) {
 
 /* ─── Alertes ─── */
 
+function obAlertWhen(ts) {
+    if (!ts) return 'maintenant';
+    return new Date(ts * 1000).toLocaleString('fr-FR', {
+        day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+    });
+}
+
+function obAlertRow(alert, index) {
+    const kind = OB_LABELS[alert.kind] || alert.kind || 'Alerte';
+    const severity = alert.severity === 'critical' ? 'critical' : 'warning';
+    const label = severity === 'critical' ? 'critique' : 'attention';
+    return `<button type="button" class="ob-alert-row ${severity}" onclick="obAlertOpen(${index})">
+        <span class="ob-alert-time">${actEsc(obAlertWhen(alert.ts))}</span>
+        <span class="ob-alert-type">${actEsc(kind)}</span>
+        <span class="ob-alert-sev"><span class="ob-sev ${severity}">${label}</span></span>
+        <span class="ob-alert-val">${actN(alert.value)} / ${actN(alert.threshold)}</span>
+        <span class="ob-alert-chev" aria-hidden="true">›</span>
+    </button>`;
+}
+
+function obAlertOpen(index) {
+    const alert = (OB.alerts || [])[index];
+    if (!alert) return;
+    actEnsureDrawer();
+    const dr = $('#act-drawer');
+    if (!dr) return;
+    const kind = OB_LABELS[alert.kind] || alert.kind || 'Alerte';
+    const severity = alert.severity === 'critical' ? 'critical' : 'warning';
+    const label = severity === 'critical' ? 'critique' : 'attention';
+    const excess = alert.value != null && alert.threshold != null ? alert.value - alert.threshold : null;
+    const row = (name, value) => `<div class="act-kv"><span>${name}</span><b>${value}</b></div>`;
+    const when = new Date((alert.ts || Date.now() / 1000) * 1000).toLocaleString('fr-FR');
+    const body = `
+        <div class="act-sec">
+            <div class="ob-alert-detail-top">
+                <span class="ob-sev ${severity}">${label}</span>
+                ${alert.active ? '<span class="ob-badge-live">active</span>' : ''}
+            </div>
+            <p class="ob-alert-message">${actEsc(alert.msg || '')}</p>
+        </div>
+        <div class="act-sec">
+            <h4>Détails</h4>
+            ${row('Date', actEsc(when))}
+            ${row('Type', actEsc(kind))}
+            ${row('Gravité', label)}
+            ${row('Valeur', actEsc(actN(alert.value)))}
+            ${row('Seuil', actEsc(actN(alert.threshold)))}
+            ${excess != null ? row('Dépassement', `${excess > 0 ? '+' : ''}${actEsc(actN(excess))}`) : ''}
+            ${OB.config && OB.config.window_min ? row("Fenêtre d'analyse", `${OB.config.window_min} min`) : ''}
+            ${row('État', alert.active ? 'active' : 'historique')}
+        </div>`;
+    dr.style.background = 'var(--bg-surface)';
+    dr.innerHTML = `<div class="act-dh">
+        <div class="act-dh-t">${actEsc(kind)}</div>
+        <div class="act-dh-b"><button class="act-x" onclick="actCloseDrawer()" aria-label="Fermer">×</button></div>
+    </div>${body}`;
+    $('#act-overlay').classList.add('open');
+    dr.classList.add('open');
+    const close = dr.querySelector('.act-x');
+    if (close) close.focus();
+}
+
 async function obAlerts() {
     const pane = $('#mt-pane-alerts');
     pane.innerHTML = obShell('Alertes', 'Seuils, alertes actives et historique',
@@ -240,40 +303,32 @@ async function obAlerts() {
     try {
         const d = await api('/admin/api/activity/alerts');
         OB.config = d.config || {};
-        const active = d.active || [];
-        const history = d.history || [];
-        const actives = active.length
-            ? `<div class="act-card"><div class="act-card-h">Actives (${active.length})</div>${active.map(a => `
-                <div class="act-kpi" style="margin-bottom:8px">
-                    <div><div class="act-kpi-l"><span class="ob-sev ${a.severity}">${a.severity === 'critical' ? 'critique' : 'attention'}</span> ${actEsc(OB_LABELS[a.kind] || a.kind)}</div>
-                    <div class="ob-msg">${actEsc(a.msg)}</div></div>
-                    <div class="ob-hint">${a.value} / seuil ${a.threshold}</div>
-                </div>`).join('')}</div>`
-            : '<div class="act-card"><div class="act-card-h">Actives</div><div class="act-empty">Aucune alerte active.</div></div>';
-        const hist = history.length ? `<div class="act-card"><div class="act-card-h">Historique (${history.length})</div>
-            <table class="act-table"><thead><tr><th>Date</th><th>Type</th><th>Gravité</th><th>Message</th><th>Valeur</th></tr></thead>
-            <tbody>${history.map(h => `<tr>
-                <td data-l="Date">${actLab(h.ts, 3600)}</td>
-                <td data-l="Type">${actEsc(OB_LABELS[h.kind] || h.kind)}</td>
-                <td data-l="Gravité"><span class="ob-sev ${h.severity}">${h.severity === 'critical' ? 'critique' : 'attention'}</span></td>
-                <td data-l="Message" class="ob-msg">${actEsc(h.msg)}</td>
-                <td data-l="Valeur">${h.value} / ${h.threshold}</td>
-            </tr>`).join('')}</tbody></table></div>`
-            : '<div class="act-card"><div class="act-card-h">Historique</div><div class="act-empty">Aucune alerte enregistrée.</div></div>';
+        const now = Date.now() / 1000;
+        const active = (d.active || []).map((a) => ({ ...a, ts: a.ts || now, active: true }));
+        const history = (d.history || []).map((a) => ({ ...a, active: false }));
+        OB.alerts = active.concat(history);
+        const section = (title, items, offset) => `<div class="act-card">
+            <div class="act-card-h">${title} (${items.length})</div>
+            ${items.length
+                ? items.map((a, i) => obAlertRow(a, offset + i)).join('')
+                : '<div class="act-empty">Aucune alerte.</div>'}
+        </div>`;
         const c = OB.config;
         const fields = OB_THRESHOLDS.map(([k, label, kind, min, max]) => `
             <div class="ob-field"><label for="ob-th-${k}">${label}</label>
             <input class="act-input" id="ob-th-${k}" type="number" step="${kind === 'float' ? 'any' : '1'}" min="${min}" max="${max}" value="${c[k] != null ? c[k] : ''}"></div>`).join('');
-        const form = `<div class="act-card">
-            <div class="act-card-h">Seuils</div>
+        const form = `<details class="ob-fold">
+            <summary>Seuils & intervalle</summary>
             <div class="ob-form">${fields}</div>
             <div class="ob-actions">
                 <button class="btn btn-primary btn-sm" onclick="obSaveThresholds()">Enregistrer</button>
                 <button class="btn btn-secondary btn-sm" onclick="obAlerts()">Annuler</button>
                 <span class="ob-hint">Contrôle toutes les ${c.interval_s || 60} s · anti-répétition ${c.cooldown_min || 60} min</span>
             </div>
-        </div>`;
-        obBody().innerHTML = actives + hist + form;
+        </details>`;
+        obBody().innerHTML = section('Actives', active, 0)
+            + section('Historique', history, active.length)
+            + form;
     } catch (e) {
         obError(e);
     }

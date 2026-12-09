@@ -9,6 +9,9 @@
 
 - `OB_MONTH_START()`
 - `mtTab()`
+- `obAlertOpen()`
+- `obAlertRow()`
+- `obAlertWhen()`
 - `obAlerts()`
 - `obBody()`
 - `obBudget()`
@@ -38,6 +41,7 @@
 
 ## Tests associés
 
+- `tests/test_alerts_ui.py`
 - `tests/test_dashboard_ui.py`
 - `tests/test_observability_ui.py`
 

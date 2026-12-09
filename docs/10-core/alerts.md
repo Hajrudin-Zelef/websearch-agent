@@ -29,6 +29,7 @@
 ## Tests associés
 
 - `tests/test_activity_alerts.py`
+- `tests/test_alerts_ui.py`
 - `tests/test_observability_ui.py`
 
 ## Points de vigilance

@@ -44,6 +44,7 @@
 - `tests/test_activity.py`
 - `tests/test_admin_mobile_cards.py`
 - `tests/test_admin_sources.py`
+- `tests/test_alerts_ui.py`
 - `tests/test_budget.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
