@@ -5,9 +5,10 @@ const DASH_TABS = [['overview', "Vue d'ensemble"], ['top', 'Classements'], ['sys
 
 function dashDonut(pct, color, label, sub) {
     const C = 2 * Math.PI * 38, p = Math.max(0, Math.min(100, Number(pct) || 0));
+    const cap = p > 0 ? ' stroke-linecap="round"' : '';
     return `<div class="dash-donut"><div class="dash-donut-ring">
-        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="var(--act-bd)" stroke-width="9"/>
-        <circle cx="50" cy="50" r="38" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round"
+        <svg viewBox="0 0 100 100" role="img" aria-label="${sub} : ${label}"><circle cx="50" cy="50" r="38" fill="none" stroke="var(--act-bd)" stroke-width="9"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="${color}" stroke-width="9"${cap}
             stroke-dasharray="${(C * p / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>
         <div class="dash-donut-c">${label}</div></div><div class="dash-donut-s">${sub}</div></div>`;
 }
@@ -74,12 +75,12 @@ function dashRender() {
         <button class="act-select" onclick="loadDashboard()">Actualiser</button>
     </div>`;
     const kpis = c.k ? `<div class="act-kpis">${[
-        dashKpi('requests', 'Requêtes', actN(c.k.requests), actDelta(c.k.requests, c.p.requests), c.s.requests, '#3b82f6'),
-        dashKpi('tokens', 'Tokens', actN(c.k.tokens), actDelta(c.k.tokens, c.p.tokens), c.s.tokens, '#a855f7'),
-        dashKpi('errors', 'Erreurs serveur', String(c.e5), `<span class="act-delta">${c.e4} erreur(s) client 4xx</span>`, c.s.err5xx || c.s.errors, '#ef4444'),
-        dashKpi('cost', 'Coût', actC(c.k.cost), actDelta(c.k.cost, c.p.cost), c.s.cost, '#f59e0b'),
-        dashKpi('latency', 'Latence p50', actMs(c.k.p50), `<span class="act-delta">p95 ${actMs(c.k.p95)}</span>`, c.s.latency, '#14b8a6'),
-        dashKpi('cache', 'Cache hit', c.k.cache_rate + '%', actDelta(c.k.cache_rate, c.p.cache_rate), [], '#64748b'),
+        dashKpi('requests', 'Requêtes', actN(c.k.requests), actDelta(c.k.requests, c.p.requests), c.s.requests, null),
+        dashKpi('tokens', 'Tokens', actN(c.k.tokens), actDelta(c.k.tokens, c.p.tokens), c.s.tokens, null),
+        dashKpi('errors', 'Erreurs serveur', String(c.e5), `<span class="act-delta">${c.e4} erreur(s) client 4xx</span>`, c.s.err5xx || c.s.errors, c.e5 > 0 ? 'var(--act-err)' : null),
+        dashKpi('cost', 'Coût', actC(c.k.cost), actDelta(c.k.cost, c.p.cost), c.s.cost, null),
+        dashKpi('latency', 'Latence p50', actMs(c.k.p50), `<span class="act-delta">p95 ${actMs(c.k.p95)}</span>`, c.s.latency, null),
+        dashKpi('cache', 'Cache hit', actPct(c.k.cache_rate) + '%', actDelta(c.k.cache_rate, c.p.cache_rate), [], null),
     ].join('')}</div>` : '<div class="act-card"><div class="act-empty">Données d\'activité indisponibles</div></div>';
     const tabs = `<div class="act-tabs">${DASH_TABS.map(([id, l]) =>
         `<button class="act-tab${DASH.tab === id ? ' active' : ''}" onclick="dashTab('${id}')">${l}</button>`).join('')}</div>`;
@@ -105,18 +106,21 @@ function dashPane(tab, c) {
         { name: 'Erreurs', values: (c.d.by_status || {}).error || [], color: '#ef4444' },
     ];
     const okCol = c.okRate >= 99 ? '#22c55e' : c.okRate >= 95 ? '#f59e0b' : '#ef4444';
+    const noLlm = !Number(c.k.tokens) && !Number(c.k.cost);
     return `
         <div class="dash-split">
             <div class="act-card"><div class="act-card-h">${ms.length ? 'Requêtes par modèle' : 'Requêtes'}</div>${actBars(c.d.buckets, c.d.bucket, ms.length ? ms : st, actN)}</div>
             <div class="act-card"><div class="act-card-h">Qualité de service</div><div class="dash-donuts">
-                ${dashDonut(c.okRate, okCol, c.okRate.toFixed(1) + '%', 'Disponibilité (hors 4xx)')}
-                ${dashDonut(c.cacheRate, '#3b82f6', c.cacheRate + '%', 'Cache hit')}
+                ${dashDonut(c.okRate, okCol, actPct(c.okRate) + '%', 'Disponibilité (hors 4xx)')}
+                ${dashDonut(c.cacheRate, '#3b82f6', actPct(c.cacheRate) + '%', 'Cache hit')}
             </div></div>
         </div>
-        <div class="act-grid2">
+        ${noLlm
+            ? '<div class="act-card"><div class="act-card-h">Activité LLM</div><div class="act-empty">Aucune activité LLM sur la période</div></div>'
+            : `<div class="act-grid2">
             <div class="act-card"><div class="act-card-h">Tokens</div>${actBars(c.d.buckets, c.d.bucket, [{ name: 'Tokens', values: c.s.tokens || [], color: '#a855f7' }], actN)}</div>
             <div class="act-card"><div class="act-card-h">Coût</div>${actBars(c.d.buckets, c.d.bucket, [{ name: 'Coût', values: c.s.cost || [], color: '#f59e0b' }], actC)}</div>
-        </div>`;
+        </div>`}`;
 }
 
 function dashSystem(c) {
@@ -149,8 +153,8 @@ function dashSystem(c) {
     return `
         <div class="card-static mb-6"><div class="health-grid">
             ${item(c.isOnline ? 100 : 0, c.isOnline ? 'success' : 'danger', 'check-circle-2', 'Statut', c.isOnline ? 'En ligne' : 'Hors ligne', 0)}
-            ${item(c.okRate, 'primary', 'shield-check', 'Disponibilité', c.okRate.toFixed(1) + '%', 0.08)}
-            ${item(c.cacheRate, 'secondary', 'database', 'Cache hit', c.cacheRate + '%', 0.16)}
+            ${item(c.okRate, 'primary', 'shield-check', 'Disponibilité', actPct(c.okRate) + '%', 0.08)}
+            ${item(c.cacheRate, 'secondary', 'database', 'Cache hit', actPct(c.cacheRate) + '%', 0.16)}
             ${item(Math.min(100, c.threads.length * 10), 'secondary', 'message-circle', 'Conversations', c.threads.length, 0.24)}
             ${item(100, 'primary', 'network', 'Port', '4500', 0.32)}
             ${item(100, 'warning', 'gauge', 'Rate Limit', '30/min par IP', 0.4)}
@@ -243,7 +247,7 @@ function dashDetail(key) {
             </div>`).join('') : '<div class="act-empty">Aucune erreur serveur sur la période</div>';
         body = acts(btn('Journal : erreurs serveur', "dashGoJournal('', '', '5xx')") + btn('Journal : erreurs client', "dashGoJournal('', '', '4xx')"))
             + sec('Résumé · ' + per, kv('Erreurs serveur (5xx)', e5) + kv('Erreurs client (4xx)', e4)
-                + kv('Taux d\'erreur total', k.error_rate + '%') + kv('Disponibilité (hors 4xx)', c.okRate.toFixed(1) + '%'))
+                + kv('Taux d\'erreur total', actPct(k.error_rate) + '%') + kv('Disponibilité (hors 4xx)', actPct(c.okRate) + '%'))
             + sec('Erreurs serveur dans le temps', bars(s.err5xx || s.errors, '#ef4444', 'Erreurs 5xx', dashInt))
             + sec('Dernières erreurs serveur', list);
     } else if (key === 'cost') {

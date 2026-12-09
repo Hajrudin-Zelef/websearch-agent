@@ -9,7 +9,15 @@ const ACT_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b
 const ACT_GRAY = '#64748b';
 const actEsc = s => escapeHtml(String(s ?? ''));
 const actN = v => { v = Number(v) || 0; return v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? (v / 1e3).toFixed(1) + 'K' : v >= 1e3 ? (v / 1e3).toFixed(2) + 'K' : String(Math.round(v)); };
-const actC = v => { v = Number(v) || 0; return v === 0 ? '$0' : v < 0.01 ? '$' + v.toFixed(5) : '$' + v.toFixed(3); };
+const actC = v => {
+    v = Number(v) || 0;
+    if (v === 0) return '0 $';
+    const s = v < 1
+        ? v.toFixed(v < 0.01 ? 5 : 3).replace(/0+$/, '').replace(/[.,]$/, '')
+        : v.toFixed(2);
+    return s.replace('.', ',') + ' $';
+};
+const actPct = v => { v = Number(v) || 0; return Number.isInteger(v) ? String(v) : v.toFixed(1); };
 const actMs = v => { v = Number(v) || 0; return v >= 1000 ? (v / 1000).toFixed(1) + ' s' : Math.round(v) + ' ms'; };
 const actFmt = { requests: actN, tokens: actN, errors: actN, cost: actC, latency: actMs };
 const actDate = ts => new Date(ts * 1000).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -25,9 +33,56 @@ function actLab(ts, b) {
 
 function actSpark(vals, color) {
     if (!vals || !vals.length) return '';
-    const w = 90, h = 28, m = Math.max(...vals, 1), n = Math.max(vals.length - 1, 1);
-    const pts = vals.map((v, i) => `${(i / n * w).toFixed(1)},${(h - 2 - (v / m) * (h - 4)).toFixed(1)}`).join(' ');
-    return `<svg class="act-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+    const nums = vals.map(v => Number(v) || 0);
+    // Une série plate n'apporte aucune information : on ne dessine rien.
+    if (!nums.some(v => v > 0)) return '';
+    const w = 90, h = 28, m = Math.max(...nums, 1), n = Math.max(nums.length - 1, 1);
+    const pts = nums.map((v, i) => `${(i / n * w).toFixed(1)},${(h - 2 - (v / m) * (h - 4)).toFixed(1)}`).join(' ');
+    return `<svg class="act-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color || 'var(--act-acc)'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+
+// Échelle « propre » : évite les graduations 0,25 / 0,5 arrondies à 0 ou 1.
+function actNice(rawMax) {
+    const raw = Math.max(Number(rawMax) || 0, 0);
+    if (raw > 0 && raw < 1) return { max: raw, ticks: [0, raw / 2, raw] };
+    if (Number.isInteger(raw) && raw <= 4) {
+        return { max: raw, ticks: Array.from({ length: raw + 1 }, (_, i) => i) };
+    }
+    if (raw < 4) return { max: raw, ticks: [0, 1, 2, 3, 4].map(i => raw * i / 4) };
+    const step = Math.pow(10, Math.floor(Math.log10(raw / 4)));
+    const nice = Math.ceil(raw / (step * 4)) * step * 4;
+    return { max: nice, ticks: [0, 1, 2, 3, 4].map(i => Math.round(nice * i / 4)) };
+}
+
+function actBars(buckets, b, series, fmt) {
+    const narrow = typeof window !== 'undefined' && window.innerWidth < 640;
+    const W = narrow ? 360 : 800, H = narrow ? 200 : 230, L = 46, B = 24, T = 8, R = 6;
+    const n = buckets.length, pw = W - L - R, ph = H - B - T;
+    const totals = buckets.map((_, i) => series.reduce((s, x) => s + (x.values[i] || 0), 0));
+    const rawMax = Math.max(...totals, 0);
+    if (!rawMax) return '<div class="act-empty">Aucune donnée sur la période</div>';
+    const scale = actNice(rawMax);
+    const bw = pw / n, gap = Math.min(3, bw * 0.2), step = Math.max(1, Math.ceil(n / (narrow ? 5 : 8)));
+    const barW = Math.max(1, Math.min(bw - gap, 22)), off = Math.max(0, (bw - barW) / 2);
+    let g = '';
+    scale.ticks.forEach(t => {
+        const y = T + ph - (t / scale.max) * ph;
+        g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="act-grid"/><text x="${L - 6}" y="${y + 3}" text-anchor="end" class="act-axis">${fmt(t)}</text>`;
+    });
+    buckets.forEach((ts, i) => {
+        const x = L + i * bw;
+        let y = T + ph;
+        series.forEach(s => {
+            const v = s.values[i] || 0;
+            if (!v) return;
+            const h = (v / scale.max) * ph;
+            y -= h;
+            g += `<rect x="${(x + off).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${s.color}"><title>${actEsc(s.name)} : ${fmt(v)} — ${actLab(ts, b)}</title></rect>`;
+        });
+        if (i % step === 0) g += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" class="act-axis">${actLab(ts, b)}</text>`;
+    });
+    const legend = series.map(s => `<span class="act-lg"><i style="background:${s.color}"></i>${actEsc(s.name)}</span>`).join('');
+    return `<svg class="act-chart" viewBox="0 0 ${W} ${H}">${g}</svg><div class="act-legend">${legend}</div>`;
 }
 
 function actDelta(cur, prev, bad) {
@@ -41,34 +96,6 @@ function actDelta(cur, prev, bad) {
 
 function actKpi(label, value, sub, spark, color) {
     return `<div class="act-kpi"><div><div class="act-kpi-l">${label}</div><div class="act-kpi-v">${value}</div>${sub}</div>${actSpark(spark, color)}</div>`;
-}
-
-function actBars(buckets, b, series, fmt) {
-    const W = 800, H = 230, L = 46, B = 24, T = 8, R = 6;
-    const n = buckets.length, pw = W - L - R, ph = H - B - T;
-    const totals = buckets.map((_, i) => series.reduce((s, x) => s + (x.values[i] || 0), 0));
-    const max = Math.max(...totals, 0);
-    if (!max) return '<div class="act-empty">Aucune donnée sur la période</div>';
-    const bw = pw / n, gap = Math.min(3, bw * 0.2), step = Math.ceil(n / 8);
-    let g = '';
-    for (let t = 0; t <= 4; t++) {
-        const y = T + ph - (t / 4) * ph;
-        g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="act-grid"/><text x="${L - 6}" y="${y + 3}" text-anchor="end" class="act-axis">${fmt(max * t / 4)}</text>`;
-    }
-    buckets.forEach((ts, i) => {
-        const x = L + i * bw;
-        let y = T + ph;
-        series.forEach(s => {
-            const v = s.values[i] || 0;
-            if (!v) return;
-            const h = (v / max) * ph;
-            y -= h;
-            g += `<rect x="${(x + gap / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(bw - gap, 1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${s.color}"><title>${actEsc(s.name)} : ${fmt(v)} — ${actLab(ts, b)}</title></rect>`;
-        });
-        if (i % step === 0) g += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" class="act-axis">${actLab(ts, b)}</text>`;
-    });
-    const legend = series.map(s => `<span class="act-lg"><i style="background:${s.color}"></i>${actEsc(s.name)}</span>`).join('');
-    return `<svg class="act-chart" viewBox="0 0 ${W} ${H}">${g}</svg><div class="act-legend">${legend}</div>`;
 }
 
 function actTopCard(title, items, link) {
