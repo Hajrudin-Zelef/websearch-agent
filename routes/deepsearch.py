@@ -18,6 +18,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from core import llm_budget, model_catalog, plans
+from core.monitoring import agent_stats
 from core.concurrency import TooBusy
 from core.logging_setup import log_event
 from core.settings import _get_setting
@@ -211,8 +212,12 @@ async def _handle(payload: DeepSearchRequest, request: Request) -> dict:
         raise
     except TooBusy as exc:
         raise HTTPException(429, "Trop de requetes simultanees.", headers={"Retry-After": "2"}) from exc
+    except Exception:
+        agent_stats.record(False, time.time() - started)
+        raise
 
     duration = time.time() - started
+    agent_stats.record(True, duration)
     result["cached"] = False
     result["duration_ms"] = round(duration * 1000)
     _cache[key] = (time.time(), result)

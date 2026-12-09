@@ -4,6 +4,74 @@ const METRICS_MAX_POINTS = 60;
 let metricsInterval = null;
 let metricsBuffer = [];
 let metricsActive = false;
+let metricsStartedAt = null;
+let metricsTrafficAt = 0;
+
+function setMetricsLive(ok, label) {
+    const dot = $('#metrics-live-badge');
+    const text = $('#metrics-live-text');
+    if (dot) dot.classList.toggle('connected', !!ok);
+    if (text) text.textContent = label || (ok ? 'Live' : 'Hors ligne');
+}
+
+function renderMetricsError(error) {
+    const notice = $('#metrics-notice');
+    if (!notice) return;
+    notice.hidden = false;
+    const title = $('#metrics-notice-title');
+    const desc = $('#metrics-notice-desc');
+    if (title) title.textContent = 'Métriques indisponibles';
+    if (desc) {
+        desc.textContent = 'Impossible de charger /metrics. '
+            + (error && error.message ? error.message : 'Réessayez dans quelques secondes.');
+    }
+}
+
+function renderMetricsNotice(totalCalls, agentCalls) {
+    const notice = $('#metrics-notice');
+    if (!notice) return;
+    const empty = (totalCalls || 0) === 0 && (agentCalls || 0) === 0;
+    notice.hidden = !empty;
+    if (!empty) return;
+    const title = $('#metrics-notice-title');
+    const desc = $('#metrics-notice-desc');
+    const started = metricsStartedAt ? new Date(metricsStartedAt * 1000) : null;
+    const since = started ? started.toLocaleString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    if (title) title.textContent = 'Aucune activité source/agent';
+    if (desc) {
+        desc.textContent = `Compteurs remontés depuis le démarrage du service${since ? ' (' + since + ')' : ''}. `
+            + "Le trafic externe (scanners, /health) n'est pas compté ici — voir le bloc « Trafic API » ci-dessous.";
+    }
+}
+
+function setMetricText(selector, value) {
+    const node = $(selector);
+    if (node) node.textContent = value;
+}
+
+async function loadMetricsTraffic() {
+    metricsTrafficAt = Date.now();
+    try {
+        const data = await api('/admin/api/activity/overview?range=24h');
+        const kpi = data.kpi || {};
+        const byModel = data.by_model || {};
+        setMetricText('#metrics-traffic-requests', kpi.requests ?? 0);
+        setMetricText('#metrics-traffic-errors', kpi.err5xx ?? kpi.errors ?? 0);
+        setMetricText('#metrics-traffic-models',
+            Object.keys(byModel).filter((m) => m !== 'Autres' && m !== 'Sans LLM').length);
+        setMetricText('#metrics-traffic-cost', actC(kpi.cost || 0));
+        const routes = ((data.top || {}).route || []).slice(0, 5);
+        const container = $('#metrics-traffic-routes');
+        if (container) {
+            container.innerHTML = routes.length
+                ? routes.map((r) => `<span class="metrics-route"><b>${escapeHtml(r.name)}</b>${r.calls}</span>`).join('')
+                : '<span class="text-muted">Aucune route sur la période.</span>';
+        }
+        initIcons();
+    } catch (error) {
+        console.error('[metrics.js] trafic API', error);
+    }
+}
 
 async function loadMetricsHistory() {
     try {
@@ -31,6 +99,7 @@ async function loadMetricsHistory() {
 function startMetricsPolling() {
     if (metricsActive) return;
     metricsActive = true;
+    setMetricsLive(false, 'En attente');
     loadMetricsHistory().then(() => {
         if (metricsBuffer.length > 0) {
             renderCallsChart();
@@ -39,20 +108,20 @@ function startMetricsPolling() {
         fetchMetrics();
     });
     metricsInterval = setInterval(fetchMetrics, METRICS_POLL_MS);
-    const badge = $('#metrics-live-badge');
-    if (badge) badge.classList.add('connected');
+    loadMetricsTraffic();
 }
 
 function stopMetricsPolling() {
     metricsActive = false;
     if (metricsInterval) { clearInterval(metricsInterval); metricsInterval = null; }
-    const badge = $('#metrics-live-badge');
-    if (badge) badge.classList.remove('connected');
+    setMetricsLive(false, 'En attente');
 }
 
 async function fetchMetrics() {
     try {
         const data = await api('/metrics');
+        if (data.started_at) metricsStartedAt = data.started_at;
+        setMetricsLive(true, 'Live');
         const point = {
             ts: Date.now(),
             sources: data.sources || {},
@@ -64,7 +133,12 @@ async function fetchMetrics() {
         metricsBuffer.push(point);
         if (metricsBuffer.length > METRICS_MAX_POINTS) metricsBuffer.shift();
         renderMetricsDashboard(point);
-    } catch (e) { console.error('[metrics.js]', e); }
+        if (Date.now() - metricsTrafficAt > 60000) loadMetricsTraffic();
+    } catch (e) {
+        setMetricsLive(false, 'Hors ligne');
+        renderMetricsError(e);
+        console.error('[metrics.js]', e);
+    }
 }
 
 function renderMetricsDashboard(point) {
@@ -120,6 +194,9 @@ function renderMetricsDashboard(point) {
 
     // ─── Breakdown Chat vs Search ───
     renderOriginBreakdown(point.by_origin || {});
+
+    // ─── État vide explicite ───
+    renderMetricsNotice(totalCalls, agent.calls || 0);
 }
 
 function renderOriginBreakdown(byOrigin) {

@@ -14,6 +14,7 @@ from pathlib import Path
 _METRICS_DB_PATH = os.getenv("METRICS_DB_PATH", str(Path(__file__).parent.parent / "data" / "metrics.db"))
 _METRICS_RETENTION_SECONDS = 7 * 24 * 3600  # 7 jours
 _METRICS_SNAPSHOT_INTERVAL = 60  # secondes
+_STARTED_AT = time.time()  # depuis quand les compteurs en mémoire sont remis à zéro
 
 
 class SourceStats:
@@ -214,6 +215,7 @@ def get_all_metrics() -> dict:
         "agent": agent_stats.get(),
         "rate_limit": rate_limit_stats.get(),
         "by_origin": source_stats.by_origin(),
+        "started_at": _STARTED_AT,
     }
 
 
