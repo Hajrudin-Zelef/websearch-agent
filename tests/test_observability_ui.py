@@ -33,8 +33,9 @@ def test_metrics_page_has_observability_tabs():
 def test_live_content_is_wrapped_without_changing_ids():
     html = _html()
     assert 'id="mt-pane-live"' in html
-    # Les ids du temps reel existant doivent rester intacts.
-    for keep in ("metrics-cards", "metrics-sources-table", "metrics-circuit-breakers"):
+    # L'onglet live lit l'activité API (api_calls) et n'a plus de doublons.
+    for keep in ("metrics-activity-kpis", "metrics-chart-requests", "metrics-chart-errors",
+                 "metrics-top-routes", "metrics-top-apps"):
         assert f'id="{keep}"' in html
 
 

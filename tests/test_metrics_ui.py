@@ -1,9 +1,9 @@
 """
-Contrats du module Métriques : état honnête et trafic API visible.
+Contrats du module Métriques : une seule source de vérité (api_calls).
 
-Le module affichait une muraille de zéros avec un badge LIVE vert même quand
-`/metrics` échouait, sans expliquer que les compteurs ne mesurent que les
-sources web et l'agent depuis le démarrage.
+L'onglet « Temps réel » devient « Activité API » : il lit le même endpoint que
+le dashboard (activité), couvre toutes les routes et toutes les apps, et ne
+duplique plus les compteurs sources/agent/cache de l'ancien affichage.
 """
 
 from __future__ import annotations
@@ -17,6 +17,13 @@ ADMIN = ROOT / "admin"
 
 def _html() -> str:
     return (ADMIN / "index.html").read_text(encoding="utf-8")
+
+
+def _pane() -> str:
+    html = _html()
+    start = html.index('id="mt-pane-live"')
+    end = html.index("<!-- /mt-pane-live -->", start)
+    return html[start:end]
 
 
 def _metrics() -> str:
@@ -45,30 +52,43 @@ def test_live_badge_only_green_after_a_successful_fetch():
     assert 'id="metrics-live-text"' in _html()
 
 
-def test_zero_state_is_explained():
-    js = _metrics()
-    html = _html()
-    assert 'id="metrics-notice"' in html
-    assert 'id="metrics-notice-desc"' in html
-    assert "Aucune activité source/agent" in js
-    assert "depuis le démarrage" in js
-    assert "scanners" in js
-
-
-def test_api_traffic_block_is_present_and_fed():
-    html = _html()
+def test_live_tab_uses_the_activity_overview():
+    pane = _pane()
     js = _metrics()
     for ident in (
-        "metrics-traffic",
-        "metrics-traffic-requests",
-        "metrics-traffic-errors",
-        "metrics-traffic-models",
-        "metrics-traffic-cost",
-        "metrics-traffic-routes",
+        "metrics-activity-kpis",
+        "metrics-chart-requests",
+        "metrics-chart-errors",
+        "metrics-top-routes",
+        "metrics-top-apps",
+        "metrics-range",
     ):
-        assert f'id="{ident}"' in html, ident
-    assert "/admin/api/activity/overview?range=24h" in js
-    assert "loadMetricsTraffic" in js
+        assert f'id="{ident}"' in pane, ident
+    assert "/admin/api/activity/overview" in js
+    assert "top.route" in js or ".route ||" in js
+    assert "top.app" in js or ".app ||" in js
+    assert "api('/metrics')" not in js, "l'ancien endpoint ne doit plus alimenter l'onglet"
+
+
+def test_live_tab_has_no_duplicate_metric_blocks():
+    pane = _pane()
+    for legacy in (
+        "metrics-traffic",
+        "metrics-cards",
+        "metrics-cache-hits",
+        "metrics-origin-breakdown",
+        "metrics-sources-table",
+        "showMetricsDetail",
+    ):
+        assert legacy not in pane, f"bloc dupliqué encore présent : {legacy}"
+
+
+def test_zero_state_explains_the_period():
+    js = _metrics()
+    assert 'id="metrics-notice"' in _html()
+    assert 'id="metrics-notice-desc"' in _html()
+    assert "Aucune requête API" in js
+    assert "scanners" in js
 
 
 def test_metrics_expose_process_start_time():
@@ -84,9 +104,8 @@ def test_deepsearch_records_agent_metrics():
     assert "agent_stats.record(False" in js
 
 
-def test_metrics_ui_is_compact_on_mobile():
+def test_metrics_ui_keeps_compact_mobile_rules():
     css = _css()
     assert ".metrics-notice[hidden]" in css
     blocks = re.findall(r"@media\s*\(max-width:\s*640px\)\s*\{(.*?)\n\}", css, re.S)
-    assert any(re.search(r"\.metrics-traffic-kpis\s*\{[^}]*repeat\(2,", b) for b in blocks), \
-        "le bloc trafic doit passer en 2 colonnes sur mobile"
+    assert any(".metrics-notice" in b for b in blocks)

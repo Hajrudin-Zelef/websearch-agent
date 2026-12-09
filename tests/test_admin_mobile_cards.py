@@ -52,10 +52,8 @@ def test_stat_cards_are_compact_on_phones():
         assert block and re.search(r"font-size:\s*20px", block.group(1)), sel
 
 
-def test_metric_and_corpus_cards_are_compact_on_phones():
+def test_corpus_cards_are_compact_on_phones():
     rules = _media_640(_css())
-    assert re.search(r"#metrics-cards\s+\.card\s*\{[^}]*padding:\s*12px", rules)
-    assert re.search(r"#metrics-cards\s+\.card-value\s*\{[^}]*font-size:\s*20px", rules)
     assert re.search(r"#corpus-panel-overview[^{]*\.grid-4>\.card\s*\{[^}]*padding:\s*12px", rules)
 
 
