@@ -7,6 +7,8 @@ function navigate(page) {
 function openSettingsModal() {
     const modal = document.getElementById('settings-modal');
     if (!modal) return;
+    if (typeof settingsBackToMenu === 'function') settingsBackToMenu();
+    if (typeof renderSettingsMenu === 'function') renderSettingsMenu();
     if (typeof loadSettings === 'function') loadSettings();
     if (typeof modal.showModal === 'function') modal.showModal();
     else modal.setAttribute('open', '');

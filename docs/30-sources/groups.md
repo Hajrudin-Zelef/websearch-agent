@@ -41,6 +41,7 @@
 - `tests/test_corpus.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_groups.py`
+- `tests/test_settings_modal.py`
 - `tests/test_source_groups.py`
 - `tests/test_sources_registry.py`
 

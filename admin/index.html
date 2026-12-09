@@ -18,7 +18,7 @@
     <title>WebSearch Agent — Administration</title>
     <link rel="icon" type="image/svg+xml" href="/admin/img/web.svg">
     <link rel="stylesheet" href="/admin/styles.css?v=20261123b">
-    <link rel="stylesheet" href="/admin/premium.css?v=20261209h">
+    <link rel="stylesheet" href="/admin/premium.css?v=20261209i">
     <link rel="stylesheet" href="/admin/corpus.css?v=20261209c">
     <script src="/admin/vendor/lucide.js"></script>
     <script src="/admin/vendor/marked.min.js"></script>
@@ -1179,48 +1179,50 @@
 
     <dialog class="settings-modal" id="settings-modal" aria-modal="true" aria-labelledby="settings-modal-title">
         <div class="settings-modal-head">
-            <div>
+            <button type="button" class="settings-modal-back" id="settings-back" onclick="settingsBackToMenu()" aria-label="Retour" hidden><i data-lucide="arrow-left"></i></button>
+            <div class="settings-modal-head-text">
                 <h2 class="settings-modal-title" id="settings-modal-title">Paramètres</h2>
-                <p class="settings-modal-desc">Préférences et configuration de votre compte</p>
+                <p class="settings-modal-desc" id="settings-modal-desc">Préférences et configuration de votre compte</p>
             </div>
             <button type="button" class="settings-modal-x" id="settings-modal-x" onclick="closeSettingsModal()" aria-label="Fermer les parametres" autofocus>×</button>
         </div>
         <div class="settings-modal-body">
+            <div id="settings-mobile-menu" class="settings-mobile-menu"></div>
                 
 
                 <div class="settings-layout">
                     <!-- Sidebar -->
                     <nav class="settings-sidebar">
                         <div class="settings-sidebar-nav">
-                            <button class="settings-sidebar-item active" data-settings="general">
+                            <button class="settings-sidebar-item active" data-settings="general" data-group="Compte">
                                 <i data-lucide="user"></i> General
                             </button>
-                            <button class="settings-sidebar-item" data-settings="appearance">
+                            <button class="settings-sidebar-item" data-settings="appearance" data-group="Application">
                                 <i data-lucide="palette"></i> Apparence
                             </button>
-                            <button class="settings-sidebar-item" data-settings="ai">
+                            <button class="settings-sidebar-item" data-settings="ai" data-group="Application">
                                 <i data-lucide="sparkles"></i> IA
                             </button>
-                            <button class="settings-sidebar-item" data-settings="account">
+                            <button class="settings-sidebar-item" data-settings="account" data-group="Compte">
                                 <i data-lucide="circle-user"></i> Compte
                             </button>
-                            <button class="settings-sidebar-item" data-settings="security">
+                            <button class="settings-sidebar-item" data-settings="security" data-group="Compte">
                                 <i data-lucide="shield"></i> Securite
                             </button>
-                            <button class="settings-sidebar-item" data-settings="integrations">
+                            <button class="settings-sidebar-item" data-settings="integrations" data-group="Application">
                                 <i data-lucide="plug"></i> Applications
                             </button>
-                            <button class="settings-sidebar-item" data-settings="plugins">
+                            <button class="settings-sidebar-item" data-settings="plugins" data-group="Application">
                                 <i data-lucide="blocks"></i> Plugins
                             </button>
-                            <button class="settings-sidebar-item" data-settings="developer">
+                            <button class="settings-sidebar-item" data-settings="developer" data-group="Application">
                                 <i data-lucide="code"></i> Developpeur
                             </button>
-                            <button class="settings-sidebar-item" data-settings="data">
+                            <button class="settings-sidebar-item" data-settings="data" data-group="Compte">
                                 <i data-lucide="database"></i> Donnees
                             </button>
                             <div class="settings-sidebar-divider"></div>
-                            <button class="settings-sidebar-item settings-sidebar-danger" data-settings="danger">
+                            <button class="settings-sidebar-item settings-sidebar-danger" data-settings="danger" data-group="Danger">
                                 <i data-lucide="trash-2"></i> Zone danger
                             </button>
                         </div>
@@ -1887,7 +1889,7 @@
     <script src="/admin/js/service.js"></script>
     <script src="/admin/js/chat.js"></script>
     <script src="/admin/js/appearance.js"></script>
-    <script src="/admin/js/settings.js"></script>
+    <script src="/admin/js/settings.js?v=20261209a"></script>
     <script src="/admin/js/clients.js"></script>
     <script src="/admin/js/metrics.js?v=6"></script>
     <script src="/admin/js/observability.js?v=4"></script>
@@ -1899,7 +1901,7 @@
     <script src="/admin/js/corpus/health.js?v=4"></script>
     <script src="/admin/js/corpus.js?v=2"></script>
     <script src="/admin/js/deepsearch.js?v=20261123a"></script>
-    <script src="/admin/js/init.js?v=20261209b"></script>
+    <script src="/admin/js/init.js?v=20261209c"></script>
 
     <script>
       // Coquille PWA / TWA : le dashboard est le point d'entree installable.

@@ -22,10 +22,14 @@ def test_snapshot_shape(monkeypatch):
 def test_values_are_plausible(monkeypatch):
     monkeypatch.setattr(sh, "_ping_searxng", lambda: {"ok": None, "ms": None})
     snap = sh.snapshot()
-    for section in ("cpu", "memory", "disk"):
+    for section in ("memory", "disk"):
         pct = snap[section].get("pct")
         if pct is not None:
             assert 0 <= pct <= 100, (section, pct)
+    cpu = snap["cpu"].get("pct")
+    if cpu is not None:
+        # Hors conteneur, le % CPU peut dépasser 100 sur un hôte multicœur.
+        assert cpu >= 0
     temp = snap.get("temperature")
     if temp:
         assert 0 < temp["c"] < 150

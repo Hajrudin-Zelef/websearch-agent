@@ -47,11 +47,26 @@ def test_nav_opens_the_modal_with_x_and_backdrop():
     assert "event.target === modal" in init
 
 
-def test_modal_is_fullscreen_with_a_mobile_sidebar():
+def test_modal_is_fullscreen_and_uses_a_mobile_menu():
     css = _css()
     assert re.search(r"\.settings-modal\s*\{[^}]*height:\s*100dvh", css)
     assert re.search(r"\.settings-modal-x\s*\{[^}]*width:\s*44px", css)
+    assert ".settings-mobile-menu" in css and ".settings-menu-row" in css
     blocks = re.findall(r"@media\s*\(max-width:\s*768px\)\s*\{(.*?)\n\}", css, re.S)
-    assert any(".settings-modal-body .settings-layout" in b and "flex-direction:row" in b for b in blocks), \
-        "la sidebar doit rester verticale sur mobile"
-    assert any(".settings-modal-body .settings-sidebar-nav" in b and "flex-direction:column" in b for b in blocks)
+    joined = "\n".join(blocks)
+    assert ".settings-modal.mobile-detail .settings-layout{display:block}" in joined
+    assert ".settings-modal.mobile-detail .settings-mobile-menu{display:none}" in joined, \
+        "le menu doit s'effacer en détail"
+
+
+def test_mobile_menu_has_groups_and_back_button():
+    html = _html()
+    assert 'id="settings-mobile-menu"' in html
+    assert 'id="settings-back"' in html
+    assert html.count('data-group="Compte"') == 4
+    assert html.count('data-group="Application"') == 5
+    assert html.count('data-group="Danger"') == 1
+    js = (ROOT / "admin" / "js" / "settings.js").read_text(encoding="utf-8")
+    for name in ("renderSettingsMenu", "settingsSelect", "settingsBackToMenu"):
+        assert f"function {name}" in js
+    assert "mobile-detail" in js

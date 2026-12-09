@@ -28,9 +28,12 @@
 - `normalizeFontSize()`
 - `removeRefusalTag()`
 - `renderRefusalTags()`
+- `renderSettingsMenu()`
 - `resetSettings()`
 - `saveDeveloper()`
 - `saveSettings()`
+- `settingsBackToMenu()`
+- `settingsSelect()`
 - `showApiKeyCard()`
 - `toggle2FA()`
 - `toggleClient()`

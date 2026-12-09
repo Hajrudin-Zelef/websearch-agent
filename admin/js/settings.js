@@ -1,16 +1,87 @@
 let refusalTags = [];
 
+const SETTINGS_ICONS = {
+    general: 'user', appearance: 'palette', ai: 'sparkles', account: 'circle-user',
+    security: 'shield', integrations: 'plug', plugins: 'blocks', developer: 'code',
+    data: 'database', danger: 'trash-2',
+};
+
+function renderSettingsMenu() {
+    const menu = $('#settings-mobile-menu');
+    if (!menu) return;
+    const groups = new Map();
+    $$('.settings-sidebar-item[data-settings]').forEach((item) => {
+        const group = item.dataset.group || 'Application';
+        if (!groups.has(group)) groups.set(group, []);
+        groups.get(group).push(item);
+    });
+    menu.innerHTML = [...groups.entries()].map(([group, items]) => `
+        <div class="settings-menu-group">
+            <div class="settings-menu-group-title">${group === 'Danger' ? 'Zone danger' : group}</div>
+            <div class="settings-menu-list">
+                ${items.map((item) => {
+                    const section = item.dataset.settings;
+                    const label = item.textContent.trim();
+                    const icon = SETTINGS_ICONS[section] || 'circle';
+                    const danger = group === 'Danger' ? ' danger' : '';
+                    return `<button type="button" class="settings-menu-row${danger}" data-settings="${section}">
+                        <span class="settings-menu-icon"><i data-lucide="${icon}"></i></span>
+                        <span class="settings-menu-label">${label}</span>
+                        <span class="settings-menu-chev">›</span>
+                    </button>`;
+                }).join('')}
+            </div>
+        </div>`).join('');
+    if (typeof initIcons === 'function') initIcons();
+    menu.querySelectorAll('.settings-menu-row').forEach((row) => {
+        row.addEventListener('click', () => {
+            settingsSelect(row.dataset.settings, row.querySelector('.settings-menu-label').textContent);
+        });
+    });
+}
+
+function settingsSelect(section, label) {
+    $$('.settings-sidebar-item').forEach((item) => {
+        item.classList.toggle('active', item.dataset.settings === section);
+    });
+    $$('.settings-section').forEach((item) => {
+        item.classList.toggle('active', item.id === 'settings-' + section);
+    });
+    if (window.innerWidth > 768) return;
+    const modal = $('#settings-modal');
+    if (!modal) return;
+    modal.classList.add('mobile-detail');
+    const title = $('#settings-modal-title');
+    const desc = $('#settings-modal-desc');
+    const back = $('#settings-back');
+    const fallback = Array.from($$('.settings-sidebar-item')).find((item) => item.dataset.settings === section);
+    if (title) title.textContent = label || (fallback ? fallback.textContent.trim() : 'Paramètres');
+    if (desc) desc.hidden = true;
+    if (back) back.hidden = false;
+    const body = $('.settings-modal-body');
+    if (body) body.scrollTop = 0;
+}
+
+function settingsBackToMenu() {
+    const modal = $('#settings-modal');
+    if (modal) modal.classList.remove('mobile-detail');
+    const title = $('#settings-modal-title');
+    const desc = $('#settings-modal-desc');
+    const back = $('#settings-back');
+    if (title) title.textContent = 'Paramètres';
+    if (desc) desc.hidden = false;
+    if (back) back.hidden = true;
+    const body = $('.settings-modal-body');
+    if (body) body.scrollTop = 0;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     $$('.settings-sidebar-item').forEach(item => {
         item.addEventListener('click', () => {
-            $$('.settings-sidebar-item').forEach(i => i.classList.remove('active'));
-            $$('.settings-section').forEach(s => s.classList.remove('active'));
-            item.classList.add('active');
-            const section = item.dataset.settings;
-            const target = $(`#settings-${section}`);
-            if (target) target.classList.add('active');
+            settingsSelect(item.dataset.settings, item.textContent.trim());
         });
     });
+    renderSettingsMenu();
 
     $$('.radio-card').forEach(card => {
         card.addEventListener('click', () => {
