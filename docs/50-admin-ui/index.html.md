@@ -68,6 +68,7 @@
 - `tests/test_rag_routes.py`
 - `tests/test_routes.py`
 - `tests/test_search_enrich.py`
+- `tests/test_system_health.py`
 
 ## Points de vigilance
 

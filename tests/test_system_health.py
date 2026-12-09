@@ -40,3 +40,23 @@ def test_get_health_shape(monkeypatch):
         point = health["history"][-1]
         for key in ("ts", "cpu", "memory", "disk", "temp"):
             assert key in point
+
+
+def test_endpoint_is_registered_before_the_static_catch_all():
+    from routes.admin import router
+
+    paths = [getattr(route, "path", "") for route in router.routes]
+    assert "/admin/api/system/health" in paths
+    assert paths.index("/admin/api/system/health") < paths.index("/admin/{filename:path}")
+
+
+def test_endpoint_returns_health_for_admin(monkeypatch):
+    import asyncio
+
+    import routes.admin as admin
+    import routes.guards as guards
+
+    monkeypatch.setattr(guards, "is_admin_request", lambda request: True)
+    result = asyncio.run(admin.system_health(None))
+    assert "current" in result and "history" in result
+    assert "cpu" in result["current"]

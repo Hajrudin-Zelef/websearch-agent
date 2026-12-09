@@ -29,6 +29,7 @@
 ## Tests associés
 
 - `tests/test_plans_concurrency.py`
+- `tests/test_system_health.py`
 
 ## Points de vigilance
 

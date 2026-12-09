@@ -64,8 +64,8 @@
 - `async def reset_settings()` — Remet les preferences a zero sans detruire les secrets du compte.
 - `async def docs_ui()` — Sert la documentation interactive.
 - `async def docs_file(filename: str)` — Sert un document Markdown de docs-users/ pour la page Documentation.
-- `async def serve_admin_static(filename: str)` — Sert les fichiers statiques du dossier admin (CSS, JS, images, etc.).
 - `async def system_health(request: Request)` — CPU/RAM/disque/température, dépendances et saturation (session admin).
+- `async def serve_admin_static(filename: str)` — Sert les fichiers statiques du dossier admin (CSS, JS, images, etc.).
 
 ## Dépendances
 
@@ -135,6 +135,7 @@
 - `tests/test_settings_contract.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_ssrf.py`
+- `tests/test_system_health.py`
 - `tests/test_systemctl.py`
 - `tests/test_totp_persistence.py`
 
