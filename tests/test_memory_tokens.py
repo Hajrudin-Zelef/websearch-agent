@@ -26,21 +26,21 @@ def test_fit_never_drops_system():
 
 
 def test_reasoning_policy_low_for_non_disableable(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(model_catalog, "resolve", lambda m: {
+    monkeypatch.setattr("core.opencode.resolve", lambda m: {
         "id": m or "deepseek-v4.1-flash", "provider": "go", "reasoning_mode": "low",
     })
     assert reasoning_kwargs("deepseek-v4.1-flash") == {"extra_body": {"reasoning": {"effort": "low"}}}
 
 
 def test_reasoning_policy_none_when_disableable(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(model_catalog, "resolve", lambda m: {
+    monkeypatch.setattr("core.opencode.resolve", lambda m: {
         "id": m, "provider": "zen", "reasoning_mode": "none",
     })
     assert reasoning_kwargs("gpt-6-luna")["extra_body"]["reasoning"]["effort"] == "none"
 
 
 def test_reasoning_ignored_for_other_providers(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(model_catalog, "resolve", lambda m: {"id": m, "provider": "openrouter"})
+    monkeypatch.setattr("core.opencode.resolve", lambda m: {"id": m, "provider": "openrouter"})
     assert reasoning_kwargs("inclusionai/ling-2.6-flash") == {}
 
 
