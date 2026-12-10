@@ -32,6 +32,7 @@
 - `tests/test_corpus_ui.py`
 - `tests/test_crosslingual.py`
 - `tests/test_memory_tokens.py`
+- `tests/test_model_catalog_fallback.py`
 - `tests/test_models.py`
 - `tests/test_provider_breaker.py`
 - `tests/test_rag_contract.py`

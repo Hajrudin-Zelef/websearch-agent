@@ -35,6 +35,7 @@
 - `tests/test_auth_security.py`
 - `tests/test_doctor.py`
 - `tests/test_logging.py`
+- `tests/test_model_catalog_fallback.py`
 - `tests/test_router.py`
 
 ## Points de vigilance

@@ -111,3 +111,20 @@ En local, toujours utiliser **pytest**. C'est la seule commande qui applique l'i
 ```
 
 Attendre une sortie sans échec avant de considérer le travail terminé.
+
+---
+
+## Couverture, typage, charge
+
+```bash
+./scripts/coverage.sh          # pytest + couverture (core, routes, sources)
+./scripts/typecheck.sh         # mypy sur core/ (progressif)
+./scripts/soak.py --count 1000 # latence et erreurs sur /health et /api
+```
+
+La couverture est mesurée et protégée par un plancher de **65 %** (mesure de
+référence : 70 %). Les modules critiques encore en dessous de 80 % sont suivis
+comme dette : `core/alerts.py`, `core/tools.py`, `core/model_catalog.py`,
+`routes/activity.py`, `routes/admin.py`.
+`mypy` est non bloquant en CI tant que `core/` n'est pas entièrement typé.
+Le soak se lance avant une release, pas à chaque commit.

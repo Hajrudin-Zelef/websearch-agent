@@ -61,6 +61,7 @@
 | `tests/test_merge.py` | 7 | test_canonical_url_strips_tracking_and_fragment |
 | `tests/test_metrics_ui.py` | 6 | test_live_badge_only_green_after_a_successful_fetch |
 | `tests/test_migrations.py` | 4 | test_registry_lists_known_migrations |
+| `tests/test_model_catalog_fallback.py` | 1 | test_missing_catalog_without_key_falls_back |
 | `tests/test_models.py` | 9 | Le pool contient au moins 1 modele. |
 | `tests/test_no_prints.py` | 1 | test_no_runtime_prints |
 | `tests/test_no_silent_errors.py` | 1 | test_no_silent_except_handlers |
@@ -86,6 +87,7 @@
 | `tests/test_settings_contract.py` | 12 | test_csrf_token_is_stable_and_reusable |
 | `tests/test_settings_modal.py` | 5 | test_settings_is_a_fullscreen_dialog |
 | `tests/test_settings_resilience.py` | 3 | Un fichier illisible ne remonte pas : on repart des valeurs par defaut. |
+| `tests/test_soak.py` | 3 | test_percentile_is_empty_safe |
 | `tests/test_source_groups.py` | 13 | test_registry_has_paid_sources |
 | `tests/test_source_telemetry.py` | 5 | test_results_are_a_success |
 | `tests/test_sources_adapters.py` | 4 | test_searxng_parses_and_truncates |

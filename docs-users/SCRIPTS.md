@@ -99,6 +99,9 @@ Importe une collecte dans le corpus. Vérifier les chemins et les permissions av
 | `scripts/licenses.py` | Génère `THIRD_PARTY.md` (composants tiers) |
 | `scripts/release.sh` | Build étiqueté, archive source, `SHA256SUMS` |
 | `scripts/publish.sh` | Copie propre vers un dépôt public (sans secrets ni plans) |
+| `scripts/coverage.sh` | Suite de tests avec couverture (`core`, `routes`, `sources`) |
+| `scripts/typecheck.sh` | `mypy` progressif sur `core/` |
+| `scripts/soak.py` | Charge légère : latence p50/p95 et erreurs sur `/health`, `/api` |
 | `scripts/support-bundle.sh` | Archive de diagnostic sans secret |
 | `scripts/setup-ssl.sh` | Préparation TLS |
 | `scripts/ssl-wait.sh` | Attente de disponibilité TLS |

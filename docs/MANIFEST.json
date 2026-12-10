@@ -68,6 +68,7 @@
     "scripts/gen_docs.py": "docs/60-operations/scripts/gen_docs.md",
     "scripts/licenses.py": "docs/60-operations/scripts/licenses.md",
     "scripts/migrate.py": "docs/60-operations/scripts/migrate.md",
+    "scripts/soak.py": "docs/60-operations/scripts/soak.md",
     "scripts/test_sources.py": "docs/60-operations/scripts/test_sources.md",
     "server.py": "docs/05-application/server.md",
     "sources/__init__.py": "docs/30-sources/__init__.md",
@@ -169,5 +170,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 168
+  "count": 169
 }

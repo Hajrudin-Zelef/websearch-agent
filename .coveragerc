@@ -1,0 +1,15 @@
+[run]
+source =
+    core
+    routes
+    sources
+omit =
+    tests/*
+    venv/*
+    .venv/*
+    scripts/*
+
+[report]
+show_missing = True
+skip_covered = True
+precision = 1

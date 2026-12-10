@@ -32,7 +32,8 @@
 
 - `tests/test_completion_budget.py`
 - `tests/test_memory_tokens.py`
+- `tests/test_model_catalog_fallback.py`
 
 ## Points de vigilance
 
-- 1 bloc(s) `except Exception` (chacun est journalise).
+- 2 bloc(s) `except Exception` (chacun est journalise).
