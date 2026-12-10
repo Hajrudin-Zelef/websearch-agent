@@ -75,6 +75,7 @@
 | `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |
 | `tests/test_rate_limit.py` | 6 | Premiere requete autorisee. |
 | `tests/test_refusal.py` | 4 | test_short_valid_answer_is_not_a_refusal |
+| `tests/test_release_hygiene.py` | 5 | test_release_archive_excludes_internal_material |
 | `tests/test_router.py` | 20 | test_python |
 | `tests/test_routes.py` | 9 | Endpoint /health repond 200. |
 | `tests/test_search_enrich.py` | 21 | test_mode_defaults_to_off |

@@ -1,9 +1,12 @@
 #!/bin/bash
 # ============================================================================
-# ssl-wait.sh — Attend que le DNS nsweb.neva-ci resolve puis lance setup-ssl.sh
+# ssl-wait.sh — Attend que le DNS de $DOMAIN resolve puis lance setup-ssl.sh.
+# Variables : DOMAIN (obligatoire), APP_DIR.
 # ============================================================================
 
-DOMAIN="nsweb.neva-ci"
+APP_DIR="${APP_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
+DOMAIN="${DOMAIN:?Définir DOMAIN}"
+export DOMAIN
 CHECK_INTERVAL=60  # secondes
 
 echo "[ssl-wait] Demarrage — verification DNS toutes les ${CHECK_INTERVAL}s pour ${DOMAIN}"
@@ -15,7 +18,7 @@ while true; do
     if [ -n "$IP" ] && [ "$IP" = "$PUBLIC_IP" ]; then
         echo "[ssl-wait] DNS resolu: ${DOMAIN} -> ${IP} (= IP publique)"
         echo "[ssl-wait] Lancement de setup-ssl.sh..."
-        bash /home/sam/websearch_agent/scripts/setup-ssl.sh
+        bash "$APP_DIR/scripts/setup-ssl.sh"
         exit 0
     fi
 

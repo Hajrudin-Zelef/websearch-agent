@@ -15,7 +15,7 @@ services:
       - ./agent.py:/app/agent.py:ro
       - ./clients.py:/app/clients.py:ro
       - ./threads.py:/app/threads.py:ro
-      - /home/sam/corpus:/corpus:ro
+      - ${CORPUS_HOST_DIR:-./corpus}:/corpus:ro
     environment:
       - CORPUS_DIR=/corpus
       - CORPUS_OVERLAY_DIR=/app/data/corpus-overlay

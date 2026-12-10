@@ -1,6 +1,6 @@
 // ─── Corpus : santé / qualité ───
 
-const CORPUS_VERIFY_KEY = 'nevadots.corpus.verify';
+const CORPUS_VERIFY_KEY = 'websearch.corpus.verify';
 
 function corpusRememberVerify(report) {
     try {

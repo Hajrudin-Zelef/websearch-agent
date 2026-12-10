@@ -21,7 +21,8 @@ from core.settings import _get_setting, _load_settings, _save_settings
 
 logger = logging.getLogger("websearch-agent.chunk_links")
 
-DEFAULT_BASE_URL = "https://nws.neva-ci.pro"
+# Renseigner PUBLIC_BASE_URL (ou general.public_base_url) avec le domaine public.
+DEFAULT_BASE_URL = "http://127.0.0.1:4500"
 _SECRET_BYTES = 32
 _SIG_BYTES = 16
 _SECRET_LOCK = threading.Lock()

@@ -2,7 +2,7 @@
 """Tire le corpus depuis son depot git puis reindexe (fail-open).
 
 Exemples :
-  python scripts/corpus_sync.py --repo /home/sam/nevadots-corpus-baseline
+  python scripts/corpus_sync.py --repo /srv/corpus-repo
   python scripts/corpus_sync.py --repo repo --corpus /corpus --apply
 """
 

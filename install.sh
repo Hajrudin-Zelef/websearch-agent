@@ -196,6 +196,7 @@ setup_env() {
 
     # Creer le dossier data et custom_domains.json
     mkdir -p data backups corpus
+    chmod 700 data backups corpus 2>/dev/null || true
     if [ ! -f data/custom_domains.json ]; then
         echo '{}' > data/custom_domains.json
         log_success "data/custom_domains.json cree"

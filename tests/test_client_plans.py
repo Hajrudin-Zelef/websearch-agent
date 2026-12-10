@@ -63,7 +63,7 @@ def test_get_client_exposes_plan(db):
     assert {x["name"]: x["plan"] for x in clients.list_clients()}["visible"] == "standard"
 
 
-def test_migration_adds_column_and_maps_known_clients(tmp_path, monkeypatch):
+def test_migration_adds_plan_column_without_rewriting_clients(tmp_path, monkeypatch):
     path = tmp_path / "threads.db"
     db = sqlite3.connect(path)
     db.execute("""
@@ -97,5 +97,15 @@ def test_migration_adds_column_and_maps_known_clients(tmp_path, monkeypatch):
 
     db = sqlite3.connect(path)
     rows = dict(db.execute("SELECT name, plan FROM clients").fetchall())
+    assert rows == {"perso-illimite": "basic", "nevadots": "basic", "autre": "basic"}
+
+    # Un plan choisi dans l'admin ne doit plus être écrasé au démarrage.
+    db.execute("UPDATE clients SET plan='unlimited', rate_limit=0 WHERE name='perso-illimite'")
+    db.commit()
     db.close()
-    assert rows == {"perso-illimite": "unlimited", "nevadots": "standard", "autre": "basic"}
+    mod.migrate_003_client_plan()
+    db = sqlite3.connect(path)
+    plan, rate = db.execute(
+        "SELECT plan, rate_limit FROM clients WHERE name='perso-illimite'").fetchone()
+    db.close()
+    assert (plan, rate) == ("unlimited", 0)

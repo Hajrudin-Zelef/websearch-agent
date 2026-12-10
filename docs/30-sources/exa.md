@@ -36,6 +36,7 @@
 - `tests/test_merge.py`
 - `tests/test_rag_contract.py`
 - `tests/test_refusal.py`
+- `tests/test_release_hygiene.py`
 - `tests/test_search_enrich.py`
 - `tests/test_search_read_top.py`
 - `tests/test_secrets.py`

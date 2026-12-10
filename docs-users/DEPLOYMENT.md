@@ -97,6 +97,12 @@ sudo systemctl restart websearch-agent
 
 ## 4. Reverse proxy et TLS
 
+Copier `nginx.conf.example` vers `nginx.conf` et remplacer les domaines et les
+upstreams par les vôtres. Le fichier réel `nginx.conf` n'est pas versionné :
+chaque installation garde sa configuration.
+
+
+
 Nginx termine TLS et transmet :
 
 - `X-Real-IP` ;

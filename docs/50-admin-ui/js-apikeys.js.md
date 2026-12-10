@@ -45,6 +45,7 @@
 ## Tests associés
 
 - `tests/test_admin_mobile_cards.py`
+- `tests/test_release_hygiene.py`
 
 ## Points de vigilance
 

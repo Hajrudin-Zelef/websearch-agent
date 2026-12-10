@@ -103,6 +103,7 @@ if [ -d "$EXTRACTED/data/searxng" ]; then
     echo "  ok  data/searxng/"
 fi
 
+chmod 700 "$APP_DIR/data" "$APP_DIR/backups" 2>/dev/null || true
 chmod 600 "$APP_DIR/.env" 2>/dev/null || true
 chmod 600 "$APP_DIR/data/settings.json" 2>/dev/null || true
 if [ "$(id -u)" = "0" ] && [ -d "$APP_DIR/data" ]; then

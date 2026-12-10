@@ -46,6 +46,7 @@
 - `tests/test_observability_ui.py`
 - `tests/test_provider_breaker.py`
 - `tests/test_public_docs.py`
+- `tests/test_release_hygiene.py`
 - `tests/test_routes.py`
 - `tests/test_search_read_top.py`
 - `tests/test_secrets.py`

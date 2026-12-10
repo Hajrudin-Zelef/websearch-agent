@@ -1,7 +1,7 @@
 // ─── Corpus : vue d'ensemble ───
 
-const CV_VERIFY_KEY = 'nevadots.corpus.verify';
-const CV_CALIB_KEY = 'nevadots.corpus.calib.last';
+const CV_VERIFY_KEY = 'websearch.corpus.verify';
+const CV_CALIB_KEY = 'websearch.corpus.calib.last';
 
 function cvReadJSON(key) {
     try {

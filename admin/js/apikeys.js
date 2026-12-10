@@ -18,12 +18,12 @@ const API_KEY_FIELDS = [
     { id: 'YOUCOM_API_KEY', pool: 'YOUCOM_API_KEY', group: 'web', label: 'You.com', icon: 'search', color: 'warning', sub: 'Recherche web (pool)', placeholder: '...' },
     { id: 'PARALLEL_API_KEY', group: 'web', label: 'Parallel', icon: 'search', color: 'warning', sub: 'Recherche par objectif', placeholder: '...' },
     { id: 'OXYLABS_API_KEY', group: 'web', label: 'Oxylabs', icon: 'search', color: 'warning', sub: 'Recherche structuree', placeholder: '...' },
-    { id: 'YT_DLP_COOKIES_FILE', group: 'agent-reach', label: 'YouTube', icon: 'video', color: 'success', sub: 'Cookies navigateur pour yt-dlp', placeholder: '/home/sam/.agent-reach/youtube_cookies.txt' },
-    { id: 'TWITTER_COOKIES_FILE', group: 'agent-reach', label: 'Twitter/X', icon: 'twitter', color: 'success', sub: 'Cookies navigateur pour xreach', placeholder: '/home/sam/.agent-reach/twitter_cookies.txt' },
-    { id: 'XIAOHONGSHU_COOKIES_FILE', group: 'agent-reach', label: 'XiaoHongShu', icon: 'share-2', color: 'success', sub: 'Cookies navigateur', placeholder: '/home/sam/.agent-reach/xiaohongshu_cookies.txt' },
+    { id: 'YT_DLP_COOKIES_FILE', group: 'agent-reach', label: 'YouTube', icon: 'video', color: 'success', sub: 'Cookies navigateur pour yt-dlp', placeholder: '~/.agent-reach/youtube_cookies.txt' },
+    { id: 'TWITTER_COOKIES_FILE', group: 'agent-reach', label: 'Twitter/X', icon: 'twitter', color: 'success', sub: 'Cookies navigateur pour xreach', placeholder: '~/.agent-reach/twitter_cookies.txt' },
+    { id: 'XIAOHONGSHU_COOKIES_FILE', group: 'agent-reach', label: 'XiaoHongShu', icon: 'share-2', color: 'success', sub: 'Cookies navigateur', placeholder: '~/.agent-reach/xiaohongshu_cookies.txt' },
     { id: 'LINKEDIN_EMAIL', group: 'agent-reach', label: 'LinkedIn', icon: 'linkedin', color: 'success', sub: 'Login et mot de passe', placeholder: 'email@linkedin.com' },
     { id: 'LINKEDIN_PASSWORD', group: 'agent-reach', label: 'LinkedIn Password', icon: 'lock', color: 'success', sub: 'Mot de passe LinkedIn', placeholder: 'mot de passe' },
-    { id: 'BOSSZHIPIN_COOKIES_FILE', group: 'agent-reach', label: 'Bosszhipin', icon: 'briefcase', color: 'success', sub: 'Cookies navigateur', placeholder: '/home/sam/.agent-reach/bosszhipin_cookies.txt' },
+    { id: 'BOSSZHIPIN_COOKIES_FILE', group: 'agent-reach', label: 'Bosszhipin', icon: 'briefcase', color: 'success', sub: 'Cookies navigateur', placeholder: '~/.agent-reach/bosszhipin_cookies.txt' },
 ];
 
 function buildProviderFields(field) {

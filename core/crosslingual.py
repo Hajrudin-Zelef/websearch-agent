@@ -28,7 +28,8 @@ from core.secrets import get_secret
 logger = logging.getLogger("websearch-agent.crosslingual")
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-LITELLM_URL_DEFAULT = "http://10.10.10.102:4000/v1/chat/completions"
+# Surcharger avec LITELLM_URL pour un serveur dédié.
+LITELLM_URL_DEFAULT = "http://127.0.0.1:4000/v1/chat/completions"
 
 PROMPT = (
     "Translate French to English for a search engine. Use standard tech-news vocabulary "

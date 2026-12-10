@@ -1,15 +1,16 @@
 #!/bin/bash
 # ============================================================================
-# setup-ssl.sh — Obtient le certificat SSL Let's Encrypt pour nsweb.neva-ci
-# et configure Nginx en HTTPS
+# setup-ssl.sh — Obtient un certificat Let's Encrypt pour $DOMAIN et configure Nginx.
+# Variables : DOMAIN (obligatoire), EMAIL, APP_DIR, NGINX_CONF.
 # ============================================================================
 
 set -e
 
-DOMAIN="nsweb.neva-ci"
-EMAIL="admin@neva-ci"
+APP_DIR="${APP_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
+DOMAIN="${DOMAIN:?Définir DOMAIN, ex: example.com}"
+EMAIL="${EMAIL:-admin@example.com}"
 WEBROOT="/var/www/certbot"
-NGINX_CONF="/home/sam/websearch_agent/nginx.conf"
+NGINX_CONF="${NGINX_CONF:-$APP_DIR/nginx.conf}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -39,7 +40,7 @@ echo -e "${GREEN}OK: ${DOMAIN} -> ${IP}${NC}"
 
 # 2. Arreter temporairement nginx (liberer port 80)
 echo -e "\n${YELLOW}[2/5] Arret temporaire de Nginx...${NC}"
-cd /home/sam/websearch_agent
+cd "$APP_DIR"
 sg docker -c "docker compose stop nginx"
 
 # 3. Obtenir le certificat Let's Encrypt
@@ -142,6 +143,7 @@ server {
     }
 }
 NGINX_EOF
+sed -i "s/nsweb\.neva-ci/$DOMAIN/g" "$NGINX_CONF"
 
 # 5. Redemarrer Nginx avec HTTPS
 echo -e "\n${YELLOW}[5/5] Redemarrage de Nginx avec HTTPS...${NC}"

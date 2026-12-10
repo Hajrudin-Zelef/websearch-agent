@@ -3,7 +3,7 @@
 ## 1. Constater
 
 ```bash
-cd /home/sam/websearch_agent
+cd /opt/websearch-agent
 ./venv/bin/python scripts/check_sources.py --live --min-ok 6
 ```
 

@@ -14,11 +14,7 @@ logger = logging.getLogger("websearch-agent.migrations")
 
 _DB_PATH = os.getenv("THREADS_DB_PATH", str(Path(__file__).parent.parent / "data" / "threads.db"))
 
-_PLAN_BY_NAME = {
-    "perso-illimite": "unlimited",
-    "nevadots": "standard",
-    "CETAS": "standard",
-}
+_PLAN_BY_NAME: dict[str, str] = {}
 
 
 def migrate_003_client_plan() -> None:

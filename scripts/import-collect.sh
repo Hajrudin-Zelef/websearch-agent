@@ -6,8 +6,8 @@
 #   ./scripts/import-collect.sh <chemin-local> <nom-collecte> [--dry-run] [--no-tag]
 #
 # Variables :
-#   CORPUS_DIR     défaut /home/sam/corpus
-#   CORPUS_REPO    défaut /home/sam/nevadots-corpus
+#   CORPUS_DIR     défaut ./corpus
+#   CORPUS_REPO    défaut ./corpus-repo
 #   RAG_CONTAINER  défaut websearch-agent
 
 set -euo pipefail
@@ -44,8 +44,8 @@ case "$NAME" in
   */*|*..*) echo "nom de collecte invalide: $NAME" >&2; exit 1 ;;
 esac
 
-CORPUS="${CORPUS_DIR:-/home/sam/corpus}"
-REPO="${CORPUS_REPO:-/home/sam/nevadots-corpus}"
+CORPUS="${CORPUS_DIR:-./corpus}"
+REPO="${CORPUS_REPO:-./corpus-repo}"
 CONTAINER="${RAG_CONTAINER:-websearch-agent}"
 TAG="v$(date +%Y-%m-%d)-${NAME}"
 

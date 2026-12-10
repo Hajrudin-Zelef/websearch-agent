@@ -78,8 +78,10 @@ def test_upgrade_drops_plaintext_and_adds_plan(isolated):
     assert row["name"] == "perso-illimite"
     assert row["api_key_hash"] == "hash-abc"
     assert row["description"] == "client historique"
-    assert row["plan"] == "unlimited"
-    assert row["rate_limit"] == 0
+    # Aucun nom de client en dur : le plan par défaut est basic et le
+    # rate_limit existant n'est pas réécrit au démarrage.
+    assert row["plan"] == "basic"
+    assert row["rate_limit"] == 30
     assert json.loads((isolated.parent / "schema_version.json").read_text())["versions"] == [2, 3]
 
 

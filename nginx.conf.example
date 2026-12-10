@@ -1,5 +1,5 @@
 # ============================================================================
-# nginx.conf — Reverse proxy HTTPS pour nws.neva-ci.pro + cetas.neva-ci.pro
+# nginx.conf.example — Reverse proxy HTTPS (à copier vers nginx.conf)
 # ============================================================================
 
 # --- Default : bloquer tous les domaines non autorises ---
@@ -12,15 +12,15 @@ server {
 server {
     listen 443 ssl http2 default_server;
     server_name _;
-    ssl_certificate /etc/letsencrypt/live/nws.neva-ci.pro/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/nws.neva-ci.pro/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/nws.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/nws.example.com/privkey.pem;
     return 444;
 }
 
-# --- nws.neva-ci.pro → websearch-agent ---
+# --- nws.example.com → websearch-agent ---
 server {
     listen 80;
-    server_name nws.neva-ci.pro;
+    server_name nws.example.com;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -33,10 +33,10 @@ server {
 
 server {
     listen 443 ssl http2;
-    server_name nws.neva-ci.pro;
+    server_name nws.example.com;
 
-    ssl_certificate /etc/letsencrypt/live/nws.neva-ci.pro/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/nws.neva-ci.pro/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/nws.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/nws.example.com/privkey.pem;
 
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
@@ -119,10 +119,10 @@ server {
     }
 }
 
-# --- nsweb.neva-ci.pro → LXC 102 (port 80) ---
+# --- nsweb.example.com → LXC 102 (port 80) ---
 server {
     listen 80;
-    server_name nsweb.neva-ci.pro;
+    server_name nsweb.example.com;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -135,10 +135,10 @@ server {
 
 server {
     listen 443 ssl http2;
-    server_name nsweb.neva-ci.pro;
+    server_name nsweb.example.com;
 
-    ssl_certificate /etc/letsencrypt/live/nws.neva-ci.pro/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/nws.neva-ci.pro/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/nws.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/nws.example.com/privkey.pem;
 
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
@@ -151,7 +151,7 @@ server {
     gzip_min_length 256;
 
     location / {
-        proxy_pass http://10.10.10.102:80;
+        proxy_pass http://10.0.0.10:80;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -163,10 +163,10 @@ server {
     }
 }
 
-# --- cetas.neva-ci.pro → ancienne app Java ---
+# --- cetas.example.com → ancienne app Java ---
 server {
     listen 80;
-    server_name cetas.neva-ci.pro;
+    server_name cetas.example.com;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -179,10 +179,10 @@ server {
 
 server {
     listen 443 ssl http2;
-    server_name cetas.neva-ci.pro;
+    server_name cetas.example.com;
 
-    ssl_certificate /etc/letsencrypt/live/nws.neva-ci.pro/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/nws.neva-ci.pro/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/nws.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/nws.example.com/privkey.pem;
 
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
@@ -201,7 +201,7 @@ server {
     gzip_min_length 256;
 
     location / {
-        proxy_pass http://10.10.10.100:8901;
+        proxy_pass http://10.0.0.11:8901;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;

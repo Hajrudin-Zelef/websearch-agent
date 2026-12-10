@@ -25,6 +25,7 @@
 
 - `tests/test_groups.py`
 - `tests/test_integration.py`
+- `tests/test_release_hygiene.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
 - `tests/test_source_groups.py`

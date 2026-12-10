@@ -6,7 +6,7 @@ l'API WebSearch.
 ## 1. Adresse
 
 ```
-https://nws.neva-ci.pro
+https://votre-domaine.example
 ```
 
 - `/api` — index des endpoints (public)
@@ -45,17 +45,17 @@ bridés (30 et 300 requêtes/min) et partagent le même service sans se pénalis
 
 ```bash
 curl -H "Authorization: Bearer $KEY" \
-  "https://nws.neva-ci.pro/search?q=fortigate+vlan&max_results=5"
+  "https://votre-domaine.example/search?q=fortigate+vlan&max_results=5"
 ```
 
 ```bash
-curl -X POST "https://nws.neva-ci.pro/chat" \
+curl -X POST "https://votre-domaine.example/chat" \
   -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"message":"Explique les VLANs en 3 phrases"}'
 ```
 
 ```bash
-curl -X POST "https://nws.neva-ci.pro/deepsearch" \
+curl -X POST "https://votre-domaine.example/deepsearch" \
   -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"question":"Comment configurer un VLAN sur FortiGate ?","mode":"fast"}'
 ```
@@ -63,7 +63,7 @@ curl -X POST "https://nws.neva-ci.pro/deepsearch" \
 Streaming (SSE) :
 
 ```bash
-curl -N -X POST "https://nws.neva-ci.pro/chat" \
+curl -N -X POST "https://votre-domaine.example/chat" \
   -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"message":"...","stream":true}'
 ```

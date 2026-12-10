@@ -3,7 +3,7 @@ import argparse, json, os, re, sys, time, urllib.request, urllib.error
 from urllib.parse import quote
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--root', default='/home/sam/corpus/Collect RAG')
+ap.add_argument('--root', default='./corpus/Collect RAG')
 ap.add_argument('--dir', default='02_mindstudio')
 ap.add_argument('--domain', default='ia-llm')
 ap.add_argument('--role', default='reference')

@@ -124,8 +124,8 @@ function corpusHighlight(text, terms) {
 
 // ─── Calibration ───
 
-const CALIB_LAST_KEY = 'nevadots.corpus.calib.last';
-const CALIB_PREV_KEY = 'nevadots.corpus.calib.prev';
+const CALIB_LAST_KEY = 'websearch.corpus.calib.last';
+const CALIB_PREV_KEY = 'websearch.corpus.calib.prev';
 let _calibStateLoaded = false;
 
 function corpusReadCalibRun(key) {
@@ -352,7 +352,7 @@ function corpusRenderCalibration() {
 
 // ─── Historique de recherche (local) ───
 
-const CORPUS_SEARCH_HISTORY_KEY = 'nevadots.corpus.search.history';
+const CORPUS_SEARCH_HISTORY_KEY = 'websearch.corpus.search.history';
 const CORPUS_SEARCH_HISTORY_MAX = 20;
 
 function corpusReadSearchHistory() {

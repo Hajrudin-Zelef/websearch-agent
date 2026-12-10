@@ -61,6 +61,7 @@
 - `tests/test_plans_concurrency.py`
 - `tests/test_rag_contract.py`
 - `tests/test_refusal.py`
+- `tests/test_release_hygiene.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
 - `tests/test_search_enrich.py`
