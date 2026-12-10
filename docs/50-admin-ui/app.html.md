@@ -44,6 +44,7 @@
 - `tests/test_crosslingual.py`
 - `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`
+- `tests/test_diagnostic.py`
 - `tests/test_docs_quality.py`
 - `tests/test_docs_users.py`
 - `tests/test_empty_completion.py`
@@ -59,6 +60,7 @@
 - `tests/test_no_silent_errors.py`
 - `tests/test_oauth.py`
 - `tests/test_plans_concurrency.py`
+- `tests/test_public_docs.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_contract.py`
 - `tests/test_refusal.py`

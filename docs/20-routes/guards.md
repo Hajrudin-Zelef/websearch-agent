@@ -28,6 +28,7 @@
 
 ## Tests associés
 
+- `tests/test_diagnostic.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_system_health.py`
 

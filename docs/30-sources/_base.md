@@ -27,6 +27,7 @@
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_overlay.py`
 - `tests/test_corpus_store.py`
+- `tests/test_public_docs.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_registry.py`
 

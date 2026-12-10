@@ -24,6 +24,7 @@
 - `core`
 - `core.activity_rollup`
 - `core.alerts`
+- `core.doctor`
 - `core.logging_setup`
 - `core.monitoring`
 - `core.settings`
@@ -36,6 +37,7 @@
 - `routes.chunk`
 - `routes.corpus_admin`
 - `routes.deepsearch`
+- `routes.docs_public`
 - `routes.feedback`
 - `routes.oauth`
 - `routes.rag`
@@ -69,10 +71,11 @@
 - `tests/test_no_prints.py`
 - `tests/test_oauth.py`
 - `tests/test_observability_ui.py`
+- `tests/test_public_docs.py`
 - `tests/test_rag_contract.py`
 - `tests/test_routes.py`
 - `tests/test_settings_contract.py`
 
 ## Points de vigilance
 
-- 11 bloc(s) `except Exception` (chacun est journalise).
+- 12 bloc(s) `except Exception` (chacun est journalise).

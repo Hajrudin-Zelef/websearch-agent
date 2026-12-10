@@ -37,11 +37,12 @@
 | `tests/test_csrf.py` | 16 | test_generate_csrf_token_returns_string |
 | `tests/test_dashboard_ui.py` | 8 | test_mobile_kpi_grid_is_two_compact_columns |
 | `tests/test_deepsearch.py` | 5 | test_deepsearch_returns_cited_answer |
+| `tests/test_diagnostic.py` | 2 | test_diagnostic_requires_admin |
 | `tests/test_docs.py` | 2 | Vérifie que le code de server.py gère correctement docs_url. |
 | `tests/test_docs_coverage.py` | 3 | test_docs_cover_every_source |
 | `tests/test_docs_quality.py` | 2 | test_every_generated_doc_has_filled_sections |
 | `tests/test_docs_users.py` | 5 | test_docs_file_serves_markdown |
-| `tests/test_doctor.py` | 6 | test_env_permissions |
+| `tests/test_doctor.py` | 8 | test_env_permissions |
 | `tests/test_empty_completion.py` | 4 | test_empty_then_content_retries_with_more_room |
 | `tests/test_events.py` | 10 | test_webhook_enabled |
 | `tests/test_feedback.py` | 9 | test_vote_is_appended_to_the_journal |
@@ -51,6 +52,7 @@
 | `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
 | `tests/test_jina_reader.py` | 3 | test_cle_absente_leve_runtimeerror |
+| `tests/test_licenses.py` | 3 | test_collect_contains_core_packages |
 | `tests/test_logging.py` | 8 | test_json_formatter_emits_expected_fields |
 | `tests/test_logging_instrumentation.py` | 4 | test_corpus_index_event |
 | `tests/test_logging_redaction.py` | 5 | test_github_token_is_redacted |
@@ -66,6 +68,7 @@
 | `tests/test_parser.py` | 8 | Retourne [] pour texte vide. |
 | `tests/test_plans_concurrency.py` | 14 | test_plans_have_expected_limits |
 | `tests/test_provider_breaker.py` | 6 | test_breaker_starts_open |
+| `tests/test_public_docs.py` | 5 | test_guides_index_is_public |
 | `tests/test_rag_auth.py` | 1 | test_rag_routes_require_client_key |
 | `tests/test_rag_contract.py` | 19 | test_rag_hit_contract_is_stable |
 | `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |

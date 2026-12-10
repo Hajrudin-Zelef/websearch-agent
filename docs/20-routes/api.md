@@ -83,12 +83,14 @@
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_deepsearch.py`
+- `tests/test_diagnostic.py`
 - `tests/test_docs_coverage.py`
 - `tests/test_docs_users.py`
 - `tests/test_feedback_api.py`
 - `tests/test_feedback_contract.py`
 - `tests/test_feedback_ui.py`
 - `tests/test_integration.py`
+- `tests/test_licenses.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_logging_redaction.py`
@@ -96,6 +98,7 @@
 - `tests/test_oauth.py`
 - `tests/test_observability_ui.py`
 - `tests/test_plans_concurrency.py`
+- `tests/test_public_docs.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_contract.py`
 - `tests/test_rag_routes.py`

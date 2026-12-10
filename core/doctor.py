@@ -45,6 +45,25 @@ def check_env(path: Path) -> Check:
     return _check("env", "ok", f"{path} (600)")
 
 
+def check_private_file(path: Path, label: str) -> Check:
+    """Fichier de configuration sensible : permissions attendues 600."""
+    if not path.is_file():
+        return _check(label, "warn", f"{path} absent")
+    mode = path.stat().st_mode & 0o777
+    if mode & 0o077:
+        return _check(label, "warn", f"permissions {mode:o} (attendu 600)")
+    return _check(label, "ok", f"{path} (600)")
+
+
+def security_warnings(root: Path) -> list[str]:
+    """Avertissements de permissions à journaliser au démarrage."""
+    checks = (
+        check_env(root / ".env"),
+        check_private_file(root / "data" / "settings.json", "settings-json"),
+    )
+    return [f"{check.name}: {check.detail}" for check in checks if check.status != "ok"]
+
+
 def check_data_dir(path: Path) -> Check:
     if not path.is_dir():
         return _check("data", "fail", f"{path} absent")

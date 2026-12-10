@@ -64,3 +64,33 @@ def test_run_and_json_report(tmp_path):
 
     assert {item["name"] for item in payload} >= {"env", "data", "clés LLM"}
     assert "contrôles" in doctor.report(checks)
+
+
+def test_private_file_permissions(tmp_path):
+    settings = tmp_path / "settings.json"
+    settings.write_text("{}", encoding="utf-8")
+
+    settings.chmod(0o600)
+    assert doctor.check_private_file(settings, "settings.json").status == "ok"
+
+    settings.chmod(0o640)
+    assert doctor.check_private_file(settings, "settings.json").status == "warn"
+
+    assert doctor.check_private_file(tmp_path / "absent", "settings.json").status == "warn"
+
+
+def test_security_warnings_reports_open_files(tmp_path):
+    (tmp_path / "data").mkdir()
+    env = tmp_path / ".env"
+    env.write_text("X=1\n", encoding="utf-8")
+    settings = tmp_path / "data" / "settings.json"
+    settings.write_text("{}\n", encoding="utf-8")
+
+    env.chmod(0o600)
+    settings.chmod(0o600)
+    assert doctor.security_warnings(tmp_path) == []
+
+    env.chmod(0o644)
+    warnings = doctor.security_warnings(tmp_path)
+    assert len(warnings) == 1
+    assert "env" in warnings[0]

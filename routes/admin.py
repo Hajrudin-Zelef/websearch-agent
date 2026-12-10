@@ -1715,6 +1715,46 @@ async def docs_file(filename: str):
 # STATIC FILES — doit etre EN DERNIER pour ne pas intercepter les routes API
 # ============================================================================
 
+@router.get("/admin/api/diagnostic", summary="Diagnostic de l'installation")
+async def diagnostic(request: Request):
+    """Version, schéma, espace disque et dernière sauvegarde (session admin)."""
+    from routes.guards import is_admin_request
+
+    if not is_admin_request(request):
+        raise HTTPException(401, "Session admin requise.")
+    import shutil
+
+    from core.version import commit as build_commit, version as app_version
+    from migrations import registry
+
+    data_dir = BASE_DIR / "data"
+    usage = shutil.disk_usage(data_dir if data_dir.is_dir() else BASE_DIR)
+    backups = []
+    backup_dir = BASE_DIR / "backups"
+    if backup_dir.is_dir():
+        backups = sorted(backup_dir.glob("*.tar.gz"), key=lambda p: p.stat().st_mtime, reverse=True)
+    last = None
+    if backups:
+        newest = backups[0]
+        stat = newest.stat()
+        last = {"name": newest.name, "ts": int(stat.st_mtime),
+                "size_mb": round(stat.st_size / (1024 * 1024), 1)}
+    return {
+        "version": app_version(),
+        "commit": build_commit(),
+        "schema": {
+            "applied": sorted(registry.applied()),
+            "pending": [item["version"] for item in registry.pending()],
+        },
+        "disk": {
+            "total_mb": usage.total // (1024 * 1024),
+            "free_mb": usage.free // (1024 * 1024),
+        },
+        "last_backup": last,
+        "docs": "/guides",
+    }
+
+
 @router.get("/admin/api/system/health", summary="Santé système du conteneur")
 async def system_health(request: Request):
     """CPU/RAM/disque/température, dépendances et saturation (session admin)."""

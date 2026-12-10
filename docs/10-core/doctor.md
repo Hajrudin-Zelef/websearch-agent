@@ -10,6 +10,8 @@
 - `class Check`
 - `def check_python(minimum: tuple[int, int]=(3, 11))`
 - `def check_env(path: Path)`
+- `def check_private_file(path: Path, label: str)` — Fichier de configuration sensible : permissions attendues 600.
+- `def security_warnings(root: Path)` — Avertissements de permissions à journaliser au démarrage.
 - `def check_data_dir(path: Path)`
 - `def check_disk(path: Path, min_free_mb: int=500)`
 - `def check_sqlite(path: Path)`

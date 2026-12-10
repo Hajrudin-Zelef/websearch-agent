@@ -312,6 +312,8 @@ app.add_middleware(RequestContextMiddleware)
 
 # --- Montage des routes ---
 app.include_router(api_router)
+from routes.docs_public import router as docs_public_router
+app.include_router(docs_public_router)
 # corpus_admin AVANT admin : le routeur admin termine par un catch-all
 # /admin/{filename:path} qui intercepterait /admin/api/corpus/*.
 app.include_router(corpus_admin_router)
@@ -419,6 +421,13 @@ _cleanup_running = True
 @app.on_event("startup")
 async def startup_event():
     """Start background cleanup task."""
+    try:
+        from core.doctor import security_warnings
+
+        for warning in security_warnings(Path(__file__).resolve().parent):
+            logger.warning("securite: %s", warning)
+    except Exception as exc:  # silent-ok: le demarrage ne depend pas de ce controle
+        logger.debug("verification des permissions indisponible: %s", exc)
     # Migration: supprimer les colonnes api_key/client_secret en clair
     try:
         import importlib.util

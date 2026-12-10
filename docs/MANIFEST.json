@@ -48,6 +48,7 @@
     "routes/chunk.py": "docs/20-routes/chunk.md",
     "routes/corpus_admin.py": "docs/20-routes/corpus_admin.md",
     "routes/deepsearch.py": "docs/20-routes/deepsearch.md",
+    "routes/docs_public.py": "docs/20-routes/docs_public.md",
     "routes/feedback.py": "docs/20-routes/feedback.md",
     "routes/guards.py": "docs/20-routes/guards.md",
     "routes/oauth.py": "docs/20-routes/oauth.md",
@@ -65,6 +66,7 @@
     "scripts/gen_api_docs.py": "docs/60-operations/scripts/gen_api_docs.md",
     "scripts/gen_config_docs.py": "docs/60-operations/scripts/gen_config_docs.md",
     "scripts/gen_docs.py": "docs/60-operations/scripts/gen_docs.md",
+    "scripts/licenses.py": "docs/60-operations/scripts/licenses.md",
     "scripts/migrate.py": "docs/60-operations/scripts/migrate.md",
     "scripts/test_sources.py": "docs/60-operations/scripts/test_sources.md",
     "server.py": "docs/05-application/server.md",
@@ -167,5 +169,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 166
+  "count": 168
 }

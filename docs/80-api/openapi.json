@@ -2455,6 +2455,26 @@
         ]
       }
     },
+    "/admin/api/diagnostic": {
+      "get": {
+        "description": "Version, schéma, espace disque et dernière sauvegarde (session admin).",
+        "operationId": "diagnostic_admin_api_diagnostic_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Diagnostic de l'installation",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/admin/api/feedback": {
       "get": {
         "operationId": "list_feedback_admin_api_feedback_get",
@@ -4385,6 +4405,67 @@
         "summary": "Noter une réponse (👍/👎)",
         "tags": [
           "Feedback"
+        ]
+      }
+    },
+    "/guides": {
+      "get": {
+        "description": "Page de documentation publique.",
+        "operationId": "guides_guides_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Documentation client",
+        "tags": [
+          "Documentation"
+        ]
+      }
+    },
+    "/guides/file/{filename}": {
+      "get": {
+        "description": "Sert un Markdown de docs-users/ (lecture seule, sans authentification).",
+        "operationId": "guide_file_guides_file__filename__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Document client",
+        "tags": [
+          "Documentation"
         ]
       }
     },

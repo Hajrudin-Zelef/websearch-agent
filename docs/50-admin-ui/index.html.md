@@ -65,6 +65,7 @@
 - `tests/test_metrics_ui.py`
 - `tests/test_no_silent_errors.py`
 - `tests/test_observability_ui.py`
+- `tests/test_public_docs.py`
 - `tests/test_rag_contract.py`
 - `tests/test_rag_routes.py`
 - `tests/test_routes.py`

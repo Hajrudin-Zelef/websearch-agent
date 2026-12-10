@@ -474,12 +474,15 @@
             content.innerHTML = '<div class="doc-loading">Chargement du document...</div>';
 
             try {
-                const response = await fetch(`/admin/docs/file/${encodeURIComponent(doc.file)}`, {
+                const DOC_BASE = window.location.pathname.startsWith("/guides")
+                    ? "/guides/file/"
+                    : "/admin/docs/file/";
+                const response = await fetch(`${DOC_BASE}${encodeURIComponent(doc.file)}`, {
                     credentials: "include",
                     headers: { "Accept": "text/markdown" }
                 });
 
-                if (response.status === 401) {
+                if (response.status === 401 && DOC_BASE === "/admin/docs/file/") {
                     window.location.href = "/admin/login.html";
                     return;
                 }

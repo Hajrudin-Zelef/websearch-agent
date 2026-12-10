@@ -115,6 +115,27 @@ Ne pas faire confiance à `X-Forwarded-For` si l'application est joignable direc
 
 ---
 
+## 4bis. Publier une version
+
+1. Mettre à jour `VERSION` et `CHANGELOG.md`.
+2. Construire et archiver :
+
+```bash
+./scripts/release.sh 1.1.0
+```
+
+Le script refuse un dépôt sale, construit `websearch-agent:1.1.0`, produit
+`dist/websearch-agent-1.1.0.tar.gz` et `dist/SHA256SUMS`.
+
+3. Étiqueter et pousser : `git tag -a v1.1.0 -m "Release 1.1.0"` puis
+   `git push origin v1.1.0`.
+4. Pour installer une version étiquetée :
+   `VERSION=1.1.0 docker compose -f docker-compose.yml -f docker-compose.release.yml up -d`.
+5. Pour distribuer l'image, la pousser vers votre registre (GHCR, Docker Hub…).
+   `./scripts/release.sh 1.1.0 --dry-run` vérifie sans rien construire.
+
+---
+
 ## 5. Mise à jour
 
 ```bash

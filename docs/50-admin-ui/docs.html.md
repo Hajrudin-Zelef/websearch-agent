@@ -43,11 +43,13 @@
 - `tests/test_corpus_overlay.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_verify.py`
+- `tests/test_diagnostic.py`
 - `tests/test_docs.py`
 - `tests/test_docs_coverage.py`
 - `tests/test_docs_quality.py`
 - `tests/test_docs_users.py`
 - `tests/test_logging_instrumentation.py`
+- `tests/test_public_docs.py`
 
 ## Points de vigilance
 

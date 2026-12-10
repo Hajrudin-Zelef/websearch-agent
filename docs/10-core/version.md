@@ -30,6 +30,8 @@
 - `tests/test_corpus_overlay.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_ui.py`
+- `tests/test_diagnostic.py`
+- `tests/test_licenses.py`
 - `tests/test_migrations.py`
 - `tests/test_routes.py`
 - `tests/test_version.py`

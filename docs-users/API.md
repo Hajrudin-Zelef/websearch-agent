@@ -400,3 +400,17 @@ Statuts : `200`, `401`, `403`, `404` (appel inconnu), `422`, `429`.
 
 Les votes sont consultés et traités dans **Activité > Feedback** (mots-clés,
 sources utilisées, correction du chunk de corpus concerné).
+
+---
+
+## 16. Compatibilité et dépréciation
+
+- Les chemins actuels (`/chat`, `/search`, `/rag/search`, `/deepsearch`, `/feedback`)
+  restent stables : une rupture de contrat n'est pas introduite en place.
+- Les champs de réponse sont **ajoutés**, pas retirés. Un client doit ignorer les
+  champs qu'il ne connaît pas.
+- Une évolution cassante est annoncée dans `CHANGELOG.md` au moins 90 jours avant,
+  avec la marche à suivre. Si elle est inévitable, une nouvelle version majeure
+  peut exposer un préfixe `/v2` en parallèle de l'ancien.
+- Les versions publiées sont étiquetées `vX.Y.Z` ; `VERSION` et `/health`
+  indiquent la version installée.

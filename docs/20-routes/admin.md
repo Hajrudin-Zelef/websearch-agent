@@ -64,6 +64,7 @@
 - `async def reset_settings()` — Remet les preferences a zero sans detruire les secrets du compte.
 - `async def docs_ui()` — Sert la documentation interactive.
 - `async def docs_file(filename: str)` — Sert un document Markdown de docs-users/ pour la page Documentation.
+- `async def diagnostic(request: Request)` — Version, schéma, espace disque et dernière sauvegarde (session admin).
 - `async def system_health(request: Request)` — CPU/RAM/disque/température, dépendances et saturation (session admin).
 - `async def serve_admin_static(filename: str)` — Sert les fichiers statiques du dossier admin (CSS, JS, images, etc.).
 
@@ -81,6 +82,7 @@
 - `core.source_health`
 - `core.ssrf`
 - `core.system_health`
+- `core.version`
 - `routes.auth`
 - `routes.guards`
 - `routes.rate_limit`
@@ -124,6 +126,7 @@
 - `tests/test_csrf.py`
 - `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`
+- `tests/test_diagnostic.py`
 - `tests/test_docs.py`
 - `tests/test_docs_users.py`
 - `tests/test_feedback.py`
@@ -135,6 +138,7 @@
 - `tests/test_metrics_ui.py`
 - `tests/test_oauth.py`
 - `tests/test_observability_ui.py`
+- `tests/test_public_docs.py`
 - `tests/test_rag_contract.py`
 - `tests/test_rag_routes.py`
 - `tests/test_routes.py`
