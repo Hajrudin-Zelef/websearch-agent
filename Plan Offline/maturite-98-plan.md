@@ -4,8 +4,9 @@
 clés API et crée ses propres clients. Pas de SaaS, pas de 500 clients sur notre
 serveur, pas d'astreinte.
 
-**Statut : P0 livré le 2026-12-10.** Restent deux vérifications manuelles :
-installation sur une VM propre et upgrade réel depuis une base antérieure.
+**Statut : P0 livré et déployé le 2026-12-10** (commit `4a1db86`, `/health`
+`1.0.0`, smoke OK). Restent deux vérifications manuelles : installation sur une
+VM propre et upgrade réel depuis une base antérieure.
 
 ## Réalisé (P0)
 
@@ -22,7 +23,10 @@ installation sur une VM propre et upgrade réel depuis une base antérieure.
   avec mot de passe généré et secret SearXNG, `ADMIN_COOKIE_SECURE` pour l'HTTP
   direct.
 - Preuves : **771 tests**, smoke live OK, `docker compose config` OK,
-  `scripts/migrate.py --status` OK, doctor OK.
+  `scripts/migrate.py --status` OK, doctor OK, déploiement réel réussi
+  (backup → build → recreate → health ; données et corpus intacts).
+- Note ops : le cache de build Docker avait rempli la racine (15 Go, 97 %) ;
+  `docker builder prune -f` a libéré 4,4 Go. Surveiller l'espace disque.
 
 ## Définition du 98 %
 
