@@ -4,8 +4,8 @@
 clés API et crée ses propres clients. Pas de SaaS, pas de 500 clients sur notre
 serveur, pas d'astreinte.
 
-**Statut : P0 livré et déployé le 2026-12-10** (commit `4a1db86`, `/health`
-`1.0.0`, smoke OK). Restent deux vérifications manuelles : installation sur une
+**Statut : P0 et P1 livrés et déployés le 2026-12-10** (P1 : commit `ffddb0b`,
+`/health` `1.0.0`, `/guides` public, smoke OK). Restent deux vérifications manuelles : installation sur une
 VM propre et upgrade réel depuis une base antérieure.
 
 ## Réalisé (P0)
@@ -68,6 +68,33 @@ VM propre et upgrade réel depuis une base antérieure.
 - SearXNG fourni par le compose (fin de l'hypothèse `host.docker.internal`).
 - `depends_on: condition: service_healthy`, healthchecks partout.
 - Procédure VM propre documentée.
+
+## P1 — Réalisé (2026-12-10)
+
+- **E** : avertissement au démarrage si `.env`/`settings.json` ne sont pas en
+  0600 ; mot de passe admin généré par l'installateur ; 2FA existante (secret +
+  URI) ; notices tierces générées.
+- **F** : `/guides` public (même lecteur que `/admin/docs`, mêmes garde-fous),
+  lien depuis le login ; politique de compatibilité/dépréciation dans `API.md`
+  (pas de `/v1` cassant) ; `/admin/api/diagnostic` (version, commit, schéma,
+  disque, dernière sauvegarde).
+- **H** : `LICENSE` propriétaire + `EULA.md` + `THIRD_PARTY.md` ;
+  `scripts/release.sh` (build étiqueté, archive, SHA256SUMS, dry-run) ;
+  `docker-compose.release.yml`.
+- Preuves : **783 tests**, `/guides` 200, `/guides/file/API.md` 200,
+  `/admin/api/diagnostic` 401 en anonyme, déploiement réel, aucun avertissement
+  de permissions.
+
+### Reporté volontairement
+
+- Préfixe `/v1` : casserait les clients actuels (`perso-illimite`, `nevadots`,
+  `cetas`) ; remplacé par une politique écrite de compatibilité.
+- QR 2FA : l'URI de provisioning et le secret suffisent ; un QR exigerait une
+  lib supplémentaire.
+- `pip-audit` bloquant : à introduire avec une baseline pour éviter les rouges
+  upstream.
+- UI du diagnostic admin : l'endpoint et `scripts/doctor.py` couvrent le besoin ;
+  éviter le doublon avec Métriques.
 
 ## P1 — Vendable sereinement (2 semaines)
 
