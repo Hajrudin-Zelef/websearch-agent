@@ -27,7 +27,13 @@ command -v tar >/dev/null 2>&1 || fail "tar introuvable"
 
 log "copie propre vers $WORK"
 rm -rf "$WORK"
-mkdir -p "$WORK"
+if git ls-remote --exit-code "$REMOTE" HEAD >/dev/null 2>&1; then
+    log "dépôt public existant : clone pour conserver l'historique"
+    git clone -q "$REMOTE" "$WORK"
+    find "$WORK" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+else
+    mkdir -p "$WORK"
+fi
 
 tar -C "$ROOT" \
     --exclude='./.git' \
@@ -87,12 +93,17 @@ infra="$(grep -rIlE '/home/sam|10\.10\.10\.|neva-ci|nevadots|cetas' "$WORK" --ex
 [ -z "$infra" ] || fail "infra/client dans : $infra"
 
 cd "$WORK"
-git init -q
+if [ ! -d .git ]; then
+    git init -q
+    git remote add origin "$REMOTE"
+fi
+git remote set-url origin "$REMOTE"
 git add -A
-git -c user.name="WebSearch Agent" -c user.email="release@websearch.invalid" \
-    commit -q -m "WebSearch Agent $(tr -d '[:space:]' < VERSION)"
+if ! git diff --cached --quiet; then
+    git -c user.name="WebSearch Agent" -c user.email="release@websearch.invalid" \
+        commit -q -m "WebSearch Agent $(tr -d '[:space:]' < VERSION)"
+fi
 git branch -M "$BRANCH"
-git remote add origin "$REMOTE"
 
 log "commit $(git rev-parse --short HEAD) — $(git ls-files | wc -l) fichiers"
 if [ "$MODE" = "--prepare" ]; then
