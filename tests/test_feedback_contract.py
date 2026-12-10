@@ -68,3 +68,14 @@ def test_refused_is_an_allowed_extra_field():
     payload = json.loads(ac._extra_payload({"refused": True}, []))
 
     assert payload["refused"] is True
+
+
+def test_slim_sources_keeps_the_corpus_path_but_not_the_snippet():
+    from core import api_calls as ac
+
+    out = ac._slim_sources([
+        {"title": "Doc", "url": "https://exemple.fr/a", "path": "corpus/a.md", "snippet": "extrait"},
+    ])
+
+    assert out[0]["path"] == "corpus/a.md"
+    assert "snippet" not in out[0]

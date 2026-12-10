@@ -43,7 +43,7 @@
 | `tests/test_events.py` | 10 | test_webhook_enabled |
 | `tests/test_feedback.py` | 9 | test_vote_is_appended_to_the_journal |
 | `tests/test_feedback_api.py` | 9 | test_admin_vote_is_recorded |
-| `tests/test_feedback_contract.py` | 3 | test_chat_exposes_request_id_without_changing_the_text |
+| `tests/test_feedback_contract.py` | 4 | test_chat_exposes_request_id_without_changing_the_text |
 | `tests/test_feedback_ui.py` | 5 | test_thumbs_are_shared_by_chat_and_deepsearch |
 | `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |

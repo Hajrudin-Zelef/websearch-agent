@@ -90,6 +90,7 @@ Un scope manquant renvoie `403 {"detail":"Scope insuffisant."}`.
 | `POST` | `/oauth/token` | public | — |
 | `POST` | `/oauth/token/refresh` | public | — |
 | `GET` | `/api` | public | — |
+| `POST` | `/feedback` | `read` ou session admin | — |
 | `GET` | `/c/{token}` | jeton signé | — |
 
 ---
@@ -120,7 +121,8 @@ Un scope manquant renvoie `403 {"detail":"Scope insuffisant."}`.
 {
   "response": "Le cache agent conserve 200 entrées pendant 300 secondes...",
   "refused": false,
-  "thread_id": "..."
+  "thread_id": "...",
+  "request_id": "6f2c0d1e9a4b8c37"
 }
 ```
 
@@ -134,7 +136,7 @@ event: delta
 data: {"text":"..."}
 
 event: done
-data: {"thread_id":"...","refused":false}
+data: {"thread_id":"...","refused":false,"request_id":"6f2c0d1e9a4b8c37"}
 ```
 
 En-têtes : `Content-Type: text/event-stream`, `Cache-Control: no-cache`, `X-Accel-Buffering: no`.
@@ -215,7 +217,8 @@ Voir [DEEPSEARCH](./DEEPSEARCH.md).
 }
 ```
 
-Réponse : `answer`, `sources`, `coverage`, `fallback`, `model`, `usage`, `budget`.
+Réponse : `answer`, `sources`, `coverage`, `fallback`, `model`, `usage`, `budget`,
+`request_id` (à conserver pour le feedback).
 
 Statuts : `200`, `401`, `402` (budget), `403` (plan), `429`.
 
@@ -364,3 +367,36 @@ Voir [LIMITS](./LIMITS.md). Points principaux :
 - `/deepsearch` 15 sources ;
 - rate limit selon le plan ;
 - concurrence 2/6/16.
+
+---
+
+## 15. Feedback qualité (`POST /feedback`)
+
+Chaque réponse `/chat` et `/deepsearch` expose un `request_id` (corps JSON, trame
+`done` du SSE, en-tête `X-Request-ID`). Il sert à noter la réponse sans jamais
+transmettre la question ni la réponse.
+
+```json
+{
+  "request_id": "6f2c0d1e9a4b8c37",
+  "message_id": "…",
+  "rating": "down",
+  "reason": "off_topic",
+  "comment": "note libre, session admin uniquement"
+}
+```
+
+- `rating` : `up` ou `down`.
+- `reason` (obligatoire pour `down`) : `off_topic`, `missing_source`, `wrong`,
+  `refused`, `slow`, `other`.
+- Une clé API ne peut noter que **ses propres appels** : le serveur vérifie
+  `api_calls.client_id` (sinon `403`).
+- Un seul vote par `(request_id, message_id)` : un doublon renvoie
+  `{"ok": true, "duplicate": true}` sans erreur.
+- Le champ `comment` est réservé à la session admin ; une clé API qui en envoie
+  reçoit `422`.
+
+Statuts : `200`, `401`, `403`, `404` (appel inconnu), `422`, `429`.
+
+Les votes sont consultés et traités dans **Activité > Feedback** (mots-clés,
+sources utilisées, correction du chunk de corpus concerné).

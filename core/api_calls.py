@@ -319,7 +319,7 @@ def _slim_sources(sources) -> list:
     out = []
     for s in (sources or [])[:12]:
         if isinstance(s, dict):
-            out.append({k: str(s[k])[:200] for k in ("name", "source", "tool", "title", "url") if s.get(k)})
+            out.append({k: str(s[k])[:200] for k in ("name", "source", "tool", "title", "url", "path") if s.get(k)})
         else:
             out.append({"name": str(s)[:200]})
     return out
