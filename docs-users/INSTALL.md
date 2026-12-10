@@ -52,7 +52,7 @@ git clone https://github.com/Hajrudin-Zelef/websearch_agent.git
 cd websearch_agent
 python3 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.lock.txt
 cp .env.example .env
 # Éditer .env
 mkdir -p data
@@ -79,6 +79,8 @@ Le script propose trois modes :
 Il crée un `.env` en `0600`, génère un mot de passe admin si vous laissez le
 champ vide, demande les clés et démarre `websearch-agent` + `searxng`. Le mot de
 passe généré est affiché à la fin et reste dans `.env`.
+
+Documentation client : `http://IP:4500/guides` (publique, sans session admin).
 
 ---
 

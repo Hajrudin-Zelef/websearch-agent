@@ -67,11 +67,20 @@ Les noms sont regroupés par domaine. Les valeurs ne doivent jamais être publi�
 | `HOST`, `PORT` | Écoute du serveur (défaut `127.0.0.1:4500`) |
 | `CORS_ORIGINS` | Origines autorisées ; vide ou `*` = toutes, sans credentials |
 | `ENABLE_HSTS` | Ajoute HSTS en production |
-| `PUBLIC_DOCS` | Expose `/docs`, `/redoc`, `/openapi.json` |
+| `PUBLIC_DOCS` | Expose `/docs`, `/redoc`, `/openapi.json` (défaut `true`) |
 | `ADMIN_ALLOW_DOCS` | Autorise `/admin/docs` en production (session requise) |
+| `ADMIN_COOKIE_SECURE` | Cookie admin `Secure` ; défaut `true` en production, `false` pour un HTTP direct sans TLS |
+| `GIT_COMMIT` | Commit de build exposé par `/health` |
 | `PUBLIC_API_ANONYMOUS` | Autorise `/chat` et `/search` sans clé |
 | `MAX_CONCURRENT_LLM` | Plafond global de concurrence |
 | `CONCURRENCY_WAIT_SECONDS` | Attente avant `429` |
+
+### Compose (hôte)
+
+| Variable | Effet |
+|---|---|
+| `DATA_HOST_DIR` | Dossier hôte monté sur `/app/data` (défaut `./data`) |
+| `CORPUS_HOST_DIR` | Dossier hôte du corpus de base, monté en lecture seule (défaut `./corpus`) |
 
 ### Authentification
 
@@ -79,7 +88,7 @@ Les noms sont regroupés par domaine. Les valeurs ne doivent jamais être publi�
 
 ### Stockage et journal
 
-`THREADS_DB_PATH`, `API_CALLS_DB`, `LOG_DIR`, `LOG_LEVEL`, `LOG_RETENTION_DAYS`, `LOG_MAX_BYTES`, `LOG_BACKUPS`, `LOG_QUERIES`, `ACTIVITY_ROLLUP_THRESHOLD`, `ACTIVITY_RAW_WINDOW`, `METRICS_DB_PATH`.
+`THREADS_DB_PATH`, `API_CALLS_DB`, `FEEDBACK_PATH`, `SCHEMA_VERSION_PATH`, `LOG_DIR`, `LOG_LEVEL`, `LOG_RETENTION_DAYS`, `LOG_MAX_BYTES`, `LOG_BACKUPS`, `LOG_QUERIES`, `ACTIVITY_ROLLUP_THRESHOLD`, `ACTIVITY_RAW_WINDOW`, `METRICS_DB_PATH`.
 
 ### Sources
 

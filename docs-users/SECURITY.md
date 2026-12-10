@@ -39,7 +39,7 @@ Les scopes effectifs sont lus en base à chaque requête, pas dans le JWT. Un cl
 
 ### Sessions admin
 
-- Cookie `HttpOnly`, `SameSite=Strict`, `Secure` en production.
+- Cookie `HttpOnly`, `SameSite=Strict`, `Secure` en production (`ADMIN_COOKIE_SECURE=false` uniquement pour un HTTP direct local).
 - Session en mémoire : un redémarrage déconnecte les admins.
 - 2FA TOTP optionnelle ; si `ADMIN_TOTP_SECRET` est absent, la 2FA n'est pas exigée.
 - Anti-brute-force : 5 tentatives de connexion par 5 minutes et par IP.
@@ -114,12 +114,12 @@ La lecture de page passe par un extracteur qui applique cette validation. Les we
 ## 5. Durcissement recommandé
 
 1. Placer l'application derrière Nginx et **ne pas exposer directement** le port applicatif.
-2. Utiliser `ENVIRONMENT=production`, `PUBLIC_API_ANONYMOUS=false`, `PUBLIC_DOCS=false`.
+2. Utiliser `ENVIRONMENT=production` et `PUBLIC_API_ANONYMOUS=false` ; garder `PUBLIC_DOCS=true` pour publier la référence API, ou `false` pour la fermer.
 3. Activer la 2FA admin et un mot de passe fort (Argon2id).
 4. Définir `CORS_ORIGINS` avec les origines réellement utilisées.
 5. Restreindre l'accès à SearXNG au réseau local.
 6. Monter `/corpus` en lecture seule et sauvegarder `data/` et l'overlay.
-7. Vérifier les permissions de `data/settings.json` et `data/.env` (`0600`, propriétaire du service).
+7. Vérifier les permissions de `.env` et `data/settings.json` (`0600`, propriétaire du service) ; un avertissement est journalisé au démarrage sinon.
 8. Faire tourner un seul worker Uvicorn, ou externaliser sessions/CSRF/rate limit.
 9. Surveiller les alertes 5xx, p95, budget et erreurs d'authentification.
 10. Faire des sauvegardes chiffrées : elles contiennent `.env` et les conversations.

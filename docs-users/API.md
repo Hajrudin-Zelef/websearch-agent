@@ -90,6 +90,8 @@ Un scope manquant renvoie `403 {"detail":"Scope insuffisant."}`.
 | `POST` | `/oauth/token` | public | — |
 | `POST` | `/oauth/token/refresh` | public | — |
 | `GET` | `/api` | public | — |
+| `GET` | `/guides` | public | page de documentation client |
+| `GET` | `/guides/file/{nom}.md` | public | document Markdown |
 | `POST` | `/feedback` | `read` ou session admin | — |
 | `GET` | `/c/{token}` | jeton signé | — |
 
@@ -256,7 +258,9 @@ Réponse : `query`, `count`, `datasets` (titre, URL, snippet, catégorie).
   "status": "ok",
   "db": "ok",
   "version": "1.0.0",
+  "commit": "ffddb0b",
   "sources_active": 14,
+  "sources_total": 14,
   "sources_total": 14
 }
 ```

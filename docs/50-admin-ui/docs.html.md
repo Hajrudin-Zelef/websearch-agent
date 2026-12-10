@@ -46,6 +46,7 @@
 - `tests/test_diagnostic.py`
 - `tests/test_docs.py`
 - `tests/test_docs_coverage.py`
+- `tests/test_docs_guard.py`
 - `tests/test_docs_quality.py`
 - `tests/test_docs_users.py`
 - `tests/test_logging_instrumentation.py`

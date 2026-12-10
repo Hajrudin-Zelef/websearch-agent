@@ -53,7 +53,7 @@ python3 scripts/support-bundle.sh   # diagnostic à transmettre au support
 docker compose down
 ```
 
-Les données sont des montages de l'hôte (`./data`, corpus via `CORPUS_HOST_DIR`) : `docker compose down` ne les supprime pas. `down -v` ne touche que les volumes nommés (SearXNG, certbot).
+Les données sont des montages de l'hôte (`DATA_HOST_DIR`, défaut `./data` ; corpus via `CORPUS_HOST_DIR`) : `docker compose down` ne les supprime pas. `down -v` ne touche que les volumes nommés (SearXNG, certbot).
 
 ### Bind mounts de développement
 

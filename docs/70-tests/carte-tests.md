@@ -40,6 +40,7 @@
 | `tests/test_diagnostic.py` | 2 | test_diagnostic_requires_admin |
 | `tests/test_docs.py` | 2 | Vérifie que le code de server.py gère correctement docs_url. |
 | `tests/test_docs_coverage.py` | 3 | test_docs_cover_every_source |
+| `tests/test_docs_guard.py` | 2 | test_every_script_is_listed_in_scripts_doc |
 | `tests/test_docs_quality.py` | 2 | test_every_generated_doc_has_filled_sections |
 | `tests/test_docs_users.py` | 5 | test_docs_file_serves_markdown |
 | `tests/test_doctor.py` | 8 | test_env_permissions |

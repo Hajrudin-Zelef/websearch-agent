@@ -157,3 +157,9 @@ Les conversations s'exportent via `GET /admin/data/export` en JSON ou CSV.
 5. Vérifier **Sources** si les erreurs viennent de fournisseurs.
 6. Vérifier **Métriques → Budget** si les réponses LLM échouent.
 7. Consulter **Logs** pour les erreurs de configuration ou de fichier.
+8. `GET /admin/api/diagnostic` (session admin) : version, commit, schéma de
+   migrations, espace disque, dernière sauvegarde.
+9. `python3 scripts/doctor.py` : contrôle local (`.env`, disque, SQLite,
+   SearXNG, clés). `python3 scripts/doctor.py --json` pour un rapport.
+10. `./scripts/support-bundle.sh` : archive de diagnostic sans secret à
+    transmettre au support.

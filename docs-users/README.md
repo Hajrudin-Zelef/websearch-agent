@@ -25,18 +25,19 @@ Agent IA de recherche web multi-sources avec interface d'administration. Il reç
 ```bash
 git clone https://github.com/Hajrudin-Zelef/websearch_agent.git
 cd websearch_agent
-cp .env.example .env
-# Éditer .env avec vos clés
-docker compose up -d
+./install.sh
 curl http://127.0.0.1:4500/health
 ```
+
+Le script génère `.env`, un mot de passe admin et le secret SearXNG, puis démarre
+`websearch-agent` et `searxng`. Documentation client : `http://IP:4500/guides`.
 
 ### Manuel
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.lock.txt
 cp .env.example .env
 # Éditer .env
 uvicorn server:app --host 127.0.0.1 --port 4500
@@ -180,3 +181,12 @@ Voir [TESTING](./TESTING.md).
 ## Licence et contribution
 
 Voir [CONTRIBUTING](./CONTRIBUTING.md). La documentation de ce dossier est publique : ne jamais y inclure de secret, de jeton, de mot de passe, d'URL interne ou de donnée personnelle.
+
+---
+
+## Licence
+
+Logiciel propriétaire — voir [LICENSE](../LICENSE) et [EULA](../EULA.md).
+Les composants tiers et leurs licences sont listés dans
+[THIRD_PARTY](../THIRD_PARTY.md) ; les évolutions dans
+[CHANGELOG](../CHANGELOG.md).

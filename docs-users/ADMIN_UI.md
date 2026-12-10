@@ -132,6 +132,11 @@ La page `/admin/docs` sert `admin/docs.html`. Elle présente :
 
 Les documents sont chargés depuis `/admin/docs/file/<nom>.md` et rendus par `marked`.
 
+La même documentation est publique sur `/guides` (et `/guides/file/<nom>.md`),
+sans session admin : c'est le point d'entrée d'un client qui découvre le produit.
+`GET /admin/api/diagnostic` (session admin) renvoie version, commit, schéma,
+disque et dernière sauvegarde.
+
 ---
 
 ## 6. PWA
