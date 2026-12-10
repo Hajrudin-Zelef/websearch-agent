@@ -13,7 +13,7 @@ EXCLUDED_PREFIXES = (
     "admin/vendor/",
     "backup-20261118/",
 )
-EXCLUDED_FILES = {"sources/datasets_index.json"}
+EXCLUDED_FILES = {"sources/datasets_index.json", "scripts/publish.sh"}
 
 
 def _tracked() -> list[str]:
