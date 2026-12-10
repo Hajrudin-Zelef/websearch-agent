@@ -98,6 +98,7 @@ Importe une collecte dans le corpus. Vérifier les chemins et les permissions av
 | `scripts/test-clean-boot.sh` | Démarrage sur base vide : login, guides, diagnostic |
 | `scripts/licenses.py` | Génère `THIRD_PARTY.md` (composants tiers) |
 | `scripts/release.sh` | Build étiqueté, archive source, `SHA256SUMS` |
+| `scripts/publish.sh` | Copie propre vers un dépôt public (sans secrets ni plans) |
 | `scripts/support-bundle.sh` | Archive de diagnostic sans secret |
 | `scripts/setup-ssl.sh` | Préparation TLS |
 | `scripts/ssl-wait.sh` | Attente de disponibilité TLS |

@@ -3,7 +3,7 @@
 
 Exemples :
   python scripts/corpus_repo_export.py --source /corpus --dry-run
-  python scripts/corpus_repo_export.py --source /corpus --out /tmp/nevadots-corpus --version v2026-11-18
+  python scripts/corpus_repo_export.py --source /corpus --out /tmp/corpus-repo --version v2026-11-18
   python scripts/corpus_repo_export.py --source /corpus --out repo --force
 
 Puis, cote utilisateur : `git init`, `git add`, `git commit`, tag, push.

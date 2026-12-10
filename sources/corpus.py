@@ -1,7 +1,7 @@
 """
 Source Corpus — index local FTS5 sur les chunks Markdown du corpus RAG.
 
-Contrat (voir OffLineFork/nevadots-rag-corpus-plan.md) :
+Contrat (voir docs/40-corpus) :
   - le corpus est une connaissance supplementaire, jamais une dependance ;
   - toute erreur est fail-open : on renvoie un resultat vide, jamais une 500 ;
   - l'index est construit depuis un dossier de chunks (frontmatter YAML + corps) ;

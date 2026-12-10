@@ -2,7 +2,7 @@
 Routes RAG — /rag/search, /rag/status, /rag/corpora.
 
 Le retrieval vit ici (une seule implementation pour tous les consommateurs) ;
-l'injection dans le prompt reste chez le consommateur (NevaDots, cetas-lite...).
+l'injection dans le prompt reste chez l'application cliente (front, LXC, scripts).
 
 Auth : cle client obligatoire (scope `read`). Le retrieval est fail-open, mais
 l'authentification ne l'est pas : un appelant non identifie recoit 401.

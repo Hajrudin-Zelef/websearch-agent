@@ -57,13 +57,13 @@ sudo certbot certonly \
 echo -e "\n${YELLOW}[4/5] Configuration Nginx HTTPS...${NC}"
 cat > "$NGINX_CONF" << 'NGINX_EOF'
 # ============================================================================
-# nginx.conf — Reverse proxy HTTPS pour nsweb.neva-ci
+# nginx.conf — Reverse proxy HTTPS pour __DOMAIN__
 # ============================================================================
 
 # HTTP → HTTPS redirect + ACME challenge
 server {
     listen 80;
-    server_name nsweb.neva-ci;
+    server_name __DOMAIN__;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -77,10 +77,10 @@ server {
 # HTTPS server
 server {
     listen 443 ssl http2;
-    server_name nsweb.neva-ci;
+    server_name __DOMAIN__;
 
-    ssl_certificate /etc/letsencrypt/live/nsweb.neva-ci/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/nsweb.neva-ci/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/__DOMAIN__/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/__DOMAIN__/privkey.pem;
 
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
@@ -143,7 +143,7 @@ server {
     }
 }
 NGINX_EOF
-sed -i "s/nsweb\.neva-ci/$DOMAIN/g" "$NGINX_CONF"
+sed -i "s/__DOMAIN__/$DOMAIN/g" "$NGINX_CONF"
 
 # 5. Redemarrer Nginx avec HTTPS
 echo -e "\n${YELLOW}[5/5] Redemarrage de Nginx avec HTTPS...${NC}"

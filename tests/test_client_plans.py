@@ -78,8 +78,8 @@ def test_migration_adds_plan_column_without_rewriting_clients(tmp_path, monkeypa
     db.executemany(
         "INSERT INTO clients (id, name, api_key_hash, client_secret_hash, created_at) VALUES (?, ?, ?, ?, 0)",
         [
-            ("1", "perso-illimite", "h1", "s1"),
-            ("2", "nevadots", "h2", "s2"),
+            ("1", "client-a", "h1", "s1"),
+            ("2", "client-b", "h2", "s2"),
             ("3", "autre", "h3", "s3"),
         ],
     )
@@ -97,15 +97,15 @@ def test_migration_adds_plan_column_without_rewriting_clients(tmp_path, monkeypa
 
     db = sqlite3.connect(path)
     rows = dict(db.execute("SELECT name, plan FROM clients").fetchall())
-    assert rows == {"perso-illimite": "basic", "nevadots": "basic", "autre": "basic"}
+    assert rows == {"client-a": "basic", "client-b": "basic", "autre": "basic"}
 
     # Un plan choisi dans l'admin ne doit plus être écrasé au démarrage.
-    db.execute("UPDATE clients SET plan='unlimited', rate_limit=0 WHERE name='perso-illimite'")
+    db.execute("UPDATE clients SET plan='unlimited', rate_limit=0 WHERE name='client-a'")
     db.commit()
     db.close()
     mod.migrate_003_client_plan()
     db = sqlite3.connect(path)
     plan, rate = db.execute(
-        "SELECT plan, rate_limit FROM clients WHERE name='perso-illimite'").fetchone()
+        "SELECT plan, rate_limit FROM clients WHERE name='client-a'").fetchone()
     db.close()
     assert (plan, rate) == ("unlimited", 0)

@@ -30,7 +30,7 @@ def call_id():
         db.execute(
             "INSERT INTO api_calls (request_id, ts, route, status, ok, client_id, model, sources) "
             "VALUES (?,?,?,?,?,?,?,?)",
-            (rid, 1_760_000_000.0, "/chat", 200, 1, "perso-illimite", "eco",
+            (rid, 1_760_000_000.0, "/chat", 200, 1, "client-a", "eco",
              json.dumps([{"title": "Doc", "url": "https://exemple.fr/a", "path": "corpus/a.md"}])),
         )
         db.commit()
@@ -51,7 +51,7 @@ def as_admin(monkeypatch):
 
 @pytest.fixture()
 def as_client(monkeypatch):
-    client = {"id": "perso-illimite", "scopes": ["read"]}
+    client = {"id": "client-a", "scopes": ["read"]}
     monkeypatch.setattr(feedback_module, "is_admin_request", lambda request: False)
     monkeypatch.setattr(feedback_module, "extract_and_verify_client", lambda request: client)
     monkeypatch.setattr(feedback_module, "require_scope", lambda scope: (lambda c: None))

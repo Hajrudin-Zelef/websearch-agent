@@ -34,7 +34,7 @@ def _old_db(path, *, with_hash=True):
     db.execute(
         "INSERT INTO clients (id, name, api_key, client_secret, api_key_hash, client_secret_hash,"
         " description, created_at, scopes, rate_limit) VALUES (?,?,?,?,?,?,?,?,?,?)",
-        ("c1", "perso-illimite", "ws_plain", "secret", "hash-abc" if with_hash else "",
+        ("c1", "client-a", "ws_plain", "secret", "hash-abc" if with_hash else "",
          "secret-hash", "client historique", 1_700_000_000.0, '["read"]', 30),
     )
     db.commit()
@@ -75,7 +75,7 @@ def test_upgrade_drops_plaintext_and_adds_plan(isolated):
     assert "api_key" not in columns and "client_secret" not in columns
     assert "plan" in columns
     row = _row(isolated)
-    assert row["name"] == "perso-illimite"
+    assert row["name"] == "client-a"
     assert row["api_key_hash"] == "hash-abc"
     assert row["description"] == "client historique"
     # Aucun nom de client en dur : le plan par défaut est basic et le

@@ -163,10 +163,10 @@ server {
     }
 }
 
-# --- cetas.example.com → ancienne app Java ---
+# --- app2.example.com → ancienne app Java ---
 server {
     listen 80;
-    server_name cetas.example.com;
+    server_name app2.example.com;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -179,7 +179,7 @@ server {
 
 server {
     listen 443 ssl http2;
-    server_name cetas.example.com;
+    server_name app2.example.com;
 
     ssl_certificate /etc/letsencrypt/live/nws.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/nws.example.com/privkey.pem;

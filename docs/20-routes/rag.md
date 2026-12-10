@@ -33,6 +33,7 @@
 
 - `tests/test_activity.py`
 - `tests/test_auth_security.py`
+- `tests/test_client_plans.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_render.py`
 - `tests/test_crosslingual.py`
@@ -49,6 +50,7 @@
 - `tests/test_source_groups.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_totp_persistence.py`
+- `tests/test_upgrade.py`
 
 ## Points de vigilance
 

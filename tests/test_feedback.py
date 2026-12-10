@@ -25,7 +25,7 @@ def _lines(path):
 def test_vote_is_appended_to_the_journal(journal):
     out = fb.record_vote(
         request_id="r1", message_id="m1", rating="up",
-        client_id="perso-illimite", route="/chat", model="eco",
+        client_id="client-a", route="/chat", model="eco",
     )
 
     assert out["duplicate"] is False
@@ -34,7 +34,7 @@ def test_vote_is_appended_to_the_journal(journal):
     assert lines[0]["type"] == "vote"
     assert lines[0]["rating"] == "up"
     assert lines[0]["request_id"] == "r1"
-    assert lines[0]["client_id"] == "perso-illimite"
+    assert lines[0]["client_id"] == "client-a"
 
 
 def test_duplicate_vote_does_not_write_a_second_line(journal):
