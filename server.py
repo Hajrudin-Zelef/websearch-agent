@@ -317,6 +317,8 @@ app.include_router(sources_admin_router)
 app.include_router(deepsearch_router)
 from routes.activity import router as activity_router
 app.include_router(activity_router)
+from routes.feedback import router as feedback_router
+app.include_router(feedback_router)
 app.include_router(admin_router)
 app.include_router(oauth_router)
 app.include_router(rag_router)
@@ -324,7 +326,7 @@ app.include_router(chunk_router)
 
 
 # --- Index public de l'API (decouverte pour les apps externes) ---
-_API_PREFIXES = ("/search", "/chat", "/threads", "/rag", "/deepsearch", "/health")
+_API_PREFIXES = ("/search", "/chat", "/threads", "/rag", "/deepsearch", "/feedback", "/health")
 
 
 @app.get("/api", tags=["meta"], summary="Index public de l'API")

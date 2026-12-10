@@ -116,6 +116,27 @@ def note(**kw) -> None:
         ctx["meta"].update({k: v for k, v in kw.items() if v not in (None, "")})
 
 
+def lookup(request_id: str) -> dict | None:
+    """Retourne l'appel journalise pour un request_id (ou None)."""
+    if not request_id:
+        return None
+    with _lock:
+        row = _conn().execute(
+            "SELECT id, ts, route, status, client_id, app, model, sources "
+            "FROM api_calls WHERE request_id=? ORDER BY ts DESC LIMIT 1",
+            (request_id,),
+        ).fetchone()
+    if not row:
+        return None
+    data = dict(row)
+    try:
+        data["sources"] = json.loads(data["sources"]) if data.get("sources") else []
+    except (TypeError, json.JSONDecodeError):
+        logger.debug("sources JSON invalides ignorees (request_id=%s)", request_id, exc_info=True)
+        data["sources"] = []
+    return data
+
+
 def add_llm(entry: dict) -> None:
     ctx = call_ctx_var.get()
     if ctx is not None:
@@ -304,7 +325,7 @@ def _slim_sources(sources) -> list:
     return out
 
 
-_EXTRA_KEYS = ("results", "covered", "quality", "bm25", "entities")
+_EXTRA_KEYS = ("results", "covered", "quality", "bm25", "entities", "refused")
 
 
 def _extra_payload(meta: dict, llm: list) -> str:

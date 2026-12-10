@@ -34,6 +34,8 @@
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_deepsearch.py`
+- `tests/test_feedback_api.py`
+- `tests/test_feedback_contract.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_memory_tokens.py`
 - `tests/test_provider_breaker.py`

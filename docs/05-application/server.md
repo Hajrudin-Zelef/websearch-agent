@@ -35,6 +35,7 @@
 - `routes.chunk`
 - `routes.corpus_admin`
 - `routes.deepsearch`
+- `routes.feedback`
 - `routes.oauth`
 - `routes.rag`
 - `routes.rate_limit`

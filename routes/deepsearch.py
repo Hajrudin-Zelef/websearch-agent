@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from core import llm_budget, model_catalog, plans
 from core.monitoring import agent_stats
 from core.concurrency import TooBusy
-from core.logging_setup import log_event
+from core.logging_setup import log_event, request_id_var
 from core.settings import _get_setting
 from routes.guards import admin_as_client, concurrency_slot, is_admin_request
 from routes.oauth import extract_and_verify_client, require_scope
@@ -202,6 +202,7 @@ async def _handle(payload: DeepSearchRequest, request: Request) -> dict:
         result = dict(cached[1], cached=True)
         _log_usage(payload, result, 0.0, True)
         _log_client(request, client_id, payload, result, True)
+        result["request_id"] = request_id_var.get() or ""
         return result
 
     started = time.time()
@@ -231,7 +232,7 @@ async def _handle(payload: DeepSearchRequest, request: Request) -> dict:
         cost_usd=(result.get("usage") or {}).get("cost_usd", 0),
         duration_ms=result["duration_ms"], fallback=result.get("fallback", False),
     )
-    return result
+    return dict(result, request_id=request_id_var.get() or "")
 
 
 @router.post("/deepsearch", summary="Recherche consolidee corpus + web avec synthese citee")

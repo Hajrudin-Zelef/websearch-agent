@@ -37,6 +37,7 @@
 
 ## Tests associés
 
+- `tests/test_feedback_contract.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_logging_redaction.py`

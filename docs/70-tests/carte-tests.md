@@ -41,6 +41,9 @@
 | `tests/test_docs_users.py` | 5 | test_docs_file_serves_markdown |
 | `tests/test_empty_completion.py` | 4 | test_empty_then_content_retries_with_more_room |
 | `tests/test_events.py` | 10 | test_webhook_enabled |
+| `tests/test_feedback.py` | 9 | test_vote_is_appended_to_the_journal |
+| `tests/test_feedback_api.py` | 9 | test_admin_vote_is_recorded |
+| `tests/test_feedback_contract.py` | 3 | test_chat_exposes_request_id_without_changing_the_text |
 | `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
 | `tests/test_jina_reader.py` | 3 | test_cle_absente_leve_runtimeerror |

@@ -54,6 +54,9 @@
 - `tests/test_corpus.py`
 - `tests/test_empty_completion.py`
 - `tests/test_events.py`
+- `tests/test_feedback.py`
+- `tests/test_feedback_api.py`
+- `tests/test_feedback_contract.py`
 - `tests/test_oauth.py`
 - `tests/test_routes.py`
 - `tests/test_secrets_resilience.py`

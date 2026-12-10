@@ -26,6 +26,7 @@ from core.opencode import session_id as opencode_session
 from core.settings import _get_setting
 from core.monitoring import agent_stats, rate_limit_stats
 from core.api_calls import note as _note
+from core.logging_setup import request_id_var
 from core.prompts import _get_refusal_markers
 from routes.oauth import extract_and_verify_client, require_scope
 from routes.guards import (
@@ -186,6 +187,7 @@ class ChatResponse(BaseModel):
     response: str
     refused: bool = False
     thread_id: str
+    request_id: str = ""
 
 
 def _sse(event: str, payload: dict) -> str:
@@ -231,6 +233,7 @@ def _chat_stream(req, client, client_id: str, client_ip: str, thread_id: str, re
                             "refused": refused,
                             "thread_id": thread_id,
                             "model": model,
+                            "request_id": request_id_var.get() or req_id,
                         })
             except asyncio.CancelledError:
                 logger.info("[%s] flux interrompu par le client", req_id)
@@ -340,6 +343,7 @@ async def chat(req: ChatRequest, request: Request) -> ChatResponse:
         asyncio.create_task(maybe_summarize(thread_id))
 
         model_used = agent_metadata.get("model", "unknown")
+        _note(refused=refused)
         logger.info("[%s] Réponse envoyée en %.1fs (modèle: %s, refusé: %s)", req_id, duration, model_used, refused)
         agent_stats.record(True, duration)
         if client_id:
@@ -357,7 +361,8 @@ async def chat(req: ChatRequest, request: Request) -> ChatResponse:
             "refused": refused,
             "message_length": len(req.message),
         }))
-        return {"response": answer, "refused": refused, "thread_id": thread_id}
+        return {"response": answer, "refused": refused, "thread_id": thread_id,
+                "request_id": request_id_var.get() or req_id}
     except HTTPException:
         raise
     except Exception as e:

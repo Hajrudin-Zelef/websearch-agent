@@ -35,6 +35,7 @@
 - `tests/test_csrf.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs_quality.py`
+- `tests/test_feedback_api.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
 - `tests/test_memory_tokens.py`

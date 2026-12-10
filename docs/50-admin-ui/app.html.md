@@ -46,6 +46,9 @@
 - `tests/test_docs_quality.py`
 - `tests/test_docs_users.py`
 - `tests/test_empty_completion.py`
+- `tests/test_feedback.py`
+- `tests/test_feedback_api.py`
+- `tests/test_feedback_contract.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`

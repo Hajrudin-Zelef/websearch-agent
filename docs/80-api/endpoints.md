@@ -2,7 +2,7 @@
 
 > Document généré par `scripts/gen_api_docs.py`. Ne pas éditer à la main.
 
-112 operations.
+115 operations.
 
 | Methode | Chemin | Resume | Tags |
 |---|---|---|---|
@@ -49,6 +49,8 @@
 | GET | `/admin/api/deepsearch/settings` | Reglages deepsearch | Deepsearch |
 | POST | `/admin/api/deepsearch/settings` | Mettre a jour les reglages deepsearch | Deepsearch |
 | GET | `/admin/api/deepsearch/usage` | Usage et couts deepsearch | Deepsearch |
+| GET | `/admin/api/feedback` | Lister les votes feedback | Feedback |
+| POST | `/admin/api/feedback/{item_id}/resolve` | Marquer un vote traité | Feedback |
 | POST | `/admin/api/login` | Connexion admin | Admin |
 | GET | `/admin/api/login-info` | Infos de connexion | Admin |
 | POST | `/admin/api/logout` | Deconnexion admin | Admin |
@@ -106,6 +108,7 @@
 | POST | `/chat` | Envoyer un message | API |
 | GET | `/datasets` | Rechercher des datasets | API |
 | POST | `/deepsearch` | Recherche consolidee corpus + web avec synthese citee | Deepsearch |
+| POST | `/feedback` | Noter une réponse (👍/👎) | Feedback |
 | GET | `/health` | Health check | API |
 | GET | `/metrics` | Metriques detaillees | API |
 | POST | `/oauth/token` | Obtenir un access token | OAuth2 |

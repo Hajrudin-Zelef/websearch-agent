@@ -13,6 +13,7 @@
 - `def meta_set(key: str, value: str)`
 - `def new_ctx()`
 - `def note(**kw)` — Enrichit l'appel HTTP en cours (modele, tokens, cout, sources...).
+- `def lookup(request_id: str)` — Retourne l'appel journalise pour un request_id (ou None).
 - `def add_llm(entry: dict)`
 - `def retention_days()` — Duree de conservation des appels/spans (reglable dans Parametres).
 - `def purge_now()` — Supprime appels et spans plus anciens que la retention. Retourne le total.
@@ -37,6 +38,8 @@
 ## Tests associés
 
 - `tests/test_activity.py`
+- `tests/test_feedback_api.py`
+- `tests/test_feedback_contract.py`
 
 ## Points de vigilance
 
