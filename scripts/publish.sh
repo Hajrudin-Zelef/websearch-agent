@@ -78,6 +78,9 @@ grep -rl --include='*.md' --include='*.sh' --include='*.py' --include='*.yml' \
     'Hajrudin-Zelef/websearch_agent' "$WORK" 2>/dev/null \
     | xargs -r sed -i "s#https://github.com/Hajrudin-Zelef/websearch_agent#$REMOTE_BASE#g"
 
+# Le manifeste docs doit refleter la copie publique (sans nginx.conf ni deploy.yml).
+(cd "$WORK" && python3 scripts/gen_docs.py --write >/dev/null 2>&1) || true
+
 for path in .env data "Plan Offline" nginx.conf .operator .agents .opencode backups venv memoire.md; do
     if [ -e "$WORK/$path" ]; then
         fail "élément interdit dans la copie : $path"

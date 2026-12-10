@@ -115,20 +115,47 @@ def refresh(timeout: float = 20.0) -> dict:
     return payload
 
 
+def _fallback_model() -> dict:
+    """Modele par defaut, sans catalogue ni cle (premiere installation)."""
+    return {
+        "id": DEFAULT_MODEL,
+        "name": DEFAULT_MODEL,
+        "provider": DEFAULT_PROVIDER,
+        "tier": "eco",
+        "context": 1_000_000,
+        "input_price": 0.0,
+        "output_price": 0.0,
+        "tools": True,
+        "available": True,
+        "reason": "",
+        "reasoning": False,
+        "reasoning_mode": None,
+    }
+
+
+def _fallback_payload() -> dict:
+    return {"fetched_at": 0, "models": [_fallback_model()], "fallback": True}
+
+
 def load() -> dict:
     try:
         return json.loads(CACHE_PATH.read_text(encoding="utf-8"))
     except FileNotFoundError:
         logger.info("catalogue modeles absent, rafraichissement")
-        return refresh()
     except (OSError, json.JSONDecodeError) as exc:
         logger.warning("catalogue illisible, rafraichissement: %s", exc)
+    try:
         return refresh()
+    except Exception as exc:
+        logger.warning("catalogue indisponible (%s), repli sur le modele par defaut", exc)
+        return _fallback_payload()
 
 
 def models(ensure_fresh: bool = True) -> list[dict]:
     payload = load()
     if ensure_fresh and time.time() - payload.get("fetched_at", 0) > TTL:
+        if payload.get("fallback") and not get_secret("OPENCODE_API_KEY"):
+            return payload.get("models", [])
         try:
             payload = refresh()
         except Exception as exc:
