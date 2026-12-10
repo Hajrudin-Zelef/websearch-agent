@@ -1,130 +1,138 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================================
-# backup.sh — Sauvegarde complète de WebSearch Agent
-# Usage: ./backup.sh [destination_path]
-# Exemple: ./backup.sh /tmp/websearch-backup
+# backup.sh — Sauvegarde complète de WebSearch Agent.
+#
+# Usage : ./backup.sh [destination]   (defaut backups/websearch-backup-<ts>)
+# Variables :
+#   APP_DIR       racine de l'application (defaut : dossier du script)
+#   KEEP_LAST     nombre d'archives websearch-backup-* à conserver (0 = tout)
+#   INCLUDE_LOGS  1 pour inclure data/logs (defaut 0)
+#   INCLUDE_CORPUS_INDEX  1 pour inclure data/corpus.sqlite (defaut 0)
 # ============================================================================
 
 set -euo pipefail
+umask 077
 
-DEST="${1:-/tmp/websearch-backup-$(date +%Y%m%d-%H%M%S)}"
-APP_DIR="$(cd "$(dirname "$0")" && pwd)"
-TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+APP_DIR="${APP_DIR:-$(cd "$(dirname "$0")" && pwd)}"
+TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
+DEST="${1:-$APP_DIR/backups/websearch-backup-$TIMESTAMP}"
 
-echo "╔══════════════════════════════════════════╗"
-echo "║   WebSearch Agent — Backup               ║"
-echo "╚══════════════════════════════════════════╝"
-echo ""
-echo "Source: $APP_DIR"
-echo "Destination: $DEST"
-echo ""
+echo "WebSearch Agent — backup"
+echo "Source      : $APP_DIR"
+echo "Destination : $DEST"
 
-# 1. Créer la structure
-echo "📁 Création de la structure..."
 mkdir -p "$DEST/data" "$DEST/logs"
 
-# 2. Sauvegarder les fichiers critiques
-echo "📋 Sauvegarde des fichiers..."
-cp "$APP_DIR/.env" "$DEST/.env" 2>/dev/null && echo "  ✅ .env" || echo "  ⚠️  .env non trouvé"
-cp "$APP_DIR/websearch-agent.service" "$DEST/websearch-agent.service" 2>/dev/null && echo "  ✅ service systemd" || echo "  ⚠️  service non trouvé"
-cp "$APP_DIR/docker-compose.yml" "$DEST/docker-compose.yml" 2>/dev/null && echo "  ✅ docker-compose.yml" || echo "  ⚠️  docker-compose non trouvé"
-cp "$APP_DIR/Dockerfile" "$DEST/Dockerfile" 2>/dev/null && echo "  ✅ Dockerfile" || echo "  ⚠️  Dockerfile non trouvé"
-cp "$APP_DIR/requirements.txt" "$DEST/requirements.txt" 2>/dev/null && echo "  ✅ requirements.txt" || echo "  ⚠️  requirements.txt non trouvé"
-cp "$APP_DIR/install.sh" "$DEST/install.sh" 2>/dev/null && echo "  ✅ install.sh" || echo "  ⚠️  install.sh non trouvé"
-cp "$APP_DIR/backup.sh" "$DEST/backup.sh" 2>/dev/null && echo "  ✅ backup.sh" || echo "  ⚠️  backup.sh non trouvé"
-cp "$APP_DIR/restore.sh" "$DEST/restore.sh" 2>/dev/null && echo "  ✅ restore.sh" || echo "  ⚠️  restore.sh non trouvé"
-cp "$APP_DIR/docker-entrypoint.sh" "$DEST/docker-entrypoint.sh" 2>/dev/null && echo "  ✅ docker-entrypoint.sh" || echo "  ⚠️  docker-entrypoint.sh non trouvé"
+copy_file() {
+    local src="$1" dst="$2"
+    if [ -e "$src" ]; then
+        cp -p "$src" "$dst"
+        echo "  ok  $(basename "$src")"
+    else
+        echo "  --  $(basename "$src") absent"
+    fi
+}
 
-# 3. Sauvegarder les bases de données
+# Sauvegarde SQLite en ligne (WAL inclus), repli sur une copie simple.
+sqlite_backup() {
+    local src="$1" dst="$2"
+    python3 - "$src" "$dst" <<'PY' 2>/dev/null || cp -p "$src" "$dst"
+import sqlite3, sys
+source, target = sys.argv[1], sys.argv[2]
+con = sqlite3.connect(f"file:{source}?mode=ro", uri=True)
+out = sqlite3.connect(target)
+with out:
+    con.backup(out)
+out.close()
+con.close()
+PY
+}
+
 echo ""
-echo "🗄️  Sauvegarde des bases de données..."
-for db in threads.db metrics.db; do
+echo "Bases de données"
+for db in threads.db api_calls.db metrics.db; do
     if [ -f "$APP_DIR/data/$db" ]; then
-        # VACUUM pour optimiser avant copie
-        sqlite3 "$APP_DIR/data/$db" "VACUUM;" 2>/dev/null || true
-        cp "$APP_DIR/data/$db" "$DEST/data/$db"
-        echo "  ✅ $db ($(du -h "$APP_DIR/data/$db" | cut -f1))"
+        sqlite_backup "$APP_DIR/data/$db" "$DEST/data/$db"
+        echo "  ok  $db"
+    else
+        echo "  --  $db absent"
     fi
 done
 
-# 4. Sauvegarder settings.json et custom_domains.json
-if [ -f "$APP_DIR/data/settings.json" ]; then
-    cp "$APP_DIR/data/settings.json" "$DEST/data/settings.json"
-    echo "  ✅ settings.json"
+echo ""
+echo "Configuration (JSON / JSONL)"
+for file in "$APP_DIR"/data/*.json "$APP_DIR"/data/*.jsonl; do
+    [ -e "$file" ] || continue
+    copy_file "$file" "$DEST/data/$(basename "$file")"
+done
+
+echo ""
+echo "Corpus modifiable"
+if [ -d "$APP_DIR/data/corpus-overlay" ]; then
+    cp -a "$APP_DIR/data/corpus-overlay" "$DEST/data/corpus-overlay"
+    echo "  ok  corpus-overlay/"
+else
+    echo "  --  corpus-overlay/ absent"
 fi
-if [ -f "$APP_DIR/data/custom_domains.json" ]; then
-    cp "$APP_DIR/data/custom_domains.json" "$DEST/data/custom_domains.json"
-    echo "  ✅ custom_domains.json"
+if [ "${INCLUDE_CORPUS_INDEX:-0}" = "1" ] && [ -f "$APP_DIR/data/corpus.sqlite" ]; then
+    sqlite_backup "$APP_DIR/data/corpus.sqlite" "$DEST/data/corpus.sqlite"
+    echo "  ok  corpus.sqlite"
 fi
 
-# 5. Sauvegarder les logs (optionnel)
-if [ -f "$APP_DIR/data/websearch-agent.log" ]; then
-    cp "$APP_DIR/data/websearch-agent.log" "$DEST/logs/websearch-agent.log"
-    echo "  ✅ logs websearch-agent"
-fi
-if [ -f "$APP_DIR/data/audit.log" ]; then
-    cp "$APP_DIR/data/audit.log" "$DEST/logs/audit.log"
-    echo "  ✅ logs audit"
-fi
-
-# 6. Sauvegarder la config SearXNG
+echo ""
+echo "SearXNG"
+copy_file "$APP_DIR/data/searxng-settings.yml" "$DEST/data/searxng-settings.yml"
 if [ -d "$APP_DIR/data/searxng" ]; then
-    cp -r "$APP_DIR/data/searxng" "$DEST/data/searxng"
-    echo "  ✅ config SearXNG"
+    cp -a "$APP_DIR/data/searxng" "$DEST/data/searxng"
+    echo "  ok  data/searxng/"
 fi
 
-# 7. Créer un manifest
 echo ""
-echo "📝 Création du manifest..."
-cat > "$DEST/MANIFEST.txt" << EOF
-WebSearch Agent — Backup
-========================
-Date: $(date)
-Hostname: $(hostname)
-User: $(whoami)
+echo "Fichiers d'exploitation"
+copy_file "$APP_DIR/.env" "$DEST/.env"
+[ -f "$DEST/.env" ] && chmod 600 "$DEST/.env"
+for file in docker-compose.yml Dockerfile docker-entrypoint.sh requirements.txt \
+            requirements.lock.txt VERSION CHANGELOG.md install.sh backup.sh restore.sh \
+            searxng-settings.example.yml websearch-agent.service; do
+    copy_file "$APP_DIR/$file" "$DEST/$file"
+done
+if [ -d "$APP_DIR/scripts" ]; then
+    cp -a "$APP_DIR/scripts" "$DEST/scripts"
+    echo "  ok  scripts/"
+fi
+if [ "${INCLUDE_LOGS:-0}" = "1" ] && [ -d "$APP_DIR/data/logs" ]; then
+    cp -a "$APP_DIR/data/logs" "$DEST/logs/"
+    echo "  ok  data/logs/"
+fi
 
-Fichiers sauvegardés:
-- .env (variables d'environnement — SENSIBLE)
-- data/threads.db (conversations)
-- data/metrics.db (métriques)
-- data/settings.json (configuration)
-- data/custom_domains.json (domaines custom)
-- data/searxng/ (config SearXNG)
-- websearch-agent.service (systemd)
-- docker-compose.yml
-- Dockerfile
-- docker-entrypoint.sh
-- requirements.txt
-- install.sh
-- backup.sh
-- restore.sh
-- logs/ (logs serveur)
+cat > "$DEST/MANIFEST.txt" <<EOF
+WebSearch Agent — backup
+Date      : $(date -Iseconds)
+Hôte      : $(hostname 2>/dev/null || echo inconnu)
+Version   : $(cat "$APP_DIR/VERSION" 2>/dev/null || echo inconnue)
+Contenu   : bases SQLite, JSON/JSONL de data/, corpus-overlay, config SearXNG,
+            .env (SENSIBLE), fichiers d'exploitation, scripts/.
 
-Pour restaurer:
-1. git clone https://github.com/Hajrudin-Zelef/websearch_agent.git
-2. cd websearch_agent
-3. tar -xzf /chemin/vers/backup.tar.gz -C .
-4. ./restore.sh /chemin/vers/backup.tar.gz
+Restauration :
+  ./restore.sh <archive.tar.gz>
+Puis :
+  docker compose -f docker-compose.yml up -d --build websearch-agent
 EOF
-echo "  ✅ MANIFEST.txt"
 
-# 8. Créer l'archive tar.gz
-echo ""
-echo "📦 Création de l'archive..."
-ARCHIVE="${DEST}.tar.gz"
+(cd "$DEST" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+echo "  ok  MANIFEST.txt + SHA256SUMS"
+
+ARCHIVE="$DEST.tar.gz"
 tar -czf "$ARCHIVE" -C "$(dirname "$DEST")" "$(basename "$DEST")"
-echo "  ✅ $ARCHIVE ($(du -h "$ARCHIVE" | cut -f1))"
+chmod 600 "$ARCHIVE"
+
+if [ "${KEEP_LAST:-0}" -gt 0 ] 2>/dev/null; then
+    dir="$(dirname "$DEST")"
+    ls -1t "$dir"/websearch-backup-*.tar.gz 2>/dev/null \
+        | tail -n +$((KEEP_LAST + 1)) \
+        | while read -r old; do rm -f "$old" && echo "  purge $old"; done
+fi
 
 echo ""
-echo "╔══════════════════════════════════════════╗"
-echo "║   ✅ Backup terminé                      ║"
-echo "╚══════════════════════════════════════════╝"
-echo ""
-echo "Archive: $ARCHIVE"
-echo ""
-echo "⚠️  ATTENTION: Ce backup contient vos clés API (.env)"
-echo "   Ne partagez JAMAIS cette archive publiquement."
-echo ""
-echo "Pour transférer vers le nouveau VPS:"
-echo "  scp $ARCHIVE user@nouveau-vps:/tmp/"
-echo ""
+echo "Archive : $ARCHIVE ($(du -h "$ARCHIVE" | cut -f1))"
+echo "ATTENTION : cette archive contient .env (clés API). Ne la partagez pas."

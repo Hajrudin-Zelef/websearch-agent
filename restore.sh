@@ -1,147 +1,118 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================================
-# restore.sh — Restauration complète de WebSearch Agent
-# Usage: ./restore.sh /chemin/vers/backup.tar.gz
+# restore.sh — Restauration d'une sauvegarde WebSearch Agent.
+#
+# Usage : ./restore.sh <archive.tar.gz>
+# Variables :
+#   APP_DIR     racine de l'application (defaut : dossier du script)
+#   NO_SERVICE  1 pour ne pas arrêter/redémarrer les conteneurs
+#   KEEP_ENV    1 pour conserver le .env actuel (defaut 0 = restaurer celui de l'archive)
 # ============================================================================
 
 set -euo pipefail
 
-BACKUP="${1:?Usage: ./restore.sh /chemin/vers/backup.tar.gz}"
-APP_DIR="$(cd "$(dirname "$0")" && pwd)"
+BACKUP="${1:?Usage: ./restore.sh <archive.tar.gz>}"
+APP_DIR="${APP_DIR:-$(cd "$(dirname "$0")" && pwd)}"
+NO_SERVICE="${NO_SERVICE:-0}"
+KEEP_ENV="${KEEP_ENV:-0}"
 
-echo "╔══════════════════════════════════════════╗"
-echo "║   WebSearch Agent — Restore              ║"
-echo "╚══════════════════════════════════════════╝"
-echo ""
-echo "Archive: $BACKUP"
-echo "Destination: $APP_DIR"
-echo ""
+fail() { printf '[restore] ERREUR: %s\n' "$*" >&2; exit 1; }
 
-# 1. Extraire l'archive
-echo "📦 Extraction de l'archive..."
-TEMP_DIR=$(mktemp -d)
-tar -xzf "$BACKUP" -C "$TEMP_DIR"
-# Trouver le dossier extrait (peut avoir un nom timestampé)
-EXTRACTED=$(find "$TEMP_DIR" -maxdepth 1 -type d -name "websearch-backup*" | head -1)
-if [ -z "$EXTRACTED" ]; then
-    EXTRACTED="$TEMP_DIR"
-fi
-echo "  ✅ Extrait dans $EXTRACTED"
+[ -f "$BACKUP" ] || fail "archive introuvable: $BACKUP"
+mkdir -p "$APP_DIR/data" "$APP_DIR/logs"
 
-# 2. Arrêter le service s'il tourne
-echo ""
-echo "🛑 Arrêt du service..."
-if systemctl is-active --quiet websearch-agent 2>/dev/null; then
-    sudo systemctl stop websearch-agent
-    echo "  ✅ Service arrêté"
-else
-    echo "  ℹ️  Service déjà arrêté"
+TEMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TEMP_DIR"' EXIT
+
+echo "[restore] extraction"
+tar -xzf "$BACKUP" -C "$TEMP_DIR" || fail "archive illisible"
+EXTRACTED="$(find "$TEMP_DIR" -maxdepth 3 -name MANIFEST.txt -print | head -1 | xargs -r dirname)"
+[ -n "$EXTRACTED" ] || EXTRACTED="$TEMP_DIR"
+
+if [ -f "$EXTRACTED/SHA256SUMS" ]; then
+    echo "[restore] vérification des checksums"
+    (cd "$EXTRACTED" && sha256sum -c --quiet SHA256SUMS) || fail "checksums invalides"
 fi
 
-# 3. Sauvegarder l'ancien .env s'il existe
+if [ "$NO_SERVICE" != "1" ]; then
+    echo "[restore] arrêt du service"
+    if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1 \
+        && [ -f "$APP_DIR/docker-compose.yml" ]; then
+        (cd "$APP_DIR" && docker compose -f docker-compose.yml stop websearch-agent) || true
+    elif command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet websearch-agent 2>/dev/null; then
+        sudo systemctl stop websearch-agent || true
+    fi
+fi
+
 if [ -f "$APP_DIR/.env" ]; then
-    cp "$APP_DIR/.env" "$APP_DIR/.env.bak.$(date +%Y%m%d)"
-    echo "  ✅ Ancien .env sauvegardé"
+    cp -p "$APP_DIR/.env" "$APP_DIR/.env.bak.$(date +%Y%m%d-%H%M%S)"
+    echo "[restore] .env actuel conservé en .env.bak.*"
 fi
 
-# 4. Copier les fichiers
-echo ""
-echo "📋 Restauration des fichiers..."
-for f in .env docker-compose.yml Dockerfile requirements.txt websearch-agent.service install.sh backup.sh restore.sh docker-entrypoint.sh; do
-    if [ -f "$EXTRACTED/$f" ]; then
-        cp "$EXTRACTED/$f" "$APP_DIR/$f"
-        chmod +x "$APP_DIR/$f" 2>/dev/null || true
-        echo "  ✅ $f"
+echo "[restore] fichiers d'exploitation"
+for file in docker-compose.yml Dockerfile docker-entrypoint.sh requirements.txt \
+            requirements.lock.txt VERSION CHANGELOG.md install.sh backup.sh restore.sh \
+            searxng-settings.example.yml websearch-agent.service; do
+    if [ -f "$EXTRACTED/$file" ]; then
+        cp -p "$EXTRACTED/$file" "$APP_DIR/$file"
+        echo "  ok  $file"
     fi
 done
+if [ "$KEEP_ENV" != "1" ] && [ -f "$EXTRACTED/.env" ]; then
+    cp -p "$EXTRACTED/.env" "$APP_DIR/.env"
+    echo "  ok  .env"
+fi
+if [ -d "$EXTRACTED/scripts" ]; then
+    mkdir -p "$APP_DIR/scripts"
+    cp -a "$EXTRACTED/scripts/." "$APP_DIR/scripts/"
+    chmod +x "$APP_DIR"/scripts/*.sh "$APP_DIR"/scripts/*.py 2>/dev/null || true
+    echo "  ok  scripts/"
+fi
 
-# 5. Restaurer les bases de données
-echo ""
-echo "🗄️  Restauration des bases de données..."
-mkdir -p "$APP_DIR/data"
-for db in threads.db metrics.db; do
+echo "[restore] bases de données"
+for db in threads.db api_calls.db metrics.db; do
     if [ -f "$EXTRACTED/data/$db" ]; then
-        cp "$EXTRACTED/data/$db" "$APP_DIR/data/$db"
-        echo "  ✅ $db ($(du -h "$EXTRACTED/data/$db" | cut -f1))"
+        rm -f "$APP_DIR/data/$db-wal" "$APP_DIR/data/$db-shm"
+        cp -p "$EXTRACTED/data/$db" "$APP_DIR/data/$db"
+        echo "  ok  $db"
     fi
 done
 
-# 6. Restaurer settings.json et custom_domains.json
-if [ -f "$EXTRACTED/data/settings.json" ]; then
-    cp "$EXTRACTED/data/settings.json" "$APP_DIR/data/settings.json"
-    echo "  ✅ settings.json"
-fi
-if [ -f "$EXTRACTED/data/custom_domains.json" ]; then
-    cp "$EXTRACTED/data/custom_domains.json" "$APP_DIR/data/custom_domains.json"
-    echo "  ✅ custom_domains.json"
-elif [ ! -f "$APP_DIR/data/custom_domains.json" ]; then
-    echo '{}' > "$APP_DIR/data/custom_domains.json"
-    echo "  ✅ custom_domains.json créé (vide)"
-fi
+echo "[restore] configuration"
+for file in "$EXTRACTED"/data/*.json "$EXTRACTED"/data/*.jsonl; do
+    [ -e "$file" ] || continue
+    cp -p "$file" "$APP_DIR/data/$(basename "$file")"
+    echo "  ok  $(basename "$file")"
+done
 
-# 7. Restaurer config SearXNG
+if [ -d "$EXTRACTED/data/corpus-overlay" ]; then
+    rm -rf "$APP_DIR/data/corpus-overlay"
+    cp -a "$EXTRACTED/data/corpus-overlay" "$APP_DIR/data/corpus-overlay"
+    echo "  ok  corpus-overlay/"
+fi
+if [ -f "$EXTRACTED/data/corpus.sqlite" ]; then
+    cp -p "$EXTRACTED/data/corpus.sqlite" "$APP_DIR/data/corpus.sqlite"
+    echo "  ok  corpus.sqlite"
+fi
+if [ -f "$EXTRACTED/data/searxng-settings.yml" ]; then
+    cp -p "$EXTRACTED/data/searxng-settings.yml" "$APP_DIR/data/searxng-settings.yml"
+    echo "  ok  searxng-settings.yml"
+fi
 if [ -d "$EXTRACTED/data/searxng" ]; then
-    cp -r "$EXTRACTED/data/searxng" "$APP_DIR/data/searxng"
-    echo "  ✅ config SearXNG"
+    cp -a "$EXTRACTED/data/searxng/." "$APP_DIR/data/searxng/"
+    echo "  ok  data/searxng/"
 fi
 
-# 8. Recréer le venv Python
-echo ""
-echo "🐍 Création du virtualenv Python..."
-cd "$APP_DIR"
-python3 -m venv venv
-source venv/bin/activate
-pip install --upgrade pip > /dev/null 2>&1
-pip install -r requirements.txt 2>&1 | tail -3
-echo "  ✅ venv créé avec $(pip list 2>/dev/null | wc -l) packages"
-
-# 9. Installer le service systemd
-echo ""
-echo "⚙️  Installation du service systemd..."
-if [ -f "$APP_DIR/websearch-agent.service" ]; then
-    sudo cp "$APP_DIR/websearch-agent.service" /etc/systemd/system/
-    sudo systemctl daemon-reload
-    echo "  ✅ Service systemd installé"
+chmod 600 "$APP_DIR/.env" 2>/dev/null || true
+chmod 600 "$APP_DIR/data/settings.json" 2>/dev/null || true
+if [ "$(id -u)" = "0" ] && [ -d "$APP_DIR/data" ]; then
+    chown -R 1000:1000 "$APP_DIR/data" || true
 fi
 
-# 10. Démarrer SearXNG (Docker)
-echo ""
-echo "🐳 Démarrage de SearXNG..."
-if command -v docker &> /dev/null; then
-    docker compose up -d searxng 2>/dev/null && echo "  ✅ SearXNG démarré" || echo "  ⚠️  SearXNG non démarré (vérifier docker-compose.yml)"
-else
-    echo "  ⚠️  Docker non installé — SearXNG non démarré"
+if [ "$NO_SERVICE" != "1" ]; then
+    echo "[restore] redémarrage"
+    (cd "$APP_DIR" && docker compose -f docker-compose.yml up -d --build websearch-agent) \
+        || fail "redémarrage échoué"
 fi
 
-# 11. Démarrer le service
-echo ""
-echo "🚀 Démarrage du service..."
-sudo systemctl start websearch-agent 2>/dev/null && echo "  ✅ Service démarré" || echo "  ⚠️  Service non démarré"
-
-# 12. Vérification
-echo ""
-echo "🔍 Vérification..."
-sleep 3
-if curl -s http://127.0.0.1:4500/health 2>/dev/null | grep -q "ok"; then
-    echo "  ✅ Serveur OK — http://127.0.0.1:4500"
-else
-    echo "  ⚠️  Serveur pas encore prêt (vérifier les logs)"
-fi
-
-# 13. Nettoyer
-rm -rf "$TEMP_DIR"
-
-echo ""
-echo "╔══════════════════════════════════════════╗"
-echo "║   ✅ Restore terminé                     ║"
-echo "╚══════════════════════════════════════════╝"
-echo ""
-echo "Fichiers restaurés dans: $APP_DIR"
-echo ""
-echo "Prochaines étapes:"
-echo "  1. Vérifier le .env: cat $APP_DIR/.env"
-echo "  2. Vérifier le service: sudo systemctl status websearch-agent"
-echo "  3. Vérifier les logs: journalctl -u websearch-agent -f"
-echo "  4. Tester: curl http://127.0.0.1:4500/health"
-echo "  5. Admin: http://$(hostname -I | awk '{print $1}'):4500/admin"
-echo ""
+echo "[restore] terminé"
