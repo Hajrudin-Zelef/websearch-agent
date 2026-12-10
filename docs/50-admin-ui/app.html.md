@@ -73,6 +73,7 @@
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_ssrf.py`
+- `tests/test_upgrade.py`
 - `tests/test_version.py`
 
 ## Points de vigilance

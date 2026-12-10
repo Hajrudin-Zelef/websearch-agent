@@ -35,6 +35,7 @@
 - `tests/test_doctor.py`
 - `tests/test_secrets.py`
 - `tests/test_settings_contract.py`
+- `tests/test_upgrade.py`
 
 ## Points de vigilance
 

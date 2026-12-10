@@ -111,6 +111,7 @@
 - `tests/test_settings_contract.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_system_health.py`
+- `tests/test_upgrade.py`
 - `tests/test_version.py`
 
 ## Points de vigilance

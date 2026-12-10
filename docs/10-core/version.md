@@ -34,6 +34,7 @@
 - `tests/test_licenses.py`
 - `tests/test_migrations.py`
 - `tests/test_routes.py`
+- `tests/test_upgrade.py`
 - `tests/test_version.py`
 
 ## Points de vigilance

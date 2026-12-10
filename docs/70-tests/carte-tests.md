@@ -94,4 +94,5 @@
 | `tests/test_system_health.py` | 5 | test_snapshot_shape |
 | `tests/test_systemctl.py` | 8 | service_restart doit écrire dans le fichier d'audit. |
 | `tests/test_totp_persistence.py` | 3 | test_runtime_env_lives_in_data_dir |
+| `tests/test_upgrade.py` | 3 | test_upgrade_drops_plaintext_and_adds_plan |
 | `tests/test_version.py` | 3 | test_version_matches_the_version_file |

@@ -40,6 +40,7 @@
 - `tests/test_observability_ui.py`
 - `tests/test_routes.py`
 - `tests/test_system_health.py`
+- `tests/test_upgrade.py`
 
 ## Points de vigilance
 

@@ -95,6 +95,7 @@ Importe une collecte dans le corpus. Vérifier les chemins et les permissions av
 | `scripts/doctor.py` | Diagnostic (`.env`, disque, SQLite, SearXNG, clés) |
 | `scripts/migrate.py` | État et application des migrations |
 | `scripts/smoke.sh` | Vérification post-déploiement |
+| `scripts/test-clean-boot.sh` | Démarrage sur base vide : login, guides, diagnostic |
 | `scripts/support-bundle.sh` | Archive de diagnostic sans secret |
 | `scripts/setup-ssl.sh` | Préparation TLS |
 | `scripts/ssl-wait.sh` | Attente de disponibilité TLS |

@@ -35,6 +35,7 @@
 - `tests/test_plans_concurrency.py`
 - `tests/test_rate_limit.py`
 - `tests/test_systemctl.py`
+- `tests/test_upgrade.py`
 
 ## Points de vigilance
 

@@ -48,6 +48,7 @@
 - `tests/test_plans_concurrency.py`
 - `tests/test_rag_contract.py`
 - `tests/test_search_enrich.py`
+- `tests/test_upgrade.py`
 
 ## Points de vigilance
 
