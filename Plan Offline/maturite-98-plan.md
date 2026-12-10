@@ -5,8 +5,9 @@ clés API et crée ses propres clients. Pas de SaaS, pas de 500 clients sur notr
 serveur, pas d'astreinte.
 
 **Statut : P0 et P1 livrés et déployés le 2026-12-10** (P1 : commit `ffddb0b`,
-`/health` `1.0.0`, `/guides` public, smoke OK). Restent deux vérifications manuelles : installation sur une
-VM propre et upgrade réel depuis une base antérieure.
+`/health` `1.0.0`, `/guides` public, smoke OK). Vérifications P0 : upgrade réel **automatisé** (schéma antérieur → 002/003) et
+démarrage sur **base vide** (rootfs read-only, login, guides, diagnostic).
+Reste une vraie VM vierge, non provisionnable depuis cette session.
 
 ## Réalisé (P0)
 
@@ -25,8 +26,8 @@ VM propre et upgrade réel depuis une base antérieure.
 - Preuves : **771 tests**, smoke live OK, `docker compose config` OK,
   `scripts/migrate.py --status` OK, doctor OK, déploiement réel réussi
   (backup → build → recreate → health ; données et corpus intacts).
-- Note ops : le cache de build Docker avait rempli la racine (15 Go, 97 %) ;
-  `docker builder prune -f` a libéré 4,4 Go. Surveiller l'espace disque.
+- Note ops : la LXC a été agrandie à 35 Go (21 Go libres) ; le build passe.
+  Surveiller le cache de build et garder `KEEP_LAST` sur les sauvegardes.
 
 ## Définition du 98 %
 
