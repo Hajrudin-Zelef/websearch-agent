@@ -26,7 +26,7 @@
 
 | Variable | Valeur par defaut | Description |
 |---|---|---|
-| `CORPUS_DIR` | `` | Definie dans `docker-compose.override.yml`. |
+| `CORPUS_DIR` | `` | Definie dans `docker-compose.yml`. |
 | `CORPUS_INDEX_PATH` | `` | Definie dans `docker-compose.override.yml`. |
 | `CORPUS_OVERLAY_DIR` | `` | Definie dans `docker-compose.yml`. |
 | `PROVIDER` | `` | Definie dans `docker-compose.yml`. |
