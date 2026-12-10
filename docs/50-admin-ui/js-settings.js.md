@@ -58,6 +58,7 @@
 - `tests/test_activity_alerts.py`
 - `tests/test_admin_keys.py`
 - `tests/test_admin_sources.py`
+- `tests/test_backup_restore.py`
 - `tests/test_integration.py`
 - `tests/test_observability_ui.py`
 - `tests/test_rag_contract.py`

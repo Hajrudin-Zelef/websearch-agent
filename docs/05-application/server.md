@@ -28,6 +28,7 @@
 - `core.monitoring`
 - `core.settings`
 - `core.system_health`
+- `core.version`
 - `routes.activity`
 - `routes.admin`
 - `routes.api`
@@ -74,4 +75,4 @@
 
 ## Points de vigilance
 
-- 9 bloc(s) `except Exception` (chacun est journalise).
+- 11 bloc(s) `except Exception` (chacun est journalise).

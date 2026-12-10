@@ -195,11 +195,25 @@ setup_env() {
     fi
 
     # Creer le dossier data et custom_domains.json
-    mkdir -p data
+    mkdir -p data backups
     if [ ! -f data/custom_domains.json ]; then
         echo '{}' > data/custom_domains.json
         log_success "data/custom_domains.json cree"
     fi
+
+    # SearXNG : settings fournis, secret aleatoire
+    if [ ! -f data/searxng-settings.yml ]; then
+        SEARXNG_SECRET="$(openssl rand -hex 24 2>/dev/null || python3 -c 'import secrets; print(secrets.token_hex(24))')"
+        sed "s|__SEARXNG_SECRET__|$SEARXNG_SECRET|" searxng-settings.example.yml > data/searxng-settings.yml
+        chmod 600 data/searxng-settings.yml
+        log_success "data/searxng-settings.yml cree"
+    fi
+
+    # Valeurs de production par defaut
+    grep -q '^ENVIRONMENT=' .env || echo 'ENVIRONMENT=production' >> .env
+    grep -q '^PUBLIC_DOCS=' .env || echo 'PUBLIC_DOCS=true' >> .env
+    # Acces HTTP direct sans TLS : cookie admin non Secure (a passer a true derriere TLS)
+    grep -q '^ADMIN_COOKIE_SECURE=' .env || echo 'ADMIN_COOKIE_SECURE=false' >> .env
 }
 
 # ============================================================================
@@ -246,16 +260,22 @@ prompt_api_keys() {
     # Admin password
     echo ""
     echo -e "${GREEN}2. Mot de passe admin${NC}"
-    read -s -p "   Mot de passe admin (obligatoire): " ADMIN_PWD
+    read -s -p "   Mot de passe admin (vide = genere): " ADMIN_PWD
     echo
+    if [ -z "$ADMIN_PWD" ]; then
+        ADMIN_PWD="$(openssl rand -base64 18 2>/dev/null | tr -d '/+=' | cut -c1-20)"
+        [ -n "$ADMIN_PWD" ] || ADMIN_PWD="$(python3 -c 'import secrets; print(secrets.token_urlsafe(15))')"
+        GENERATED_ADMIN_PWD=1
+        log_success "Mot de passe admin genere"
+    fi
     if [ -n "$ADMIN_PWD" ]; then
-        ADMIN_HASH=$(python3 -c "from argon2 import PasswordHasher; print(PasswordHasher().hash('$ADMIN_PWD'))" 2>/dev/null)
+        ADMIN_HASH=$(python3 -c "from argon2 import PasswordHasher; import sys; print(PasswordHasher().hash(sys.argv[1]))" "$ADMIN_PWD" 2>/dev/null)
         if [ -n "$ADMIN_HASH" ]; then
-            sed -i "s|^ADMIN_PASSWORD_HASH=.*|ADMIN_PASSWORD_HASH=$ADMIN_HASH|" .env
-            log_success "Mot de passe admin hashé"
+            sed -i "s|^#\{0,1\} *ADMIN_PASSWORD_HASH=.*|ADMIN_PASSWORD_HASH=$ADMIN_HASH|" .env
+            log_success "Mot de passe admin hashe"
         else
-            sed -i "s|^#*ADMIN_PASSWORD=.*|ADMIN_PASSWORD=$ADMIN_PWD|" .env
-            log_warning "Hash Argon2id non disponible, mot de passe en clair"
+            sed -i "s|^#\{0,1\} *ADMIN_PASSWORD=.*|ADMIN_PASSWORD=$ADMIN_PWD|" .env
+            log_warning "Argon2 absent sur l'hote : mot de passe en clair, migre au demarrage"
         fi
     fi
 
@@ -324,7 +344,7 @@ prompt_api_keys() {
 start_docker_services() {
     log_info "Demarrage des services Docker..."
 
-    docker compose up -d
+    docker compose -f docker-compose.yml up -d --build websearch-agent searxng
 
     log_info "Attente du demarrage..."
     sleep 10
@@ -339,7 +359,7 @@ start_docker_services() {
     done
 
     log_warning "Le serveur met du temps a demarrer. Verifiez les logs:"
-    log_info "docker compose logs -f"
+    docker compose -f docker-compose.yml logs --tail 50 websearch-agent || true
 }
 
 # ============================================================================
@@ -355,7 +375,11 @@ setup_manual() {
     source venv/bin/activate
 
     pip install --upgrade pip
-    pip install -r requirements.txt
+    if [ -f requirements.lock.txt ]; then
+        pip install -r requirements.lock.txt
+    else
+        pip install -r requirements.txt
+    fi
 
     log_success "Dependances installees"
 }
@@ -471,11 +495,19 @@ main() {
     echo -e "  ${CYAN}Health:${NC}   http://localhost:4500/health"
     echo -e "  ${CYAN}Dossier:${NC}  $INSTALL_DIR"
     echo ""
+    if [ "${GENERATED_ADMIN_PWD:-0}" = "1" ]; then
+        echo -e "  ${YELLOW}Identifiants admin generes :${NC}"
+        echo -e "    Utilisateur : ${GREEN}admin${NC}"
+        echo -e "    Mot de passe: ${GREEN}${ADMIN_PWD}${NC}"
+        echo -e "    ${YELLOW}Notez-le : il est aussi dans .env, changez-le apres connexion.${NC}"
+        echo ""
+    fi
     echo -e "  ${YELLOW}Commandes utiles:${NC}"
-    echo -e "    Tester:    ${GREEN}curl -X POST http://localhost:4500/chat -H 'Content-Type: application/json' -d '{\"message\": \"test\"}'${NC}"
-    echo -e "    Logs:      ${GREEN}docker compose logs -f${NC}"
-    echo -e "    Arreter:   ${GREEN}docker compose down${NC}"
-    echo -e "    Redemarrer: ${GREEN}docker compose restart${NC}"
+    echo -e "    Tester:    ${GREEN}curl http://localhost:4500/health${NC}"
+    echo -e "    Diagnostic:${GREEN}python3 scripts/doctor.py${NC}"
+    echo -e "    Logs:      ${GREEN}docker compose -f docker-compose.yml logs -f websearch-agent${NC}"
+    echo -e "    Arreter:   ${GREEN}docker compose -f docker-compose.yml down${NC}"
+    echo -e "    Redemarrer: ${GREEN}docker compose -f docker-compose.yml restart websearch-agent${NC}"
     echo ""
 }
 

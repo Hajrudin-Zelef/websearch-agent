@@ -28,6 +28,7 @@
 
 ## Tests associés
 
+- `tests/test_migrations.py`
 - `tests/test_router.py`
 - `tests/test_secrets.py`
 - `tests/test_source_groups.py`

@@ -56,6 +56,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`core/circuit_breaker.py`](10-core/circuit_breaker.md)
 - [`core/concurrency.py`](10-core/concurrency.md)
 - [`core/crosslingual.py`](10-core/crosslingual.md)
+- [`core/doctor.py`](10-core/doctor.md)
 - [`core/events.py`](10-core/events.md)
 - [`core/feedback.py`](10-core/feedback.md)
 - [`core/llm_budget.py`](10-core/llm_budget.md)
@@ -79,6 +80,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`core/system_health.py`](10-core/system_health.md)
 - [`core/tokens.py`](10-core/tokens.md)
 - [`core/tools.py`](10-core/tools.md)
+- [`core/version.py`](10-core/version.md)
 
 ## 20-routes
 
@@ -208,6 +210,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`migrations/002_drop_plaintext_keys.py`](60-operations/migrations/002_drop_plaintext_keys.md)
 - [`migrations/003_client_plan.py`](60-operations/migrations/003_client_plan.md)
 - [`migrations/__init__.py`](60-operations/migrations/__init__.md)
+- [`migrations/registry.py`](60-operations/migrations/registry.md)
 
 ## 60-operations/scripts
 
@@ -216,9 +219,11 @@ Index genere par `scripts/gen_docs.py`.
 - [`scripts/configure_mcporter.py`](60-operations/scripts/configure_mcporter.md)
 - [`scripts/corpus_repo_export.py`](60-operations/scripts/corpus_repo_export.md)
 - [`scripts/corpus_sync.py`](60-operations/scripts/corpus_sync.md)
+- [`scripts/doctor.py`](60-operations/scripts/doctor.md)
 - [`scripts/fix_frontmatter.py`](60-operations/scripts/fix_frontmatter.md)
 - [`scripts/fix_frontmatter_local.py`](60-operations/scripts/fix_frontmatter_local.md)
 - [`scripts/gen_api_docs.py`](60-operations/scripts/gen_api_docs.md)
 - [`scripts/gen_config_docs.py`](60-operations/scripts/gen_config_docs.md)
 - [`scripts/gen_docs.py`](60-operations/scripts/gen_docs.md)
+- [`scripts/migrate.py`](60-operations/scripts/migrate.md)
 - [`scripts/test_sources.py`](60-operations/scripts/test_sources.md)

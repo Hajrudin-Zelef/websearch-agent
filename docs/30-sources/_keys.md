@@ -32,6 +32,7 @@
 - `tests/test_admin_keys.py`
 - `tests/test_admin_sources.py`
 - `tests/test_apikeys.py`
+- `tests/test_doctor.py`
 - `tests/test_secrets.py`
 - `tests/test_settings_contract.py`
 

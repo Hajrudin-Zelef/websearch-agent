@@ -29,6 +29,7 @@
 - `tests/test_admin_keys.py`
 - `tests/test_admin_sources.py`
 - `tests/test_auth_security.py`
+- `tests/test_backup_restore.py`
 - `tests/test_budget.py`
 - `tests/test_chat_stream.py`
 - `tests/test_corpus.py`
@@ -53,6 +54,7 @@
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_logging_redaction.py`
+- `tests/test_migrations.py`
 - `tests/test_no_prints.py`
 - `tests/test_no_silent_errors.py`
 - `tests/test_oauth.py`
@@ -69,6 +71,7 @@
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_ssrf.py`
+- `tests/test_version.py`
 
 ## Points de vigilance
 

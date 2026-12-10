@@ -120,6 +120,14 @@ async def login_info():
     return {"totp_required": bool(auth_mod.ADMIN_TOTP_SECRET)}
 
 
+def _cookie_secure() -> bool:
+    """Cookie admin Secure : production par defaut, surchargeable (HTTP direct)."""
+    override = os.getenv("ADMIN_COOKIE_SECURE")
+    if override is not None:
+        return override.strip().lower() in ("1", "true", "yes", "on")
+    return os.getenv("ENVIRONMENT", "development") == "production"
+
+
 @router.post("/admin/api/login", summary="Connexion admin", description="Authentifie l'admin avec username/password et 2FA, cree une session.")
 async def login(req: auth_mod.LoginRequest, request: Request):
     client_ip = get_client_ip(request)
@@ -163,7 +171,7 @@ async def login(req: auth_mod.LoginRequest, request: Request):
         "admin_session",
         token,
         httponly=True,
-        secure=os.getenv("ENVIRONMENT", "development") == "production",
+        secure=_cookie_secure(),
         samesite="strict",
         max_age=86400,
     )

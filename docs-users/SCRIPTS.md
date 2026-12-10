@@ -86,13 +86,18 @@ Importe une collecte dans le corpus. Vérifier les chemins et les permissions av
 
 | Script | Rôle |
 |---|---|
-| `install.sh` | Installation guidée |
-| `backup.sh` | Sauvegarde des fichiers de configuration et bases |
-| `restore.sh` | Restauration depuis une archive |
+| `install.sh` | Installation guidée (Docker, mot de passe généré, SearXNG) |
+| `backup.sh` | Sauvegarde complète (bases WAL, JSON/JSONL, corpus-overlay, checksums) |
+| `restore.sh` | Restauration vérifiée par checksums |
+| `scripts/deploy.sh` | Déploiement avec sauvegarde et rollback automatique |
+| `scripts/upgrade.sh` | Mise à jour : sauvegarde, migrations, redémarrage, health |
+| `scripts/rollback.sh` | Retour arrière depuis une archive |
+| `scripts/doctor.py` | Diagnostic (`.env`, disque, SQLite, SearXNG, clés) |
+| `scripts/migrate.py` | État et application des migrations |
+| `scripts/smoke.sh` | Vérification post-déploiement |
+| `scripts/support-bundle.sh` | Archive de diagnostic sans secret |
 | `scripts/setup-ssl.sh` | Préparation TLS |
 | `scripts/ssl-wait.sh` | Attente de disponibilité TLS |
-
-`backup.sh` ne couvre pas tous les fichiers runtime : voir [DEPLOYMENT](./DEPLOYMENT.md) avant de s'appuyer dessus.
 
 ---
 

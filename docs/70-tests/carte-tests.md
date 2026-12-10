@@ -14,11 +14,13 @@
 | `tests/test_apikeys.py` | 11 | La table clients ne doit plus avoir de colonne api_key en clair. |
 | `tests/test_auth.py` | 5 | Cree une session et retourne un token. |
 | `tests/test_auth_security.py` | 13 | Le code de login doit importer et utiliser secrets.compare_digest. |
+| `tests/test_backup_restore.py` | 2 | test_backup_then_restore_roundtrip |
 | `tests/test_budget.py` | 5 | test_free_source_is_unlimited |
 | `tests/test_cache.py` | 6 | Met en cache et recupere. |
 | `tests/test_chat_stream.py` | 2 | test_stream_returns_sse_frames |
 | `tests/test_client_plans.py` | 8 | test_create_client_defaults_to_basic |
 | `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |
+| `tests/test_cookie_secure.py` | 2 | test_cookie_secure_follows_environment |
 | `tests/test_corpus.py` | 48 | test_match_query_drops_stopwords |
 | `tests/test_corpus_admin.py` | 18 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
@@ -39,6 +41,7 @@
 | `tests/test_docs_coverage.py` | 3 | test_docs_cover_every_source |
 | `tests/test_docs_quality.py` | 2 | test_every_generated_doc_has_filled_sections |
 | `tests/test_docs_users.py` | 5 | test_docs_file_serves_markdown |
+| `tests/test_doctor.py` | 6 | test_env_permissions |
 | `tests/test_empty_completion.py` | 4 | test_empty_then_content_retries_with_more_room |
 | `tests/test_events.py` | 10 | test_webhook_enabled |
 | `tests/test_feedback.py` | 9 | test_vote_is_appended_to_the_journal |
@@ -54,6 +57,7 @@
 | `tests/test_memory_tokens.py` | 8 | test_count_and_fit_keep_system_and_recent |
 | `tests/test_merge.py` | 7 | test_canonical_url_strips_tracking_and_fragment |
 | `tests/test_metrics_ui.py` | 6 | test_live_badge_only_green_after_a_successful_fetch |
+| `tests/test_migrations.py` | 4 | test_registry_lists_known_migrations |
 | `tests/test_models.py` | 9 | Le pool contient au moins 1 modele. |
 | `tests/test_no_prints.py` | 1 | test_no_runtime_prints |
 | `tests/test_no_silent_errors.py` | 1 | test_no_silent_except_handlers |
@@ -87,3 +91,4 @@
 | `tests/test_system_health.py` | 5 | test_snapshot_shape |
 | `tests/test_systemctl.py` | 8 | service_restart doit écrire dans le fichier d'audit. |
 | `tests/test_totp_persistence.py` | 3 | test_runtime_env_lives_in_data_dir |
+| `tests/test_version.py` | 3 | test_version_matches_the_version_file |

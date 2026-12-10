@@ -41,6 +41,7 @@
 - `core.settings`
 - `core.source_telemetry`
 - `core.tools`
+- `core.version`
 - `routes.auth`
 - `routes.guards`
 - `routes.oauth`
@@ -107,6 +108,7 @@
 - `tests/test_settings_contract.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_system_health.py`
+- `tests/test_version.py`
 
 ## Points de vigilance
 

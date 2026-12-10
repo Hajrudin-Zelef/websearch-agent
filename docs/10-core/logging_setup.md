@@ -41,6 +41,7 @@
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_logging_redaction.py`
+- `tests/test_version.py`
 
 ## Points de vigilance
 

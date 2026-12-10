@@ -21,24 +21,30 @@ En production, ne pas exposer directement le port applicatif : placer Nginx deva
 ### Démarrer
 
 ```bash
-docker compose up -d
-docker compose ps
-curl http://127.0.0.1:4500/health
+./install.sh                 # première installation
+# ou, si .env existe déjà :
+docker compose -f docker-compose.yml up -d --build websearch-agent searxng
+python3 scripts/doctor.py
 ```
 
 ### Mettre à jour
 
 ```bash
-git pull
-docker compose up -d --build
+git pull --ff-only
+./scripts/upgrade.sh      # sauvegarde + migrations + health
 ```
+
+`./scripts/deploy.sh` fait la même chose avec conservation de l'image précédente
+et rollback automatique si `/health` échoue. En cas d'incident :
+`./scripts/rollback.sh backups/<archive>.tar.gz`.
 
 ### Logs
 
 ```bash
-docker compose logs -f websearch-agent
-docker compose logs -f searxng
-docker compose logs -f nginx
+docker compose -f docker-compose.yml logs -f websearch-agent
+docker compose -f docker-compose.yml logs -f searxng
+docker compose -f docker-compose.yml logs -f nginx
+python3 scripts/support-bundle.sh   # diagnostic à transmettre au support
 ```
 
 ### Arrêter
@@ -59,6 +65,8 @@ Le fichier `docker-compose.override.yml` monte :
 - le corpus en lecture seule.
 
 Un redémarrage suffit pour du Python. Un rebuild est requis pour les dépendances.
+Les scripts `install.sh`, `scripts/deploy.sh` et `scripts/upgrade.sh` utilisent
+`-f docker-compose.yml` : l'override de développement est ignoré.
 
 ---
 

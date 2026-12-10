@@ -33,6 +33,7 @@
 ## Tests associés
 
 - `tests/test_auth_security.py`
+- `tests/test_doctor.py`
 - `tests/test_logging.py`
 - `tests/test_router.py`
 

@@ -11,6 +11,7 @@
     "core/circuit_breaker.py": "docs/10-core/circuit_breaker.md",
     "core/concurrency.py": "docs/10-core/concurrency.md",
     "core/crosslingual.py": "docs/10-core/crosslingual.md",
+    "core/doctor.py": "docs/10-core/doctor.md",
     "core/events.py": "docs/10-core/events.md",
     "core/feedback.py": "docs/10-core/feedback.md",
     "core/llm_budget.py": "docs/10-core/llm_budget.md",
@@ -34,9 +35,11 @@
     "core/system_health.py": "docs/10-core/system_health.md",
     "core/tokens.py": "docs/10-core/tokens.md",
     "core/tools.py": "docs/10-core/tools.md",
+    "core/version.py": "docs/10-core/version.md",
     "migrations/002_drop_plaintext_keys.py": "docs/60-operations/migrations/002_drop_plaintext_keys.md",
     "migrations/003_client_plan.py": "docs/60-operations/migrations/003_client_plan.md",
     "migrations/__init__.py": "docs/60-operations/migrations/__init__.md",
+    "migrations/registry.py": "docs/60-operations/migrations/registry.md",
     "routes/__init__.py": "docs/20-routes/__init__.md",
     "routes/activity.py": "docs/20-routes/activity.md",
     "routes/admin.py": "docs/20-routes/admin.md",
@@ -56,11 +59,13 @@
     "scripts/configure_mcporter.py": "docs/60-operations/scripts/configure_mcporter.md",
     "scripts/corpus_repo_export.py": "docs/60-operations/scripts/corpus_repo_export.md",
     "scripts/corpus_sync.py": "docs/60-operations/scripts/corpus_sync.md",
+    "scripts/doctor.py": "docs/60-operations/scripts/doctor.md",
     "scripts/fix_frontmatter.py": "docs/60-operations/scripts/fix_frontmatter.md",
     "scripts/fix_frontmatter_local.py": "docs/60-operations/scripts/fix_frontmatter_local.md",
     "scripts/gen_api_docs.py": "docs/60-operations/scripts/gen_api_docs.md",
     "scripts/gen_config_docs.py": "docs/60-operations/scripts/gen_config_docs.md",
     "scripts/gen_docs.py": "docs/60-operations/scripts/gen_docs.md",
+    "scripts/migrate.py": "docs/60-operations/scripts/migrate.md",
     "scripts/test_sources.py": "docs/60-operations/scripts/test_sources.md",
     "server.py": "docs/05-application/server.md",
     "sources/__init__.py": "docs/30-sources/__init__.md",
@@ -162,5 +167,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 161
+  "count": 166
 }

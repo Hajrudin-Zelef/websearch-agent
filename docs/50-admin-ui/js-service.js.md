@@ -27,6 +27,7 @@
 
 - `tests/test_admin_ia.py`
 - `tests/test_corpus_ui.py`
+- `tests/test_doctor.py`
 - `tests/test_systemctl.py`
 
 ## Points de vigilance

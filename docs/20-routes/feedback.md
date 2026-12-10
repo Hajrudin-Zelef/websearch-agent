@@ -31,6 +31,7 @@
 
 ## Tests associés
 
+- `tests/test_backup_restore.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_feedback.py`
 - `tests/test_feedback_api.py`

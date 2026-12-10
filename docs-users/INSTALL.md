@@ -19,23 +19,26 @@
 ```bash
 git clone https://github.com/Hajrudin-Zelef/websearch_agent.git
 cd websearch_agent
-cp .env.example .env
-# Éditer .env
-docker compose up -d
+./install.sh
 ```
 
-Le compose démarre trois services :
+Le script génère `.env` (0600), un mot de passe admin, le secret SearXNG, puis
+démarre `websearch-agent` et `searxng`. Le compose démarre deux services :
 
 - `websearch-agent` : application sur le port 4500 ;
-- `searxng` : méta-moteur sur le port 8080 ;
-- `nginx` : reverse proxy 80/443.
+- `searxng` : méta-moteur interne (joint par `http://searxng:8080`).
+
+`nginx` reste optionnel (reverse proxy TLS). Sans TLS, l'installateur met
+`ADMIN_COOKIE_SECURE=false` : l'admin fonctionne en HTTP direct, à réserver au
+réseau local.
 
 Vérification :
 
 ```bash
+python3 scripts/doctor.py
+./scripts/smoke.sh
 curl http://127.0.0.1:4500/health
-docker compose ps
-docker compose logs -f websearch-agent
+docker compose -f docker-compose.yml logs -f websearch-agent
 ```
 
 Le fichier `docker-compose.override.yml` est chargé automatiquement en développement : le code est monté en bind et `./data` est la source de vérité. Un simple redémarrage suffit pour du Python ; un rebuild n'est nécessaire qu'après un changement de `requirements.txt` ou du `Dockerfile`.
@@ -73,7 +76,9 @@ Le script propose trois modes :
 2. manuel avec `uvicorn` ;
 3. Docker + service systemd.
 
-Il crée un `.env` en `0600`, demande les clés et démarre les services. Vérifier ensuite le fichier `.env` et le statut du service.
+Il crée un `.env` en `0600`, génère un mot de passe admin si vous laissez le
+champ vide, demande les clés et démarre `websearch-agent` + `searxng`. Le mot de
+passe généré est affiché à la fin et reste dans `.env`.
 
 ---
 

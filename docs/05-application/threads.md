@@ -32,6 +32,7 @@
 ## Tests associés
 
 - `tests/test_admin_ia.py`
+- `tests/test_backup_restore.py`
 - `tests/test_client_plans.py`
 - `tests/test_integration.py`
 - `tests/test_memory_tokens.py`

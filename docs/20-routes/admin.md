@@ -114,6 +114,8 @@
 - `tests/test_admin_sources.py`
 - `tests/test_alerts_ui.py`
 - `tests/test_auth_security.py`
+- `tests/test_backup_restore.py`
+- `tests/test_cookie_secure.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_mobile.py`

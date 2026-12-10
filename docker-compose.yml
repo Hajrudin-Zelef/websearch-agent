@@ -4,6 +4,7 @@ services:
   # ============================================================================
   websearch-agent:
     build: .
+    image: websearch-agent:latest
     container_name: websearch-agent
     restart: unless-stopped
     ports:
@@ -15,12 +16,11 @@ services:
       - websearch-logs:/app/data/logs
     environment:
       - PROVIDER=openrouter
-      - SEARXNG_URL=http://host.docker.internal:8080
+      - SEARXNG_URL=http://searxng:8080
       - CORPUS_OVERLAY_DIR=/app/data/corpus-overlay
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     depends_on:
-      - searxng
+      searxng:
+        condition: service_healthy
     networks:
       - websearch
     deploy:
@@ -62,12 +62,13 @@ services:
     image: searxng/searxng:latest
     container_name: searxng
     restart: unless-stopped
-    network_mode: host
+    networks:
+      - websearch
     volumes:
       - searxng-data:/etc/searxng
       - ./data/searxng-settings.yml:/etc/searxng/settings.yml:rw
     environment:
-      - SEARXNG_BASE_URL=http://localhost:8080
+      - SEARXNG_BASE_URL=http://searxng:8080
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080"]
       interval: 30s

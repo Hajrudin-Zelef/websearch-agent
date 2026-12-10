@@ -26,6 +26,7 @@
 - `tests/test_activity.py`
 - `tests/test_apikeys.py`
 - `tests/test_auth_security.py`
+- `tests/test_backup_restore.py`
 - `tests/test_chat_stream.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_export.py`

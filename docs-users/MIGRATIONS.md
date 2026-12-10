@@ -6,7 +6,10 @@
 
 ## 1. Migrations SQLite
 
-Deux migrations sont exécutées au démarrage.
+Deux migrations sont exécutées au démarrage. Leur application est enregistrée
+dans `data/schema_version.json` par `migrations/registry.py` ; `scripts/migrate.py
+--status` affiche l'état, `scripts/migrate.py` applique les migrations en attente
+(utilisé par `scripts/upgrade.sh`).
 
 ### `002_drop_plaintext_keys.py`
 
