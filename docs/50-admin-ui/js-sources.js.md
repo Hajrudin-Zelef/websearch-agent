@@ -49,6 +49,7 @@
 - `tests/test_docs_quality.py`
 - `tests/test_feedback_api.py`
 - `tests/test_feedback_contract.py`
+- `tests/test_feedback_ui.py`
 - `tests/test_groups.py`
 - `tests/test_integration.py`
 - `tests/test_jina_reader.py`

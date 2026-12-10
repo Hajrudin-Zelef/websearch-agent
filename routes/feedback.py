@@ -55,8 +55,11 @@ async def submit(payload: FeedbackRequest, request: Request):
         logger.debug("flush api_calls indisponible avant feedback", exc_info=True)
 
     call = ac.lookup(payload.request_id)
-    if not call:
+    if not call and not admin:
         raise HTTPException(404, "Appel introuvable.")
+    # Le deepsearch admin passe par /admin/api/... (exclu du journal) : on
+    # accepte le vote admin sans ligne api_calls, sans sources.
+    call = call or {}
     if client and (call.get("client_id") or "") != client["id"]:
         raise HTTPException(403, "Cet appel appartient à une autre application.")
     if payload.comment and not admin:

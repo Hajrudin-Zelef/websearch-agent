@@ -110,7 +110,7 @@ async function dsRun() {
     const started = Date.now();
     _dsAbort = new AbortController();
     try {
-        const result = await api('/admin/api/deepsearch/run', {
+        const result = await api('/deepsearch', {
             method: 'POST', body: JSON.stringify(payload), signal: _dsAbort.signal,
         });
         _dsLastResult = result;

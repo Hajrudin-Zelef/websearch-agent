@@ -102,5 +102,6 @@ def test_deepsearch_ui_is_present():
     for fn in ("dsRun", "dsLoadModels", "dsLoadUsage", "dsRenderHistory", "dsRenderHelp"):
         assert f"function {fn}" in js, fn
     assert "catch (e) {}" not in js
-    assert "/admin/api/deepsearch/run" in js
+    # Journalisé dans api_calls pour relier le feedback aux sources.
+    assert "api('/deepsearch', " in js
     assert "marked.parse(escapeHtml(" in js

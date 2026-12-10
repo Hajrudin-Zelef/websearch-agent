@@ -113,11 +113,21 @@ def test_down_vote_needs_a_reason(http, journal, call_id, as_admin):
     assert not journal.exists()
 
 
-def test_unknown_request_is_rejected(http, journal, as_admin):
+def test_client_unknown_request_is_rejected(http, journal, as_client):
     response = http.post("/feedback", json={"request_id": "inconnu-1234", "rating": "up"})
 
     assert response.status_code == 404
     assert not journal.exists()
+
+
+def test_admin_can_vote_without_a_journal_row(http, journal, as_admin):
+    """Le deepsearch admin n'est pas journalise dans api_calls (/admin)."""
+    response = http.post("/feedback", json={"request_id": "admin-run-1234", "rating": "down",
+                                            "reason": "off_topic"})
+
+    assert response.status_code == 200
+    assert response.json()["duplicate"] is False
+    assert journal.exists()
 
 
 def test_duplicate_vote_is_reported_once(http, journal, call_id, as_admin):

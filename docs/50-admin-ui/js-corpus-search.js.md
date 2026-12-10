@@ -55,6 +55,7 @@
 - `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs_users.py`
+- `tests/test_feedback_api.py`
 - `tests/test_feedback_contract.py`
 - `tests/test_feedback_ui.py`
 - `tests/test_groups.py`

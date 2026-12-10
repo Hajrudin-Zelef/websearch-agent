@@ -54,3 +54,11 @@ def test_thumbs_and_journal_have_sober_styles():
 
 def test_deepsearch_has_a_feedback_slot():
     assert 'id="ds-feedback"' in _html()
+
+
+def test_admin_deepsearch_uses_the_logged_route():
+    # /admin/api/deepsearch/run est exclu du journal api_calls : le vote ne
+    # pourrait pas retrouver les sources. On passe par /deepsearch (session admin).
+    js = _js("deepsearch.js")
+    assert "/admin/api/deepsearch/run" not in js
+    assert "api('/deepsearch'" in js

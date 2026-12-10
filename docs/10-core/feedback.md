@@ -29,6 +29,7 @@
 
 ## Tests associés
 
+- `tests/test_corpus_ui.py`
 - `tests/test_feedback.py`
 - `tests/test_feedback_api.py`
 - `tests/test_feedback_contract.py`
