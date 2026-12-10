@@ -105,10 +105,12 @@ if ENVIRONMENT == "production" and not _DOCS_PUBLIC:
 else:
     _openapi_url = "/openapi.json"
 
+from core.version import version as app_version
+
 app = FastAPI(
     title="WebSearch Agent",
     description="Agent de recherche web multi-sources avec interface admin.",
-    version="1.0.0",
+    version=app_version(),
     docs_url=_docs_url,
     redoc_url=_redoc_url,
     openapi_url=_openapi_url,
@@ -427,6 +429,11 @@ async def startup_event():
         _mig_mod = importlib.util.module_from_spec(_mig_spec)
         _mig_spec.loader.exec_module(_mig_mod)
         _mig_mod.migrate_002_drop_plaintext_keys()
+        try:
+            from migrations import registry as _migrations
+            _migrations.mark(2)
+        except Exception as _reg_exc:
+            logger.warning("registre de migrations indisponible: %s", _reg_exc)
     except Exception:
         logger.critical(
             "CRITICAL: database security migration failed. "
@@ -443,6 +450,11 @@ async def startup_event():
         _mig3_mod = _ilu.module_from_spec(_mig3_spec)
         _mig3_spec.loader.exec_module(_mig3_mod)
         _mig3_mod.migrate_003_client_plan()
+        try:
+            from migrations import registry as _migrations
+            _migrations.mark(3)
+        except Exception as _reg_exc:
+            logger.warning("registre de migrations indisponible: %s", _reg_exc)
     except Exception as exc:
         logger.error("migration 003 (plan client) echouee: %s", exc)
 

@@ -422,7 +422,9 @@ async def list_datasets(
 @router.get("/health", summary="Health check", description="Verifie l'etat de la base de donnees et de la memoire.")
 async def health():
     """Health check verifie DB + memoire (+ version et sources actives)."""
-    checks = {"status": "ok", "db": "ok", "version": "1.0.0"}
+    from core.version import commit as build_commit, version as app_version
+
+    checks = {"status": "ok", "db": "ok", "version": app_version(), "commit": build_commit()}
     try:
         from sources.registry import REGISTRY
         from sources.router import _has_valid_key, _is_tool_disabled

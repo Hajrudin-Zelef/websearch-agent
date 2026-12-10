@@ -5,12 +5,12 @@ FROM python:3.13-slim AS builder
 
 WORKDIR /build
 
-COPY requirements.txt .
+COPY requirements.txt requirements.lock.txt .
 # lxml : roue binaire imposee. Le stage builder n'a pas libxml2-dev ; si pip
 # resout une version sans roue cp313, la compilation source echoue
 # (constate le 29/11 : « Please make sure the libxml2 and libxslt ... »).
 RUN pip install --no-cache-dir --prefix=/install --only-binary=lxml "lxml>=6.1,<7"
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+RUN pip install --no-cache-dir --prefix=/install -r requirements.lock.txt
 
 # ============================================================================
 # Stage 2: Lean runtime
@@ -21,6 +21,9 @@ FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONOPTIMIZE=2
+
+ARG GIT_COMMIT=""
+ENV GIT_COMMIT=$GIT_COMMIT
 
 WORKDIR /app
 
@@ -40,6 +43,7 @@ COPY routes/ ./routes/
 COPY sources/ ./sources/
 COPY admin/ ./admin/
 COPY docs-users/ ./docs-users/
+COPY VERSION ./
 COPY agent.py server.py threads.py clients.py ./
 COPY scripts/ ./scripts/
 COPY migrations/ ./migrations/
