@@ -40,6 +40,7 @@
 - `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_feedback_api.py`
+- `tests/test_feedback_ui.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_rag_contract.py`

@@ -102,6 +102,7 @@ function appendChatMessage(role, text, metadata) {
                 </button>
                 ${!isUser ? '<button class="msg-action-btn" onclick="regenerateChatMessage()" title="Regenerer"><i data-lucide="refresh-cw"></i> Regenerer</button>' : ''}
             </div>
+            ${!isUser && typeof feedbackThumbsHtml === 'function' ? feedbackThumbsHtml((metadata || {}).request_id || '') : ''}
         </div>`;
 
     chatInner.appendChild(div);
@@ -219,7 +220,7 @@ async function sendChat() {
             toast(data.error, 'error');
         } else {
             chatThreadId = data.thread_id;
-            appendChatMessage('assistant', data.response, { refused: data.refused });
+            appendChatMessage('assistant', data.response, { refused: data.refused, request_id: data.request_id });
         }
     } catch (e) {
         removeChatTyping();

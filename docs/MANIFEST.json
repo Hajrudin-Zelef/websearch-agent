@@ -128,6 +128,7 @@
     "admin/js/corpus.js": "docs/50-admin-ui/js-corpus.js.md",
     "admin/js/dashboard.js": "docs/50-admin-ui/js-dashboard.js.md",
     "admin/js/deepsearch.js": "docs/50-admin-ui/js-deepsearch.js.md",
+    "admin/js/feedback.js": "docs/50-admin-ui/js-feedback.js.md",
     "admin/js/init.js": "docs/50-admin-ui/js-init.js.md",
     "admin/js/logs.js": "docs/50-admin-ui/js-logs.js.md",
     "admin/js/metrics.js": "docs/50-admin-ui/js-metrics.js.md",
@@ -161,5 +162,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 160
+  "count": 161
 }

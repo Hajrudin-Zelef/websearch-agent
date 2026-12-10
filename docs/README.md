@@ -166,6 +166,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`admin/js/corpus/state.js`](50-admin-ui/js-corpus-state.js.md)
 - [`admin/js/dashboard.js`](50-admin-ui/js-dashboard.js.md)
 - [`admin/js/deepsearch.js`](50-admin-ui/js-deepsearch.js.md)
+- [`admin/js/feedback.js`](50-admin-ui/js-feedback.js.md)
 - [`admin/js/init.js`](50-admin-ui/js-init.js.md)
 - [`admin/js/logs.js`](50-admin-ui/js-logs.js.md)
 - [`admin/js/metrics.js`](50-admin-ui/js-metrics.js.md)

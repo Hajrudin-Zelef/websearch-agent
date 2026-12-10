@@ -173,6 +173,12 @@ function dsRenderResult(result, elapsed) {
     $('#ds-answer').innerHTML = result.answer
         ? marked.parse(escapeHtml(result.answer))
         : '<em>Aucune synthese (sources seules).</em>';
+    const fbSlot = $('#ds-feedback');
+    if (fbSlot) {
+        fbSlot.innerHTML = typeof feedbackThumbsHtml === 'function'
+            ? feedbackThumbsHtml(result.request_id || '')
+            : '';
+    }
     $('#ds-sources').innerHTML = (result.sources || []).map(s => {
         const kind = s.type || 'web';
         const colorClass = DS_SOURCE_COLOR[kind] || '';

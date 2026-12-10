@@ -18,7 +18,7 @@
     <title>WebSearch Agent — Administration</title>
     <link rel="icon" type="image/svg+xml" href="/admin/img/web.svg">
     <link rel="stylesheet" href="/admin/styles.css?v=20261123b">
-    <link rel="stylesheet" href="/admin/premium.css?v=20261209i">
+    <link rel="stylesheet" href="/admin/premium.css?v=20261210a">
     <link rel="stylesheet" href="/admin/corpus.css?v=20261209c">
     <script src="/admin/vendor/lucide.js"></script>
     <script src="/admin/vendor/marked.min.js"></script>
@@ -370,6 +370,7 @@
                             <div id="ds-meta" class="ds-meta-chips"></div>
                         </div>
                         <div id="ds-answer" class="ds-answer"></div>
+                        <div id="ds-feedback" class="ds-feedback"></div>
                         <div class="ds-sources-head"><i data-lucide="list"></i> Sources</div>
                         <div id="ds-sources" class="ds-sources-list"></div>
                     </div>
@@ -933,12 +934,14 @@
                     <button class="act-tab" data-tab="trends" onclick="actTab('trends')">Tendances</button>
                     <button class="act-tab" data-tab="slow" onclick="actTab('slow')">Appels lents</button>
                     <button class="act-tab" data-tab="logs" onclick="actTab('logs')">Journal des appels</button>
+                    <button class="act-tab" data-tab="feedback" onclick="actTab('feedback')">Feedback</button>
                 </div>
                 <div class="act-pane" id="act-pane-overview"><div class="act-empty">Chargement…</div></div>
                 <div class="act-pane" id="act-pane-explore" hidden></div>
                 <div class="act-pane" id="act-pane-trends" hidden></div>
                 <div class="act-pane" id="act-pane-slow" hidden></div>
                 <div class="act-pane" id="act-pane-logs" hidden></div>
+                <div class="act-pane" id="act-pane-feedback" hidden></div>
                 <div class="act-pane" id="act-pane-convs" hidden>
                     <div hidden>
                         <span id="threads-stat-total"></span><span id="threads-stat-today"></span><span id="threads-stat-week"></span><span id="threads-stat-recent"></span><span id="threads-total-count"></span>
@@ -1884,10 +1887,11 @@
     <script src="/admin/js/apikeys.js?v=20261122a"></script>
     <script src="/admin/js/sources.js?v=20261122a"></script>
     <script src="/admin/js/threads.js"></script>
-    <script src="/admin/js/activity.js?v=20261209b"></script>
+    <script src="/admin/js/activity.js?v=20261210b"></script>
     <script src="/admin/js/logs.js?v=dark1"></script>
     <script src="/admin/js/service.js"></script>
-    <script src="/admin/js/chat.js"></script>
+    <script src="/admin/js/feedback.js?v=20261210a"></script>
+    <script src="/admin/js/chat.js?v=20261210a"></script>
     <script src="/admin/js/appearance.js"></script>
     <script src="/admin/js/settings.js?v=20261209a"></script>
     <script src="/admin/js/clients.js"></script>
@@ -1900,7 +1904,7 @@
     <script src="/admin/js/corpus/search.js?v=2"></script>
     <script src="/admin/js/corpus/health.js?v=4"></script>
     <script src="/admin/js/corpus.js?v=2"></script>
-    <script src="/admin/js/deepsearch.js?v=20261123a"></script>
+    <script src="/admin/js/deepsearch.js?v=20261210a"></script>
     <script src="/admin/js/init.js?v=20261209c"></script>
 
     <script>

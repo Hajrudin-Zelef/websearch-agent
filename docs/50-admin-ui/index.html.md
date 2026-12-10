@@ -20,6 +20,7 @@
 - Element DOM `#act-err-badge`
 - Element DOM `#act-pane-convs`
 - Element DOM `#act-pane-explore`
+- Element DOM `#act-pane-feedback`
 - Element DOM `#act-pane-logs`
 - Element DOM `#act-pane-overview`
 - Element DOM `#act-pane-slow`
@@ -34,7 +35,6 @@
 - Element DOM `#apikeys-stat-llm`
 - Element DOM `#apikeys-stat-status`
 - Element DOM `#apikeys-stat-web`
-- Element DOM `#apikeys-stats`
 
 ## Événements loggés
 
@@ -59,6 +59,7 @@
 - `tests/test_corpus_verify.py`
 - `tests/test_docs_quality.py`
 - `tests/test_docs_users.py`
+- `tests/test_feedback_ui.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_metrics_ui.py`

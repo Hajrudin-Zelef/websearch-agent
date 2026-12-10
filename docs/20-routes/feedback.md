@@ -34,6 +34,7 @@
 - `tests/test_feedback.py`
 - `tests/test_feedback_api.py`
 - `tests/test_feedback_contract.py`
+- `tests/test_feedback_ui.py`
 
 ## Points de vigilance
 

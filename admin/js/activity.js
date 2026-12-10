@@ -454,7 +454,7 @@ async function actTrends() {
 function actTab(t) {
     ACT.tab = t;
     document.querySelectorAll('#act-tabs .act-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-    ['overview', 'explore', 'trends', 'slow', 'logs', 'convs'].forEach(x => { const p = $('#act-pane-' + x); if (p) p.hidden = x !== t; });
+    ['overview', 'explore', 'trends', 'slow', 'logs', 'feedback', 'convs'].forEach(x => { const p = $('#act-pane-' + x); if (p) p.hidden = x !== t; });
     actLoad();
 }
 
@@ -465,6 +465,7 @@ async function actLoad() {
         else if (ACT.tab === 'trends') await actTrends();
         else if (ACT.tab === 'slow') await actSlow();
         else if (ACT.tab === 'logs') await actLogs();
+        else if (ACT.tab === 'feedback' && typeof loadFeedback === 'function') await loadFeedback();
         else if (typeof loadConversations === 'function') await loadConversations();
     } catch (e) {
         const p = (ACT.tab === 'logs' && $('#act-logs-body')) || $('#act-pane-' + ACT.tab);
