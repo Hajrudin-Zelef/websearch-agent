@@ -84,6 +84,7 @@ Guide complet : [INSTALL](./INSTALL.md).
 | [TROUBLESHOOT](./TROUBLESHOOT.md) | Guide de dépannage |
 | [FAQ](./FAQ.md) | Questions fréquentes |
 | [GLOSSAIRE](./GLOSSARY.md) | Termes du projet |
+| [LICENCE](./LICENCE.md) | Licence, EULA et composants tiers |
 
 ---
 
@@ -186,7 +187,6 @@ Voir [CONTRIBUTING](./CONTRIBUTING.md). La documentation de ce dossier est publi
 
 ## Licence
 
-Logiciel propriétaire — voir [LICENSE](../LICENSE) et [EULA](../EULA.md).
-Les composants tiers et leurs licences sont listés dans
-[THIRD_PARTY](../THIRD_PARTY.md) ; les évolutions dans
-[CHANGELOG](../CHANGELOG.md).
+Logiciel propriétaire — voir [LICENCE](./LICENCE.md). Le texte de licence
+(`LICENSE`), le contrat (`EULA.md`), les composants tiers (`THIRD_PARTY.md`) et
+les évolutions (`CHANGELOG.md`) sont à la racine du dépôt.
