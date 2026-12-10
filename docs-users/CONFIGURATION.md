@@ -81,6 +81,10 @@ Les noms sont regroupés par domaine. Les valeurs ne doivent jamais être publi�
 |---|---|
 | `DATA_HOST_DIR` | Dossier hôte monté sur `/app/data` (défaut `./data`) |
 | `CORPUS_HOST_DIR` | Dossier hôte du corpus de base, monté en lecture seule (défaut `./corpus`) |
+| `APP_CPUS` | Limite CPU du conteneur applicatif (défaut `1.0`) |
+| `APP_MEMORY` | Limite RAM du conteneur applicatif (défaut `1G`) |
+| `APP_CPU_RESERVED` | CPU réservé (défaut `0.25`) |
+| `APP_MEMORY_RESERVED` | RAM réservée (défaut `256M`) |
 
 ### Authentification
 

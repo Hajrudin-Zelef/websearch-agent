@@ -68,3 +68,8 @@ memoire.md
 backups/
 nginx.conf
 Plan Offline/
+.coverage
+.coverage.*
+htmlcov/
+.ruff_cache/
+.mypy_cache/

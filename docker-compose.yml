@@ -27,11 +27,11 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '1.0'
-          memory: 1G
+          cpus: '${APP_CPUS:-1.0}'
+          memory: ${APP_MEMORY:-1G}
         reservations:
-          cpus: '0.25'
-          memory: 256M
+          cpus: '${APP_CPU_RESERVED:-0.25}'
+          memory: ${APP_MEMORY_RESERVED:-256M}
     logging:
       driver: json-file
       options:
