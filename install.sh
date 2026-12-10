@@ -195,7 +195,7 @@ setup_env() {
     fi
 
     # Creer le dossier data et custom_domains.json
-    mkdir -p data backups
+    mkdir -p data backups corpus
     if [ ! -f data/custom_domains.json ]; then
         echo '{}' > data/custom_domains.json
         log_success "data/custom_domains.json cree"
@@ -207,6 +207,10 @@ setup_env() {
         sed "s|__SEARXNG_SECRET__|$SEARXNG_SECRET|" searxng-settings.example.yml > data/searxng-settings.yml
         chmod 600 data/searxng-settings.yml
         log_success "data/searxng-settings.yml cree"
+    fi
+
+    if [ "$(id -u)" = "0" ]; then
+        chown -R 1000:1000 data backups corpus 2>/dev/null || true
     fi
 
     # Valeurs de production par defaut

@@ -43,10 +43,11 @@ else
 fi
 
 log "build de l'image"
-"${COMPOSE[@]}" build websearch-agent || fail "build échoué"
+GIT_COMMIT="$(git rev-parse --short=12 HEAD 2>/dev/null || true)"
+"${COMPOSE[@]}" build --build-arg GIT_COMMIT="$GIT_COMMIT" websearch-agent || fail "build échoué"
 
 log "démarrage"
-"${COMPOSE[@]}" up -d --no-build websearch-agent || fail "démarrage échoué"
+"${COMPOSE[@]}" up -d --no-build websearch-agent searxng || fail "démarrage échoué"
 
 log "attente de $HEALTH_URL"
 for _ in $(seq 1 "$HEALTH_TRIES"); do
@@ -62,7 +63,7 @@ log "health check échoué, rollback"
 "${COMPOSE[@]}" logs --tail 40 websearch-agent >&2 || true
 if docker image inspect "$ROLLBACK_IMAGE" >/dev/null 2>&1; then
     docker tag "$ROLLBACK_IMAGE" "$IMAGE"
-    "${COMPOSE[@]}" up -d --no-build --force-recreate websearch-agent || true
+    "${COMPOSE[@]}" up -d --no-build --force-recreate websearch-agent searxng || true
     log "image précédente restaurée"
 else
     log "aucune image précédente à restaurer"

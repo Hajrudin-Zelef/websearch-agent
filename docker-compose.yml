@@ -12,11 +12,12 @@ services:
     env_file:
       - .env
     volumes:
-      - websearch-data:/app/data
-      - websearch-logs:/app/data/logs
+      - ${DATA_HOST_DIR:-./data}:/app/data
+      - ${CORPUS_HOST_DIR:-./corpus}:/corpus:ro
     environment:
       - PROVIDER=openrouter
       - SEARXNG_URL=http://searxng:8080
+      - CORPUS_DIR=/corpus
       - CORPUS_OVERLAY_DIR=/app/data/corpus-overlay
     depends_on:
       searxng:
@@ -116,10 +117,6 @@ services:
 # Volumes
 # ============================================================================
 volumes:
-  websearch-data:
-    driver: local
-  websearch-logs:
-    driver: local
   searxng-data:
     driver: local
   certbot-www:

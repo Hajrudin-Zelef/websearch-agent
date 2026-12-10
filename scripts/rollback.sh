@@ -23,7 +23,7 @@ log "restauration de $BACKUP"
 ./restore.sh "$BACKUP" || fail "restauration échouée"
 
 log "redémarrage"
-"${COMPOSE[@]}" up -d --build websearch-agent || fail "redémarrage échoué"
+"${COMPOSE[@]}" up -d --build websearch-agent searxng || fail "redémarrage échoué"
 
 log "attente de $HEALTH_URL"
 for _ in $(seq 1 40); do

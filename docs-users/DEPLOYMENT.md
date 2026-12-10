@@ -53,7 +53,7 @@ python3 scripts/support-bundle.sh   # diagnostic à transmettre au support
 docker compose down
 ```
 
-Les volumes `data` ne sont pas supprimés. `docker compose down -v` supprime les volumes : opération irréversible.
+Les données sont des montages de l'hôte (`./data`, corpus via `CORPUS_HOST_DIR`) : `docker compose down` ne les supprime pas. `down -v` ne touche que les volumes nommés (SearXNG, certbot).
 
 ### Bind mounts de développement
 

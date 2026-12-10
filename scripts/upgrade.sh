@@ -26,7 +26,8 @@ log "sauvegarde pré-mise à jour"
     || fail "sauvegarde impossible, mise à jour annulée"
 
 log "build de la nouvelle image"
-"${COMPOSE[@]}" build websearch-agent || fail "build échoué"
+GIT_COMMIT="$(git rev-parse --short=12 HEAD 2>/dev/null || true)"
+"${COMPOSE[@]}" build --build-arg GIT_COMMIT="$GIT_COMMIT" websearch-agent || fail "build échoué"
 
 log "arrêt de l'application"
 "${COMPOSE[@]}" stop websearch-agent || true
@@ -36,7 +37,7 @@ log "migrations"
     || fail "migration échouée (sauvegarde disponible dans backups/)"
 
 log "redémarrage"
-"${COMPOSE[@]}" up -d --no-build websearch-agent || fail "redémarrage échoué"
+"${COMPOSE[@]}" up -d --no-build websearch-agent searxng || fail "redémarrage échoué"
 
 log "attente de $HEALTH_URL"
 for _ in $(seq 1 40); do
