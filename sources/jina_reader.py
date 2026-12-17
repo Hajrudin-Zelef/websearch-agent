@@ -10,14 +10,25 @@ from core.ssrf import validate_url_for_fetch
 _URL = "https://r.jina.ai/"
 
 
-def jina_read(url: str, max_chars: int = 3000) -> dict:
+def jina_read(
+    url: str,
+    max_chars: int = 3000,
+    *,
+    target_selector: str | None = None,
+    return_format: str | None = None,
+    timeout: float = 15.0,
+) -> dict:
     key = (get_secret("JINA_API_KEY") or "").strip()
     if not validate_url_for_fetch(url)["safe"]:
         raise ValueError("URL refusee (SSRF)")
     headers = {"Accept": "text/plain"}
+    if return_format:
+        headers["X-Return-Format"] = return_format
+    if target_selector:
+        headers["X-Target-Selector"] = target_selector
     if key:
         headers["Authorization"] = f"Bearer {key}"
-    resp = requests.get(_URL + url, timeout=15, headers=headers)
+    resp = requests.get(_URL + url, timeout=timeout, headers=headers)
     resp.raise_for_status()
     text = resp.text
     title = ""

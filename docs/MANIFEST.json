@@ -80,6 +80,7 @@
     "sources/brave.py": "docs/30-sources/brave.md",
     "sources/budget.py": "docs/30-sources/budget.md",
     "sources/clean.py": "docs/30-sources/clean.md",
+    "sources/collect_clean.py": "docs/30-sources/collect_clean.md",
     "sources/collect_dedup.py": "docs/30-sources/collect_dedup.md",
     "sources/collect_fetch.py": "docs/30-sources/collect_fetch.md",
     "sources/collect_format.py": "docs/30-sources/collect_format.md",
@@ -179,5 +180,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 178
+  "count": 179
 }

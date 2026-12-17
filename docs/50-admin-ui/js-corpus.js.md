@@ -25,6 +25,7 @@
 ## Tests associés
 
 - `tests/test_admin_mobile_cards.py`
+- `tests/test_collect_clean.py`
 - `tests/test_collect_cli.py`
 - `tests/test_collect_dedup.py`
 - `tests/test_collect_format.py`

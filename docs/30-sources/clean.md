@@ -29,6 +29,7 @@
 - `tests/test_activity.py`
 - `tests/test_activity_alerts.py`
 - `tests/test_auth.py`
+- `tests/test_collect_clean.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_verify.py`
 - `tests/test_crosslingual.py`

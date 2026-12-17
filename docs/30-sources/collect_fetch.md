@@ -15,7 +15,7 @@
 - `def wiki_api_url(url: str)` — Retourne (langue, titre) pour une URL d'article Wikipedia, sinon None.
 - `def fetch_wikipedia(url: str, *, get=None)` — Recupere le texte d'un article via l'API MediaWiki officielle.
 - `def extract_jina_body(text: str)` — Retire le preambule Jina (Title/URL Source/...) et garde le Markdown.
-- `def fetch_url(url: str, *, validate=None, wikipedia_fetcher=None, jina_fetcher=None, http_get=None, limiter: RateLimiter | None=None, max_chars: int=20000)` — Recupere une URL : natif prioritaire, Jina uniquement en repli.
+- `def fetch_url(url: str, *, validate=None, wikipedia_fetcher=None, jina_fetcher=None, jina_reader_fn=None, http_get=None, limiter: RateLimiter | None=None, max_chars: int=60000)` — Recupere une URL : natif prioritaire, Jina uniquement en repli.
 
 ## Dépendances
 
@@ -39,4 +39,4 @@
 
 ## Points de vigilance
 
-- 3 bloc(s) `except Exception` (chacun est journalise).
+- 4 bloc(s) `except Exception` (chacun est journalise).

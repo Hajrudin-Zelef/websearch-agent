@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 
 import feedparser
 
-from sources import collect_fetch, collect_window, news_rss
+from sources import collect_clean, collect_fetch, collect_window, news_rss
 from sources import collect_format as fmt
 from sources import collector
 from sources.collector import CollectionStaging, FileLock, run_import_collect
@@ -275,7 +275,7 @@ def collect_feeds(
                 title = _clean_title(str(entry.get("title") or ""))
                 if not title:
                     continue
-                content = entry_content(entry)
+                content = collect_clean.clean_markdown_content(entry_content(entry))
                 channel = "rss"
                 if len(content) < MIN_FEED_CONTENT:
                     try:

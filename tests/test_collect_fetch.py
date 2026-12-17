@@ -219,6 +219,131 @@ def test_fetch_url_http_403_blocked_mais_429_transitoire():
     assert not isinstance(excinfo.value, cf.BlockedError)
 
 
+NOISY_MARKDOWN = """[Skip to main content](#main)
+
+Toggle main menu
+
+*   [Home](https://example.com/)
+*   [About](https://example.com/about)
+
+# Gemini Titanium
+
+Google a annonce Gemini Titanium, un modele de cybersecurite avec des benchmarks
+et un acces restreint aux partenaires verifies. """ + ("Details techniques utiles. " * 20) + """
+
+Advertisement - scroll for more content
+
+## Featured
+"""
+
+
+def test_fetch_url_jina_nettoie_menu_et_envoie_selector_article():
+    calls = []
+
+    def fake_reader(url, **kwargs):
+        calls.append(kwargs)
+        return {"title": "Gemini Titanium", "content": NOISY_MARKDOWN}
+
+    result = cf.fetch_url(
+        "https://example.com/article",
+        validate=lambda url: {"safe": True, "reason": ""},
+        jina_reader_fn=fake_reader,
+        limiter=_NoopLimiter(),
+    )
+    assert calls and calls[0].get("target_selector") == "article"
+    assert result["channel"] == "jina"
+    assert "Skip to main content" not in result["content"]
+    assert "Toggle main menu" not in result["content"]
+    assert "Advertisement" not in result["content"]
+    assert "Gemini Titanium" in result["content"]
+
+
+def test_fetch_url_repli_main_puis_html_trafilatura():
+    calls = []
+    long_text = "Contenu de l article apres extraction propre. " * 15
+    html = (
+        "<html><body><nav><a href='/'>Accueil</a><a href='/about'>A propos</a></nav>"
+        f"<article><h1>Article propre</h1><p>{long_text}</p><p>{long_text}</p></article>"
+        "<aside>Publicite</aside></body></html>"
+    )
+
+    def fake_reader(url, **kwargs):
+        calls.append(kwargs)
+        if kwargs.get("target_selector") == "article":
+            return {"title": "Article", "content": "Court."}
+        if kwargs.get("target_selector") == "main":
+            return {"title": "Article", "content": "Encore court."}
+        if kwargs.get("return_format") == "html":
+            return {"title": "Article propre", "content": html}
+        return {"title": "Article", "content": "defaut"}
+
+    result = cf.fetch_url(
+        "https://example.com/article",
+        validate=lambda url: {"safe": True, "reason": ""},
+        jina_reader_fn=fake_reader,
+        limiter=_NoopLimiter(),
+    )
+    assert calls[0].get("target_selector") == "article"
+    assert calls[1].get("target_selector") == "main"
+    assert calls[2].get("return_format") == "html"
+    assert "Contenu de l article" in result["content"]
+    assert "Publicite" not in result["content"]
+    assert "A propos" not in result["content"]
+
+
+def test_fetch_url_rejette_article_hors_sujet_et_repli_main():
+    calls = []
+    related = (
+        "### [Autre actualite Android](https://example.com/android)\n\n"
+        "![Avatar auteur](https://example.com/avatar.png) Auteur Dec 17\n\n"
+        "*   [Test produits](https://example.com/test)\n"
+        "*   [Autre sujet](https://example.com/autre)\n"
+    ) * 8
+    real = (
+        "Gemini Titanium est un modele de cybersecurite avec des benchmarks "
+        "et un acces restreint aux partenaires verifies. " * 15
+    )
+
+    def fake_reader(url, **kwargs):
+        calls.append(kwargs)
+        if kwargs.get("target_selector") == "article":
+            return {"title": "Gemini Titanium est le nouveau modele", "content": related}
+        if kwargs.get("target_selector") == "main":
+            return {"title": "Gemini Titanium est le nouveau modele", "content": real}
+        return {"title": "Gemini Titanium", "content": "defaut"}
+
+    result = cf.fetch_url(
+        "https://example.com/article",
+        validate=lambda url: {"safe": True, "reason": ""},
+        jina_reader_fn=fake_reader,
+        limiter=_NoopLimiter(),
+    )
+    assert calls[0].get("target_selector") == "article"
+    assert calls[1].get("target_selector") == "main"
+    assert "cybersecurite" in result["content"]
+    assert "Autre actualite Android" not in result["content"]
+
+
+def test_fetch_url_captcha_selector_leve_blocked_sans_repli():
+    calls = []
+
+    def fake_reader(url, **kwargs):
+        calls.append(kwargs)
+        return {
+            "title": "Just a moment...",
+            "content": "Checking your browser before accessing example.com. Please wait.",
+        }
+
+    with pytest.raises(cf.BlockedError):
+        cf.fetch_url(
+            "https://example.com/protege",
+            validate=lambda url: {"safe": True, "reason": ""},
+            jina_reader_fn=fake_reader,
+            limiter=_NoopLimiter(),
+        )
+    assert len(calls) == 1
+
+
 def test_rate_limiter_espace_les_appels():
     clock_value = [0.0]
     sleeps = []

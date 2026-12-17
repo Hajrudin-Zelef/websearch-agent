@@ -233,6 +233,37 @@ def test_collect_feeds_entree_bloquee_marquee_et_suivante(tmp_path):
     assert summary2["blocked"] == []
 
 
+def test_collect_feeds_nettoie_bruit_markdown(tmp_path):
+    p = _paths(tmp_path)
+    noisy = (
+        "<p>Skip to main content</p><p>Toggle main menu</p>"
+        "<p>Contenu redactionnel propre sur un sujet technique avec suffisamment "
+        "de details pour passer la validation du corpus et rester utile. " * 3 + "</p>"
+    )
+    entry = {
+        "title": "Article propre",
+        "link": "https://example.com/propre",
+        "summary": noisy,
+    }
+    summary = fc.collect_feeds(
+        feed_state_path=p["feed_state_path"],
+        corpus_dir=p["corpus_dir"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=p["staging_root"],
+        collection="collect-261217-veille-ia",
+        feed_names=["techcrunch"],
+        feed_loader=lambda url: [entry],
+        importer=lambda stage, name: {"ok": True},
+        now=NOW,
+    )
+    assert len(summary["added"]) == 1
+    text = next(p["staging_root"].rglob("*.md")).read_text(encoding="utf-8")
+    assert "Skip to main content" not in text
+    assert "Toggle main menu" not in text
+    assert "Contenu redactionnel propre" in text
+
+
 def test_collect_feeds_dedup_proche_et_skip(tmp_path):
     p = _paths(tmp_path)
     same = _long("robotique")

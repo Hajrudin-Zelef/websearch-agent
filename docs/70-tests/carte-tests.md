@@ -19,9 +19,10 @@
 | `tests/test_cache.py` | 6 | Met en cache et recupere. |
 | `tests/test_chat_stream.py` | 2 | test_stream_returns_sse_frames |
 | `tests/test_client_plans.py` | 8 | test_create_client_defaults_to_basic |
+| `tests/test_collect_clean.py` | 4 | test_clean_markdown_retire_navigation_pubs_et_pied |
 | `tests/test_collect_cli.py` | 3 | test_cli_collect_urls_transmet_les_options |
 | `tests/test_collect_dedup.py` | 6 | test_content_fingerprint_ignore_titre_casse_et_espaces |
-| `tests/test_collect_fetch.py` | 12 | test_wiki_api_url_extrait_langue_et_titre |
+| `tests/test_collect_fetch.py` | 16 | test_wiki_api_url_extrait_langue_et_titre |
 | `tests/test_collect_format.py` | 11 | test_slugify_accents_et_punctuation |
 | `tests/test_collect_timer.py` | 1 | test_install_collect_timer_dry_run |
 | `tests/test_collect_window.py` | 5 | test_bornes_hiver_paris |
@@ -54,14 +55,14 @@
 | `tests/test_doctor.py` | 8 | test_env_permissions |
 | `tests/test_empty_completion.py` | 4 | test_empty_then_content_retries_with_more_room |
 | `tests/test_events.py` | 10 | test_webhook_enabled |
-| `tests/test_feed_collector.py` | 9 | test_selection_ia_tech_par_defaut_et_filtre |
+| `tests/test_feed_collector.py` | 10 | test_selection_ia_tech_par_defaut_et_filtre |
 | `tests/test_feedback.py` | 9 | test_vote_is_appended_to_the_journal |
 | `tests/test_feedback_api.py` | 10 | test_admin_vote_is_recorded |
 | `tests/test_feedback_contract.py` | 4 | test_chat_exposes_request_id_without_changing_the_text |
 | `tests/test_feedback_ui.py` | 6 | test_thumbs_are_shared_by_chat_and_deepsearch |
 | `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
-| `tests/test_jina_reader.py` | 3 | test_cle_absente_appel_sans_authorization |
+| `tests/test_jina_reader.py` | 4 | test_cle_absente_appel_sans_authorization |
 | `tests/test_licenses.py` | 3 | test_collect_contains_core_packages |
 | `tests/test_logging.py` | 8 | test_json_formatter_emits_expected_fields |
 | `tests/test_logging_instrumentation.py` | 4 | test_corpus_index_event |

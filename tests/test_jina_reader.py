@@ -37,6 +37,28 @@ def test_url_privee_levee_valueerror(monkeypatch):
         jina_reader.jina_read("http://127.0.0.1/rss")
 
 
+def test_headers_target_selector_et_return_format(monkeypatch):
+    monkeypatch.setattr(jina_reader, "get_secret", lambda name: "jina_test")
+    monkeypatch.setattr(jina_reader, "validate_url_for_fetch", lambda url: {"safe": True})
+    seen = {}
+
+    def fake_get(url, timeout=None, headers=None):
+        seen["timeout"] = timeout
+        seen["headers"] = dict(headers or {})
+        return _FakeResp("<html><body>ok</body></html>")
+
+    monkeypatch.setattr(jina_reader.requests, "get", fake_get)
+    jina_reader.jina_read(
+        "https://example.com/x",
+        target_selector="article",
+        return_format="html",
+        timeout=30,
+    )
+    assert seen["headers"]["X-Target-Selector"] == "article"
+    assert seen["headers"]["X-Return-Format"] == "html"
+    assert seen["timeout"] == 30
+
+
 def test_parsing_title(monkeypatch):
     monkeypatch.setattr(jina_reader, "get_secret", lambda name: "jina_test")
     monkeypatch.setattr(jina_reader, "validate_url_for_fetch", lambda url: {"safe": True})

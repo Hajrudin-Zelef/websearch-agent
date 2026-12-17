@@ -7,7 +7,7 @@
 
 ## API publique
 
-- `def jina_read(url: str, max_chars: int=3000)`
+- `def jina_read(url: str, max_chars: int=3000, *, target_selector: str | None=None, return_format: str | None=None, timeout: float=15.0)`
 
 ## Dépendances
 
@@ -24,6 +24,7 @@
 
 ## Tests associés
 
+- `tests/test_collect_fetch.py`
 - `tests/test_jina_reader.py`
 
 ## Points de vigilance

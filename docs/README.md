@@ -109,6 +109,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`sources/brave.py`](30-sources/brave.md)
 - [`sources/budget.py`](30-sources/budget.md)
 - [`sources/clean.py`](30-sources/clean.md)
+- [`sources/collect_clean.py`](30-sources/collect_clean.md)
 - [`sources/collect_dedup.py`](30-sources/collect_dedup.md)
 - [`sources/collect_fetch.py`](30-sources/collect_fetch.md)
 - [`sources/collect_format.py`](30-sources/collect_format.md)

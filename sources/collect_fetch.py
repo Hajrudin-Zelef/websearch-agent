@@ -9,13 +9,14 @@ from __future__ import annotations
 import logging
 import re
 import time
+import unicodedata
 from urllib.parse import unquote, urlsplit
 
 import requests
 
 from core.secrets import has_secret
 from core.ssrf import validate_url_for_fetch
-from sources import jina_reader
+from sources import collect_clean, jina_reader
 
 logger = logging.getLogger("websearch-agent.collect.fetch")
 
@@ -201,15 +202,108 @@ def _is_document_url(url: str) -> bool:
     return path.endswith(_DOCUMENT_SUFFIXES)
 
 
+def _body_length_ok(title: str, content: str) -> bool:
+    return len(f"# {title}\n\n{content}") >= 200
+
+
+_TITLE_STOPWORDS = frozenset({
+    "with", "from", "that", "this", "news", "dans", "pour", "plus", "sans",
+    "les", "des", "une", "sur", "par", "est", "sont", "aux", "ses", "leur",
+    "leurs", "mais", "the", "and", "for", "your", "have", "will", "what",
+})
+
+
+def _match_tokens(text: str) -> list[str]:
+    normalized = unicodedata.normalize("NFD", (text or "").lower())
+    normalized = "".join(ch for ch in normalized if unicodedata.category(ch) != "Mn")
+    return re.findall(r"[a-z0-9]+", normalized)
+
+
+def _content_matches_title(title: str, content: str) -> bool:
+    """Le contenu extrait doit mentionner au moins un terme significatif du titre."""
+    title_tokens = [
+        token for token in _match_tokens(title)
+        if len(token) >= 4 and token not in _TITLE_STOPWORDS
+    ]
+    if not title_tokens:
+        return True
+    stripped = re.sub(r"\]\([^)]+\)", "] ", content or "")
+    stripped = re.sub(r"https?://\S+", " ", stripped)
+    content_tokens = set(_match_tokens(stripped))
+    return any(token in content_tokens for token in title_tokens)
+
+
+def _fetch_jina_clean(
+    url: str,
+    gate: RateLimiter,
+    *,
+    max_chars: int,
+    reader,
+) -> dict:
+    """Chaine Jina propre : selector article -> main -> HTML+trafilatura -> defaut."""
+    hostname = urlsplit(url).hostname
+    attempts = (
+        {"target_selector": "article"},
+        {"target_selector": "main"},
+        {"return_format": "html"},
+        {},
+    )
+    last_reason = "contenu insuffisant"
+    for opts in attempts:
+        gate.wait()
+        is_html = opts.get("return_format") == "html"
+        read_max = 1_500_000 if is_html else max(60_000, max_chars)
+        try:
+            raw = reader(url, max_chars=read_max, timeout=30.0, **opts) or {}
+        except Exception as exc:
+            status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            if status_code in (401, 403, 451):
+                logger.warning("acces refuse (HTTP %s) pour %s", status_code, hostname)
+                raise BlockedError(f"acces refuse (HTTP {status_code})") from exc
+            logger.warning("recuperation Jina (%s) echouee pour %s: %s", opts or "defaut", hostname, exc)
+            raise FetchError(f"recuperation impossible: {exc}") from exc
+        title = str(raw.get("title") or "").strip() or _document_title(url)
+        raw_content = str(raw.get("content") or "")
+        if is_html:
+            probe = extract_jina_body(raw_content) if "Markdown Content:" in raw_content else re.sub(r"<[^>]+>", " ", raw_content)
+            reason = detect_block_page(title, probe)
+            if reason:
+                raise BlockedError(f"page bloquee: {reason}")
+            content = collect_clean.extract_main_content(raw_content)
+        else:
+            body = extract_jina_body(raw_content)
+            reason = detect_block_page(title, body)
+            if reason:
+                raise BlockedError(f"page bloquee: {reason}")
+            content = collect_clean.clean_markdown_content(body)
+        if not content or not _body_length_ok(title, content):
+            last_reason = "contenu trop court"
+            continue
+        if not _content_matches_title(title, content):
+            last_reason = "contenu hors sujet"
+            continue
+        if collect_clean.is_noisy_content(content):
+            last_reason = "contenu encore bruite"
+            continue
+        return {
+            "url": url,
+            "title": title,
+            "content": content[:max_chars],
+            "channel": "jina",
+        }
+    raise FetchError(f"recuperation impossible: {last_reason}")
+
+
 def fetch_url(
     url: str,
     *,
     validate=None,
     wikipedia_fetcher=None,
     jina_fetcher=None,
+    jina_reader_fn=None,
     http_get=None,
     limiter: RateLimiter | None = None,
-    max_chars: int = 20000,
+    max_chars: int = 60000,
 ) -> dict:
     """Recupere une URL : natif prioritaire, Jina uniquement en repli."""
     checker = validate or validate_url_for_fetch
@@ -246,10 +340,13 @@ def fetch_url(
         except Exception as exc:
             logger.debug("recuperation native document echouee, repli Jina: %s", exc)
 
+    if jina_fetcher is None:
+        reader = jina_reader_fn or jina_reader.jina_read
+        return _fetch_jina_clean(url, gate, max_chars=max_chars, reader=reader)
+
     gate.wait()
-    fetcher = jina_fetcher or (lambda target: jina_reader.jina_read(target, max_chars=max_chars))
     try:
-        raw = fetcher(url) or {}
+        raw = jina_fetcher(url) or {}
     except Exception as exc:
         status_code = getattr(getattr(exc, "response", None), "status_code", None)
         if status_code in (401, 403, 451):
@@ -257,7 +354,9 @@ def fetch_url(
             raise BlockedError(f"acces refuse (HTTP {status_code})") from exc
         logger.warning("recuperation Jina echouee pour %s: %s", urlsplit(url).hostname, exc)
         raise FetchError(f"recuperation impossible: {exc}") from exc
-    content = extract_jina_body(str(raw.get("content") or ""))
+    content = collect_clean.clean_markdown_content(
+        extract_jina_body(str(raw.get("content") or ""))
+    )
     if not content:
         raise FetchError("contenu vide")
     title = str(raw.get("title") or "").strip() or _document_title(url)
