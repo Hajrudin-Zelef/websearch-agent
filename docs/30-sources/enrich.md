@@ -29,6 +29,7 @@
 
 ## Tests associés
 
+- `tests/test_collect_format.py`
 - `tests/test_rag_contract.py`
 - `tests/test_search_enrich.py`
 

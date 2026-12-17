@@ -28,6 +28,8 @@
 ## Tests associés
 
 - `tests/test_activity.py`
+- `tests/test_collect_format.py`
+- `tests/test_collector.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`

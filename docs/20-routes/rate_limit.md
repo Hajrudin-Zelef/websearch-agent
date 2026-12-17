@@ -28,6 +28,7 @@
 - `tests/test_apikeys.py`
 - `tests/test_chat_stream.py`
 - `tests/test_client_plans.py`
+- `tests/test_collect_fetch.py`
 - `tests/test_deepsearch.py`
 - `tests/test_feedback_contract.py`
 - `tests/test_integration.py`

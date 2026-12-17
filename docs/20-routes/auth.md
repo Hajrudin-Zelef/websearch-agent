@@ -36,6 +36,7 @@
 - `tests/test_csrf.py`
 - `tests/test_docs.py`
 - `tests/test_integration.py`
+- `tests/test_jina_reader.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_logging_redaction.py`
 - `tests/test_oauth.py`

@@ -31,6 +31,7 @@
 ## Tests associés
 
 - `tests/test_admin_ia.py`
+- `tests/test_collect_fetch.py`
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_sync.py`

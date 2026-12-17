@@ -47,11 +47,13 @@
 - `tests/test_alerts_ui.py`
 - `tests/test_backup_restore.py`
 - `tests/test_budget.py`
+- `tests/test_collect_fetch.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_mobile.py`
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
+- `tests/test_corpus_tool.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`

@@ -1,0 +1,38 @@
+# sources/collect_fetch.py
+
+> Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
+
+**Rôle** : Recuperation d'une URL : natif d'abord (Wikipedia, documents bruts), Jina en repli.
+**Emplacement** : `sources/collect_fetch.py`
+
+## API publique
+
+- `class FetchError` — Echec de recuperation d'une URL (reseau, contenu vide, SSRF).
+- `class RateLimiter` — Espacement minimal entre deux requetes (horloge/sleep injectables).
+- `def default_limiter()` — 20 RPM sans cle Jina, ~500 RPM avec cle.
+- `def wiki_api_url(url: str)` — Retourne (langue, titre) pour une URL d'article Wikipedia, sinon None.
+- `def fetch_wikipedia(url: str, *, get=None)` — Recupere le texte d'un article via l'API MediaWiki officielle.
+- `def extract_jina_body(text: str)` — Retire le preambule Jina (Title/URL Source/...) et garde le Markdown.
+- `def fetch_url(url: str, *, validate=None, wikipedia_fetcher=None, jina_fetcher=None, http_get=None, limiter: RateLimiter | None=None, max_chars: int=20000)` — Recupere une URL : natif prioritaire, Jina uniquement en repli.
+
+## Dépendances
+
+- `core.secrets`
+- `core.ssrf`
+- `sources`
+
+## Données et effets de bord
+
+- Traite des requetes HTTP.
+
+## Événements loggés
+
+- Aucun evenement dedie (erreurs via `exception.suppressed`).
+
+## Tests associés
+
+- `tests/test_collect_fetch.py`
+
+## Points de vigilance
+
+- 3 bloc(s) `except Exception` (chacun est journalise).

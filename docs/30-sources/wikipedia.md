@@ -23,6 +23,8 @@
 
 ## Tests associés
 
+- `tests/test_collect_fetch.py`
+- `tests/test_corpus_tool.py`
 - `tests/test_groups.py`
 - `tests/test_router.py`
 - `tests/test_settings_contract.py`

@@ -63,12 +63,15 @@
 - `tests/test_activity.py`
 - `tests/test_admin_sources.py`
 - `tests/test_budget.py`
+- `tests/test_collect_cli.py`
+- `tests/test_collector.py`
 - `tests/test_completion_budget.py`
 - `tests/test_corpus_mobile.py`
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_crosslingual.py`
+- `tests/test_feed_collector.py`
 - `tests/test_migrations.py`
 - `tests/test_refusal.py`
 - `tests/test_secrets_resilience.py`

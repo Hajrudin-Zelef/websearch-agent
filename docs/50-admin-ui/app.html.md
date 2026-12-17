@@ -32,6 +32,8 @@
 - `tests/test_backup_restore.py`
 - `tests/test_budget.py`
 - `tests/test_chat_stream.py`
+- `tests/test_collect_fetch.py`
+- `tests/test_collector.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
@@ -48,10 +50,12 @@
 - `tests/test_docs_quality.py`
 - `tests/test_docs_users.py`
 - `tests/test_empty_completion.py`
+- `tests/test_feed_collector.py`
 - `tests/test_feedback.py`
 - `tests/test_feedback_api.py`
 - `tests/test_feedback_contract.py`
 - `tests/test_integration.py`
+- `tests/test_jina_reader.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_logging_redaction.py`

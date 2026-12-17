@@ -24,7 +24,7 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_feed_collector.py`
 
 ## Points de vigilance
 

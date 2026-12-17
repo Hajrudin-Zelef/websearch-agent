@@ -29,6 +29,7 @@
 - `tests/test_admin_keys.py`
 - `tests/test_admin_sources.py`
 - `tests/test_cache.py`
+- `tests/test_corpus_tool.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_crosslingual.py`
 - `tests/test_dashboard_ui.py`

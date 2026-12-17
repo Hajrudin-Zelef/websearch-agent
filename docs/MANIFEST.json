@@ -57,6 +57,8 @@
     "routes/sources_admin.py": "docs/20-routes/sources_admin.md",
     "scripts/build_datasets_index.py": "docs/60-operations/scripts/build_datasets_index.md",
     "scripts/check_sources.py": "docs/60-operations/scripts/check_sources.md",
+    "scripts/collect_feeds.py": "docs/60-operations/scripts/collect_feeds.md",
+    "scripts/collect_urls.py": "docs/60-operations/scripts/collect_urls.md",
     "scripts/configure_mcporter.py": "docs/60-operations/scripts/configure_mcporter.md",
     "scripts/corpus_repo_export.py": "docs/60-operations/scripts/corpus_repo_export.md",
     "scripts/corpus_sync.py": "docs/60-operations/scripts/corpus_sync.md",
@@ -78,17 +80,22 @@
     "sources/brave.py": "docs/30-sources/brave.md",
     "sources/budget.py": "docs/30-sources/budget.md",
     "sources/clean.py": "docs/30-sources/clean.md",
+    "sources/collect_fetch.py": "docs/30-sources/collect_fetch.md",
+    "sources/collect_format.py": "docs/30-sources/collect_format.md",
+    "sources/collector.py": "docs/30-sources/collector.md",
     "sources/content_extractor.py": "docs/30-sources/content_extractor.md",
     "sources/corpus.py": "docs/30-sources/corpus.md",
     "sources/corpus_dedup.py": "docs/30-sources/corpus_dedup.md",
     "sources/corpus_export.py": "docs/30-sources/corpus_export.md",
     "sources/corpus_store.py": "docs/30-sources/corpus_store.md",
     "sources/corpus_sync.py": "docs/30-sources/corpus_sync.md",
+    "sources/corpus_tool.py": "docs/30-sources/corpus_tool.md",
     "sources/corpus_verify.py": "docs/30-sources/corpus_verify.md",
     "sources/datasets.py": "docs/30-sources/datasets.md",
     "sources/deepsearch_answer.py": "docs/30-sources/deepsearch_answer.md",
     "sources/enrich.py": "docs/30-sources/enrich.md",
     "sources/exa.py": "docs/30-sources/exa.md",
+    "sources/feed_collector.py": "docs/30-sources/feed_collector.md",
     "sources/github.py": "docs/30-sources/github.md",
     "sources/groups.py": "docs/30-sources/groups.md",
     "sources/jina_reader.py": "docs/30-sources/jina_reader.md",
@@ -170,5 +177,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 169
+  "count": 176
 }

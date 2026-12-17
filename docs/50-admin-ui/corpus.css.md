@@ -24,6 +24,10 @@
 ## Tests associés
 
 - `tests/test_admin_mobile_cards.py`
+- `tests/test_collect_cli.py`
+- `tests/test_collect_format.py`
+- `tests/test_collect_timer.py`
+- `tests/test_collector.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
@@ -34,10 +38,12 @@
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_sync.py`
+- `tests/test_corpus_tool.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_corpus_verify.py`
 - `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`
+- `tests/test_feed_collector.py`
 - `tests/test_feedback_api.py`
 - `tests/test_feedback_contract.py`
 - `tests/test_feedback_ui.py`

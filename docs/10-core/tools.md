@@ -7,11 +7,12 @@
 
 ## API publique
 
-- Aucune API publique (module interne).
+- `def with_chat_tools(routed_tools: list[str] | None)` — Complete les outils routes avec les outils locaux disponibles pour /chat.
 
 ## Dépendances
 
 - `sources`
+- `sources.router`
 
 ## Données et effets de bord
 
@@ -25,6 +26,7 @@
 
 - `tests/test_cache.py`
 - `tests/test_corpus_export.py`
+- `tests/test_corpus_tool.py`
 - `tests/test_deepsearch.py`
 - `tests/test_parser.py`
 - `tests/test_plans_concurrency.py`
@@ -37,4 +39,4 @@
 
 ## Points de vigilance
 
-- 1 bloc(s) `except Exception` (chacun est journalise).
+- 2 bloc(s) `except Exception` (chacun est journalise).

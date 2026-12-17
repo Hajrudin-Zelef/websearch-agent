@@ -35,6 +35,10 @@
 - `tests/test_admin_ia.py`
 - `tests/test_admin_sources.py`
 - `tests/test_budget.py`
+- `tests/test_collect_cli.py`
+- `tests/test_collect_fetch.py`
+- `tests/test_collect_format.py`
+- `tests/test_collector.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
@@ -43,10 +47,12 @@
 - `tests/test_corpus_overlay.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_sync.py`
+- `tests/test_corpus_tool.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_corpus_verify.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs_quality.py`
+- `tests/test_feed_collector.py`
 - `tests/test_feedback_api.py`
 - `tests/test_feedback_contract.py`
 - `tests/test_feedback_ui.py`

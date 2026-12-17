@@ -80,6 +80,36 @@ Ces scripts modifient des fichiers : les exécuter après sauvegarde et vérifie
 
 Importe une collecte dans le corpus. Vérifier les chemins et les permissions avant exécution.
 
+### Collecte automatique (URLs et flux RSS)
+
+| Script | Rôle |
+|---|---|
+| `scripts/collect_urls.py` | Traite les URLs déposées dans `data/url_inbox.txt` : récupération (Wikipédia/API natives puis Jina Reader en repli), formatage frontmatter, dédup URL/hash/quasi-doublons, import et réindexation |
+| `scripts/collect_feeds.py` | Collecte les nouveautés d'une sélection de flux RSS IA/tech (`sources/news_rss.py`), fenêtre 7 jours par défaut, plafonds par flux et par run |
+| `scripts/install-collect-timer.sh` | Installe les timers systemd utilisateur (`nws-collect-urls.timer` toutes les 30 min, `nws-collect-feeds.timer` chaque jour à 06:15) |
+
+**Inbox URLs** : `data/url_inbox.txt` (ou un `.md` avec `URL_INBOX_PATH`). Une URL par ligne ; les lignes `#` sont ignorées ; les listes Markdown `- https://...` sont acceptées. Les URLs traitées sont retirées du fichier ; les erreurs restent dans l'inbox et sont retentées avec backoff (`data/url_errors.jsonl`). Les fichiers d'état et l'inbox ne sont jamais modifiés en `--dry-run`.
+
+```bash
+# Vérification sans import ni modification d'état
+./venv/bin/python scripts/collect_urls.py --dry-run --limit 1
+
+# Traitement normal (timer) ou immédiat
+./venv/bin/python scripts/collect_urls.py
+./venv/bin/python scripts/collect_urls.py --force --limit 10
+
+# Flux RSS IA/tech (sélection par défaut)
+./venv/bin/python scripts/collect_feeds.py --dry-run --limit 3
+./venv/bin/python scripts/collect_feeds.py
+./venv/bin/python scripts/collect_feeds.py --feeds openai,techcrunch --days 3
+```
+
+- Chaque run validé crée une collection (`collect-YYMMDD-urls` ou `collect-YYMMDD-veille-ia`), commitée et taguée dans le dépôt corpus. Le **push reste manuel** par défaut : ajouter `--push` pour pousser le dépôt après import.
+- Le frontmatter enrichi contient `fetched_at`, `content_hash`, `fetch_channel` (`native`/`rss`/`jina`) et `status` (`ok`).
+- Sans clé `JINA_API_KEY`, Jina Reader reste disponible (20 req/min) ; avec clé il passe à 500 RPM. La clé se saisit dans **Paramètres → Clés API → Jina** (coffre `data/settings.json`), jamais dans le dépôt.
+- Installation des timers (sans intervention) : `./scripts/install-collect-timer.sh --dry-run` puis `./scripts/install-collect-timer.sh --corpus-dir <chemin> --corpus-repo <dépôt>`.
+- Les erreurs réseau n'interrompent pas le run ; un fichier `data/url_errors.jsonl` / `data/feed_errors.jsonl` trace l'URL, l'erreur et la tentative.
+
 ---
 
 ## 7. Exploitation

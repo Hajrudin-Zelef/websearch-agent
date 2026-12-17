@@ -36,6 +36,7 @@
 - `tests/test_chat_stream.py`
 - `tests/test_completion_budget.py`
 - `tests/test_corpus.py`
+- `tests/test_corpus_tool.py`
 - `tests/test_empty_completion.py`
 - `tests/test_events.py`
 - `tests/test_feedback.py`

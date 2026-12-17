@@ -118,6 +118,7 @@
 - `tests/test_auth_security.py`
 - `tests/test_backup_restore.py`
 - `tests/test_client_plans.py`
+- `tests/test_collect_fetch.py`
 - `tests/test_cookie_secure.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`

@@ -28,6 +28,8 @@
 - `tests/test_auth_security.py`
 - `tests/test_backup_restore.py`
 - `tests/test_chat_stream.py`
+- `tests/test_collect_fetch.py`
+- `tests/test_collect_format.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_export.py`
 - `tests/test_corpus_render.py`
@@ -36,6 +38,7 @@
 - `tests/test_csrf.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs_quality.py`
+- `tests/test_feed_collector.py`
 - `tests/test_feedback_api.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`

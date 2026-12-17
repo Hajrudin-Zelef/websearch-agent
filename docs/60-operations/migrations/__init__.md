@@ -23,6 +23,7 @@
 
 ## Tests associés
 
+- `tests/test_collect_fetch.py`
 - `tests/test_empty_completion.py`
 - `tests/test_jina_reader.py`
 - `tests/test_settings_contract.py`

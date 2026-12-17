@@ -104,6 +104,25 @@ Les autres anomalies sont signalées, pas corrigées automatiquement.
 
 ---
 
+## 4 bis. Collecte automatique
+
+Le corpus peut être alimenté sans action manuelle par deux chaînes hors-ligne
+(scripts + timers systemd, voir `SCRIPTS.md` §6) :
+
+- **Inbox URLs** : déposer des URLs dans `data/url_inbox.txt` ; le collecteur
+  récupère le contenu (canaux natifs puis Jina Reader en repli), formate les
+  chunks, déduplique (URL canonique, hash de contenu, quasi-doublons titre +
+  400 premiers caractères), importe et réindexe.
+- **Flux RSS IA/tech** : collecte quotidienne des nouveautés (fenêtre 7 jours
+  par défaut, plafonds par flux/run) issu de la sélection `sources/news_rss.py`.
+
+Sécurités : staging validé avant tout import, erreurs isolées et retentées
+avec backoff, verrou anti-concurrence, dry-run, commit/tag par collection,
+push du dépôt corpus manuel par défaut. Les chunks produits portent
+`fetched_at`, `content_hash`, `fetch_channel` et `status`.
+
+---
+
 ## 5. Doublons
 
 ### Rapport

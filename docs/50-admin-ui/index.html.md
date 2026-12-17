@@ -55,10 +55,12 @@
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_sync.py`
+- `tests/test_corpus_tool.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_corpus_verify.py`
 - `tests/test_docs_quality.py`
 - `tests/test_docs_users.py`
+- `tests/test_feed_collector.py`
 - `tests/test_feedback_ui.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`

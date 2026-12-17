@@ -27,6 +27,7 @@
 
 ## Tests associés
 
+- `tests/test_collect_fetch.py`
 - `tests/test_ssrf.py`
 
 ## Points de vigilance

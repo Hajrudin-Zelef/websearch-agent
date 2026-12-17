@@ -33,6 +33,7 @@
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
+- `tests/test_corpus_tool.py`
 - `tests/test_deepsearch.py`
 - `tests/test_diagnostic.py`
 - `tests/test_feedback_api.py`
