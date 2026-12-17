@@ -598,12 +598,11 @@ def collect_urls(
                 return summary
 
         save_state(state_path, state)
-        if done_urls:
-            processed_urls = {
-                u for u in raw_urls
-                if (urls_state.get(_canonical_key(u)) or {}).get("status") in ("ok", "skipped")
-            }
-            processed_urls.update(done_urls)
+        processed_urls = {
+            u for u in raw_urls
+            if (urls_state.get(_canonical_key(u)) or {}).get("status") in ("ok", "skipped")
+        }
+        if processed_urls:
             _atomic_write_text(inbox_path, remove_inbox_urls(inbox_text, processed_urls))
         if owns_stage:
             try:

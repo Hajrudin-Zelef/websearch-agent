@@ -5,8 +5,8 @@
 #
 # Usage :
 #   ./scripts/install-collect-timer.sh --dry-run
-#   ./scripts/install-collect-timer.sh --corpus-dir /home/sam/corpus \
-#       --corpus-repo /home/sam/nevadots-corpus
+#   ./scripts/install-collect-timer.sh --corpus-dir /chemin/vers/corpus \
+#       --corpus-repo /chemin/vers/depot-corpus
 #
 # Options : --repo-root PATH --corpus-dir PATH --corpus-repo PATH
 #           --data-dir PATH --python PATH --container NAME --no-enable --dry-run

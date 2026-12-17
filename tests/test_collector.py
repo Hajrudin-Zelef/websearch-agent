@@ -462,6 +462,66 @@ def test_collect_urls_ligne_multi_urls_se_nettoie_apres_succes(tmp_path):
     assert "example.com" not in p["inbox_path"].read_text(encoding="utf-8")
 
 
+def test_collect_urls_nettoie_url_deja_traitee_sans_refetch(tmp_path):
+    p = _paths(tmp_path)
+    p["inbox_path"].write_text("https://example.com/a\n", encoding="utf-8")
+    key = fmt.canonical_url("https://example.com/a")
+    p["state_path"].write_text(
+        json.dumps({"urls": {key: {"status": "ok", "content_hash": "x"}}}),
+        encoding="utf-8",
+    )
+    summary = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=p["staging_root"],
+        collection="collect-261217-urls",
+        fetcher=lambda url: pytest.fail("fetch ne doit pas etre appele"),
+        importer=lambda stage, name: pytest.fail("import ne doit pas etre appele"),
+        now=NOW,
+    )
+    assert summary["ok"] is True
+    assert summary["added"] == []
+    assert p["inbox_path"].read_text(encoding="utf-8").strip() == ""
+
+
+def test_run_import_collect_invoque_le_script_et_push(tmp_path, monkeypatch):
+    calls = []
+
+    class _Result:
+        returncode = 0
+        stdout = "import ok"
+        stderr = ""
+
+    def fake_run(cmd, **kwargs):
+        calls.append((cmd, kwargs))
+        return _Result()
+
+    monkeypatch.setattr(collector.subprocess, "run", fake_run)
+    staging = tmp_path / "stage"
+    staging.mkdir()
+    repo = tmp_path / "repo"
+    (repo / ".git").mkdir(parents=True)
+    result = collector.run_import_collect(
+        staging,
+        "collect-261217-urls",
+        corpus_dir=tmp_path / "corpus",
+        repo_dir=repo,
+        push=True,
+    )
+    assert result["ok"] is True
+    first_cmd, first_kwargs = calls[0]
+    assert first_cmd[:2] == ["bash", str(collector.ROOT / "scripts" / "import-collect.sh")]
+    assert first_kwargs["env"]["CORPUS_DIR"] == str(tmp_path / "corpus")
+    assert first_kwargs["env"]["CORPUS_REPO"] == str(repo)
+    assert first_kwargs["env"]["RAG_CONTAINER"] == "websearch-agent"
+    assert len(calls) == 2
+    assert calls[1][0][:3] == ["git", "-C", str(repo)]
+    assert result["push_ok"] is True
+
+
 def test_etat_corrompu_leve_une_erreur_explicite(tmp_path):
     p = _paths(tmp_path)
     p["state_path"].write_text("{pas du json", encoding="utf-8")
