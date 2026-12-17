@@ -1,0 +1,175 @@
+"""Tests de sources/collect_fetch.py (sans reseau)."""
+
+from __future__ import annotations
+
+import pytest
+
+from sources import collect_fetch as cf
+
+
+class _Resp:
+    def __init__(self, *, json_data=None, text="", status_error=None):
+        self._json = json_data
+        self.text = text
+        self._error = status_error
+
+    def raise_for_status(self):
+        if self._error:
+            raise self._error
+
+    def json(self):
+        return self._json
+
+
+class _NoopLimiter:
+    def __init__(self):
+        self.calls = 0
+
+    def wait(self):
+        self.calls += 1
+
+
+def test_wiki_api_url_extrait_langue_et_titre():
+    assert cf.wiki_api_url("https://fr.wikipedia.org/wiki/Intelligence_artificielle") == (
+        "fr",
+        "Intelligence artificielle",
+    )
+    assert cf.wiki_api_url("https://en.wikipedia.org/wiki/Ada_Lovelace") == ("en", "Ada Lovelace")
+    assert cf.wiki_api_url("https://fr.wikipedia.org/wiki/Sp%C3%A9cial:Recherche?search=x") is None
+    assert cf.wiki_api_url("https://example.com/wiki/Test") is None
+
+
+def test_fetch_wikipedia_utilise_api_officielle_native():
+    seen = {}
+
+    def fake_get(url, params=None, timeout=None, headers=None):
+        seen["url"] = url
+        seen["params"] = params
+        return _Resp(json_data={"query": {"pages": {"1": {
+            "title": "Startup",
+            "extract": "Une startup est une jeune entreprise. " * 12,
+        }}}})
+
+    result = cf.fetch_wikipedia(
+        "https://fr.wikipedia.org/wiki/Startup", get=fake_get
+    )
+    assert result is not None
+    assert result["channel"] == "native"
+    assert result["title"] == "Startup"
+    assert "jeune entreprise" in result["content"]
+    assert seen["url"] == "https://fr.wikipedia.org/w/api.php"
+    assert seen["params"]["action"] == "query"
+    assert seen["params"]["prop"] == "extracts"
+    assert seen["params"]["titles"] == "Startup"
+
+
+def test_extract_jina_body_retire_le_preambule():
+    raw = (
+        "Title: Exemple\n\nURL Source: https://example.com/\n\n"
+        "Markdown Content:\nVoici le contenu utile.\n\nDeuxieme paragraphe."
+    )
+    assert cf.extract_jina_body(raw) == "Voici le contenu utile.\n\nDeuxieme paragraphe."
+    assert cf.extract_jina_body("Texte direct") == "Texte direct"
+
+
+def test_fetch_url_prefere_natif_wikipedia_sans_jina():
+    jina_called = []
+    limiter = _NoopLimiter()
+    result = cf.fetch_url(
+        "https://fr.wikipedia.org/wiki/Startup",
+        validate=lambda url: {"safe": True, "reason": ""},
+        wikipedia_fetcher=lambda url: {
+            "url": url, "title": "Startup", "content": "Contenu natif. " * 20, "channel": "native",
+        },
+        jina_fetcher=lambda url: jina_called.append(url) or {"title": "", "content": ""},
+        limiter=limiter,
+    )
+    assert result["channel"] == "native"
+    assert not jina_called
+    assert limiter.calls == 1
+
+
+def test_fetch_url_repli_jina_si_wikipedia_echoue():
+    def broken_wiki(url):
+        raise RuntimeError("api down")
+
+    result = cf.fetch_url(
+        "https://fr.wikipedia.org/wiki/Startup",
+        validate=lambda url: {"safe": True, "reason": ""},
+        wikipedia_fetcher=broken_wiki,
+        jina_fetcher=lambda url: {
+            "title": "Startup",
+            "content": (
+                "Title: Startup\n\nURL Source: https://fr.wikipedia.org/wiki/Startup\n\n"
+                "Markdown Content:\nUne startup est une jeune entreprise. " + "Details. " * 30
+            ),
+        },
+        limiter=_NoopLimiter(),
+    )
+    assert result["channel"] == "jina"
+    assert "jeune entreprise" in result["content"]
+    assert "URL Source" not in result["content"]
+
+
+def test_fetch_url_refuse_ssrf_avant_tout_appel():
+    called = []
+    with pytest.raises(cf.FetchError):
+        cf.fetch_url(
+            "http://127.0.0.1:8080/admin",
+            validate=lambda url: {"safe": False, "reason": "IP privee"},
+            wikipedia_fetcher=lambda url: called.append("wiki"),
+            jina_fetcher=lambda url: called.append("jina"),
+            limiter=_NoopLimiter(),
+        )
+    assert called == []
+
+
+def test_fetch_url_document_brut_natif():
+    seen = {}
+
+    def fake_get(url, timeout=None, headers=None):
+        seen["url"] = url
+        return _Resp(text="# Titre\n\nUn document brut assez long. " * 5)
+
+    result = cf.fetch_url(
+        "https://raw.githubusercontent.com/org/repo/main/README.md",
+        validate=lambda url: {"safe": True, "reason": ""},
+        http_get=fake_get,
+        jina_fetcher=lambda url: pytest.fail("Jina ne doit pas etre appele"),
+        limiter=_NoopLimiter(),
+    )
+    assert result["channel"] == "native"
+    assert seen["url"].endswith("README.md")
+    assert "document brut" in result["content"]
+
+
+def test_fetch_url_erreur_jina_leve_fetcherror():
+    def broken_jina(url):
+        raise RuntimeError("quota")
+
+    with pytest.raises(cf.FetchError):
+        cf.fetch_url(
+            "https://example.com/page",
+            validate=lambda url: {"safe": True, "reason": ""},
+            jina_fetcher=broken_jina,
+            limiter=_NoopLimiter(),
+        )
+
+
+def test_rate_limiter_espace_les_appels():
+    clock_value = [0.0]
+    sleeps = []
+
+    def fake_clock():
+        return clock_value[0]
+
+    def fake_sleep(seconds):
+        sleeps.append(seconds)
+        clock_value[0] += seconds
+
+    limiter = cf.RateLimiter(3.0, clock=fake_clock, sleep=fake_sleep)
+    limiter.wait()
+    limiter.wait()
+    limiter.wait()
+    assert sleeps == [3.0, 3.0]
+    assert clock_value[0] == 6.0
