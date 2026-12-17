@@ -27,6 +27,18 @@ docker compose -f docker-compose.yml up -d --build websearch-agent searxng
 python3 scripts/doctor.py
 ```
 
+### Limites CPU / RAM
+
+`APP_CPUS` et `APP_MEMORY` (défaut `1.0` / `1G`) règlent le conteneur applicatif.
+Les modifier dans `.env`, puis :
+
+```bash
+docker compose -f docker-compose.yml up -d --force-recreate websearch-agent
+```
+
+Laisser de la marge pour l'OS, SearXNG et nginx (par exemple 2 CPU / 2 Go sur une
+machine à 4 vCPU / 4 Go).
+
 ### Mettre à jour
 
 ```bash
