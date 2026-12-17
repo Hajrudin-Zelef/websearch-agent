@@ -62,7 +62,10 @@ _SYSTEM_PROMPT_DEFAULT = (
     "__OUTILS_PAR_GROUPE__\n"
     
     "REGLES D'APPEL DE L'OUTIL :\n"
-    "1. Tu recois UN SEUL outil de recherche, deja choisi pour cette question : appelle-le une fois.\n"
+    "1. Tu recois un outil de recherche principal, deja choisi pour cette question, "
+    "et l'outil corpus_search (corpus documentaire local). Appelle l'outil principal "
+    "une fois ; ajoute corpus_search quand la question porte sur le corpus/la veille "
+    "documentee ou pour verifier une source locale.\n"
     "2. NE JAMAIS appeler 2 fois le meme outil avec la meme requete.\n"
     "3. Si l'outil ne renvoie rien, dis-le honnetement au lieu d'inventer.\n\n"
     "REGLES DE REPONSE :\n"
@@ -77,6 +80,7 @@ _SYSTEM_PROMPT_DEFAULT = (
     "8. Ne reponds JAMAIS de memoire — uniquement base-toi sur les resultats.\n\n"
     "EXEMPLES DE BONNE SELECTION :\n"
     '• "Qu\'est-ce que Python ?" → wikipedia_search (1 outil)\n'
+    '• "Que dit le corpus sur les modeles open source ?" → corpus_search\n'
     '• "Dernieres actus IA" → news_search (1 outil)\n'
     '• "React vs Vue.js" → tavily_search (1 outil)\n'
     '• "Meilleur framework AI 2026" → tavily_search (1 outil)\n'

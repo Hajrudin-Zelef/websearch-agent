@@ -5,6 +5,7 @@ Extrait de agent.py lors du refactoring.
 
 from sources import (
     brave_search,
+    corpus_search,
     datasets_search,
     exa_search,
     youcom_search,
@@ -30,6 +31,22 @@ logger = logging.getLogger("websearch-agent")
 # ============================================================================
 
 TOOLS_REGISTRY: dict[str, dict] = {
+    "corpus_search": {
+        "func": corpus_search,
+        "description": (
+            "Recherche dans le corpus documentaire local (veille IA/tech, archives "
+            "importees). A utiliser pour les questions portant sur le corpus ou "
+            "pour verifier une fiche locale ; renvoie des extraits cites."
+        ),
+        "params": {
+            "query": {
+                "type": "string",
+                "description": "La requete de recherche dans le corpus.",
+            }
+        },
+        "required": ["query"],
+        "defaults": {"max_results": 5},
+    },
     "tavily_search": {
         "func": tavily_search,
         "description": (
@@ -356,12 +373,34 @@ def _filter_tools(allowed_names: list[str]) -> list[dict]:
     return [t for t in TOOLS if t["function"]["name"] in allowed_names]
 
 
+# Outils locaux toujours proposes au chat en plus de l'outil route.
+CHAT_EXTRA_TOOLS: tuple[str, ...] = ("corpus_search",)
+
+
+def with_chat_tools(routed_tools: list[str] | None) -> list[str]:
+    """Complete les outils routes avec les outils locaux disponibles pour /chat."""
+    out = [name for name in (routed_tools or []) if name]
+    for name in CHAT_EXTRA_TOOLS:
+        if name not in TOOLS_REGISTRY or name in out:
+            continue
+        try:
+            from sources.router import _is_tool_disabled
+
+            if _is_tool_disabled(name):
+                continue
+        except Exception as exc:
+            logger.debug("verification source desactivee indisponible: %s", exc)
+        out.append(name)
+    return out
+
+
 # ============================================================================
 # SCORING DES RESULTATS — priorise les sources fiables
 # ============================================================================
 
 # Poids de fiabilite par source (plus haut = plus fiable)
 SOURCE_RELIABILITY: dict[str, float] = {
+    "corpus_search": 0.95,        # Corpus documentaire local
     "wikipedia_search": 1.0,      # Encyclopedie, tres fiable
     "wikipedia_en_search": 1.0,
     "research_search": 0.95,      # Combine Wikipedia FR/EN

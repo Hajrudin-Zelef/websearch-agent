@@ -52,6 +52,7 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "youcom_search": ("sources.youcom", "youcom_search"),
     "parallel_search": ("sources.parallel", "parallel_search"),
     "oxylabs_search": ("sources.oxylabs", "oxylabs_search"),
+    "corpus_search": ("sources.corpus_tool", "corpus_search"),
 }
 
 # Cache des fonctions deja importees

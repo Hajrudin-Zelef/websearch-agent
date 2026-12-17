@@ -48,6 +48,7 @@ from core.tools import (
     TOOL_FUNCTIONS,
     TOOLS_REGISTRY,
     _filter_tools,
+    with_chat_tools,
 )
 from sources.router import route_query
 from threads import get_thread_context_tokens
@@ -508,7 +509,7 @@ _EMPTY_RESPONSE = ""
 def run_agent(user_message: str, request_id: str = "") -> str:
     """Version synchrone — selection aleatoire + fallback rapide."""
     route = route_query(user_message)
-    routed_tools = route["tools"]
+    routed_tools = with_chat_tools(route["tools"])
 
     # Cache check
     cached = _get_cached(user_message, routed_tools)
@@ -680,7 +681,7 @@ async def run_agent_async(user_message: str, thread_id: str = None, request_id: 
     from core import spans as _sp
     _sp.add("routage", "route", _rt0, (time.time() - _rt0) * 1000,
             detail="niveau %s ; %s" % (route.get("level"), ",".join(route.get("tools") or [])[:120]))
-    routed_tools = route["tools"]
+    routed_tools = with_chat_tools(route["tools"])
 
     # Cache check
     cached = _get_cached(user_message, routed_tools)
@@ -813,7 +814,7 @@ async def run_agent_stream(user_message: str, thread_id: str | None = None, requ
     from core import spans as _sp
     _sp.add("routage", "route", _rt0, (time.time() - _rt0) * 1000,
             detail="niveau %s ; %s" % (route.get("level"), ",".join(route.get("tools") or [])[:120]))
-    routed_tools = route["tools"]
+    routed_tools = with_chat_tools(route["tools"])
 
     thread_context = ""
     if thread_id:
