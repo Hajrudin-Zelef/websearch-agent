@@ -22,7 +22,7 @@
 | `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |
 | `tests/test_cookie_secure.py` | 2 | test_cookie_secure_follows_environment |
 | `tests/test_corpus.py` | 48 | test_match_query_drops_stopwords |
-| `tests/test_corpus_admin.py` | 18 | test_stats |
+| `tests/test_corpus_admin.py` | 19 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
 | `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |
 | `tests/test_corpus_guard.py` | 3 | test_rebuild_refuse_quand_corpus_absent |
@@ -31,7 +31,7 @@
 | `tests/test_corpus_render.py` | 7 | test_markdown_is_parsed_before_being_escaped |
 | `tests/test_corpus_store.py` | 20 | test_rejects_escaping_paths |
 | `tests/test_corpus_sync.py` | 5 | test_skips_without_git_repo |
-| `tests/test_corpus_ui.py` | 7 | test_inline_handlers_are_defined |
+| `tests/test_corpus_ui.py` | 8 | test_inline_handlers_are_defined |
 | `tests/test_corpus_verify.py` | 8 | test_clean_corpus_has_no_error |
 | `tests/test_crosslingual.py` | 11 | test_detection_francais |
 | `tests/test_csrf.py` | 16 | test_generate_csrf_token_returns_string |

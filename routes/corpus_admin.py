@@ -130,6 +130,7 @@ async def corpus_chunks(
     role: str | None = None,
     layer: str | None = None,
     q: str | None = None,
+    sort: str | None = None,
     page: int = Query(1, ge=1),
     size: int = Query(50, ge=1, le=200),
 ):
@@ -158,11 +159,12 @@ async def corpus_chunks(
     conn = corpus._connect()
     try:
         total = conn.execute("SELECT COUNT(*) AS n FROM chunks WHERE " + clause, params).fetchone()["n"]
+        order = "COALESCE(updated_at, 0) DESC, path" if sort == "recent" else "corpus, path"
         rows = conn.execute(
             "SELECT path, corpus, doc_id, title, domain, task, role, section, actors, dates, "
-            "source, source_anchor, layer, body_len, tokens_est FROM chunks WHERE "
+            "source, source_anchor, layer, body_len, tokens_est, updated_at FROM chunks WHERE "
             + clause
-            + " ORDER BY corpus, path LIMIT ? OFFSET ?",
+            + f" ORDER BY {order} LIMIT ? OFFSET ?",
             params + [size, (page - 1) * size],
         ).fetchall()
     finally:
@@ -188,7 +190,7 @@ async def corpus_chunk(rel: str):
     try:
         row = conn.execute(
             "SELECT path, corpus, doc_id, title, domain, task, role, section, actors, dates, "
-            "source, source_anchor, source_lines, layer, body_len, tokens_est, sha256 "
+            "source, source_anchor, source_lines, layer, body_len, tokens_est, sha256, updated_at "
             "FROM chunks WHERE path=?",
             (rel,),
         ).fetchone()

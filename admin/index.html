@@ -19,7 +19,7 @@
     <link rel="icon" type="image/svg+xml" href="/admin/img/web.svg">
     <link rel="stylesheet" href="/admin/styles.css?v=20261123b">
     <link rel="stylesheet" href="/admin/premium.css?v=20261210a">
-    <link rel="stylesheet" href="/admin/corpus.css?v=20261209c">
+    <link rel="stylesheet" href="/admin/corpus.css?v=20261217a">
     <script src="/admin/vendor/lucide.js"></script>
     <script src="/admin/vendor/marked.min.js"></script>
     <style>
@@ -531,6 +531,16 @@
 
                 <!-- ══ Explorateur ══ -->
                 <section class="corpus-panel" id="corpus-panel-explorer">
+                    <details class="corpus-recent-panel" id="cx-recent-panel" open>
+                        <summary class="corpus-recent-summary"><i data-lucide="history"></i> Ajouts récents</summary>
+                        <div class="corpus-recent-body">
+                            <div class="corpus-recent-tools">
+                                <span class="corpus-hint" id="cx-recent-count"></span>
+                                <button type="button" class="btn btn-ghost btn-sm" onclick="corpusExplorerRecent()">Voir tout</button>
+                            </div>
+                            <div class="corpus-recent-list" id="cx-recent-list"><div class="corpus-hint">Chargement…</div></div>
+                        </div>
+                    </details>
                     <div class="corpus-toolbar">
                         <div class="corpus-field">
                             <label class="corpus-label" for="cx-q">Filtre plein texte</label>
@@ -557,7 +567,8 @@
                                 <option value="add">add</option>
                             </select>
                         </div>
-                        <div style="display:flex;gap:var(--sp-2)">
+                        <div style="display:flex;gap:var(--sp-2);flex-wrap:wrap">
+                            <button class="btn btn-secondary btn-sm" id="cx-recent-btn" aria-pressed="false" onclick="corpusExplorerRecent()"><i data-lucide="history"></i> Derniers ajouts</button>
                             <button class="btn btn-secondary btn-sm" onclick="corpusExplorerReset()">Réinitialiser</button>
                             <button class="btn btn-primary btn-sm" onclick="corpusExplorerLoad(1)">Filtrer</button>
                         </div>
@@ -1897,10 +1908,10 @@
     <script src="/admin/js/clients.js"></script>
     <script src="/admin/js/metrics.js?v=6"></script>
     <script src="/admin/js/observability.js?v=4"></script>
-    <script src="/admin/js/corpus/state.js?v=5"></script>
+    <script src="/admin/js/corpus/state.js?v=20261217a"></script>
     <script src="/admin/js/corpus/overview.js?v=20261210a"></script>
     <script src="/admin/js/corpus/collections.js?v=5"></script>
-    <script src="/admin/js/corpus/explorer.js?v=6"></script>
+    <script src="/admin/js/corpus/explorer.js?v=20261217a"></script>
     <script src="/admin/js/corpus/search.js?v=20261210a"></script>
     <script src="/admin/js/corpus/health.js?v=20261210a"></script>
     <script src="/admin/js/corpus.js?v=2"></script>

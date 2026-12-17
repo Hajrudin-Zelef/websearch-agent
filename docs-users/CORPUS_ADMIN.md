@@ -218,3 +218,18 @@ Le script ne modifie pas les chunks existants. Il met à jour `manifest.json`, `
 4. Ne pas éditer les fichiers générés de l'index.
 5. Documenter le motif de suppression.
 6. Tester sur un petit corpus avant un export complet.
+
+
+---
+
+## Derniers ajouts
+
+Dans **Corpus → Explorateur** :
+
+- le volet **Ajouts récents** (dépliable) liste les 12 derniers chunks ajoutés,
+  du plus récent au plus ancien, avec leur date ; un clic ouvre le chunk ;
+- **Voir tout** (ou le bouton **Derniers ajouts**) trie la liste complète par date
+  d'ajout décroissante (`sort=recent`), en haut de page ;
+- **Réinitialiser** annule le tri récent et les filtres.
+
+L'API correspondante : `GET /admin/api/corpus/chunks?sort=recent&size=12`.

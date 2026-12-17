@@ -4,7 +4,7 @@ window.CorpusState = {
     status: null,
     collections: [],
     tab: 'overview',
-    explorer: { page: 1, size: 50, total: 0, selected: null, sha: null, mode: 'view' },
+    explorer: { page: 1, size: 50, total: 0, selected: null, sha: null, mode: 'view', recent: false },
     healthFilter: 'all',
     health: null,
     calibration: { filter: 'all', results: null },
@@ -24,6 +24,20 @@ function corpusToast(message, kind = '') {
 
 function formatNumber(value) {
     return new Intl.NumberFormat('fr-FR').format(value || 0);
+}
+
+function formatDate(value) {
+    if (value == null || value === '') return '';
+    const date = typeof value === 'number' ? new Date(value * 1000) : new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function formatDateTime(value) {
+    if (value == null || value === '') return '';
+    const date = typeof value === 'number' ? new Date(value * 1000) : new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
 function formatBytes(bytes) {
@@ -397,7 +411,10 @@ function corpusSwitchTab(name) {
         panel.classList.toggle('active', panel.id === 'corpus-panel-' + name);
     });
     if (name === 'collections') corpusLoadCollections();
-    if (name === 'explorer') corpusExplorerLoad(window.CorpusState.explorer.page || 1);
+    if (name === 'explorer') {
+        corpusExplorerLoad(window.CorpusState.explorer.page || 1);
+        if (typeof corpusLoadRecentPanel === 'function') corpusLoadRecentPanel();
+    }
     if (name === 'health' && window.CorpusState.health) corpusRenderHealth(window.CorpusState.health);
     corpusInitIcons();
 }

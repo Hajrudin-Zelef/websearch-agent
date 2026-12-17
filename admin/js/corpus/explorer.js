@@ -3,6 +3,7 @@
 async function corpusExplorerLoad(page) {
     const state = window.CorpusState.explorer;
     state.page = Math.max(1, page || 1);
+    corpusSyncRecentButton();
     const body = document.getElementById('cx-body');
     if (!body) return;
     body.innerHTML = Array.from({ length: 8 }).map(() => `<tr class="cx-skel"><td><div class="skeleton" style="height:14px;width:55%"></div><div class="skeleton" style="height:10px;width:85%;margin-top:8px"></div></td><td><div class="skeleton" style="height:18px;width:70px"></div></td><td><div class="skeleton" style="height:18px;width:46px"></div></td><td><div class="skeleton" style="height:12px;width:50px"></div></td></tr>`).join('');
@@ -23,6 +24,7 @@ async function corpusExplorerLoad(page) {
     for (const [key, value] of Object.entries(filters)) {
         if (value) params.set(key, value);
     }
+    if (state.recent) params.set('sort', 'recent');
     corpusRenderEmptyFilters();
 
     try {
@@ -44,12 +46,13 @@ async function corpusExplorerLoad(page) {
         body.innerHTML = data.chunks.map((chunk) => {
             const name = (chunk.path || '').split('/').pop();
             const layerKind = chunk.layer === 'override' ? 'badge-warning' : chunk.layer === 'add' ? 'badge-success' : 'badge-neutral';
+            const added = chunk.updated_at ? ` <span class="cx-date">· ${escapeHtml(formatDate(chunk.updated_at))}</span>` : '';
             return `
             <tr data-path="${corpusAttr(chunk.path)}" class="${chunk.path === state.selected ? 'selected' : ''}"
                 onclick="corpusOpenChunk(this.dataset.path)">
                 <td class="cx-cell">
                     <div class="cx-title" title="${corpusAttr(chunk.title || '')}">${escapeHtml(chunk.title || name)}</div>
-                    <div class="cx-path mono" title="${corpusAttr(chunk.path)}">${escapeHtml(chunk.path)}</div>
+                    <div class="cx-path mono" title="${corpusAttr(chunk.path)}">${escapeHtml(chunk.path)}${added}</div>
                 </td>
                 <td>${chunk.domain ? corpusBadge(chunk.domain) : '<span class="cx-missing">vide</span>'}</td>
                 <td>${corpusBadge(chunk.layer, layerKind)}</td>
@@ -70,7 +73,7 @@ function corpusExplorerPage(delta) {
     corpusExplorerLoad(next);
 }
 
-function corpusExplorerReset() {
+function corpusExplorerClearFilters() {
     const state = window.CorpusState.explorer;
     state.emptyDomain = false;
     state.emptyRole = false;
@@ -82,7 +85,55 @@ function corpusExplorerReset() {
         const select = document.getElementById(id);
         if (select) select.value = '';
     }
+}
+
+function corpusSyncRecentButton() {
+    const button = document.getElementById('cx-recent-btn');
+    if (!button) return;
+    const recent = !!window.CorpusState.explorer.recent;
+    button.classList.toggle('active', recent);
+    button.setAttribute('aria-pressed', recent ? 'true' : 'false');
+}
+
+function corpusExplorerReset() {
+    window.CorpusState.explorer.recent = false;
+    corpusExplorerClearFilters();
+    corpusSyncRecentButton();
     corpusExplorerLoad(1);
+}
+
+function corpusExplorerRecent() {
+    window.CorpusState.explorer.recent = true;
+    corpusExplorerClearFilters();
+    corpusSyncRecentButton();
+    corpusExplorerLoad(1);
+}
+
+async function corpusLoadRecentPanel() {
+    const list = document.getElementById('cx-recent-list');
+    if (!list) return;
+    try {
+        const data = await corpusApi('/admin/api/corpus/chunks?sort=recent&size=12');
+        const chunks = data.chunks || [];
+        const count = document.getElementById('cx-recent-count');
+        if (count) count.textContent = chunks.length ? `Les ${formatNumber(chunks.length)} derniers ajouts` : '';
+        if (!chunks.length) {
+            list.innerHTML = '<div class="corpus-hint">Aucun chunk.</div>';
+            return;
+        }
+        list.innerHTML = chunks.map((chunk) => `
+            <button type="button" class="cx-recent-row" data-path="${corpusAttr(chunk.path)}"
+                onclick="corpusOpenChunk(this.dataset.path)">
+                <span class="cx-recent-date mono">${escapeHtml(formatDateTime(chunk.updated_at))}</span>
+                <span class="cx-recent-main">
+                    <span class="cx-recent-title">${escapeHtml(chunk.title || (chunk.path || '').split('/').pop())}</span>
+                    <span class="cx-recent-sub">${escapeHtml(chunk.corpus || '')} · ${escapeHtml(chunk.path || '')}</span>
+                </span>
+                <span class="cx-recent-chev" aria-hidden="true">›</span>
+            </button>`).join('');
+    } catch (error) {
+        list.innerHTML = `<div class="corpus-hint">Ajouts récents indisponibles : ${escapeHtml(error.message || '')}</div>`;
+    }
 }
 
 function corpusRenderEmptyFilters() {

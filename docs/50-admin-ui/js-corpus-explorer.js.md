@@ -12,12 +12,15 @@
 - `corpusDeleteChunk()`
 - `corpusEmptyFilterChip()`
 - `corpusEnterEdit()`
+- `corpusExplorerClearFilters()`
 - `corpusExplorerLive()`
 - `corpusExplorerLoad()`
 - `corpusExplorerPage()`
+- `corpusExplorerRecent()`
 - `corpusExplorerReset()`
 - `corpusKv()`
 - `corpusLoadHistory()`
+- `corpusLoadRecentPanel()`
 - `corpusNewChunk()`
 - `corpusOpenChunk()`
 - `corpusRenderEmptyFilters()`
@@ -25,6 +28,7 @@
 - `corpusRestoreChunk()`
 - `corpusRestoreHistory()`
 - `corpusSaveChunk()`
+- `corpusSyncRecentButton()`
 
 ## Dépendances
 

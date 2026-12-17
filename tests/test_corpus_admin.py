@@ -261,3 +261,18 @@ def test_restore_added_then_deleted_via_api(client: TestClient):
     assert restored.status_code == 200
     assert restored.json()["action"] == "history_restored"
     assert client.get("/admin/api/corpus/chunks/demo/new.md").status_code == 200
+
+
+def test_list_chunks_recent_sort_orders_by_updated_at_desc(client: TestClient):
+    conn = corpus._connect()
+    conn.execute("UPDATE chunks SET updated_at=? WHERE path=?", (200.0, "demo/b.md"))
+    conn.execute("UPDATE chunks SET updated_at=? WHERE path=?", (100.0, "demo/a.md"))
+    conn.commit()
+    conn.close()
+
+    data = client.get("/admin/api/corpus/chunks", params={"sort": "recent", "size": 10}).json()
+    assert [c["path"] for c in data["chunks"]] == ["demo/b.md", "demo/a.md"]
+    assert data["chunks"][0]["updated_at"] == 200.0
+
+    default = client.get("/admin/api/corpus/chunks", params={"size": 10}).json()
+    assert [c["path"] for c in default["chunks"]] == ["demo/a.md", "demo/b.md"]

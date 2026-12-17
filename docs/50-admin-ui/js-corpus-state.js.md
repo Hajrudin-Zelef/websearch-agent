@@ -42,6 +42,8 @@
 - `corpusToast()`
 - `corpusWrapTables()`
 - `formatBytes()`
+- `formatDate()`
+- `formatDateTime()`
 - `formatNumber()`
 
 ## Dépendances

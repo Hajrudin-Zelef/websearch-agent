@@ -105,3 +105,20 @@ def test_deepsearch_ui_is_present():
     # Journalisé dans api_calls pour relier le feedback aux sources.
     assert "api('/deepsearch', " in js
     assert "marked.parse(escapeHtml(" in js
+
+
+def test_corpus_has_recent_additions_panel_and_sort():
+    html = (ROOT / "admin" / "index.html").read_text(encoding="utf-8")
+    assert 'id="cx-recent-panel"' in html
+    assert 'id="cx-recent-btn"' in html
+    assert 'id="cx-recent-list"' in html
+    state = (ROOT / "admin" / "js" / "corpus" / "state.js").read_text(encoding="utf-8")
+    assert "recent: false" in state
+    assert "function formatDateTime" in state
+    assert "corpusLoadRecentPanel" in state
+    explorer = (ROOT / "admin" / "js" / "corpus" / "explorer.js").read_text(encoding="utf-8")
+    for fn in ("corpusExplorerRecent", "corpusLoadRecentPanel", "corpusSyncRecentButton"):
+        assert f"function {fn}" in explorer
+    assert "params.set('sort', 'recent')" in explorer
+    assert "sort=recent&size=12" in explorer
+    assert "updated_at" in explorer
