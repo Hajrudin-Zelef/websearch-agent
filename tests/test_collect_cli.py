@@ -41,13 +41,17 @@ def test_cli_collect_urls_transmet_les_options(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(collector, "collect_urls", fake_collect)
     inbox = tmp_path / "inbox.txt"
     inbox.write_text("https://example.com/a\n", encoding="utf-8")
-    code = module.main(["--dry-run", "--force", "--limit", "2", "--collection", "c1", "--push"])
+    code = module.main([
+        "--dry-run", "--force", "--limit", "2", "--collection", "c1", "--push",
+        "--ignore-window",
+    ])
     assert code == 0
     assert captured["dry_run"] is True
     assert captured["ignore_backoff"] is True
     assert captured["limit"] == 2
     assert captured["collection"] == "c1"
     assert captured["push"] is True
+    assert captured["ignore_window"] is True
     assert captured["inbox_path"] == tmp_path / "inbox.txt"
     assert json.loads(capsys.readouterr().out)["ok"] is True
 
@@ -91,9 +95,12 @@ def test_cli_collect_feeds_transmet_feuilles_et_limites(tmp_path, monkeypatch, c
         return {"ok": True, "added": [], "errors": []}
 
     monkeypatch.setattr(feed_collector, "collect_feeds", fake_collect)
-    code = module.main(["--feeds", "openai, techcrunch", "--days", "3", "--limit", "5"])
+    code = module.main([
+        "--feeds", "openai, techcrunch", "--days", "3", "--limit", "5", "--ignore-window",
+    ])
     assert code == 0
     assert captured["feed_names"] == ["openai", "techcrunch"]
     assert captured["days"] == 3
     assert captured["limit"] == 5
+    assert captured["ignore_window"] is True
     assert json.loads(capsys.readouterr().out)["ok"] is True

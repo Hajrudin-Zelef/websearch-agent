@@ -31,4 +31,5 @@ def test_install_collect_timer_dry_run(tmp_path):
     assert "nws-collect-feeds.timer" in out
     assert str(tmp_path / "corpus") in out
     assert "OnCalendar=*:0/30" in out
+    assert "OnCalendar=*-*-* 05:15:00" in out
     assert not (tmp_path / "data").exists()

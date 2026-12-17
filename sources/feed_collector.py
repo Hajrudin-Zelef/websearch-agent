@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 
 import feedparser
 
-from sources import collect_fetch, news_rss
+from sources import collect_fetch, collect_window, news_rss
 from sources import collect_format as fmt
 from sources import collector
 from sources.collector import CollectionStaging, FileLock, run_import_collect
@@ -143,6 +143,7 @@ def collect_feeds(
     max_per_feed: int = 10,
     limit: int | None = None,
     dry_run: bool = False,
+    ignore_window: bool = False,
     feed_loader=None,
     fetcher=None,
     importer=None,
@@ -169,8 +170,16 @@ def collect_feeds(
         "skipped": [],
         "near_duplicates": [],
         "errors": [],
+        "blocked": [],
         "staging_dir": "",
     }
+    if not ignore_window:
+        window = collect_window.window_status(now_dt)
+        if not window["allowed"]:
+            logger.info("collecte flux hors fenetre (%s)", window["local_time"])
+            summary.update({"skipped": True, "reason": "hors_fenetre", "ok": True, "window": window})
+            return summary
+
     lock = None if dry_run else FileLock(lock_path)
     if lock is not None:
         try:

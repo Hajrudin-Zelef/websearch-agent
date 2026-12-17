@@ -102,7 +102,7 @@ feeds_timer() {
 Description=Collecte des flux RSS IA/tech chaque jour
 
 [Timer]
-OnCalendar=*-*-* 06:15:00
+OnCalendar=*-*-* 05:15:00
 OnBootSec=10min
 Persistent=true
 

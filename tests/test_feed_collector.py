@@ -12,7 +12,7 @@ from sources import feed_collector as fc
 from sources import news_rss
 
 
-NOW = datetime(2026, 12, 17, 20, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 17, 23, 0, 0, tzinfo=timezone.utc)  # 00:00 Paris, dans la fenetre
 
 
 def _entry(title, link, content, published_offset_days=None):
@@ -205,6 +205,28 @@ def test_collect_feeds_dedup_proche_et_skip(tmp_path):
     assert len(summary["near_duplicates"]) == 1
     state = json.loads(p["feed_state_path"].read_text(encoding="utf-8"))
     assert len(state["entries"]) == 2
+
+
+def test_collect_feeds_hors_fenetre_skip_sans_effet(tmp_path):
+    p = _paths(tmp_path)
+    day_now = datetime(2026, 12, 17, 12, 0, 0, tzinfo=timezone.utc)  # 13:00 Paris
+    summary = fc.collect_feeds(
+        feed_state_path=p["feed_state_path"],
+        corpus_dir=p["corpus_dir"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=p["staging_root"],
+        collection="collect-261217-veille-ia",
+        feed_names=["openai"],
+        feed_loader=lambda url: pytest.fail("aucun flux hors fenetre"),
+        importer=lambda stage, name: pytest.fail("aucun import hors fenetre"),
+        now=day_now,
+    )
+    assert summary["ok"] is True
+    assert summary["skipped"] is True
+    assert summary["reason"] == "hors_fenetre"
+    assert not p["feed_state_path"].exists()
+    assert not p["staging_root"].exists()
 
 
 def test_collect_feeds_limite_globale(tmp_path):

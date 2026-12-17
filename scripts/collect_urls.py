@@ -42,6 +42,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="recupere et valide dans le staging sans importer ni modifier l'etat")
     parser.add_argument("--force", action="store_true",
                         help="ignore le delai de retry des URLs en erreur")
+    parser.add_argument("--ignore-window", action="store_true",
+                        help="traite meme hors de la fenetre nocturne (22h-08h Europe/Paris)")
     parser.add_argument("--limit", type=int, default=None,
                         help="nombre maximal d'URLs traitees par run")
     parser.add_argument("--collection", default=None,
@@ -71,6 +73,7 @@ def main(argv: list[str] | None = None) -> int:
             collection=args.collection,
             dry_run=args.dry_run,
             ignore_backoff=args.force,
+            ignore_window=args.ignore_window,
             limit=args.limit,
             push=args.push,
         )

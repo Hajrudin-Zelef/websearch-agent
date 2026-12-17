@@ -39,6 +39,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--dry-run", action="store_true",
                         help="recupere et valide dans le staging sans importer ni modifier l'etat")
+    parser.add_argument("--ignore-window", action="store_true",
+                        help="traite meme hors de la fenetre nocturne (22h-08h Europe/Paris)")
     parser.add_argument("--days", type=int, default=7,
                         help="fenetre de fraicheur en jours (defaut: 7)")
     parser.add_argument("--max-per-feed", type=int, default=10,
@@ -82,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
             max_per_feed=args.max_per_feed,
             limit=args.limit,
             dry_run=args.dry_run,
+            ignore_window=args.ignore_window,
             push=args.push,
         )
     except collector.CollectError as exc:

@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from sources import collect_fetch, corpus
+from sources import collect_fetch, collect_window, corpus
 from sources import collect_format as fmt
 from sources.collect_fetch import FetchError
 
@@ -420,6 +420,7 @@ def collect_urls(
     collection: str | None = None,
     dry_run: bool = False,
     ignore_backoff: bool = False,
+    ignore_window: bool = False,
     limit: int | None = None,
     fetcher=None,
     importer=None,
@@ -447,8 +448,16 @@ def collect_urls(
         "skipped": [],
         "near_duplicates": [],
         "errors": [],
+        "blocked": [],
         "staging_dir": "",
     }
+
+    if not ignore_window:
+        window = collect_window.window_status(now_dt)
+        if not window["allowed"]:
+            logger.info("collecte URLs hors fenetre (%s)", window["local_time"])
+            summary.update({"skipped": True, "reason": "hors_fenetre", "ok": True, "window": window})
+            return summary
 
     lock = None if dry_run else FileLock(lock_path)
     if lock is not None:

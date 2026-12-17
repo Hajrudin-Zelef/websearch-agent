@@ -20,7 +20,7 @@ LONG_B = (
     "Deuxieme article consacre a l'astronomie : les telescopes observent des "
     "exoplanetes lointaines et des galaxies nouvelles. " * 5
 )
-NOW = datetime(2026, 12, 17, 20, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 17, 23, 0, 0, tzinfo=timezone.utc)  # 00:00 Paris, dans la fenetre
 
 
 def _paths(tmp_path):
@@ -102,7 +102,7 @@ def test_staging_ajoute_valide_et_detecte_doublons(tmp_path):
     text = target.read_text(encoding="utf-8")
     ok, reason = fmt.validate_chunk_markdown(text)
     assert ok, reason
-    assert 'fetched_at: "2026-12-17T20:00:00Z"' in text
+    assert 'fetched_at: "2026-12-17T23:00:00Z"' in text
 
     dup = staging.add(
         title="Autre titre",
@@ -520,6 +520,54 @@ def test_run_import_collect_invoque_le_script_et_push(tmp_path, monkeypatch):
     assert len(calls) == 2
     assert calls[1][0][:3] == ["git", "-C", str(repo)]
     assert result["push_ok"] is True
+
+
+def test_collect_urls_hors_fenetre_skip_sans_effet(tmp_path):
+    p = _paths(tmp_path)
+    p["inbox_path"].write_text("https://example.com/a\n", encoding="utf-8")
+    day_now = datetime(2026, 12, 17, 12, 0, 0, tzinfo=timezone.utc)  # 13:00 Paris
+    summary = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=p["staging_root"],
+        collection="collect-261217-urls",
+        fetcher=lambda url: pytest.fail("aucun fetch hors fenetre"),
+        importer=lambda stage, name: pytest.fail("aucun import hors fenetre"),
+        now=day_now,
+    )
+    assert summary["ok"] is True
+    assert summary["skipped"] is True
+    assert summary["reason"] == "hors_fenetre"
+    assert p["inbox_path"].read_text(encoding="utf-8") == "https://example.com/a\n"
+    assert not p["state_path"].exists()
+    assert not p["errors_path"].exists()
+    assert not p["staging_root"].exists()
+
+
+def test_collect_urls_ignore_window_traite_quand_meme(tmp_path):
+    p = _paths(tmp_path)
+    p["inbox_path"].write_text("https://example.com/a\n", encoding="utf-8")
+    day_now = datetime(2026, 12, 17, 12, 0, 0, tzinfo=timezone.utc)
+    summary = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=p["staging_root"],
+        collection="collect-261217-urls",
+        ignore_window=True,
+        fetcher=lambda url: {
+            "url": url, "title": "Article IA", "content": LONG_A, "channel": "jina",
+        },
+        importer=lambda stage, name: {"ok": True},
+        now=day_now,
+    )
+    assert summary.get("skipped") is not True
+    assert len(summary["added"]) == 1
 
 
 def test_etat_corrompu_leve_une_erreur_explicite(tmp_path):
