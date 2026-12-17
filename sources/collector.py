@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from sources import collect_fetch, collect_window, corpus
+from sources import collect_dedup, collect_fetch, collect_window, corpus
 from sources import collect_format as fmt
 from sources.collect_fetch import FetchError
 
@@ -223,6 +223,7 @@ class CollectionStaging:
         *,
         existing_collection_dir: Path | None = None,
         now: datetime | None = None,
+        global_index: collect_dedup.GlobalDedupIndex | None = None,
     ) -> None:
         self.root = Path(root)
         self.collection = collection
@@ -230,6 +231,7 @@ class CollectionStaging:
         self._hashes: dict[str, str] = {}
         self._rels: set[str] = set()
         self._docs: list[dict[str, str]] = []
+        self._global_index = global_index
         self._load_existing(existing_collection_dir)
 
     def _load_existing(self, folder: Path | None) -> None:
@@ -289,12 +291,26 @@ class CollectionStaging:
         if not ok:
             return {"status": "invalid", "path": "", "content_hash": digest, "reason": reason}
         parsed = corpus.parse_chunk(text)
+        fingerprint = collect_dedup.content_fingerprint(parsed["body"])
+        if self._global_index is not None:
+            matches = self._global_index.lookup(fingerprint)
+            if matches:
+                match = matches[0]
+                self._hashes.setdefault(digest, str(match.get("path") or ""))
+                return {
+                    "status": "duplicate",
+                    "path": str(match.get("path") or ""),
+                    "content_hash": digest,
+                    "fingerprint": fingerprint,
+                    "reason": f"doublon global: {match.get('path', '')}",
+                }
         for doc in self._docs:
             if fmt.is_near_duplicate(parsed["title"], parsed["body"], doc["title"], doc["body"]):
                 return {
                     "status": "near_duplicate",
                     "path": doc["path"],
                     "content_hash": digest,
+                    "fingerprint": fingerprint,
                     "reason": "quasi-doublon",
                 }
         domain_slug = fmt.slugify(domain or section or "general")
@@ -317,6 +333,7 @@ class CollectionStaging:
             "status": "added",
             "path": rel,
             "content_hash": digest,
+            "fingerprint": fingerprint,
             "title": parsed["title"],
             "channel": channel,
         }
@@ -334,6 +351,8 @@ def default_paths() -> dict[str, Path]:
         "errors": Path(os.getenv("URL_ERRORS_PATH") or (data_dir / "url_errors.jsonl")),
         "feed_state": Path(os.getenv("FEED_STATE_PATH") or (data_dir / "feed_seen.json")),
         "feed_errors": Path(os.getenv("FEED_ERRORS_PATH") or (data_dir / "feed_errors.jsonl")),
+        "dedup_db": Path(os.getenv("COLLECT_DEDUP_DB") or (data_dir / "collect_dedup.sqlite")),
+        "corpus_index": Path(os.getenv("CORPUS_INDEX_PATH") or (data_dir / "corpus.sqlite")),
         "lock": Path(os.getenv("COLLECT_LOCK_PATH") or (data_dir / "collect.lock")),
         "corpus": corpus_dir,
         "repo": repo_dir,
@@ -421,6 +440,8 @@ def collect_urls(
     dry_run: bool = False,
     ignore_backoff: bool = False,
     ignore_window: bool = False,
+    dedup_db_path: Path | None = None,
+    corpus_index_path: Path | None = None,
     limit: int | None = None,
     fetcher=None,
     importer=None,
@@ -488,6 +509,18 @@ def collect_urls(
         if limit is not None and limit > 0:
             pending = pending[: int(limit)]
 
+        global_index = None
+        if dedup_db_path is not None and pending:
+            try:
+                global_index = collect_dedup.GlobalDedupIndex(Path(dedup_db_path))
+                summary["dedup_sync"] = global_index.sync_from_corpus(
+                    Path(corpus_index_path) if corpus_index_path is not None else None,
+                    corpus_dir=corpus_dir,
+                )
+            except Exception as exc:
+                logger.warning("index anti-doublon global indisponible: %s", exc)
+                global_index = None
+
         owns_stage = staging_root is None
         stage_dir = Path(staging_root) if staging_root is not None else Path(tempfile.mkdtemp(prefix="collect-urls-"))
         summary["staging_dir"] = str(stage_dir)
@@ -496,6 +529,7 @@ def collect_urls(
             collection_name,
             existing_collection_dir=corpus_dir / collection_name,
             now=now_dt,
+            global_index=global_index,
         )
         limiter = collect_fetch.default_limiter() if fetcher is None else None
         fetch_fn = fetcher or (lambda url: collect_fetch.fetch_url(url, limiter=limiter))
@@ -528,6 +562,7 @@ def collect_urls(
                         "path": result["path"],
                         "title": result.get("title", ""),
                         "content_hash": result["content_hash"],
+                        "fingerprint": result.get("fingerprint", ""),
                     })
                     done_urls.add(url)
                     urls_state[key] = {
@@ -605,6 +640,20 @@ def collect_urls(
                 summary["error"] = str(import_result.get("error") or "import de collection echoue")
                 logger.error("import de collection echoue: %s", summary["error"])
                 return summary
+
+        if global_index is not None and summary["added"]:
+            for item in summary["added"]:
+                fingerprint = item.get("fingerprint")
+                if not fingerprint:
+                    continue
+                try:
+                    global_index.remember(
+                        f"{collection_name}/{item['path']}",
+                        collection_name,
+                        fingerprint,
+                    )
+                except Exception as exc:
+                    logger.warning("mise a jour index anti-doublon echouee: %s", exc)
 
         save_state(state_path, state)
         processed_urls = {

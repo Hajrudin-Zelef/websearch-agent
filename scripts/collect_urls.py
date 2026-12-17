@@ -74,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
             dry_run=args.dry_run,
             ignore_backoff=args.force,
             ignore_window=args.ignore_window,
+            dedup_db_path=paths.get("dedup_db"),
+            corpus_index_path=paths.get("corpus_index"),
             limit=args.limit,
             push=args.push,
         )

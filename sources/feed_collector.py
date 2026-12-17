@@ -144,6 +144,8 @@ def collect_feeds(
     limit: int | None = None,
     dry_run: bool = False,
     ignore_window: bool = False,
+    dedup_db_path: Path | None = None,
+    corpus_index_path: Path | None = None,
     feed_loader=None,
     fetcher=None,
     importer=None,
@@ -191,6 +193,19 @@ def collect_feeds(
     try:
         state = collector.load_state(feed_state_path, key="entries")
         entries_state: dict = state.setdefault("entries", {})
+        global_index = None
+        if dedup_db_path is not None:
+            try:
+                from sources import collect_dedup
+
+                global_index = collect_dedup.GlobalDedupIndex(Path(dedup_db_path))
+                summary["dedup_sync"] = global_index.sync_from_corpus(
+                    Path(corpus_index_path) if corpus_index_path is not None else None,
+                    corpus_dir=corpus_dir,
+                )
+            except Exception as exc:
+                logger.warning("index anti-doublon global indisponible: %s", exc)
+                global_index = None
         owns_stage = staging_root is None
         stage_dir = Path(staging_root) if staging_root is not None else Path(tempfile.mkdtemp(prefix="collect-feeds-"))
         summary["staging_dir"] = str(stage_dir)
@@ -199,6 +214,7 @@ def collect_feeds(
             collection_name,
             existing_collection_dir=corpus_dir / collection_name,
             now=now_dt,
+            global_index=global_index,
         )
         limiter = collect_fetch.default_limiter() if fetcher is None else None
         fetch_fn = fetcher or (lambda url: collect_fetch.fetch_url(url, limiter=limiter))
@@ -281,6 +297,7 @@ def collect_feeds(
                         "path": result["path"],
                         "title": result.get("title", ""),
                         "content_hash": result["content_hash"],
+                        "fingerprint": result.get("fingerprint", ""),
                         "channel": channel,
                     })
                     entries_state[key] = {
@@ -340,6 +357,20 @@ def collect_feeds(
                 summary["error"] = str(import_result.get("error") or "import de collection echoue")
                 logger.error("import de collection echoue: %s", summary["error"])
                 return summary
+
+        if global_index is not None and summary["added"]:
+            for item in summary["added"]:
+                fingerprint = item.get("fingerprint")
+                if not fingerprint:
+                    continue
+                try:
+                    global_index.remember(
+                        f"{collection_name}/{item['path']}",
+                        collection_name,
+                        fingerprint,
+                    )
+                except Exception as exc:
+                    logger.warning("mise a jour index anti-doublon echouee: %s", exc)
 
         collector.save_state(feed_state_path, state)
         if owns_stage:

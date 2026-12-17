@@ -85,6 +85,8 @@ def main(argv: list[str] | None = None) -> int:
             limit=args.limit,
             dry_run=args.dry_run,
             ignore_window=args.ignore_window,
+            dedup_db_path=paths.get("dedup_db"),
+            corpus_index_path=paths.get("corpus_index"),
             push=args.push,
         )
     except collector.CollectError as exc:
