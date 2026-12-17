@@ -27,6 +27,7 @@
 - `tests/test_admin_sources.py`
 - `tests/test_budget.py`
 - `tests/test_collect_cli.py`
+- `tests/test_collect_dedup.py`
 - `tests/test_collect_fetch.py`
 - `tests/test_collect_format.py`
 - `tests/test_collector.py`

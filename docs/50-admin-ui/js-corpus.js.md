@@ -26,6 +26,7 @@
 
 - `tests/test_admin_mobile_cards.py`
 - `tests/test_collect_cli.py`
+- `tests/test_collect_dedup.py`
 - `tests/test_collect_format.py`
 - `tests/test_collect_timer.py`
 - `tests/test_collector.py`

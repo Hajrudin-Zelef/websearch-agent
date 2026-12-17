@@ -84,31 +84,35 @@ Importe une collecte dans le corpus. Vérifier les chemins et les permissions av
 
 | Script | Rôle |
 |---|---|
-| `scripts/collect_urls.py` | Traite les URLs déposées dans `data/url_inbox.txt` : récupération (Wikipédia/API natives puis Jina Reader en repli), formatage frontmatter, dédup URL/hash/quasi-doublons, import et réindexation |
+| `scripts/collect_urls.py` | Traite les URLs déposées dans `data/url_inbox.txt` : récupération (Wikipédia/API natives puis Jina Reader en repli), formatage frontmatter, dédup URL/hash/quasi-doublons + anti-doublon global, import et réindexation |
 | `scripts/collect_feeds.py` | Collecte les nouveautés d'une sélection de flux RSS IA/tech (`sources/news_rss.py`), fenêtre 7 jours par défaut, plafonds par flux et par run |
-| `scripts/install-collect-timer.sh` | Installe les timers systemd utilisateur (`nws-collect-urls.timer` toutes les 30 min, `nws-collect-feeds.timer` chaque jour à 06:15) |
+| `scripts/install-collect-timer.sh` | Installe les timers systemd utilisateur (`nws-collect-urls.timer` toutes les 30 min, `nws-collect-feeds.timer` chaque jour à 05:15 UTC = 06:15 Paris en hiver / 07:15 en été) |
 
-**Inbox URLs** : `data/url_inbox.txt` (ou un `.md` avec `URL_INBOX_PATH`). Une URL par ligne ; les lignes `#` sont ignorées ; les listes Markdown `- https://...` sont acceptées. Les URLs traitées sont retirées du fichier ; les erreurs restent dans l'inbox et sont retentées avec backoff (`data/url_errors.jsonl`). Les fichiers d'état et l'inbox ne sont jamais modifiés en `--dry-run`.
+**Fenêtre horaire** : la collecte ne s'exécute que de **22:00 à 08:00, heure `Europe/Paris`** (début inclus, fin exclue), pour les URLs comme pour les flux. Hors fenêtre, le script s'arrête immédiatement (`skipped: true, reason: hors_fenetre`) sans aucun appel réseau ni modification d'état/inbox. Réglages : `COLLECT_WINDOW_START`, `COLLECT_WINDOW_END`, `COLLECT_TIMEZONE`. Pour un run manuel de jour : `--ignore-window`.
+
+**Inbox URLs** : `data/url_inbox.txt` (ou un `.md` avec `URL_INBOX_PATH`). Une URL par ligne ; les lignes `#` sont ignorées ; les listes Markdown `- https://...` sont acceptées. Les URLs traitées sont retirées du fichier ; les erreurs réseau temporaires restent dans l'inbox et sont retentées avec backoff (`data/url_errors.jsonl`). Les fichiers d'état et l'inbox ne sont jamais modifiés en `--dry-run`.
 
 ```bash
-# Vérification sans import ni modification d'état
-./venv/bin/python scripts/collect_urls.py --dry-run --limit 1
+# Vérification sans import ni modification d'état (de jour : ajouter --ignore-window)
+./venv/bin/python scripts/collect_urls.py --dry-run --ignore-window --limit 1
 
 # Traitement normal (timer) ou immédiat
 ./venv/bin/python scripts/collect_urls.py
-./venv/bin/python scripts/collect_urls.py --force --limit 10
+./venv/bin/python scripts/collect_urls.py --ignore-window --force --limit 10
 
 # Flux RSS IA/tech (sélection par défaut)
-./venv/bin/python scripts/collect_feeds.py --dry-run --limit 3
+./venv/bin/python scripts/collect_feeds.py --dry-run --ignore-window --limit 3
 ./venv/bin/python scripts/collect_feeds.py
 ./venv/bin/python scripts/collect_feeds.py --feeds openai,techcrunch --days 3
 ```
 
+- **Anti-doublon global** : `data/collect_dedup.sqlite` contient les empreintes de tout le corpus. L'**ancien corpus est figé et jamais modifié** (lecture seule de l'index corpus) ; un nouveau chunk identique à un ancien ou à un autre nouveau est ignoré (`duplicated global`) avant import. Les quasi-doublons (titre + 400 caractères) restent filtrés par batch/collection.
+- **Pages bloquées / CAPTCHA** : le lien est retiré de l'inbox, marqué `blocked` dans l'état, tracé dans `data/url_errors.jsonl` (`kind: blocked`), et le collecteur passe au lien suivant. Pas de retry automatique. Les erreurs réseau temporaires (timeout, 429, 5xx) gardent le backoff.
 - Chaque run validé crée une collection (`collect-YYMMDD-urls` ou `collect-YYMMDD-veille-ia`), commitée et taguée dans le dépôt corpus. Le **push reste manuel** par défaut : ajouter `--push` pour pousser le dépôt après import.
 - Le frontmatter enrichi contient `fetched_at`, `content_hash`, `fetch_channel` (`native`/`rss`/`jina`) et `status` (`ok`).
 - Sans clé `JINA_API_KEY`, Jina Reader reste disponible (20 req/min) ; avec clé il passe à 500 RPM. La clé se saisit dans **Paramètres → Clés API → Jina** (coffre `data/settings.json`), jamais dans le dépôt.
 - Installation des timers (sans intervention) : `./scripts/install-collect-timer.sh --dry-run` puis `./scripts/install-collect-timer.sh --corpus-dir <chemin> --corpus-repo <dépôt>`.
-- Les erreurs réseau n'interrompent pas le run ; un fichier `data/url_errors.jsonl` / `data/feed_errors.jsonl` trace l'URL, l'erreur et la tentative.
+- Les erreurs réseau n'interrompent pas le run ; un fichier `data/url_errors.jsonl` / `data/feed_errors.jsonl` trace l'URL, l'erreur et la tentative (`kind: error` ou `blocked`).
 
 ---
 

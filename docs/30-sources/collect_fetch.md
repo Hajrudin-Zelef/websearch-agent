@@ -8,6 +8,8 @@
 ## API publique
 
 - `class FetchError` — Echec de recuperation d'une URL (reseau, contenu vide, SSRF).
+- `class BlockedError` — Page bloquee (CAPTCHA, verification humaine, HTTP 401/403/451).
+- `def detect_block_page(title: str, content: str)` — Detecte une page de defi CAPTCHA/blocage. Retourne une raison ou ''.
 - `class RateLimiter` — Espacement minimal entre deux requetes (horloge/sleep injectables).
 - `def default_limiter()` — 20 RPM sans cle Jina, ~500 RPM avec cle.
 - `def wiki_api_url(url: str)` — Retourne (langue, titre) pour une URL d'article Wikipedia, sinon None.
@@ -32,6 +34,8 @@
 ## Tests associés
 
 - `tests/test_collect_fetch.py`
+- `tests/test_collector.py`
+- `tests/test_feed_collector.py`
 
 ## Points de vigilance
 

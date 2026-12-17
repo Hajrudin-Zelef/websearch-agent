@@ -45,6 +45,7 @@
 - `tests/test_activity.py`
 - `tests/test_admin_ia.py`
 - `tests/test_admin_mobile_cards.py`
+- `tests/test_collect_dedup.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`

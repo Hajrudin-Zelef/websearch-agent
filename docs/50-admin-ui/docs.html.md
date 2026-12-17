@@ -38,6 +38,7 @@
 
 ## Tests associés
 
+- `tests/test_collect_format.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_overlay.py`

@@ -107,14 +107,22 @@ Les autres anomalies sont signalées, pas corrigées automatiquement.
 ## 4 bis. Collecte automatique
 
 Le corpus peut être alimenté sans action manuelle par deux chaînes hors-ligne
-(scripts + timers systemd, voir `SCRIPTS.md` §6) :
+(scripts + timers systemd, voir `SCRIPTS.md` §6), actives uniquement la nuit
+(**22:00 → 08:00, heure Europe/Paris**) :
 
 - **Inbox URLs** : déposer des URLs dans `data/url_inbox.txt` ; le collecteur
   récupère le contenu (canaux natifs puis Jina Reader en repli), formate les
   chunks, déduplique (URL canonique, hash de contenu, quasi-doublons titre +
-  400 premiers caractères), importe et réindexe.
+  400 premiers caractères, **anti-doublon global** via `data/collect_dedup.sqlite`),
+  importe et réindexe.
 - **Flux RSS IA/tech** : collecte quotidienne des nouveautés (fenêtre 7 jours
   par défaut, plafonds par flux/run) issu de la sélection `sources/news_rss.py`.
+
+**Ancien corpus figé** : l'anti-doublon lit les empreintes de l'ancien corpus
+en lecture seule (aucune modification, suppression ni nettoyage) et ne rejette
+que les **nouveaux** chunks identiques. Les **pages bloquées/CAPTCHA** sont
+retirées de l'inbox, marquées `blocked` et ignorées au profit du lien suivant
+(pas de retry automatique).
 
 Sécurités : staging validé avant tout import, erreurs isolées et retentées
 avec backoff, verrou anti-concurrence, dry-run, commit/tag par collection,

@@ -2,12 +2,13 @@
 """Collecte les nouveautes des flux RSS IA/tech et met a jour le corpus.
 
 Usage :
-  ./venv/bin/python scripts/collect_feeds.py --dry-run --limit 3
+  ./venv/bin/python scripts/collect_feeds.py --dry-run --ignore-window --limit 3
   ./venv/bin/python scripts/collect_feeds.py
   ./venv/bin/python scripts/collect_feeds.py --feeds openai,techcrunch
 
 Par defaut : selection IA/tech de `sources/news_rss.py`, fenetre 7 jours,
-10 entrees max par flux, 40 entrees max par run.
+10 entrees max par flux, 40 entrees max par run ; execution uniquement de
+22:00 a 08:00 (Europe/Paris) sauf --ignore-window.
 """
 
 from __future__ import annotations

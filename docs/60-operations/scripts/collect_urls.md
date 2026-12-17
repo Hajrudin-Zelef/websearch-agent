@@ -25,6 +25,7 @@
 ## Tests associés
 
 - `tests/test_collect_cli.py`
+- `tests/test_collect_dedup.py`
 - `tests/test_collector.py`
 
 ## Points de vigilance

@@ -32,6 +32,7 @@
 - `tests/test_apikeys.py`
 - `tests/test_auth.py`
 - `tests/test_auth_security.py`
+- `tests/test_collect_fetch.py`
 - `tests/test_corpus_admin.py`
 - `tests/test_csrf.py`
 - `tests/test_docs.py`

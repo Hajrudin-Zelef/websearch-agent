@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installe les timers systemd utilisateur de collecte automatique :
 #   - nws-collect-urls.timer  : inbox data/url_inbox.txt toutes les 30 min
-#   - nws-collect-feeds.timer : flux RSS IA/tech une fois par jour (06:15)
+#   - nws-collect-feeds.timer : flux RSS IA/tech chaque jour a 05:15 UTC
+# La collecte n'agit que dans la fenetre 22:00-08:00 Europe/Paris (filtre code).
 #
 # Usage :
 #   ./scripts/install-collect-timer.sh --dry-run

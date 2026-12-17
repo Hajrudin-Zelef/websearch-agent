@@ -2,13 +2,14 @@
 """Collecte les URLs deposees dans l'inbox et met a jour le corpus.
 
 Usage :
-  ./venv/bin/python scripts/collect_urls.py --dry-run --limit 1
+  ./venv/bin/python scripts/collect_urls.py --dry-run --ignore-window --limit 1
   ./venv/bin/python scripts/collect_urls.py
   ./venv/bin/python scripts/collect_urls.py --force --push
 
 L'inbox par defaut est `data/url_inbox.txt` (une URL par ligne, Markdown accepte).
-Les URLs traitees sont retirees du fichier ; les erreurs sont retentees avec
-backoff et journalisees dans `data/url_errors.jsonl`.
+La collecte ne s'execute que de 22:00 a 08:00 (Europe/Paris) sauf --ignore-window.
+Les URLs traitees ou bloquees (CAPTCHA) sont retirees du fichier ; les erreurs
+temporaires sont retentees avec backoff et journalisees dans `data/url_errors.jsonl`.
 """
 
 from __future__ import annotations

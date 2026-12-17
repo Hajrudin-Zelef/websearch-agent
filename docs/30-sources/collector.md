@@ -19,7 +19,7 @@
 - `class CollectionStaging` — Staging d'une collection : dedup, formatage, validation, ecriture locale.
 - `def default_paths()` — Chemins par defaut, surcharges par variables d'environnement.
 - `def run_import_collect(staging_dir: Path, collection: str, *, corpus_dir: Path, repo_dir: Path, container: str='websearch-agent', push: bool=False)` — Appelle `scripts/import-collect.sh` (copie, commit/tag, reindexation).
-- `def collect_urls(*, inbox_path: Path, corpus_dir: Path, state_path: Path, errors_path: Path, lock_path: Path, corpus_repo: Path | None=None, staging_root: Path | None=None, collection: str | None=None, dry_run: bool=False, ignore_backoff: bool=False, limit: int | None=None, fetcher=None, importer=None, container: str='websearch-agent', push: bool=False, now: datetime | None=None)` — Traite l'inbox d'URLs : fetch, formatage, staging, import, etat.
+- `def collect_urls(*, inbox_path: Path, corpus_dir: Path, state_path: Path, errors_path: Path, lock_path: Path, corpus_repo: Path | None=None, staging_root: Path | None=None, collection: str | None=None, dry_run: bool=False, ignore_backoff: bool=False, ignore_window: bool=False, dedup_db_path: Path | None=None, corpus_index_path: Path | None=None, limit: int | None=None, fetcher=None, importer=None, container: str='websearch-agent', push: bool=False, now: datetime | None=None)` — Traite l'inbox d'URLs : fetch, formatage, staging, import, etat.
 
 ## Dépendances
 
@@ -28,6 +28,7 @@
 
 ## Données et effets de bord
 
+- Acces a une base SQLite locale.
 - Lit ou ecrit des fichiers sur disque.
 
 ## Événements loggés
@@ -37,9 +38,10 @@
 ## Tests associés
 
 - `tests/test_collect_cli.py`
+- `tests/test_collect_dedup.py`
 - `tests/test_collector.py`
 - `tests/test_feed_collector.py`
 
 ## Points de vigilance
 
-- 1 bloc(s) `except Exception` (chacun est journalise).
+- 3 bloc(s) `except Exception` (chacun est journalise).
