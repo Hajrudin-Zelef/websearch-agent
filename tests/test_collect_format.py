@@ -47,6 +47,17 @@ def test_derive_keywords_toujours_non_vide():
     assert fmt.derive_keywords("", "") == ["actualite"]
 
 
+def test_derive_keywords_ignore_les_urls():
+    words = fmt.derive_keywords(
+        "Introduction a Python",
+        "Voir https://docs.python.org/3/tutorial/ pour apprendre Python. "
+        "Les boucles et fonctions sont utiles.",
+    )
+    assert "https" not in words
+    assert "org" not in words
+    assert "python" in words
+
+
 def test_html_to_text_conserve_paragraphes_et_entites():
     html = "<p>Bonjour &amp; bienvenue.</p><p>Deuxieme <b>partie</b>.</p>"
     text = fmt.html_to_text(html)

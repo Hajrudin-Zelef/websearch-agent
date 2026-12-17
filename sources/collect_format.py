@@ -27,6 +27,10 @@ _STOPWORDS = frozenset({
     "have", "has", "into", "not", "you", "your", "its", "our", "their", "ont",
     "plus", "sans", "comme", "tout", "tous", "toute", "toutes", "entre", "apres",
     "avant", "selon", "chez", "etre", "avoir", "fait", "faire", "peut", "aussi",
+    "can", "may", "will", "use", "used", "using", "one", "two", "all", "any",
+    "more", "than", "when", "where", "which", "what", "how", "also", "been",
+    "being", "because", "about", "over", "only", "then", "there", "these",
+    "those", "such", "some", "other", "into",
 })
 
 
@@ -121,7 +125,8 @@ def derive_keywords(title: str, content: str, limit: int = 8) -> list[str]:
 
     def add(text: str, bonus: int) -> None:
         nonlocal position
-        for token in re.findall(r"[a-z0-9]+", _normalize_text(text)):
+        cleaned = re.sub(r"https?://\S+", " ", text or "")
+        for token in re.findall(r"[a-z0-9]+", _normalize_text(cleaned)):
             if len(token) < 3 or token.isdigit() or token in _STOPWORDS:
                 continue
             scores[token] = scores.get(token, 0) + 1 + bonus

@@ -494,8 +494,11 @@ def collect_urls(
 
         for url in pending:
             key = _canonical_key(url)
-            host = urlsplit(url).hostname or "web"
+            host = "web"
             try:
+                parsed_host = urlsplit(url).hostname
+                if parsed_host:
+                    host = parsed_host
                 fetched = fetch_fn(url) or {}
                 title = str(fetched.get("title") or "")
                 content = str(fetched.get("content") or "")
@@ -596,7 +599,12 @@ def collect_urls(
 
         save_state(state_path, state)
         if done_urls:
-            _atomic_write_text(inbox_path, remove_inbox_urls(inbox_text, done_urls))
+            processed_urls = {
+                u for u in raw_urls
+                if (urls_state.get(_canonical_key(u)) or {}).get("status") in ("ok", "skipped")
+            }
+            processed_urls.update(done_urls)
+            _atomic_write_text(inbox_path, remove_inbox_urls(inbox_text, processed_urls))
         if owns_stage:
             try:
                 import shutil

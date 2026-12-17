@@ -22,14 +22,16 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-try:
-    from dotenv import load_dotenv
-
-    load_dotenv(ROOT / ".env")
-except ImportError:
-    print("python-dotenv absent : variables d'environnement non chargees", file=sys.stderr)
-
 from sources import collector
+
+
+def _load_env() -> None:
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv(ROOT / ".env")
+    except ImportError:
+        print("python-dotenv absent : variables d'environnement non chargees", file=sys.stderr)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -80,4 +82,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    _load_env()
     raise SystemExit(main())

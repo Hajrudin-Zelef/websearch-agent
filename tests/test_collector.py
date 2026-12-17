@@ -391,6 +391,77 @@ def test_collect_urls_verrou_actif_skippe_sans_defaire(tmp_path):
     assert summary["reason"] == "already_running"
 
 
+def test_collect_urls_url_malformee_isolee_et_autre_traitee(tmp_path):
+    p = _paths(tmp_path)
+    p["inbox_path"].write_text("http://[::1\nhttps://example.com/a\n", encoding="utf-8")
+
+    def fetcher(url):
+        return {"url": url, "title": "Article IA", "content": LONG_A, "channel": "jina"}
+
+    summary = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=p["staging_root"],
+        collection="collect-261217-urls",
+        fetcher=fetcher,
+        importer=lambda stage, name: {"ok": True},
+        now=NOW,
+    )
+    assert summary["ok"] is True
+    assert len(summary["added"]) == 1
+    assert len(summary["errors"]) == 1
+    assert "http://[::1" in summary["errors"][0]["url"]
+
+
+def test_collect_urls_ligne_multi_urls_se_nettoie_apres_succes(tmp_path):
+    p = _paths(tmp_path)
+    p["inbox_path"].write_text(
+        "https://example.com/a https://example.com/ko\n", encoding="utf-8"
+    )
+
+    def fetcher_first(url):
+        if url.endswith("/ko"):
+            raise collector.FetchError("temporaire")
+        return {"url": url, "title": "Article IA", "content": LONG_A, "channel": "jina"}
+
+    summary = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=tmp_path / "stage1",
+        collection="collect-261217-urls",
+        fetcher=fetcher_first,
+        importer=lambda stage, name: {"ok": True},
+        now=NOW,
+    )
+    assert len(summary["added"]) == 1
+    assert "example.com/ko" in p["inbox_path"].read_text(encoding="utf-8")
+
+    def fetcher_second(url):
+        return {"url": url, "title": "Astronomie", "content": LONG_B, "channel": "jina"}
+
+    summary2 = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=tmp_path / "stage2",
+        collection="collect-261218-urls",
+        ignore_backoff=True,
+        fetcher=fetcher_second,
+        importer=lambda stage, name: {"ok": True},
+        now=NOW,
+    )
+    assert len(summary2["added"]) == 1
+    assert "example.com" not in p["inbox_path"].read_text(encoding="utf-8")
+
+
 def test_etat_corrompu_leve_une_erreur_explicite(tmp_path):
     p = _paths(tmp_path)
     p["state_path"].write_text("{pas du json", encoding="utf-8")
