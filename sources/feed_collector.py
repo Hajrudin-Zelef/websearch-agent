@@ -109,12 +109,21 @@ def load_feed_entries(url: str) -> list[dict]:
     return entries
 
 
-def _append_feed_error(path: Path, feed: str, url: str, error: str, now: datetime) -> None:
+def _append_feed_error(
+    path: Path,
+    feed: str,
+    url: str,
+    error: str,
+    now: datetime,
+    *,
+    kind: str = "error",
+) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     line = json.dumps(
         {
             "ts": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "kind": kind,
             "feed": feed,
             "url": url,
             "error": error[:500],
@@ -273,6 +282,23 @@ def collect_feeds(
                         fetched = fetch_fn(link) or {}
                         content = str(fetched.get("content") or "")
                         channel = str(fetched.get("channel") or "jina")
+                    except collect_fetch.BlockedError as exc:
+                        message = str(exc)[:500]
+                        summary["blocked"].append({"feed": feed_key, "url": link, "reason": message})
+                        entries_state[key] = {
+                            "status": "blocked",
+                            "feed": feed_key,
+                            "url": link,
+                            "reason": message,
+                            "collection": collection_name,
+                            "fetched_at": stamp,
+                        }
+                        if not dry_run:
+                            _append_feed_error(
+                                errors_path, feed_key, link, message, now_dt, kind="blocked"
+                            )
+                        logger.warning("entree de flux bloquee (%s): %s", feed_key, message)
+                        continue
                     except Exception as exc:
                         message = str(exc)[:500]
                         summary["errors"].append({"feed": feed_key, "url": link, "error": message})
@@ -280,6 +306,24 @@ def collect_feeds(
                             _append_feed_error(errors_path, feed_key, link, message, now_dt)
                         logger.warning("repli contenu flux %s echoue: %s", feed_key, message)
                         continue
+                block_reason = collect_fetch.detect_block_page(title, content)
+                if block_reason:
+                    message = f"page bloquee: {block_reason}"[:500]
+                    summary["blocked"].append({"feed": feed_key, "url": link, "reason": message})
+                    entries_state[key] = {
+                        "status": "blocked",
+                        "feed": feed_key,
+                        "url": link,
+                        "reason": message,
+                        "collection": collection_name,
+                        "fetched_at": stamp,
+                    }
+                    if not dry_run:
+                        _append_feed_error(
+                            errors_path, feed_key, link, message, now_dt, kind="blocked"
+                        )
+                    logger.warning("entree de flux bloquee (%s): %s", feed_key, message)
+                    continue
                 result = staging.add(
                     title=title,
                     content=content,

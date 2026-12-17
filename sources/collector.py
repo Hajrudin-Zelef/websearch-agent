@@ -186,12 +186,21 @@ def save_state(path: Path, state: dict) -> None:
     _atomic_write_text(Path(path), json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
 
 
-def _append_error(path: Path, url: str, error: str, attempts: int, now: datetime) -> None:
+def _append_error(
+    path: Path,
+    url: str,
+    error: str,
+    attempts: int,
+    now: datetime,
+    *,
+    kind: str = "error",
+) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     line = json.dumps(
         {
             "ts": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "kind": kind,
             "url": url,
             "error": error[:500],
             "attempt": attempts,
@@ -416,7 +425,7 @@ def _state_skip(entry: dict | None, *, now_ts: float, ignore_backoff: bool) -> b
     if not isinstance(entry, dict):
         return False
     status = entry.get("status")
-    if status in ("ok", "skipped"):
+    if status in ("ok", "skipped", "blocked"):
         return True
     if status == "error" and not ignore_backoff:
         try:
@@ -595,6 +604,21 @@ def collect_urls(
                     }
                 else:
                     raise FetchError(result.get("reason") or "chunk invalide")
+            except collect_fetch.BlockedError as exc:
+                message = str(exc)[:500]
+                done_urls.add(url)
+                urls_state[key] = {
+                    "status": "blocked",
+                    "reason": message,
+                    "collection": collection_name,
+                    "fetched_at": stamp,
+                    "attempts": 0,
+                    "next_retry_at": 0,
+                }
+                summary["blocked"].append({"url": url, "reason": message})
+                if not dry_run:
+                    _append_error(errors_path, url, message, 1, now_dt, kind="blocked")
+                logger.warning("URL bloquee ignoree (%s): %s", host, message)
             except Exception as exc:
                 message = str(exc)[:500]
                 previous = urls_state.get(key)
@@ -658,7 +682,8 @@ def collect_urls(
         save_state(state_path, state)
         processed_urls = {
             u for u in raw_urls
-            if (urls_state.get(_canonical_key(u)) or {}).get("status") in ("ok", "skipped")
+            if (urls_state.get(_canonical_key(u)) or {}).get("status")
+            in ("ok", "skipped", "blocked")
         }
         if processed_urls:
             _atomic_write_text(inbox_path, remove_inbox_urls(inbox_text, processed_urls))

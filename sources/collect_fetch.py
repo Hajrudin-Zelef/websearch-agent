@@ -29,8 +29,45 @@ _DOCUMENT_SUFFIXES = (".md", ".txt", ".json", ".csv", ".yml", ".yaml")
 _USER_AGENT = "NWS-Collector/1.0"
 
 
+_TITLE_BLOCK_RE = re.compile(
+    r"(just a moment|attention required|access denied|verify you are human|"
+    r"checking your browser|security check|one more step|are you a robot|"
+    r"human verification|ddos-guard|please wait)",
+    re.IGNORECASE,
+)
+_BODY_BLOCK_RE = re.compile(
+    r"(verify you are human|checking your browser before accessing|"
+    r"please complete the security check|cf-chl|cf-turnstile|g-recaptcha|"
+    r"h-captcha|captcha-delivery|unusual traffic from your computer|"
+    r"enable javascript and cookies to continue|just a moment\.\.\.|"
+    r"attention required!|access denied|are you a robot|"
+    r"please verify you are human|prove you are human)",
+    re.IGNORECASE,
+)
+
+
 class FetchError(RuntimeError):
     """Echec de recuperation d'une URL (reseau, contenu vide, SSRF)."""
+
+
+class BlockedError(FetchError):
+    """Page bloquee (CAPTCHA, verification humaine, HTTP 401/403/451)."""
+
+
+def detect_block_page(title: str, content: str) -> str:
+    """Detecte une page de defi CAPTCHA/blocage. Retourne une raison ou ''."""
+    clean_title = re.sub(r"\s+", " ", title or "").strip()
+    body = content or ""
+    head = re.sub(r"\s+", " ", body[:1200])
+    if clean_title:
+        title_match = _TITLE_BLOCK_RE.search(clean_title)
+        if title_match and (
+            len(body) < 6000 or bool(_BODY_BLOCK_RE.search(head))
+        ):
+            return f"titre de blocage: {title_match.group(1).lower()}"
+    if _BODY_BLOCK_RE.search(head) and len(body) < 5000:
+        return "page de verification/captcha detectee"
+    return ""
 
 
 class RateLimiter:
@@ -214,12 +251,19 @@ def fetch_url(
     try:
         raw = fetcher(url) or {}
     except Exception as exc:
+        status_code = getattr(getattr(exc, "response", None), "status_code", None)
+        if status_code in (401, 403, 451):
+            logger.warning("acces refuse (HTTP %s) pour %s", status_code, urlsplit(url).hostname)
+            raise BlockedError(f"acces refuse (HTTP {status_code})") from exc
         logger.warning("recuperation Jina echouee pour %s: %s", urlsplit(url).hostname, exc)
         raise FetchError(f"recuperation impossible: {exc}") from exc
     content = extract_jina_body(str(raw.get("content") or ""))
     if not content:
         raise FetchError("contenu vide")
     title = str(raw.get("title") or "").strip() or _document_title(url)
+    reason = detect_block_page(title, content)
+    if reason:
+        raise BlockedError(f"page bloquee: {reason}")
     return {
         "url": url,
         "title": title,

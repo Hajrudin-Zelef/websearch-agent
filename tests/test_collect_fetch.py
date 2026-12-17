@@ -156,6 +156,69 @@ def test_fetch_url_erreur_jina_leve_fetcherror():
         )
 
 
+def test_detect_block_page_captcha_et_garde_faux_positif():
+    assert cf.detect_block_page(
+        "Just a moment...",
+        "Checking your browser before accessing example.com. Please wait.",
+    )
+    assert cf.detect_block_page(
+        "Attention Required! | Cloudflare",
+        "Please complete the security check to access the site.",
+    )
+    assert cf.detect_block_page("Verify you are human", "Please verify you are human.")
+    article = (
+        "Cet article explique le fonctionnement des CAPTCHA et des defenses anti-robots. "
+        "Un CAPTCHA demande parfois de verifier que vous etes humain. " * 120
+    )
+    assert cf.detect_block_page("Comment fonctionnent les CAPTCHA", article) == ""
+
+
+def test_fetch_url_page_captcha_leve_blocked_error():
+    with pytest.raises(cf.BlockedError):
+        cf.fetch_url(
+            "https://example.com/protege",
+            validate=lambda url: {"safe": True, "reason": ""},
+            jina_fetcher=lambda url: {
+                "title": "Just a moment...",
+                "content": (
+                    "Title: Just a moment...\n\nMarkdown Content:\n"
+                    "Checking your browser before accessing example.com. Please wait."
+                ),
+            },
+            limiter=_NoopLimiter(),
+        )
+
+
+def test_fetch_url_http_403_blocked_mais_429_transitoire():
+    class _HttpError(RuntimeError):
+        def __init__(self, status_code):
+            super().__init__(f"HTTP {status_code}")
+            self.response = type("R", (), {"status_code": status_code})()
+
+    def unauthorized(url):
+        raise _HttpError(403)
+
+    with pytest.raises(cf.BlockedError):
+        cf.fetch_url(
+            "https://example.com/protege",
+            validate=lambda url: {"safe": True, "reason": ""},
+            jina_fetcher=unauthorized,
+            limiter=_NoopLimiter(),
+        )
+
+    def rate_limited(url):
+        raise _HttpError(429)
+
+    with pytest.raises(cf.FetchError) as excinfo:
+        cf.fetch_url(
+            "https://example.com/limite",
+            validate=lambda url: {"safe": True, "reason": ""},
+            jina_fetcher=rate_limited,
+            limiter=_NoopLimiter(),
+        )
+    assert not isinstance(excinfo.value, cf.BlockedError)
+
+
 def test_rate_limiter_espace_les_appels():
     clock_value = [0.0]
     sleeps = []

@@ -182,6 +182,57 @@ def test_collect_feeds_flux_en_erreur_isole(tmp_path):
     assert "flux mort" in error_lines[0]
 
 
+def test_collect_feeds_entree_bloquee_marquee_et_suivante(tmp_path):
+    p = _paths(tmp_path)
+    entries = [
+        {"title": "Page protegee", "link": "https://example.com/protege", "summary": "court"},
+        _entry("Article valide", "https://example.com/ok", _long("tech")),
+    ]
+
+    def fetcher(url):
+        raise fc.collect_fetch.BlockedError("page bloquee: captcha")
+
+    summary = fc.collect_feeds(
+        feed_state_path=p["feed_state_path"],
+        corpus_dir=p["corpus_dir"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=p["staging_root"],
+        collection="collect-261217-veille-ia",
+        feed_names=["techcrunch"],
+        feed_loader=lambda url: entries,
+        fetcher=fetcher,
+        importer=lambda stage, name: {"ok": True},
+        now=NOW,
+    )
+    assert summary["ok"] is True
+    assert len(summary["added"]) == 1
+    assert len(summary["blocked"]) == 1
+    state = json.loads(p["feed_state_path"].read_text(encoding="utf-8"))
+    assert state["entries"]["example.com/protege"]["status"] == "blocked"
+    assert state["entries"]["example.com/ok"]["status"] == "ok"
+    lines = p["errors_path"].read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines) == 1
+    assert json.loads(lines[0])["kind"] == "blocked"
+
+    # Run suivant : l'entree bloquee n'est pas retentee.
+    summary2 = fc.collect_feeds(
+        feed_state_path=p["feed_state_path"],
+        corpus_dir=p["corpus_dir"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=tmp_path / "stage2",
+        collection="collect-261218-veille-ia",
+        feed_names=["techcrunch"],
+        feed_loader=lambda url: entries,
+        fetcher=lambda url: pytest.fail("bloquee ne doit pas etre retentee"),
+        importer=lambda stage, name: {"ok": True},
+        now=NOW,
+    )
+    assert summary2["added"] == []
+    assert summary2["blocked"] == []
+
+
 def test_collect_feeds_dedup_proche_et_skip(tmp_path):
     p = _paths(tmp_path)
     same = _long("robotique")

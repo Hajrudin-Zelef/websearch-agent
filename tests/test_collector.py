@@ -570,6 +570,71 @@ def test_collect_urls_ignore_window_traite_quand_meme(tmp_path):
     assert len(summary["added"]) == 1
 
 
+def test_collect_urls_lien_bloque_retire_et_passe_au_suivant(tmp_path):
+    p = _paths(tmp_path)
+    p["inbox_path"].write_text(
+        "https://example.com/protege\nhttps://example.com/ok\n", encoding="utf-8"
+    )
+
+    def fetcher(url):
+        if url.endswith("/protege"):
+            raise collector.collect_fetch.BlockedError("page bloquee: captcha")
+        return {
+            "url": url, "title": "Article IA", "content": LONG_A, "channel": "jina",
+        }
+
+    imported = []
+
+    def importer(stage, name):
+        imported.append((name, len(list(stage.rglob("*.md")))))
+        return {"ok": True}
+
+    summary = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=p["staging_root"],
+        collection="collect-261217-urls",
+        fetcher=fetcher,
+        importer=importer,
+        now=NOW,
+    )
+    assert summary["ok"] is True
+    assert len(summary["added"]) == 1
+    assert len(summary["blocked"]) == 1
+    assert summary["blocked"][0]["url"] == "https://example.com/protege"
+    assert imported == [("collect-261217-urls", 1)]
+    assert p["inbox_path"].read_text(encoding="utf-8").strip() == ""
+    state = json.loads(p["state_path"].read_text(encoding="utf-8"))
+    blocked_key = fmt.canonical_url("https://example.com/protege")
+    assert state["urls"][blocked_key]["status"] == "blocked"
+    assert "captcha" in state["urls"][blocked_key]["reason"]
+    lines = p["errors_path"].read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines) == 1
+    entry = json.loads(lines[0])
+    assert entry["kind"] == "blocked"
+    assert "captcha" in entry["error"]
+
+    # Si l'URL bloquee est re-deposee, elle est retiree sans nouvel appel.
+    p["inbox_path"].write_text("https://example.com/protege\n", encoding="utf-8")
+    summary2 = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=tmp_path / "stage2",
+        collection="collect-261218-urls",
+        fetcher=lambda url: pytest.fail("une URL bloquee ne doit pas etre retentee"),
+        importer=lambda stage, name: pytest.fail("aucun import attendu"),
+        now=NOW,
+    )
+    assert summary2["added"] == []
+    assert p["inbox_path"].read_text(encoding="utf-8").strip() == ""
+
+
 def test_etat_corrompu_leve_une_erreur_explicite(tmp_path):
     p = _paths(tmp_path)
     p["state_path"].write_text("{pas du json", encoding="utf-8")
