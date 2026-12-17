@@ -15,10 +15,20 @@ class _FakeResp:
         return None
 
 
-def test_cle_absente_leve_runtimeerror(monkeypatch):
+def test_cle_absente_appel_sans_authorization(monkeypatch):
     monkeypatch.setattr(jina_reader, "get_secret", lambda name: "")
-    with pytest.raises(RuntimeError):
-        jina_reader.jina_read("https://example.com/x")
+    monkeypatch.setattr(jina_reader, "validate_url_for_fetch", lambda url: {"safe": True})
+    seen_headers = {}
+
+    def fake_get(url, timeout=None, headers=None):
+        seen_headers.update(headers or {})
+        return _FakeResp("Title: Sans cle\n\nContenu de la page.")
+
+    monkeypatch.setattr(jina_reader.requests, "get", fake_get)
+    page = jina_reader.jina_read("https://example.com/x")
+    assert "Authorization" not in seen_headers
+    assert page["title"] == "Sans cle"
+    assert "Contenu" in page["content"]
 
 
 def test_url_privee_levee_valueerror(monkeypatch):

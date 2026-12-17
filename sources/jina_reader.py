@@ -11,13 +11,13 @@ _URL = "https://r.jina.ai/"
 
 
 def jina_read(url: str, max_chars: int = 3000) -> dict:
-    key = get_secret("JINA_API_KEY")
-    if not key:
-        raise RuntimeError("JINA_API_KEY non definie.")
+    key = (get_secret("JINA_API_KEY") or "").strip()
     if not validate_url_for_fetch(url)["safe"]:
         raise ValueError("URL refusee (SSRF)")
-    resp = requests.get(_URL + url, timeout=15,
-                        headers={"Authorization": f"Bearer {key}", "Accept": "text/plain"})
+    headers = {"Accept": "text/plain"}
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    resp = requests.get(_URL + url, timeout=15, headers=headers)
     resp.raise_for_status()
     text = resp.text
     title = ""
