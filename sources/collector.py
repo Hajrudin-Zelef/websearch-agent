@@ -149,17 +149,17 @@ def remove_inbox_urls(text: str, done_urls: set[str]) -> str:
     return result
 
 
-def load_state(path: Path) -> dict:
-    """Charge l'etat JSON des URLs. Un etat corrompu leve CollectorError."""
+def load_state(path: Path, *, key: str = "urls") -> dict:
+    """Charge l'etat JSON. Un etat corrompu leve CollectorError."""
     path = Path(path)
     if not path.is_file():
-        return {"urls": {}}
+        return {key: {}}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise CollectorError(f"etat URLs illisible: {exc}") from exc
-    if not isinstance(data, dict) or not isinstance(data.get("urls"), dict):
-        raise CollectorError("etat URLs invalide (cle 'urls' attendue)")
+        raise CollectorError(f"etat illisible: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get(key), dict):
+        raise CollectorError(f"etat invalide (cle '{key}' attendue)")
     return data
 
 
@@ -333,6 +333,7 @@ def default_paths() -> dict[str, Path]:
         "state": Path(os.getenv("URL_STATE_PATH") or (data_dir / "url_state.json")),
         "errors": Path(os.getenv("URL_ERRORS_PATH") or (data_dir / "url_errors.jsonl")),
         "feed_state": Path(os.getenv("FEED_STATE_PATH") or (data_dir / "feed_seen.json")),
+        "feed_errors": Path(os.getenv("FEED_ERRORS_PATH") or (data_dir / "feed_errors.jsonl")),
         "lock": Path(os.getenv("COLLECT_LOCK_PATH") or (data_dir / "collect.lock")),
         "corpus": corpus_dir,
         "repo": repo_dir,
