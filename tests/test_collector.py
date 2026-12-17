@@ -1,0 +1,398 @@
+"""Tests de sources/collector.py (inbox URLs, staging, etat, import — sans reseau)."""
+
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timezone
+
+import pytest
+
+from sources import collect_format as fmt
+from sources import collector
+
+
+LONG_A = (
+    "Premier article sur l'intelligence artificielle et les modeles open source. "
+    "Les equipes publient des benchmarks et des outils chaque semaine. " * 5
+)
+LONG_B = (
+    "Deuxieme article consacre a l'astronomie : les telescopes observent des "
+    "exoplanetes lointaines et des galaxies nouvelles. " * 5
+)
+NOW = datetime(2026, 12, 17, 20, 0, 0, tzinfo=timezone.utc)
+
+
+def _paths(tmp_path):
+    return {
+        "inbox_path": tmp_path / "inbox.txt",
+        "state_path": tmp_path / "state.json",
+        "errors_path": tmp_path / "errors.jsonl",
+        "lock_path": tmp_path / "collect.lock",
+        "corpus_dir": tmp_path / "corpus",
+        "staging_root": tmp_path / "stage",
+    }
+
+
+def test_extract_inbox_urls_texte_et_markdown():
+    text = (
+        "# Mes URLs\n"
+        "- https://example.com/a\n"
+        "https://example.com/b?utm_source=x\n"
+        "  * https://example.com/a\n"
+        "note sans lien\n"
+    )
+    urls = collector.extract_inbox_urls(text)
+    assert urls == [
+        "https://example.com/a",
+        "https://example.com/b?utm_source=x",
+    ]
+
+
+def test_remove_inbox_urls_supprime_lignes_traitees_et_garde_commentaires():
+    text = (
+        "# Titre\n"
+        "- https://example.com/a\n"
+        "- https://example.com/b\n"
+        "https://example.com/c\n"
+    )
+    done = {"https://example.com/a"}
+    result = collector.remove_inbox_urls(text, done)
+    assert "# Titre" in result
+    assert "example.com/a" not in result
+    assert "example.com/b" in result
+    assert "example.com/c" in result
+
+
+def test_filelock_empeche_concurrent_puis_libere(tmp_path):
+    lock_path = tmp_path / "collect.lock"
+    with collector.FileLock(lock_path):
+        assert lock_path.exists()
+        with pytest.raises(collector.AlreadyRunning):
+            with collector.FileLock(lock_path):
+                pass
+    assert not lock_path.exists()
+    with collector.FileLock(lock_path):
+        pass
+
+
+def test_filelock_reprend_un_verrou_obsolete(tmp_path):
+    lock_path = tmp_path / "collect.lock"
+    lock_path.write_text("vieux", encoding="utf-8")
+    os.utime(lock_path, (0, 0))
+    with collector.FileLock(lock_path, stale_seconds=1):
+        assert lock_path.exists()
+
+
+def test_staging_ajoute_valide_et_detecte_doublons(tmp_path):
+    root = tmp_path / "stage"
+    staging = collector.CollectionStaging(root, "collect-261217-urls", now=NOW)
+    added = staging.add(
+        title="Article IA",
+        content=LONG_A,
+        source_url="https://example.com/a",
+        domain="example-com",
+        section="Collecte URLs",
+        channel="jina",
+    )
+    assert added["status"] == "added"
+    assert added["path"].endswith(".md")
+    target = root / added["path"]
+    assert target.is_file()
+    text = target.read_text(encoding="utf-8")
+    ok, reason = fmt.validate_chunk_markdown(text)
+    assert ok, reason
+    assert 'fetched_at: "2026-12-17T20:00:00Z"' in text
+
+    dup = staging.add(
+        title="Autre titre",
+        content=LONG_A,
+        source_url="https://example.com/other",
+        domain="example-com",
+        section="Collecte URLs",
+        channel="jina",
+    )
+    assert dup["status"] == "duplicate"
+
+    near = staging.add(
+        title="Article IA",
+        content=LONG_A + " Petite difference.",
+        source_url="https://example.com/bis",
+        domain="example-com",
+        section="Collecte URLs",
+        channel="jina",
+    )
+    assert near["status"] == "near_duplicate"
+
+    invalid = staging.add(
+        title="Court",
+        content="Trop court.",
+        source_url="https://example.com/c",
+        domain="example-com",
+        section="Collecte URLs",
+        channel="jina",
+    )
+    assert invalid["status"] == "invalid"
+    assert "court" in invalid["reason"].lower()
+
+
+def test_staging_detecte_doublon_dans_collection_existante(tmp_path):
+    corpus_dir = tmp_path / "corpus"
+    existing_dir = corpus_dir / "collect-261216-urls"
+    existing_dir.mkdir(parents=True)
+    existing_text = fmt.build_chunk_markdown(
+        collection="collect-261216-urls",
+        title="Article existant",
+        content=LONG_A,
+        source_url="https://example.com/old",
+        channel="jina",
+        fetched_at="2026-12-16T10:00:00Z",
+        domain="example-com",
+        section="Collecte URLs",
+        keywords=["article"],
+    )
+    (existing_dir / "example-com").mkdir()
+    (existing_dir / "example-com" / "article-existant.md").write_text(existing_text, encoding="utf-8")
+
+    staging = collector.CollectionStaging(
+        tmp_path / "stage",
+        "collect-261217-urls",
+        existing_collection_dir=existing_dir,
+        now=NOW,
+    )
+    result = staging.add(
+        title="Nouveau titre",
+        content=LONG_A,
+        source_url="https://example.com/new",
+        domain="example-com",
+        section="Collecte URLs",
+        channel="jina",
+    )
+    assert result["status"] == "duplicate"
+
+
+def test_collect_urls_dry_run_sans_effet_de_bord(tmp_path):
+    p = _paths(tmp_path)
+    p["inbox_path"].write_text(
+        "https://example.com/a\nhttps://example.com/b\n", encoding="utf-8"
+    )
+    calls = []
+
+    def fetcher(url):
+        calls.append(url)
+        return {
+            "url": url,
+            "title": "Article IA" if url.endswith("/a") else "Article espace",
+            "content": LONG_A if url.endswith("/a") else LONG_B,
+            "channel": "jina",
+        }
+
+    imported = []
+    summary = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=p["staging_root"],
+        collection="collect-261217-urls",
+        dry_run=True,
+        fetcher=fetcher,
+        importer=lambda stage, name: imported.append((stage, name)) or {"ok": True},
+        now=NOW,
+    )
+    assert summary["ok"] is True
+    assert summary["dry_run"] is True
+    assert summary["imported"] is False
+    assert len(summary["added"]) == 2
+    assert len(calls) == 2
+    assert imported == []
+    assert not p["state_path"].exists()
+    assert p["inbox_path"].read_text(encoding="utf-8").strip().endswith("/b")
+    assert summary["staging_dir"]
+    assert list(p["staging_root"].rglob("*.md"))
+
+
+def test_collect_urls_importe_et_met_a_jour_etat_inbox_erreurs(tmp_path):
+    p = _paths(tmp_path)
+    p["inbox_path"].write_text(
+        "https://example.com/a\nhttps://example.com/ko\n", encoding="utf-8"
+    )
+
+    def fetcher(url):
+        if url.endswith("/ko"):
+            raise collector.FetchError("site bloque")
+        return {
+            "url": url,
+            "title": "Article IA",
+            "content": LONG_A,
+            "channel": "native",
+        }
+
+    imported = []
+
+    def importer(stage, name):
+        imported.append((stage, name, len(list(stage.rglob("*.md")))))
+        return {"ok": True}
+
+    summary = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=p["staging_root"],
+        collection="collect-261217-urls",
+        fetcher=fetcher,
+        importer=importer,
+        now=NOW,
+    )
+    assert summary["ok"] is True
+    assert summary["imported"] is True
+    assert len(summary["added"]) == 1
+    assert len(summary["errors"]) == 1
+    assert imported and imported[0][1] == "collect-261217-urls"
+    assert imported[0][2] == 1
+    inbox = p["inbox_path"].read_text(encoding="utf-8")
+    assert "example.com/a" not in inbox
+    assert "example.com/ko" in inbox
+    state = json.loads(p["state_path"].read_text(encoding="utf-8"))
+    ok_key = fmt.canonical_url("https://example.com/a")
+    ko_key = fmt.canonical_url("https://example.com/ko")
+    assert state["urls"][ok_key]["status"] == "ok"
+    assert state["urls"][ok_key]["content_hash"]
+    assert state["urls"][ko_key]["status"] == "error"
+    assert state["urls"][ko_key]["attempts"] == 1
+    assert state["urls"][ko_key]["next_retry_at"] > NOW.timestamp()
+    error_lines = p["errors_path"].read_text(encoding="utf-8").strip().splitlines()
+    assert len(error_lines) == 1
+    assert "site bloque" in error_lines[0]
+
+    # Deuxieme run : l'erreur est en backoff, aucun nouvel appel reseau.
+    called_again = []
+
+    def fetcher2(url):
+        called_again.append(url)
+        return {"url": url, "title": "Article IA", "content": LONG_A, "channel": "jina"}
+
+    summary2 = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=tmp_path / "stage2",
+        collection="collect-261217-urls",
+        fetcher=fetcher2,
+        importer=importer,
+        now=NOW,
+    )
+    assert summary2["added"] == []
+    assert called_again == []
+
+    # Mode force (ignore backoff) : nouvelle tentative, succes.
+    fixed = []
+
+    def fetcher3(url):
+        fixed.append(url)
+        return {"url": url, "title": "Article IA", "content": LONG_A, "channel": "jina"}
+
+    summary3 = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=tmp_path / "stage3",
+        collection="collect-261218-urls",
+        ignore_backoff=True,
+        fetcher=fetcher3,
+        importer=importer,
+        now=NOW,
+    )
+    assert fixed == ["https://example.com/ko"]
+    assert len(summary3["added"]) == 1
+    assert p["inbox_path"].read_text(encoding="utf-8").strip() == ""
+
+
+def test_collect_urls_echec_import_preserve_etat_et_inbox(tmp_path):
+    p = _paths(tmp_path)
+    p["inbox_path"].write_text("https://example.com/a\n", encoding="utf-8")
+    summary = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=p["staging_root"],
+        collection="collect-261217-urls",
+        fetcher=lambda url: {
+            "url": url, "title": "Article IA", "content": LONG_A, "channel": "jina",
+        },
+        importer=lambda stage, name: {"ok": False, "error": "docker indisponible"},
+        now=NOW,
+    )
+    assert summary["ok"] is False
+    assert "docker" in summary["error"]
+    assert not p["state_path"].exists()
+    assert "example.com/a" in p["inbox_path"].read_text(encoding="utf-8")
+
+
+def test_collect_urls_limite_par_run(tmp_path):
+    p = _paths(tmp_path)
+    p["inbox_path"].write_text(
+        "https://example.com/a\nhttps://example.com/b\nhttps://example.com/c\n",
+        encoding="utf-8",
+    )
+    seen = []
+
+    def fetcher(url):
+        seen.append(url)
+        title = f"Article {url.rsplit('/', 1)[-1].upper()}"
+        content = (f"Contenu unique numero {url[-1]} sur un sujet precis. " * 8)
+        return {"url": url, "title": title, "content": content, "channel": "jina"}
+
+    summary = collector.collect_urls(
+        inbox_path=p["inbox_path"],
+        corpus_dir=p["corpus_dir"],
+        state_path=p["state_path"],
+        errors_path=p["errors_path"],
+        lock_path=p["lock_path"],
+        staging_root=p["staging_root"],
+        collection="collect-261217-urls",
+        limit=1,
+        fetcher=fetcher,
+        importer=lambda stage, name: {"ok": True},
+        now=NOW,
+    )
+    assert seen == ["https://example.com/a"]
+    assert len(summary["added"]) == 1
+    inbox = p["inbox_path"].read_text(encoding="utf-8")
+    assert "example.com/b" in inbox and "example.com/c" in inbox
+
+
+def test_collect_urls_verrou_actif_skippe_sans_defaire(tmp_path):
+    p = _paths(tmp_path)
+    p["inbox_path"].write_text("https://example.com/a\n", encoding="utf-8")
+    with collector.FileLock(p["lock_path"]):
+        summary = collector.collect_urls(
+            inbox_path=p["inbox_path"],
+            corpus_dir=p["corpus_dir"],
+            state_path=p["state_path"],
+            errors_path=p["errors_path"],
+            lock_path=p["lock_path"],
+            staging_root=p["staging_root"],
+            collection="collect-261217-urls",
+            fetcher=lambda url: pytest.fail("fetch ne doit pas etre appele"),
+            importer=lambda stage, name: {"ok": True},
+            now=NOW,
+        )
+    assert summary["skipped"] is True
+    assert summary["reason"] == "already_running"
+
+
+def test_etat_corrompu_leve_une_erreur_explicite(tmp_path):
+    p = _paths(tmp_path)
+    p["state_path"].write_text("{pas du json", encoding="utf-8")
+    with pytest.raises(collector.CollectorError):
+        collector.load_state(p["state_path"])

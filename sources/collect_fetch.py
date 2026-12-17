@@ -63,7 +63,7 @@ def wiki_api_url(url: str) -> tuple[str, str] | None:
     """Retourne (langue, titre) pour une URL d'article Wikipedia, sinon None."""
     try:
         parts = urlsplit(url or "")
-    except ValueError:
+    except ValueError:  # silent-ok: URL malformee, pas un article Wikipedia
         return None
     host = (parts.hostname or "").lower()
     if not host.endswith(".wikipedia.org") or host.count(".") < 2:
