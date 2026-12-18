@@ -324,6 +324,41 @@ def test_fetch_url_rejette_article_hors_sujet_et_repli_main():
     assert "Autre actualite Android" not in result["content"]
 
 
+def test_fetch_url_jina_422_selector_continue_vers_repli_defaut():
+    class _Http422(RuntimeError):
+        def __init__(self, message):
+            super().__init__(message)
+            self.response = type("R", (), {"status_code": 422})()
+
+    calls = []
+    real = (
+        "Gemini Titanium est un modele de cybersecurite avec des benchmarks "
+        "et un acces restreint aux partenaires verifies. " * 15
+    )
+
+    def fake_reader(url, **kwargs):
+        calls.append(kwargs)
+        if kwargs.get("target_selector"):
+            raise _Http422(
+                "AssertionFailureError: No content available for URL with target selector article"
+            )
+        if kwargs.get("return_format") == "html":
+            raise _Http422("Unprocessable Entity")
+        return {"title": "Gemini Titanium est un modele", "content": real}
+
+    result = cf.fetch_url(
+        "https://example.com/article",
+        validate=lambda url: {"safe": True, "reason": ""},
+        jina_reader_fn=fake_reader,
+        limiter=_NoopLimiter(),
+    )
+    assert calls[0].get("target_selector") == "article"
+    assert calls[1].get("target_selector") == "main"
+    assert calls[2].get("return_format") == "html"
+    assert "target_selector" not in calls[3] and "return_format" not in calls[3]
+    assert "cybersecurite" in result["content"]
+
+
 def test_fetch_url_captcha_selector_leve_blocked_sans_repli():
     calls = []
 

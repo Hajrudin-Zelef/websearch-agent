@@ -257,6 +257,10 @@ def _fetch_jina_clean(
             raw = reader(url, max_chars=read_max, timeout=30.0, **opts) or {}
         except Exception as exc:
             status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            if status_code == 422:
+                last_reason = f"HTTP 422: {str(exc)[:160]}"
+                logger.debug("Jina 422 (%s) pour %s, repli suivant", opts or "defaut", hostname)
+                continue
             if status_code in (401, 403, 451):
                 logger.warning("acces refuse (HTTP %s) pour %s", status_code, hostname)
                 raise BlockedError(f"acces refuse (HTTP {status_code})") from exc
