@@ -25,6 +25,7 @@
 | `tests/test_collect_fetch.py` | 16 | test_wiki_api_url_extrait_langue_et_titre |
 | `tests/test_collect_format.py` | 11 | test_slugify_accents_et_punctuation |
 | `tests/test_collect_timer.py` | 1 | test_install_collect_timer_dry_run |
+| `tests/test_collect_tmux.py` | 1 | test_install_collect_tmux_dry_run |
 | `tests/test_collect_window.py` | 5 | test_bornes_hiver_paris |
 | `tests/test_collector.py` | 19 | test_extract_inbox_urls_texte_et_markdown |
 | `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |

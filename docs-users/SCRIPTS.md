@@ -87,6 +87,9 @@ Importe une collecte dans le corpus. Vérifier les chemins et les permissions av
 | `scripts/collect_urls.py` | Traite les URLs déposées dans `data/url_inbox.txt` : récupération (Wikipédia/API natives puis Jina Reader en repli), formatage frontmatter, dédup URL/hash/quasi-doublons + anti-doublon global, import et réindexation |
 | `scripts/collect_feeds.py` | Collecte les nouveautés d'une sélection de flux RSS IA/tech (`sources/news_rss.py`), fenêtre 7 jours par défaut, plafonds par flux et par run |
 | `scripts/install-collect-timer.sh` | Installe les timers systemd utilisateur (`nws-collect-urls.timer` toutes les 30 min, `nws-collect-feeds.timer` chaque jour à 05:15 UTC = 06:15 Paris en hiver / 07:15 en été) |
+| `scripts/install-collect-tmux.sh` | Installe le pipeline URLs dans un tmux détaché `nws-collect` maintenu par `nws-collect-tmux.service` (activé au démarrage, `Restart=always`, linger) et désactive `nws-collect-urls.timer` |
+| `scripts/collect_urls_daemon.sh` | Boucle persistante du pipeline URLs : exécute `collect_urls.py` puis attend le créneau :00/:30 UTC (log `data/logs/collect_urls_daemon.log`) |
+| `scripts/collect_tmux_supervisor.sh` | Superviseur systemd qui recrée la session tmux `nws-collect` si elle disparaît |
 
 **Fenêtre horaire** : la collecte ne s'exécute que de **22:00 à 08:00, heure `Europe/Paris`** (début inclus, fin exclue), pour les URLs comme pour les flux. Hors fenêtre, le script s'arrête immédiatement (`skipped: true, reason: hors_fenetre`) sans aucun appel réseau ni modification d'état/inbox. Réglages : `COLLECT_WINDOW_START`, `COLLECT_WINDOW_END`, `COLLECT_TIMEZONE`. Pour un run manuel de jour : `--ignore-window`.
 
@@ -113,6 +116,7 @@ Importe une collecte dans le corpus. Vérifier les chemins et les permissions av
 - Le frontmatter enrichi contient `fetched_at`, `content_hash`, `fetch_channel` (`native`/`rss`/`jina`) et `status` (`ok`).
 - Sans clé `JINA_API_KEY`, Jina Reader reste disponible (20 req/min) ; avec clé il passe à 500 RPM. La clé se saisit dans **Paramètres → Clés API → Jina** (coffre `data/settings.json`), jamais dans le dépôt.
 - Installation des timers (sans intervention) : `./scripts/install-collect-timer.sh --dry-run` puis `./scripts/install-collect-timer.sh --corpus-dir <chemin> --corpus-repo <dépôt>`.
+- **Pipeline URLs dans tmux persistant** : `./scripts/install-collect-tmux.sh --corpus-dir <chemin> --corpus-repo <dépôt>` installe `nws-collect-tmux.service` (activé au démarrage, linger requis), qui maintient la session détachée `nws-collect` ; désactive `nws-collect-urls.timer` pour éviter les doublons. Suivi : `tmux attach -t nws-collect` et `tail -f data/logs/collect_urls_daemon.log`.
 - Les erreurs réseau n'interrompent pas le run ; un fichier `data/url_errors.jsonl` / `data/feed_errors.jsonl` trace l'URL, l'erreur et la tentative (`kind: error` ou `blocked`).
 
 ---

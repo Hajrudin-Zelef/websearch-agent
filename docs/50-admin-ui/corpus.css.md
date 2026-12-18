@@ -29,6 +29,7 @@
 - `tests/test_collect_dedup.py`
 - `tests/test_collect_format.py`
 - `tests/test_collect_timer.py`
+- `tests/test_collect_tmux.py`
 - `tests/test_collector.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_admin.py`

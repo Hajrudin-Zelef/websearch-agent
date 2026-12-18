@@ -30,6 +30,7 @@
 
 ## Tests associés
 
+- `tests/test_collect_tmux.py`
 - `tests/test_search_enrich.py`
 
 ## Points de vigilance

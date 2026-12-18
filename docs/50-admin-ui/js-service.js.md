@@ -26,6 +26,7 @@
 ## Tests associés
 
 - `tests/test_admin_ia.py`
+- `tests/test_collect_tmux.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_doctor.py`
 - `tests/test_systemctl.py`
