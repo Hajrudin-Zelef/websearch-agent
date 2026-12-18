@@ -265,6 +265,62 @@ def test_best_excerpt_falls_back_to_body_without_match():
     assert corpus._best_excerpt("Rien ici.", ["kimi"]) == "Rien ici."
 
 
+def test_best_excerpt_ignore_titre_et_navigation_lustre():
+    """Le titre (qui matche les termes) ne doit pas produire un extrait vide de contenu."""
+    body = (
+        "# LFSCK Phase 3 - MDT-MDT Consistency High Level Design - Lustre Wiki\n\n"
+        "# LFSCK Phase 3 - MDT-MDT Consistency High Level Design\n\n"
+        "[Jump to navigation](https://wiki.lustre.org/page#mw-head)\n\n"
+        "[Jump to search](https://wiki.lustre.org/page#searchInput)\n\n"
+        "# Introduction\n\n"
+        "Lustre has supported Distributed Namespace Environment (DNE) mode since "
+        "the Lustre-2.4 release. LFSCK phase 3 verifies MDT-MDT consistency.\n"
+    )
+    terms = corpus._query_terms(
+        "Que dit la documentation Lustre sur LFSCK Phase 3 et la cohérence MDT-MDT"
+    )
+    excerpt = corpus._best_excerpt(body, terms)
+    assert "Jump to navigation" not in excerpt
+    assert "Jump to search" not in excerpt
+    assert "Lustre has supported" in excerpt
+    assert "LFSCK phase 3" in excerpt
+
+
+def test_best_excerpt_agrege_fragments_slides_frontier():
+    """Sur des slides, agréger la ligne utile et sa suite au lieu de prendre le boilerplate."""
+    body = (
+        "# Frontier Architecture — Slingshot Dragonfly (OLCF)\n\n"
+        "ORNL is managed by UT-Battelle LLC for the US Department of Energy\n"
+        "Frontier’s Architecture\n"
+        "Scott Atchley\n\n"
+        "•Cray Slingshot network with\n"
+        "dragonfly topology\n"
+        "All water cooled, even DIMMS and NICs\n"
+    )
+    terms = corpus._query_terms(
+        "Comment l'architecture Frontier de l'OLCF utilise-t-elle le réseau Slingshot Dragonfly"
+    )
+    excerpt = corpus._best_excerpt(body, terms)
+    assert "ORNL is managed by" not in excerpt
+    assert "Slingshot" in excerpt
+    assert "dragonfly topology" in excerpt
+
+
+def test_excerpt_is_usable():
+    assert corpus.excerpt_is_usable(
+        "LFSCK Phase 3 - MDT-MDT Consistency High Level Design - Lustre Wiki Jump to navigation",
+        "LFSCK Phase 3 - MDT-MDT Consistency High Level Design - Lustre Wiki",
+    ) is False
+    assert corpus.excerpt_is_usable(
+        "Frontier Architecture — Slingshot Dragonfly (OLCF) ORNL is managed by UT-Battelle LLC",
+        "Frontier Architecture — Slingshot Dragonfly (OLCF)",
+    ) is False
+    assert corpus.excerpt_is_usable(
+        "Lustre has supported Distributed Namespace Environment (DNE) mode since the Lustre-2.4 release.",
+        "LFSCK Phase 3 - MDT-MDT Consistency High Level Design - Lustre Wiki",
+    ) is True
+
+
 def test_corpora_lists_counts(index):
     corpora = index.corpora()
     assert corpora == [{"corpus": "demo", "chunks": 2}]

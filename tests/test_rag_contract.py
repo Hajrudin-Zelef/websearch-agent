@@ -157,10 +157,10 @@ def _rag_client(monkeypatch, result):
     return created, TestClient(app)
 
 
-def _payload(covered, bm25):
+def _payload(covered, bm25, snippet="un extrait suffisamment long pour passer le filtre des quarante caracteres", title="A"):
     return {
         "corpusVersion": "t", "covered": covered, "bm25Top": bm25, "rerankTop": None,
-        "hits": [{"title": "A", "path": "c/a.md", "corpus": "d", "snippet": "s"}],
+        "hits": [{"title": title, "path": "c/a.md", "corpus": "d", "snippet": snippet}],
     }
 
 
@@ -186,6 +186,25 @@ def test_rag_quality_true_on_solid_match(monkeypatch):
         body = http.post("/rag/search", json={"query": "vlan fortigate", "limit": 3},
                          headers={"X-API-Key": created["api_key"]}).json()
         assert body["quality"] is True
+    finally:
+        clients.delete_client(created["id"])
+
+
+def test_rag_quality_false_on_titre_et_navigation_sans_contenu(monkeypatch):
+    import clients
+
+    payload = _payload(
+        True,
+        24.4,
+        snippet="LFSCK Phase 3 - MDT-MDT Consistency High Level Design - Lustre Wiki Jump to navigation",
+        title="LFSCK Phase 3 - MDT-MDT Consistency High Level Design - Lustre Wiki",
+    )
+    created, http = _rag_client(monkeypatch, payload)
+    try:
+        body = http.post("/rag/search", json={"query": "Lustre LFSCK", "limit": 3},
+                         headers={"X-API-Key": created["api_key"]}).json()
+        assert body["covered"] is True
+        assert body["quality"] is False
     finally:
         clients.delete_client(created["id"])
 

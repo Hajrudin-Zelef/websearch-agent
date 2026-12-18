@@ -82,7 +82,19 @@ def _with_quality(res: dict) -> dict:
         score = float(res.get("bm25Top") or 0.0)
     except (TypeError, ValueError):  # silent-ok: score non numerique
         score = 0.0
-    res["quality"] = bool(res.get("covered")) and score >= corpus.QUALITY_MIN_BM25
+    hits = [hit for hit in (res.get("hits") or []) if isinstance(hit, dict)]
+    snippet_ok = any(
+        corpus.excerpt_is_usable(
+            str(hit.get("snippet") or ""),
+            str(hit.get("title") or ""),
+        )
+        for hit in hits
+    )
+    res["quality"] = (
+        bool(res.get("covered"))
+        and score >= corpus.QUALITY_MIN_BM25
+        and snippet_ok
+    )
     return res
 
 

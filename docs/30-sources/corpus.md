@@ -15,6 +15,7 @@
 - `def index_path(rel: str, trigger: str='mutation')` — Met a jour l'index pour un seul chunk (ajout, edition, suppression).
 - `def build_index(force: bool=False, trigger: str='manual')` — Construit/actualise l'index. Fail-open : retourne l'etat, jamais d'exception.
 - `def ensure_index()` — Construit l'index au premier usage (idempotent, un seul build).
+- `def excerpt_is_usable(snippet: str, title: str='')` — Un snippet est utile s'il reste de la prose hors titre et boilerplate.
 - `def model_families(query: str, max_families: int=3)` — Familles de modeles citees dans la requete, dans l'ordre, dedoublonnees.
 - `def search_multi(query: str, limit: int=3, corpus_name: str | None=None)` — `search` + apport par famille quand la requete en cite plusieurs.
 - `def search(query: str, limit: int=3, corpus: str | None=None)` — Recherche dans le corpus. Fail-open : resultat vide si tout echoue.

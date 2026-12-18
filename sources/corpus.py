@@ -25,6 +25,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import math
 import os
 import re
 import sqlite3
@@ -1369,6 +1370,104 @@ def _rerank(query: str, texts: list[str]) -> tuple[list[int] | None, float | Non
         return None, None
 
 
+_HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s+")
+_BOILERPLATE_LINE_RE = re.compile(
+    r"(?:^\[?\s*(?:jump to|skip to)\b|open slide master to edit|"
+    r"\bis managed by ut-battelle\b|\bpowered by\b|all rights reserved|"
+    r"privacy policy|cookie (?:policy|settings)|terms of (?:use|service))",
+    re.IGNORECASE,
+)
+_BOILERPLATE_TEXT_RE = re.compile(
+    r"(?:jump to (?:navigation|search)|skip to (?:main )?content|"
+    r"open slide master to edit|is managed by ut-battelle|powered by|"
+    r"all rights reserved|privacy policy|cookie (?:policy|settings)|"
+    r"terms of (?:use|service))",
+    re.IGNORECASE,
+)
+_EXCERPT_MIN_CHARS = 40
+_EXCERPT_MIN_WORDS = 6
+
+
+def _is_heading_line(line: str) -> bool:
+    return bool(_HEADING_RE.match(line or ""))
+
+
+def _is_boilerplate_line(line: str) -> bool:
+    text = (line or "").strip()
+    if not text:
+        return True
+    if len(text) <= 220 and _BOILERPLATE_LINE_RE.search(text):
+        return True
+    return bool(re.fullmatch(r"(?:[-*+]\s*)?(?:\[[^\]]*\]\([^)]*\)\s*)+", text))
+
+
+def excerpt_is_usable(snippet: str, title: str = "") -> bool:
+    """Un snippet est utile s'il reste de la prose hors titre et boilerplate."""
+    text = re.sub(r"\s+", " ", snippet or "").strip()
+    if title:
+        clean_title = re.sub(r"\s+", " ", title).strip()
+        if clean_title:
+            text = re.sub(
+                r"(?<!\w)" + re.escape(clean_title) + r"(?!\w)", " ", text, flags=re.IGNORECASE
+            )
+    text = _BOILERPLATE_TEXT_RE.sub(" ", text)
+    words = re.findall(r"[A-Za-zÀ-ÿ0-9]{2,}", text)
+    letters = sum(len(word) for word in words)
+    return letters >= _EXCERPT_MIN_CHARS and len(words) >= _EXCERPT_MIN_WORDS
+
+
+def _title_tokens(body: str, title: str = "") -> set[str]:
+    source = (title or "").strip()
+    if not source:
+        for line in (body or "").splitlines():
+            if not line.strip():
+                continue
+            if _is_heading_line(line):
+                source = re.sub(r"^\s{0,3}#{1,6}\s+", "", line).strip()
+            break
+    return {
+        token for token in re.findall(r"[a-z0-9]+", _normalize(source))
+        if len(token) >= 3
+    }
+
+
+def _is_title_like_line(line: str, title_tokens: set[str]) -> bool:
+    stripped = (line or "").strip()
+    if not stripped or len(stripped) > 120 or not title_tokens:
+        return False
+    tokens = [
+        token for token in re.findall(r"[a-z0-9]+", _normalize(stripped))
+        if len(token) >= 3
+    ]
+    if not tokens or len(tokens) > 8:
+        return False
+    return all(token in title_tokens for token in tokens)
+
+
+def _prose_block(lines: list[str], idx: int) -> str:
+    """Ligne de prose + suite si c'est un fragment (slides, liste courte)."""
+    block = [lines[idx].rstrip()]
+
+    def _is_fragment(text: str) -> bool:
+        stripped = text.strip()
+        if not stripped or len(stripped) > 180:
+            return False
+        if stripped.startswith(("•", "-", "*")):
+            return True
+        return not bool(re.search(r"[.!?…]\s*$", stripped))
+
+    j = idx + 1
+    while len(block) < 8 and j < len(lines) and _is_fragment(block[-1]):
+        candidate = lines[j].strip()
+        j += 1
+        if not candidate or _is_heading_line(candidate) or candidate.startswith("|"):
+            continue
+        if _is_boilerplate_line(candidate) or re.fullmatch(r"\d+", candidate):
+            continue
+        block.append(candidate)
+    return "\n".join(block)
+
+
 def _clean_snippet(text: str, limit: int = 400) -> str:
     """Nettoie un extrait Markdown pour l'affichage et l'injection prompt."""
     value = re.sub(r"^\s{0,3}#{1,6}\s*", "", text or "", flags=re.MULTILINE)
@@ -1451,6 +1550,7 @@ def _best_excerpt(
     prefer_dates: bool = False,
     prefer_prices: bool = False,
     prefer_ranks: bool = False,
+    title: str = "",
 ) -> str:
     """Extrait les lignes les plus pertinentes (tableau + en-tete + prose).
 
@@ -1469,6 +1569,15 @@ def _best_excerpt(
             if not terms or any(term in _normalize(line) for term in terms):
                 return _clean_snippet(line[:limit])
     norm_terms = [t for t in terms if t]
+    normalized_lines = [_normalize(line) for line in lines]
+    n_lines = max(1, len(lines))
+    term_weight = {
+        term: 1.0 + math.log((n_lines + 1) / (1 + sum(
+            1 for normalized in normalized_lines if term in normalized
+        )))
+        for term in norm_terms
+    }
+    doc_title_tokens = _title_tokens(body, title)
     patterns = [_entity_pattern(tokens) for tokens in (entities or [])]
     table_idx = -1
     table_score = -1.0
@@ -1481,9 +1590,10 @@ def _best_excerpt(
     rank_idx = -1
     rank_score = -1.0
     for i, line in enumerate(lines):
-        norm = _normalize(line)
+        norm = normalized_lines[i]
         entity_hits = sum(1 for pattern in patterns if pattern.search(norm))
         hits = sum(1 for t in norm_terms if t in norm) + 2.0 * entity_hits
+        weighted_hits = sum(term_weight.get(t, 1.0) for t in norm_terms if t in norm) + 2.0 * entity_hits
         if prefer_dates and _has_release_date(norm):
             score = (
                 2.0 * entity_hits
@@ -1518,9 +1628,32 @@ def _best_excerpt(
             if score > table_score:
                 table_score, table_idx = score, i
         else:
-            score = hits - min(len(line) / 4000.0, 0.4)
+            if _is_heading_line(line) or _is_boilerplate_line(line):
+                continue
+            if _is_title_like_line(line, doc_title_tokens):
+                continue
+            score = weighted_hits - min(len(line) / 4000.0, 0.4)
             if score > prose_score:
                 prose_score, prose_idx = score, i
+    if (
+        prose_idx < 0
+        and table_idx < 0
+        and price_idx < 0
+        and rank_idx < 0
+        and date_idx < 0
+    ):
+        for i, line in enumerate(lines):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("|"):
+                continue
+            if _is_heading_line(line) or _is_boilerplate_line(line):
+                continue
+            if _is_title_like_line(line, doc_title_tokens):
+                continue
+            if len(stripped) < 20:
+                continue
+            prose_idx = i
+            break
     parts: list[str] = []
     covered: set[int] = set()
     # Question de prix : le montant passe avant tout le reste.
@@ -1554,17 +1687,7 @@ def _best_excerpt(
         parts.append(_line_block(lines, table_idx))
         covered.add(table_idx)
     if prose_idx >= 0 and prose_idx not in covered:
-        prose_line = lines[prose_idx]
-        parts.append(prose_line)
-        # Un titre retenu seul ne dit rien : on ajoute la premiere phrase de
-        # prose qui suit (cas « GLM-5.3 — presentation » -> aucun fait).
-        if prose_line.lstrip().startswith("#"):
-            for j in range(prose_idx + 1, min(len(lines), prose_idx + 12)):
-                cand = lines[j].strip()
-                if not cand or cand.startswith(("#", "|")):
-                    continue
-                parts.append(cand)
-                break
+        parts.append(_prose_block(lines, prose_idx))
     if not parts:
         return _clean_snippet(body, limit)
     return _clean_snippet("\n".join(parts), limit)
@@ -1897,6 +2020,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             prefer_dates=temporal,
             prefer_prices=bool(_PRICE_QUERY_RE.search(_normalize(query))),
             prefer_ranks=bool(_RANK_QUERY_RE.search(_normalize(query))),
+            title=str(hit.get("title") or ""),
         )
     return {
         "corpusVersion": _version,
