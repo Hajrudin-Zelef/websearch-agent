@@ -166,6 +166,7 @@ def test_detect_block_page_captcha_et_garde_faux_positif():
         "Please complete the security check to access the site.",
     )
     assert cf.detect_block_page("Verify you are human", "Please verify you are human.")
+    assert cf.detect_block_page("请验证后继续...", "请验证后继续访问该页面")
     article = (
         "Cet article explique le fonctionnement des CAPTCHA et des defenses anti-robots. "
         "Un CAPTCHA demande parfois de verifier que vous etes humain. " * 120
@@ -285,7 +286,8 @@ def test_fetch_url_repli_main_puis_html_trafilatura():
     )
     assert calls[0].get("target_selector") == "article"
     assert calls[1].get("target_selector") == "main"
-    assert calls[2].get("return_format") == "html"
+    assert "target_selector" not in calls[2] and "return_format" not in calls[2]
+    assert calls[3].get("return_format") == "html"
     assert "Contenu de l article" in result["content"]
     assert "Publicite" not in result["content"]
     assert "A propos" not in result["content"]
@@ -354,8 +356,8 @@ def test_fetch_url_jina_422_selector_continue_vers_repli_defaut():
     )
     assert calls[0].get("target_selector") == "article"
     assert calls[1].get("target_selector") == "main"
-    assert calls[2].get("return_format") == "html"
-    assert "target_selector" not in calls[3] and "return_format" not in calls[3]
+    assert "target_selector" not in calls[2] and "return_format" not in calls[2]
+    assert len(calls) == 3
     assert "cybersecurite" in result["content"]
 
 
@@ -377,6 +379,11 @@ def test_fetch_url_captcha_selector_leve_blocked_sans_repli():
             limiter=_NoopLimiter(),
         )
     assert len(calls) == 1
+
+
+def test_default_limiter_reste_a_20_rpm_meme_avec_cle():
+    limiter = cf.default_limiter()
+    assert limiter.min_interval == 3.0
 
 
 def test_rate_limiter_espace_les_appels():

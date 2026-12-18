@@ -14,7 +14,6 @@ from urllib.parse import unquote, urlsplit
 
 import requests
 
-from core.secrets import has_secret
 from core.ssrf import validate_url_for_fetch
 from sources import collect_clean, jina_reader
 
@@ -33,7 +32,7 @@ _USER_AGENT = "NWS-Collector/1.0"
 _TITLE_BLOCK_RE = re.compile(
     r"(just a moment|attention required|access denied|verify you are human|"
     r"checking your browser|security check|one more step|are you a robot|"
-    r"human verification|ddos-guard|please wait)",
+    r"human verification|ddos-guard|please wait|请验证后继续|安全验证|人机验证)",
     re.IGNORECASE,
 )
 _BODY_BLOCK_RE = re.compile(
@@ -42,7 +41,8 @@ _BODY_BLOCK_RE = re.compile(
     r"h-captcha|captcha-delivery|unusual traffic from your computer|"
     r"enable javascript and cookies to continue|just a moment\.\.\.|"
     r"attention required!|access denied|are you a robot|"
-    r"please verify you are human|prove you are human)",
+    r"please verify you are human|prove you are human|请验证后继续|访问验证|"
+    r"安全验证|人机验证)",
     re.IGNORECASE,
 )
 
@@ -93,8 +93,8 @@ class RateLimiter:
 
 
 def default_limiter() -> RateLimiter:
-    """20 RPM sans cle Jina, ~500 RPM avec cle."""
-    return RateLimiter(0.15 if has_secret("JINA_API_KEY") else 3.0)
+    """Limiteur conservateur 20 RPM (sûr aussi en repli sans clé Jina)."""
+    return RateLimiter(3.0)
 
 
 def wiki_api_url(url: str) -> tuple[str, str] | None:
@@ -245,8 +245,8 @@ def _fetch_jina_clean(
     attempts = (
         {"target_selector": "article"},
         {"target_selector": "main"},
-        {"return_format": "html"},
         {},
+        {"return_format": "html"},
     )
     last_reason = "contenu insuffisant"
     for opts in attempts:

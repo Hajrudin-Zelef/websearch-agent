@@ -37,6 +37,39 @@ def test_url_privee_levee_valueerror(monkeypatch):
         jina_reader.jina_read("http://127.0.0.1/rss")
 
 
+def test_402_bascule_sans_cle_puis_met_en_cache(monkeypatch):
+    monkeypatch.setattr(jina_reader, "_key_exhausted", False)
+    monkeypatch.setattr(jina_reader, "get_secret", lambda name: "jina_test")
+    monkeypatch.setattr(jina_reader, "validate_url_for_fetch", lambda url: {"safe": True})
+    calls = []
+
+    class _R402:
+        status_code = 402
+        text = "InsufficientBalanceError"
+
+        def raise_for_status(self):
+            raise RuntimeError("402")
+
+    class _R200:
+        status_code = 200
+        text = "Title: OK\n\nContenu"
+
+        def raise_for_status(self):
+            return None
+
+    def fake_get(url, timeout=None, headers=None):
+        calls.append(dict(headers or {}))
+        return _R402() if len(calls) == 1 else _R200()
+
+    monkeypatch.setattr(jina_reader.requests, "get", fake_get)
+    page = jina_reader.jina_read("https://example.com/x")
+    assert page["title"] == "OK"
+    assert "Authorization" in calls[0]
+    assert "Authorization" not in calls[1]
+    jina_reader.jina_read("https://example.com/y")
+    assert "Authorization" not in calls[2]
+
+
 def test_headers_target_selector_et_return_format(monkeypatch):
     monkeypatch.setattr(jina_reader, "get_secret", lambda name: "jina_test")
     monkeypatch.setattr(jina_reader, "validate_url_for_fetch", lambda url: {"safe": True})
