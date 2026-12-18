@@ -25,6 +25,7 @@
 ## Tests associés
 
 - `tests/test_cache.py`
+- `tests/test_corpus.py`
 - `tests/test_corpus_export.py`
 - `tests/test_corpus_tool.py`
 - `tests/test_deepsearch.py`

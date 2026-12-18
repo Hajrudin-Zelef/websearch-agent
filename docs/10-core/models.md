@@ -29,6 +29,7 @@
 ## Tests associés
 
 - `tests/test_completion_budget.py`
+- `tests/test_corpus.py`
 - `tests/test_corpus_tool.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_crosslingual.py`

@@ -23,6 +23,7 @@
 
 ## Tests associés
 
+- `tests/test_corpus.py`
 - `tests/test_sources_new.py`
 
 ## Points de vigilance

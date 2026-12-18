@@ -336,6 +336,17 @@ _RANK_LINE_RE = re.compile(
 )
 _MONEY_RE = re.compile(r"\$\s*\d|\d\s*\$|\d+(?:[.,]\d+)?\s*/\s*\d+|\beur\b|\busd\b")
 
+_UNIT_PRICE_RE = re.compile(
+    r"(?:per\s+million|par\s+million|million\s+(?:input|output)\s+tokens?|"
+    r"million\s+de\s+tokens?|cache\s+(?:hit|miss)|"
+    r"(?:input|output)\s+tokens?\b|"
+    r"tokens?\s+(?:d'entree|de\s+sortie))"
+)
+_PRICE_TABLE_CONTEXT_RE = re.compile(
+    r"(?:per\s+million|par\s+million|prix\s+par\s+million|"
+    r"prices?\s+per\s+million|million\s+de\s+tokens?)"
+)
+
 # Question de calendrier (« quand est-il sorti ? ») : une date proche du nom
 # vaut mieux qu'une fiche de benchmarks sans date.
 _TEMPORAL_RE = re.compile(
@@ -1579,6 +1590,35 @@ def _best_excerpt(
     }
     doc_title_tokens = _title_tokens(body, title)
     patterns = [_entity_pattern(tokens) for tokens in (entities or [])]
+    version_tokens = sorted({
+        token
+        for tokens in (entities or [])
+        for token in tokens
+        if len(token) >= 2 and any(ch.isdigit() for ch in token)
+    })
+    attribution_patterns = patterns + [
+        re.compile(r"(?<![a-z0-9])" + re.escape(token) + r"(?![a-z0-9])")
+        for token in version_tokens
+    ]
+
+    def _nearest_attribution(idx: int) -> tuple[int, int] | None:
+        if not attribution_patterns:
+            return None
+        for dist in range(1, 7):
+            for j in (idx + dist, idx - dist):
+                if j < 0 or j >= len(lines):
+                    continue
+                candidate = lines[j]
+                if _is_heading_line(candidate) or _is_boilerplate_line(candidate):
+                    continue
+                if _MONEY_RE.search(normalized_lines[j]):
+                    continue
+                if normalized_lines[j].lstrip().startswith("sources"):
+                    continue
+                if any(pattern.search(normalized_lines[j]) for pattern in attribution_patterns):
+                    return dist, j
+        return None
+
     table_idx = -1
     table_score = -1.0
     prose_idx = -1
@@ -1587,6 +1627,7 @@ def _best_excerpt(
     date_score = -1.0
     price_idx = -1
     price_score = -1.0
+    price_attr_idx = -1
     rank_idx = -1
     rank_score = -1.0
     for i, line in enumerate(lines):
@@ -1604,14 +1645,31 @@ def _best_excerpt(
             if score > date_score:
                 date_score, date_idx = score, i
         if prefer_prices and _MONEY_RE.search(norm):
+            explicit_unit = bool(_UNIT_PRICE_RE.search(norm))
+            table_unit = (
+                not explicit_unit
+                and line.strip().startswith("|")
+                and any(
+                    _PRICE_TABLE_CONTEXT_RE.search(normalized_lines[j])
+                    for j in range(max(0, i - 6), i)
+                )
+            )
+            attr_dist, attr_idx = 0, -1
+            if patterns and not entity_hits:
+                found = _nearest_attribution(i)
+                if found:
+                    attr_dist, attr_idx = found
             score = (
                 2.0 * entity_hits
                 + 1.5
+                + (3.0 if explicit_unit else (2.0 if table_unit else -0.5))
                 + (0.5 if any(t in norm for t in norm_terms) else 0.0)
+                + (1.5 / (1.0 + 0.25 * attr_dist) if attr_idx >= 0 else 0.0)
                 - min(len(line) / 4000.0, 0.4)
             )
             if score > price_score:
                 price_score, price_idx = score, i
+                price_attr_idx = attr_idx
         if prefer_ranks and _RANK_LINE_RE.search(line):
             score = (
                 2.0 * entity_hits
@@ -1656,13 +1714,28 @@ def _best_excerpt(
             break
     parts: list[str] = []
     covered: set[int] = set()
-    # Question de prix : le montant passe avant tout le reste.
+    # Question de prix : le tarif unitaire rattache a la version passe avant tout.
     if price_idx >= 0:
         price_line = lines[price_idx]
-        if price_line.strip().startswith("|"):
-            parts.append(_line_block(lines, price_idx))
+        price_block = (
+            _line_block(lines, price_idx)
+            if price_line.strip().startswith("|")
+            else price_line
+        )
+        attr_line = ""
+        if (
+            price_attr_idx >= 0
+            and price_attr_idx != price_idx
+            and not lines[price_attr_idx].strip().startswith("|")
+        ):
+            attr_line = lines[price_attr_idx].strip()
+            covered.add(price_attr_idx)
+        if attr_line and price_attr_idx < price_idx:
+            parts.extend([attr_line, price_block])
+        elif attr_line:
+            parts.extend([price_block, attr_line])
         else:
-            parts.append(price_line)
+            parts.append(price_block)
         covered.add(price_idx)
     # Question de classement : la ligne de rang passe avant le tableau.
     if rank_idx >= 0 and rank_idx not in covered:

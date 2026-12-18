@@ -30,7 +30,7 @@
 | `tests/test_collector.py` | 19 | test_extract_inbox_urls_texte_et_markdown |
 | `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |
 | `tests/test_cookie_secure.py` | 2 | test_cookie_secure_follows_environment |
-| `tests/test_corpus.py` | 51 | test_match_query_drops_stopwords |
+| `tests/test_corpus.py` | 53 | test_match_query_drops_stopwords |
 | `tests/test_corpus_admin.py` | 19 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
 | `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |

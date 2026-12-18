@@ -513,6 +513,78 @@ def test_extrait_prix_contient_le_montant(tmp_path: Path, monkeypatch: pytest.Mo
     assert "$1.00" in snippet or "1.00" in snippet
 
 
+def test_best_excerpt_prix_unitaire_et_attribution_version():
+    """Prix API : préférer le tarif par million de tokens rattaché à la version demandée."""
+    title = "DeepSeek V4.1 Flash 1214 adds parallel tools at the same price"
+    body = (
+        f"# {title}\n\n"
+        "## What does it cost, and what does a typical workload come to?\n\n"
+        "The price did not move. DeepSeek's pricing page lists $0.30 per million input "
+        "tokens on a cache miss, $0.006 on a cache hit and $1.20 per million output "
+        "tokens during peak hours. Off-peak rates are exactly half: $0.15, $0.003 "
+        "and $0.60.\n\n"
+        "Because the price is unchanged, any gain in task success or time comes free. "
+        "If 1214 finishes agent tasks in fewer turns, the bill per finished task could "
+        "also fall.\n\n"
+        "## How it compares with the closest rivals\n\n"
+        "On list price it stays in the cheap tier. On this site's data, $0.30 and "
+        "$1.20 sits above Claude Haiku 5.5 and GPT-6 Luna at $0.10 and $0.50 and well "
+        "below MiniMax-M4 at $0.80 and $3.10. Among open-weights models, the 1017 "
+        "build's index of 32 placed it behind Amazon Ergo (38) and Tencent Hy4 (35) "
+        "but ahead of MiniMax-M3.1-Flash (29).\n"
+    )
+    query = "Quels sont les résultats et le prix API de DeepSeek V4.1-Flash-1214 sur Terminal-Bench ?"
+    excerpt = corpus._best_excerpt(
+        body,
+        corpus._query_terms(query),
+        entities=corpus._query_entities(query),
+        prefer_prices=True,
+        title=title,
+    )
+    assert "$0.30 per million input tokens" in excerpt
+    assert "$1.20 per million output tokens" in excerpt
+    assert "1214" in excerpt
+    assert "1017 build's index" not in excerpt
+
+
+def test_best_excerpt_prix_unitaire_prime_sur_exemple_peak():
+    """Un exemple de coût « peak: $2.75 » ne doit pas masquer le tarif par million de tokens."""
+    title = "DeepSeek V4.1-Flash-1214: 22 More Points on Terminal-Bench, Same API Price"
+    body = (
+        f"# {title}\n\n"
+        "**The short version**\n\n"
+        "*   DeepSeek shipped **DeepSeek-V4.1-Flash-1214** on December 14, 2026. "
+        "It is live on the web app, the mobile app and the API.\n"
+        "*   On DeepSeek's own benchmark table it goes from **39.2 to 61.1** on "
+        "Terminal-Bench 4.1.\n"
+        "*   The speed gain comes from **parallel tool calls**.\n"
+        "*   The price sheet did not move. **$0.30 per million input tokens** on a "
+        "cache miss, **$0.006** on a cache hit, **$1.20 per million output tokens** "
+        "at peak, and half of that off-peak.\n\n"
+        "Here is the full price sheet, straight from DeepSeek's pricing page. "
+        "Prices are per million tokens, and off-peak is exactly half of peak.\n\n"
+        "| Line item | Off-peak | Peak |\n"
+        "| --- | --- | --- |\n"
+        "| Input, cache hit | $0.003 | $0.006 |\n"
+        "| Input, cache miss | $0.15 | $0.30 |\n"
+        "| Output | $0.60 | $1.20 |\n\n"
+        "*   **Flash-1214, peak:** $2.75\n"
+        "*   **Flash-1214, off-peak:** $1.38\n"
+    )
+    query = "Quels sont les résultats et le prix API de DeepSeek V4.1-Flash-1214 sur Terminal-Bench ?"
+    excerpt = corpus._best_excerpt(
+        body,
+        corpus._query_terms(query),
+        entities=corpus._query_entities(query),
+        prefer_prices=True,
+        title=title,
+    )
+    assert "$0.30 per million input tokens" in excerpt
+    assert "$1.20 per million output tokens" in excerpt
+    assert "1214" in excerpt
+    assert "$2.75" not in excerpt
+
+
 CHUNK_FICHE_DATE_US = """---
 id: demo/fiche-us
 title: "Claude Fable 5.1 — fiche"
