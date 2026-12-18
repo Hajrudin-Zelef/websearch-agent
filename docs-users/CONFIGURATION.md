@@ -102,6 +102,13 @@ Les noms sont regroupés par domaine. Les valeurs ne doivent jamais être publi�
 
 `CORPUS_DIR`, `CORPUS_OVERLAY_DIR`, `CORPUS_INDEX_PATH`, `RAG_CROSSLINGUAL`, `RAG_MIN_RATIO`, `RAG_MIN_MATCHED`, `RAG_QUALITY_MIN_BM25`, `RAG_RERANK_URL`, `RAG_RERANK_KEY`, `RAG_RERANK_MIN`, `RAG_RERANK_TOP`, `RAG_STALE_DAYS`, `RAG_ALLOW_EMPTY_CORPUS`, `RAG_TRANSLATE_BUDGET_MS`.
 
+### Collecte automatique
+
+`COLLECT_DATA_DIR`, `URL_INBOX_PATH`, `URL_STATE_PATH`, `URL_ERRORS_PATH`, `FEED_STATE_PATH`, `FEED_ERRORS_PATH`, `COLLECT_DEDUP_DB`, `COLLECT_WINDOW_START`, `COLLECT_WINDOW_END`, `COLLECT_TIMEZONE`, `COLLECT_LOCK_PATH`, `CORPUS_REPO`, `RAG_CONTAINER`.
+
+- Fenêtre par défaut : `22:00` → `08:00` en `Europe/Paris` (début inclus, fin exclue).
+- `--ignore-window` sur les scripts de collecte pour un run manuel hors fenêtre.
+
 ### Modèles et budget
 
 `PROVIDER`, `OPENROUTER_API_KEY`, `OPENCODE_API_KEY`, `DEEPSEEK_API_KEY`, `LITELLM_URL`, `LITELLM_API_KEY`, `LLM_MONTHLY_BUDGET_USD`, `LLM_BUDGET_PATH`, `MODELS_CACHE_PATH`.

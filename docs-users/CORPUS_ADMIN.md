@@ -124,10 +124,12 @@ que les **nouveaux** chunks identiques. Les **pages bloquées/CAPTCHA** sont
 retirées de l'inbox, marquées `blocked` et ignorées au profit du lien suivant
 (pas de retry automatique).
 
-**Contenu propre** : la récupération cible la zone article (`article`/`main`)
-et retombe sur une extraction HTML + `trafilatura` si besoin ; les menus,
-publicités, images et pieds de page sont filtrés, et le contenu doit rester
-pertinent par rapport au titre avant d'entrer dans le corpus.
+**Contenu propre** : la récupération cible la zone article (`article`/`main`),
+passe par le markdown par défaut nettoyé, et ne retombe sur une extraction
+HTML + `trafilatura` qu'en dernier recours ; les menus, publicités, images et
+pieds de page sont filtrés, et le contenu doit rester pertinent par rapport au
+titre avant d'entrer dans le corpus. Si le solde de la clé Jina est épuisé
+(HTTP 402), le repli sans clé (20 req/min) prend automatiquement le relais.
 
 Sécurités : staging validé avant tout import, erreurs isolées et retentées
 avec backoff, verrou anti-concurrence, dry-run, commit/tag par collection,

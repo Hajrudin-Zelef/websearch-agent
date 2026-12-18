@@ -22,7 +22,7 @@
 | `tests/test_collect_clean.py` | 4 | test_clean_markdown_retire_navigation_pubs_et_pied |
 | `tests/test_collect_cli.py` | 3 | test_cli_collect_urls_transmet_les_options |
 | `tests/test_collect_dedup.py` | 6 | test_content_fingerprint_ignore_titre_casse_et_espaces |
-| `tests/test_collect_fetch.py` | 16 | test_wiki_api_url_extrait_langue_et_titre |
+| `tests/test_collect_fetch.py` | 18 | test_wiki_api_url_extrait_langue_et_titre |
 | `tests/test_collect_format.py` | 11 | test_slugify_accents_et_punctuation |
 | `tests/test_collect_timer.py` | 1 | test_install_collect_timer_dry_run |
 | `tests/test_collect_tmux.py` | 1 | test_install_collect_tmux_dry_run |
@@ -63,7 +63,7 @@
 | `tests/test_feedback_ui.py` | 6 | test_thumbs_are_shared_by_chat_and_deepsearch |
 | `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
-| `tests/test_jina_reader.py` | 4 | test_cle_absente_appel_sans_authorization |
+| `tests/test_jina_reader.py` | 5 | test_cle_absente_appel_sans_authorization |
 | `tests/test_licenses.py` | 3 | test_collect_contains_core_packages |
 | `tests/test_logging.py` | 8 | test_json_formatter_emits_expected_fields |
 | `tests/test_logging_instrumentation.py` | 4 | test_corpus_index_event |

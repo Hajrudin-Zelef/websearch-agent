@@ -11,7 +11,7 @@
 - `class BlockedError` — Page bloquee (CAPTCHA, verification humaine, HTTP 401/403/451).
 - `def detect_block_page(title: str, content: str)` — Detecte une page de defi CAPTCHA/blocage. Retourne une raison ou ''.
 - `class RateLimiter` — Espacement minimal entre deux requetes (horloge/sleep injectables).
-- `def default_limiter()` — 20 RPM sans cle Jina, ~500 RPM avec cle.
+- `def default_limiter()` — Limiteur conservateur 20 RPM (sûr aussi en repli sans clé Jina).
 - `def wiki_api_url(url: str)` — Retourne (langue, titre) pour une URL d'article Wikipedia, sinon None.
 - `def fetch_wikipedia(url: str, *, get=None)` — Recupere le texte d'un article via l'API MediaWiki officielle.
 - `def extract_jina_body(text: str)` — Retire le preambule Jina (Title/URL Source/...) et garde le Markdown.
@@ -19,7 +19,6 @@
 
 ## Dépendances
 
-- `core.secrets`
 - `core.ssrf`
 - `sources`
 
