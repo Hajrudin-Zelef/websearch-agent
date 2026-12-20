@@ -31,6 +31,9 @@ router = APIRouter(tags=["RAG"])
 
 _EMPTY = {
     "corpusVersion": "unknown",
+    "corpusUpdatedAt": "",
+    "indexedAt": "",
+    "latestCollection": "",
     "covered": False,
     "quality": False,
     "bm25Top": 0.0,
@@ -92,9 +95,27 @@ def _with_quality(res: dict) -> dict:
     )
     res["quality"] = (
         bool(res.get("covered"))
-        and score >= corpus.QUALITY_MIN_BM25
         and snippet_ok
+        and (
+            score >= corpus.QUALITY_MIN_BM25
+            or bool(res.get("recencyMatch"))
+        )
     )
+    return res
+
+
+def _with_freshness(res: dict) -> dict:
+    """Ajoute la fraicheur reelle du corpus sans modifier corpusVersion."""
+    try:
+        fresh = corpus.freshness()
+    except Exception:  # fail-open : les champs restent vides
+        logger.debug("fraicheur corpus indisponible (rag)", exc_info=True)
+        fresh = {}
+    for key in ("corpusUpdatedAt", "indexedAt", "latestCollection"):
+        if fresh.get(key):
+            res[key] = fresh[key]
+        else:
+            res.setdefault(key, "")
     return res
 
 
@@ -218,6 +239,7 @@ async def rag_search(payload: RagSearchRequest, request: Request):
         if isinstance(res, dict):
             res["hits"] = _decorate_hits(res.get("hits") or [])
             _with_quality(res)
+            _with_freshness(res)
             res["query"] = payload.query[:200]
             res["entities"] = labels
             res["retrievalMs"] = retrieval_ms
@@ -239,7 +261,7 @@ async def rag_search(payload: RagSearchRequest, request: Request):
         logger.warning("rag_search: %s", exc)
         note(path="rag/search", results=0)
         _log_client(request, payload, 0, None)
-        return dict(_EMPTY, query=payload.query[:200])
+        return _with_freshness(dict(_EMPTY, query=payload.query[:200]))
 
 
 @router.get(

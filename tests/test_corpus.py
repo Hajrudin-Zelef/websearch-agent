@@ -905,3 +905,76 @@ def test_canonical_subject_card_ranks_first(tmp_path: Path, monkeypatch: pytest.
     assert result["hits"][0]["is_canonical"] is True
     assert result["hits"][0]["subject"] == "Beam (Reflection AI)"
     assert "Beam" in result["hits"][0]["keywords"]
+
+
+CHUNK_SUJET_GEMINI_OLD = """---
+id: demo/subject-gemini
+title: "Gemini 4 (Google)"
+domain: subject
+task: routing
+role: canonical
+keywords: ["gemini", "google", "model"]
+---
+
+Gemini 4 (Google) est un ancien modèle Gemini annoncé en 2025. Cette fiche
+canonique décrit le modèle et ses variantes de la génération précédente.
+"""
+
+CHUNK_ARTICLE_GEMINI_FRESH = """---
+id: demo/article-gemini-fresh
+title: "Gemini Helium is available today, replacing Gemini 4 Hydrogen"
+domain: actualite-ia
+task: reference
+keywords: ["gemini", "google", "model"]
+---
+
+Google announces a new model, Gemini Helium, available today. It replaces the
+month-old Gemini 4 Hydrogen and improves performance while using fewer tokens.
+This fresh article is a model release from Google and should answer the latest
+model question with the newest facts.
+"""
+
+
+def _build_gemini_recency_index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import sqlite3
+
+    _build_index(
+        tmp_path,
+        monkeypatch,
+        {
+            "subject-gemini.md": CHUNK_SUJET_GEMINI_OLD,
+            "article-gemini-fresh.md": CHUNK_ARTICLE_GEMINI_FRESH,
+        },
+    )
+    conn = sqlite3.connect(str(tmp_path / "index.sqlite"))
+    conn.execute(
+        "UPDATE chunks SET updated_at=? WHERE path='demo/subject-gemini.md'",
+        (1700000000.0,),
+    )
+    conn.execute(
+        "UPDATE chunks SET updated_at=? WHERE path='demo/article-gemini-fresh.md'",
+        (1797743900.0,),
+    )
+    conn.commit()
+    conn.close()
+    return corpus
+
+
+def test_recherche_derniers_modeles_prefere_article_frais(tmp_path, monkeypatch):
+    corpus = _build_gemini_recency_index(tmp_path, monkeypatch)
+    result = corpus.search("Quels sont les derniers modèles Gemini annoncés ?", limit=2)
+    assert result["covered"] is True
+    assert result["hits"][0]["path"] == "demo/article-gemini-fresh.md"
+    assert result.get("recencyMatch") is True
+
+
+def test_recherche_google_modele_dernierement_prefere_article_frais(tmp_path, monkeypatch):
+    corpus = _build_gemini_recency_index(tmp_path, monkeypatch)
+    result = corpus.search("Google a fait sortir un modèle dernièrement ?", limit=2)
+    assert result["covered"] is True
+    assert result["hits"][0]["path"] == "demo/article-gemini-fresh.md"
+    assert result.get("recencyMatch") is True
+
+
+def test_query_entities_ignore_une_annee(tmp_path, monkeypatch):
+    assert corpus._query_entities("Depuis 2025 il n'a pas sorti de modèle") == []

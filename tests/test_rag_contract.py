@@ -373,3 +373,41 @@ def test_rag_uses_multi_family_search(monkeypatch):
         assert body["quality"] is True
     finally:
         clients.delete_client(created["id"])
+
+
+def test_rag_quality_true_for_fresh_recency_match_below_bm25(monkeypatch):
+    """Requête de fraîcheur : un article récent pertinent peut passer sous le seuil BM25."""
+    import clients
+
+    payload = _payload(True, 6.62)
+    payload["recencyMatch"] = True
+    created, http = _rag_client(monkeypatch, payload)
+    try:
+        body = http.post("/rag/search", json={"query": "derniers modèles Gemini", "limit": 3},
+                         headers={"X-API-Key": created["api_key"]}).json()
+        assert body["covered"] is True
+        assert body["quality"] is True
+    finally:
+        clients.delete_client(created["id"])
+
+
+def test_rag_exposes_corpus_freshness_metadata_without_breaking_version(monkeypatch):
+    """Les champs de fraîcheur sont additifs ; corpusVersion reste présent."""
+    import clients
+    from routes import rag as rag_module
+
+    monkeypatch.setattr(rag_module.corpus, "freshness", lambda: {
+        "corpusUpdatedAt": "2026-12-20T14:50:06Z",
+        "indexedAt": "2026-12-20T18:01:30Z",
+        "latestCollection": "collect-261219-sujets",
+    })
+    created, http = _rag_client(monkeypatch, _payload(True, 12.3))
+    try:
+        body = http.post("/rag/search", json={"query": "Gemini", "limit": 2},
+                         headers={"X-API-Key": created["api_key"]}).json()
+        assert body["corpusVersion"] == "t"
+        assert body["corpusUpdatedAt"] == "2026-12-20T14:50:06Z"
+        assert body["indexedAt"] == "2026-12-20T18:01:30Z"
+        assert body["latestCollection"] == "collect-261219-sujets"
+    finally:
+        clients.delete_client(created["id"])

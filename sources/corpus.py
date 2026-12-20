@@ -232,7 +232,7 @@ def _query_terms(query: str, max_terms: int = 6) -> list[str]:
     """
     terms: list[str] = []
     for raw in re.findall(r"[\w]+", _normalize(query)):
-        if len(raw) < 2 or raw in _STOPWORDS:
+        if len(raw) < 2 or raw in _STOPWORDS or raw in _RECENCY_FILLERS:
             continue
         if raw.isdigit() or re.fullmatch(r"[a-z]\d+", raw):
             continue
@@ -252,6 +252,12 @@ def _version_tokens(query: str) -> list[list[str]]:
     for match in _VERSION_NAME_RE.finditer(_normalize(query)):
         tokens = re.findall(r"[a-z]+|\d+", match.group(0))
         if len(tokens) < 2 or tokens[0] in _STOPWORDS:
+            continue
+        # « depuis 2025 », « en 2026 » : une annee n'est pas une version.
+        if any(
+            token.isdigit() and len(token) == 4 and 1900 <= int(token) <= 2099
+            for token in tokens
+        ):
             continue
         found.append(tokens)
     return found
@@ -352,6 +358,21 @@ _PRICE_TABLE_CONTEXT_RE = re.compile(
 _TEMPORAL_RE = re.compile(
     r"\b(quand|date|datee|sorti|sortie|sortir|lancement|lance|paru|parution|released|release|when)\b"
 )
+
+# Intention de fraicheur (« derniers modeles annonces ») : a distinguer des
+# questions de date de sortie. Sert au rappel par date d'import et au classement.
+_RECENCY_RE = re.compile(
+    r"\b(dernier|derniere|derniers|dernieres|dernierement|recent|recente|recents|recentes|"
+    r"recemment|nouveau|nouvelle|nouveaux|nouvelles|annonce|annoncee|annoncees|annonces|"
+    r"annoncer|latest|newest|recently|announced|announces|new|just)\b"
+)
+_RECENCY_FILLERS = frozenset({
+    "dernier", "derniere", "derniers", "dernieres", "dernierement",
+    "recent", "recente", "recents", "recentes", "recemment",
+    "nouveau", "nouvelle", "nouveaux", "nouvelles",
+    "annonce", "annoncee", "annoncees", "annonces", "annoncer",
+    "latest", "newest", "recently", "announced", "announces", "new",
+})
 
 # Fraicheur : au-dela de ce delai, un extrait « exact » est un instantane
 # ancien. Sur une question temporelle on complete alors avec la fiche la plus
@@ -807,6 +828,36 @@ def _read_version() -> str:
         logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:343"}})
         pass
     return "local"
+
+
+def _iso_utc(ts: float) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(float(ts)))
+
+
+def freshness() -> dict[str, str]:
+    """Fraicheur reelle de l'index (independante de l'etiquette VERSION)."""
+    out = {"corpusUpdatedAt": "", "indexedAt": "", "latestCollection": ""}
+    try:
+        conn = _connect()
+        row = conn.execute("SELECT MAX(updated_at) AS max_updated FROM chunks").fetchone()
+        if row is not None and row["max_updated"]:
+            max_updated = float(row["max_updated"])
+            out["corpusUpdatedAt"] = _iso_utc(max_updated)
+            latest = conn.execute(
+                "SELECT corpus FROM chunks WHERE updated_at=? ORDER BY path LIMIT 1",
+                (max_updated,),
+            ).fetchone()
+            if latest is not None:
+                out["latestCollection"] = str(latest["corpus"] or "")
+        run = conn.execute(
+            "SELECT started_at FROM index_runs ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        if run is not None and run["started_at"]:
+            out["indexedAt"] = _iso_utc(float(run["started_at"]))
+        conn.close()
+    except Exception:
+        logger.debug("fraicheur corpus indisponible", exc_info=True)
+    return out
 
 
 def _iter_base_chunks() -> list[Path]:
@@ -1799,6 +1850,59 @@ def model_families(query: str, max_families: int = 3) -> list[str]:
     return found
 
 
+_VENDOR_FAMILIES: dict[str, tuple[str, ...]] = {
+    "google": ("gemini", "gemma", "veo"),
+    "openai": ("gpt", "sora"),
+    "anthropic": ("claude", "fable", "mythos"),
+    "meta": ("llama",),
+    "xai": ("grok",),
+    "mistral": ("mistral",),
+    "deepseek": ("deepseek",),
+}
+
+
+def _recency_families(query: str) -> list[str]:
+    """Familles explicites + familles associees au vendeur (« Google » -> gemini…)."""
+    families = model_families(query, max_families=5)
+    for raw in re.findall(r"[\w]+", _normalize(query)):
+        for family in _VENDOR_FAMILIES.get(raw, ()):
+            if family not in families:
+                families.append(family)
+    return families
+
+
+def _recent_rows(
+    conn: sqlite3.Connection,
+    match: str,
+    families: list[str],
+    corpus_name: str | None,
+    limit: int = 40,
+) -> list[sqlite3.Row]:
+    """Chunks les plus recemment indexes qui matchent la requete (hors cartes sujets)."""
+    sql = (
+        "SELECT c.path, c.corpus, c.title, c.keywords, c.body, c.dates, "
+        "c.role, c.domain, c.updated_at, "
+        "snippet(chunks_fts, 2, '', '', '…', 80) AS snippet, "
+        "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
+        "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
+        "WHERE chunks_fts MATCH ? "
+        "AND NOT (c.role = 'canonical' OR c.domain = 'subject')"
+    )
+    params: list[Any] = [match]
+    if corpus_name:
+        sql += " AND c.corpus = ?"
+        params.append(corpus_name)
+    if families:
+        clauses: list[str] = []
+        for family in families:
+            clauses.append("(lower(c.title) LIKE ? OR lower(c.keywords) LIKE ?)")
+            params.extend([f"%{family}%", f"%{family}%"])
+        sql += " AND (" + " OR ".join(clauses) + ")"
+    sql += " ORDER BY c.updated_at DESC, score LIMIT ?"
+    params.append(limit)
+    return list(conn.execute(sql, params).fetchall())
+
+
 def _interleave(primary: list[dict], secondary: list[list[dict]], limit: int) -> list[dict]:
     """Entrelace le resultat principal et un apport par famille secondaire.
 
@@ -1884,14 +1988,17 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "bm25Top": 0.0,
             "rerankTop": None,
             "hits": [],
+            "recencyMatch": False,
         }
+    recency = bool(_RECENCY_RE.search(_normalize(query)))
+    recency_families = _recency_families(query) if recency else []
 
     try:
         conn = _connect()
         conn.row_factory = sqlite3.Row
         sql = (
             "SELECT c.path, c.corpus, c.title, c.keywords, c.body, c.dates, "
-            "c.role, c.domain, "
+            "c.role, c.domain, c.updated_at, "
             "snippet(chunks_fts, 2, '', '', '…', 80) AS snippet, "
             "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
             "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
@@ -1910,7 +2017,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         rows = list(conn.execute(sql, params).fetchall())
         canonical_sql = (
             "SELECT c.path, c.corpus, c.title, c.keywords, c.body, c.dates, "
-            "c.role, c.domain, "
+            "c.role, c.domain, c.updated_at, "
             "snippet(chunks_fts, 2, '', '', '…', 80) AS snippet, "
             "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
             "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
@@ -1927,6 +2034,12 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             row for row in conn.execute(canonical_sql, canonical_params).fetchall()
             if row["path"] not in seen_paths
         )
+        if recency:
+            for row in _recent_rows(conn, match, recency_families, corpus):
+                if row["path"] in seen_paths:
+                    continue
+                seen_paths.add(row["path"])
+                rows.append(row)
         conn.close()
     except Exception as exc:
         logger.warning("recherche corpus echouee: %s", exc)
@@ -1936,6 +2049,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "bm25Top": 0.0,
             "rerankTop": None,
             "hits": [],
+            "recencyMatch": False,
         }
 
     # Porte de couverture : ancrage titre/mots-cles + ratio de termes, plus
@@ -1945,7 +2059,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
     entities = _query_entities(query)
     patterns = [_entity_pattern(tokens) for tokens in entities]
     temporal = bool(_TEMPORAL_RE.search(_normalize(query)))
-    scored: list[tuple[int, int, int, int, int, float, sqlite3.Row]] = []
+    scored: list[tuple[int, int, int, int, int, float, float, float, sqlite3.Row]] = []
     for row in rows:
         haystack = _normalize(
             f'{row["title"] or ""} {row["keywords"] or ""} {row["body"] or ""}'
@@ -1985,7 +2099,10 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             if temporal and entity_hits
             else 0
         )
-        scored.append((entity_hits, canonical, canonical_title, released, dated, ratio, row))
+        scored.append((
+            entity_hits, canonical, canonical_title, released, dated, ratio,
+            float(row["updated_at"] or 0.0), float(row["score"] or 0.0), row,
+        ))
 
     # Aucune entite versionnee trouvee : le corpus ne couvre pas la version
     # demandee (« Fable 5.1 » absent, seul « Fable 5 » existe). Mieux vaut ne
@@ -1997,24 +2114,39 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "bm25Top": 0.0,
             "rerankTop": None,
             "hits": [],
+            "recencyMatch": False,
         }
 
     # Classement : entites couvertes d'abord (un document qui nomme les deux
     # modeles demandes repond mieux qu'un document qui n'en nomme qu'un), puis
     # date de sortie sur la meme ligne que le nom, puis date voisine, puis
-    # ratio, puis bm25.
-    scored.sort(
-        key=lambda item: (
-            -item[0],
-            -item[1],
-            -item[2],
-            -item[3],
-            -item[4],
-            -item[5],
-            item[6]["score"],
+    # ratio, puis bm25. Sur une question de fraicheur, l'article recemment
+    # indexe passe devant les cartes sujets figees.
+    if recency:
+        scored.sort(
+            key=lambda item: (
+                -item[0],
+                -item[6],
+                -item[2],
+                -item[3],
+                -item[4],
+                -item[5],
+                item[7],
+            )
         )
-    )
-    rows = [item[6] for item in scored]
+    else:
+        scored.sort(
+            key=lambda item: (
+                -item[0],
+                -item[1],
+                -item[2],
+                -item[3],
+                -item[4],
+                -item[5],
+                item[7],
+            )
+        )
+    rows = [item[8] for item in scored]
 
     # FTS5 bm25() est negatif : on expose une valeur positive (plus grand = mieux).
     bm25_top = max(0.0, -float(rows[0]["score"]))
@@ -2051,6 +2183,13 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
                 (row["role"] or "") == "canonical"
                 or (row["domain"] or "") == "subject"
             ) else "",
+            "_fresh": bool(
+                recency
+                and not (
+                    (row["role"] or "") == "canonical"
+                    or (row["domain"] or "") == "subject"
+                )
+            ),
         }
         for row in rows
     ]
@@ -2085,6 +2224,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         newest = next(hit for hit in candidates if hit.get("fresh"))
         size = max(1, min(limit, 10))
         hits = (hits[: max(0, size - 1)] + [newest]) if hits else [newest]
+    recency_match = bool(recency and hits and hits[0].get("_fresh"))
     for hit in hits:
         hit["snippet"] = _best_excerpt(
             hit.pop("_body", ""),
@@ -2095,11 +2235,13 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             prefer_ranks=bool(_RANK_QUERY_RE.search(_normalize(query))),
             title=str(hit.get("title") or ""),
         )
+        hit.pop("_fresh", None)
     return {
         "corpusVersion": _version,
         "covered": covered,
         "bm25Top": round(bm25_top, 3),
         "rerankTop": None if rerank_top is None else round(rerank_top, 4),
+        "recencyMatch": recency_match,
         "hits": hits,
     }
 
@@ -2177,8 +2319,12 @@ def status() -> dict[str, Any]:
     age_days = None
     if last_build is not None:
         age_days = round((time.time() - float(last_build)) / 86400, 2)
+    fresh = freshness()
     return {
         "corpusVersion": _read_version(),
+        "corpusUpdatedAt": fresh["corpusUpdatedAt"],
+        "indexedAt": fresh["indexedAt"],
+        "latestCollection": fresh["latestCollection"],
         "chunks": chunks_count,
         "corpora": corpora_count,
         "corpusDir": str(CORPUS_DIR),

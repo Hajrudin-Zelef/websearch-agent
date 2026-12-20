@@ -10,6 +10,7 @@
 - `def parse_chunk(text: str)` — Extrait frontmatter + corps d'un chunk. Ne leve jamais.
 - `def entity_labels(query: str)` — Entites versionnees lisibles (« gpt 6 2 »), pour l'echo API et les logs.
 - `def build_match_query(query: str)` — Expression FTS5 de recuperation (OR), ensuite filtree par ancrage + ratio.
+- `def freshness()` — Fraicheur reelle de l'index (independante de l'etiquette VERSION).
 - `def read_deletions()` — Tombstones de l'overlay indexes par chemin relatif. Ne leve jamais.
 - `def effective_files()` — Fusion base + overlay : un enregistrement par chunk effectif.
 - `def index_path(rel: str, trigger: str='mutation')` — Met a jour l'index pour un seul chunk (ajout, edition, suppression).
@@ -79,5 +80,5 @@
 
 ## Points de vigilance
 
-- 12 bloc(s) `except Exception` (chacun est journalise).
+- 13 bloc(s) `except Exception` (chacun est journalise).
 - Contient des `print()` (verifier qu'ils sont dans `__main__`).
