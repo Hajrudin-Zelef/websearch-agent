@@ -51,7 +51,7 @@ INDEX_PATH = Path(os.getenv("CORPUS_INDEX_PATH", str(_REPO / "data" / "corpus.sq
 SCHEMA_VERSION = 3
 # A incrementer a chaque modification du classement (tri Python, boosts,
 # _query_phrases/_query_entities, _with_quality) : inclus dans scoringVersion.
-RANKING_VERSION = "2026-12-20.1"
+RANKING_VERSION = "2026-12-20.3"
 FTS_TOKENIZER = "unicode61 remove_diacritics 2"
 BM25_WEIGHTS = (3.0, 2.0, 1.0, 1.0, 1.0, 1.0)
 
@@ -74,6 +74,13 @@ RERANK_TOP = int(os.getenv("RAG_RERANK_TOP", "20"))
 # requetes pertinentes >= 10.2, faux positif « quelle heure est-il » = 7.0.
 # Utilise par /rag (`quality`) et par l'enrichissement de /search.
 QUALITY_MIN_BM25 = float(os.getenv("RAG_QUALITY_MIN_BM25", "9.0"))
+# Porte relative : part des termes informatifs couverts par le meilleur hit.
+QUALITY_MIN_COVERAGE = float(os.getenv("RAG_QUALITY_MIN_COVERAGE", "0.5"))
+# Termes trop generiques pour fonder seuls une reponse (verifies dans quality).
+_QUALITY_GENERIC_TERMS = frozenset({
+    "modele", "modeles", "model", "models", "depuis", "pas", "non",
+    "fait", "faire", "sorti", "sortie", "nouveau", "nouveaux",
+})
 
 # Petits mots-outils FR/EN : ils polluent le MATCH sans rien apporter.
 _STOPWORDS = {
@@ -2055,6 +2062,10 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "rerankTop": None,
             "hits": [],
             "recencyMatch": False,
+            "qualitySignals": {
+                "coverage": 0.0, "anchored": False,
+                "entityMatched": False, "scoreRatio": 0.0,
+            },
         }
     recency = bool(_RECENCY_RE.search(_normalize(query)))
     recency_families = _recency_families(query) if recency else []
@@ -2116,6 +2127,10 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "rerankTop": None,
             "hits": [],
             "recencyMatch": False,
+            "qualitySignals": {
+                "coverage": 0.0, "anchored": False,
+                "entityMatched": False, "scoreRatio": 0.0,
+            },
         }
 
     # Porte de couverture : ancrage titre/mots-cles + ratio de termes, plus
@@ -2181,6 +2196,10 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "rerankTop": None,
             "hits": [],
             "recencyMatch": False,
+            "qualitySignals": {
+                "coverage": 0.0, "anchored": False,
+                "entityMatched": False, "scoreRatio": 0.0,
+            },
         }
 
     # Classement : entites couvertes d'abord (un document qui nomme les deux
@@ -2215,6 +2234,23 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             )
         )
     rows = [item[8] for item in scored]
+    quality_terms = [term for term in terms if term not in _QUALITY_GENERIC_TERMS]
+    query_families = model_families(query)
+    metric_by_path: dict[str, dict[str, Any]] = {}
+    for item in scored:
+        row = item[8]
+        q_matched = _matched_terms(row["title"], row["keywords"], row["body"], quality_terms)
+        q_coverage = (q_matched / len(quality_terms)) if quality_terms else 0.0
+        entity_hits = int(item[0])
+        specific = bool(entity_hits or query_families or len(quality_terms) >= 2)
+        metric_by_path[row["path"]] = {
+            "coverage": float(q_coverage),
+            "entity_hits": entity_hits,
+            "anchored": bool(
+                specific
+                and (entity_hits or _anchored(row["title"], row["keywords"], quality_terms))
+            ),
+        }
 
     # FTS5 bm25() est negatif : plus bas = meilleur. SQL et le tri Python
     # gardent ce score brut en ordre croissant (departage par path) ; l'API
@@ -2260,10 +2296,25 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
                     or (row["domain"] or "") == "subject"
                 )
             ),
+            "_coverage": float(metric_by_path.get(row["path"], {}).get("coverage", 0.0)),
+            "_anchored": bool(metric_by_path.get(row["path"], {}).get("anchored", False)),
+            "_entity_matched": bool(
+                metric_by_path.get(row["path"], {}).get("entity_hits", 0)
+            ),
+            "_score": float(row["score"] or 0.0),
         }
         for row in rows
     ]
     for row in fresh:
+        q_matched = _matched_terms(row["title"], row["keywords"], row["body"], quality_terms)
+        coverage = (q_matched / len(quality_terms)) if quality_terms else 0.0
+        haystack = _normalize(
+            f'{row["title"] or ""} {row["keywords"] or ""} {row["body"] or ""}'
+        )
+        fresh_entity_hits = sum(1 for pattern in patterns if pattern.search(haystack))
+        specific = bool(
+            fresh_entity_hits or query_families or len(quality_terms) >= 2
+        )
         candidates.append(
             {
                 "title": row["title"] or row["path"],
@@ -2273,6 +2324,16 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
                 "_body": row["body"] or "",
                 "dates": _row_date(row),
                 "fresh": True,
+                "_coverage": float(coverage),
+                "_anchored": bool(
+                    specific
+                    and (
+                        fresh_entity_hits
+                        or _anchored(row["title"], row["keywords"], quality_terms)
+                    )
+                ),
+                "_entity_matched": bool(fresh_entity_hits),
+                "_score": float(row["score"] or 0.0),
             }
         )
 
@@ -2295,6 +2356,20 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         size = max(1, min(limit, 10))
         hits = (hits[: max(0, size - 1)] + [newest]) if hits else [newest]
     recency_match = bool(recency and hits and hits[0].get("_fresh"))
+    if hits:
+        top = hits[0]
+        top_score = abs(float(top.get("_score", 0.0)))
+        quality_signals = {
+            "coverage": round(float(top.get("_coverage", 0.0)), 3),
+            "anchored": bool(top.get("_anchored", False)),
+            "entityMatched": bool(top.get("_entity_matched", False)),
+            "scoreRatio": 1.0 if top_score > 0 else 0.0,
+        }
+    else:
+        quality_signals = {
+            "coverage": 0.0, "anchored": False,
+            "entityMatched": False, "scoreRatio": 0.0,
+        }
     for hit in hits:
         hit["snippet"] = _best_excerpt(
             hit.pop("_body", ""),
@@ -2305,13 +2380,15 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             prefer_ranks=bool(_RANK_QUERY_RE.search(_normalize(query))),
             title=str(hit.get("title") or ""),
         )
-        hit.pop("_fresh", None)
+        for key in ("_fresh", "_coverage", "_anchored", "_entity_matched", "_score"):
+            hit.pop(key, None)
     return {
         "corpusVersion": _version,
         "covered": covered,
         "bm25Top": round(bm25_top, 3),
         "rerankTop": None if rerank_top is None else round(rerank_top, 4),
         "recencyMatch": recency_match,
+        "qualitySignals": quality_signals,
         "hits": hits,
     }
 

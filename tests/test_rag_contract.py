@@ -157,20 +157,58 @@ def _rag_client(monkeypatch, result):
     return created, TestClient(app)
 
 
-def _payload(covered, bm25, snippet="un extrait suffisamment long pour passer le filtre des quarante caracteres", title="A"):
+def _payload(covered, bm25, snippet="un extrait suffisamment long pour passer le filtre des quarante caracteres", title="A", signals=None):
     return {
         "corpusVersion": "t", "covered": covered, "bm25Top": bm25, "rerankTop": None,
+        "qualitySignals": signals if signals is not None else {"coverage": 1.0, "anchored": True},
         "hits": [{"title": title, "path": "c/a.md", "corpus": "d", "snippet": snippet}],
     }
 
 
 def test_rag_quality_false_on_low_bm25(monkeypatch):
-    """Cas mesure « quelle heure est-il » : covered=true mais bm25=7.0."""
+    """Un score BM25 faible sans couverture relative suffisante reste non injectable."""
     import clients
 
-    created, http = _rag_client(monkeypatch, _payload(True, 7.011))
+    created, http = _rag_client(
+        monkeypatch,
+        _payload(True, 7.011, signals={"coverage": 0.2, "anchored": False}),
+    )
     try:
         body = http.post("/rag/search", json={"query": "quelle heure est-il", "limit": 3},
+                         headers={"X-API-Key": created["api_key"]}).json()
+        assert body["covered"] is True
+        assert body["quality"] is False
+    finally:
+        clients.delete_client(created["id"])
+
+
+def test_rag_quality_true_avec_signaux_relatifs_meme_sous_ancien_seuil(monkeypatch):
+    """La porte quality ne dépend plus du seuil BM25 absolu 9.0."""
+    import clients
+
+    created, http = _rag_client(
+        monkeypatch,
+        _payload(True, 2.5, signals={"coverage": 1.0, "anchored": True}),
+    )
+    try:
+        body = http.post("/rag/search", json={"query": "gemini", "limit": 3},
+                         headers={"X-API-Key": created["api_key"]}).json()
+        assert body["quality"] is True
+    finally:
+        clients.delete_client(created["id"])
+
+
+def test_rag_quality_false_si_recency_match_sans_couverture(monkeypatch):
+    """Un hit récent hors sujet ne passe pas la porte quality par recencyMatch."""
+    import clients
+
+    payload = _payload(
+        True, 12.0, signals={"coverage": 0.2, "anchored": False}
+    )
+    payload["recencyMatch"] = True
+    created, http = _rag_client(monkeypatch, payload)
+    try:
+        body = http.post("/rag/search", json={"query": "Depuis 2025 il n'a rien sorti ?", "limit": 3},
                          headers={"X-API-Key": created["api_key"]}).json()
         assert body["covered"] is True
         assert body["quality"] is False

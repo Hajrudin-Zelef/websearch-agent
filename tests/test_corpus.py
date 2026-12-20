@@ -1092,6 +1092,20 @@ def test_scoring_version_change_avec_ranking_version(monkeypatch):
     assert corpus._scoring_version() != base
 
 
+def test_search_expose_quality_signals_relatifs(tmp_path, monkeypatch):
+    _build_index(
+        tmp_path,
+        monkeypatch,
+        {"zephyr.md": CHUNK_ZEPHYR, "autre_a.md": CHUNK_A, "autre_b.md": CHUNK_B},
+    )
+    result = corpus.search("zephyr alpha", limit=1)
+    signals = result["qualitySignals"]
+    assert signals["coverage"] == 1.0
+    assert signals["anchored"] is True
+    assert signals["entityMatched"] is False
+    assert 0.0 <= signals["scoreRatio"] <= 1.0
+
+
 def test_build_index_identite_index_et_hash(tmp_path, monkeypatch):
     _build_index(tmp_path, monkeypatch, {"zephyr.md": CHUNK_ZEPHYR})
     first = corpus.freshness()

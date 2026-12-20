@@ -79,15 +79,12 @@ def _merge_hits(primary: dict, secondary: dict, limit: int) -> dict:
 
 
 def _with_quality(res: dict) -> dict:
-    """Ajoute `quality` : couverture ET score au-dessus du seuil partage.
+    """Ajoute `quality` : couverture, ancrage et snippet utilisable.
 
-    `covered` reste inchange (compatibilite) ; `quality` permet au consommateur
-    d'eviter les faux positifs mesures (ex. « quelle heure est-il », bm25 7.0).
+    `covered` reste inchange (compatibilite). Le seuil BM25 absolu est remplace
+    par des signaux relatifs fournis par `corpus.search` (`qualitySignals`) :
+    couverture des termes >= seuil et (ancrage titre/entite ou recencyMatch).
     """
-    try:
-        score = float(res.get("bm25Top") or 0.0)
-    except (TypeError, ValueError):  # silent-ok: score non numerique
-        score = 0.0
     hits = [hit for hit in (res.get("hits") or []) if isinstance(hit, dict)]
     snippet_ok = any(
         corpus.excerpt_is_usable(
@@ -96,13 +93,17 @@ def _with_quality(res: dict) -> dict:
         )
         for hit in hits
     )
+    signals = res.get("qualitySignals") if isinstance(res.get("qualitySignals"), dict) else {}
+    try:
+        coverage = float(signals.get("coverage") or 0.0)
+    except (TypeError, ValueError):  # silent-ok: signal non numerique
+        coverage = 0.0
+    anchored = bool(signals.get("anchored"))
     res["quality"] = (
         bool(res.get("covered"))
         and snippet_ok
-        and (
-            score >= corpus.QUALITY_MIN_BM25
-            or bool(res.get("recencyMatch"))
-        )
+        and coverage >= corpus.QUALITY_MIN_COVERAGE
+        and (anchored or bool(res.get("recencyMatch")))
     )
     return res
 
