@@ -1106,6 +1106,32 @@ def test_search_expose_quality_signals_relatifs(tmp_path, monkeypatch):
     assert 0.0 <= signals["scoreRatio"] <= 1.0
 
 
+def test_entity_pattern_accepte_variante_entre_version_et_build():
+    pattern = corpus._entity_pattern(["deepseek", "v", "4", "1", "1214"])
+    assert pattern.search(corpus._normalize("DeepSeek V4.1 Flash 1214 adds parallel tools"))
+    assert pattern.search(corpus._normalize("DeepSeek-V4.1-Flash-1214"))
+    assert not pattern.search(corpus._normalize("DeepSeek V4.1 Flash 1017"))
+
+
+def test_query_phrases_ajoute_le_build_numerique():
+    phrases = corpus._query_phrases("DeepSeek V4.1 1214")
+    assert '"deepseek v 4 1 1214"' in phrases
+    assert '"1214"' in phrases
+
+
+def test_synonymes_fr_etendus_pour_les_echecs_calibration():
+    assert "features" in corpus._expand_term("caracteristiques")
+    assert "license" in corpus._expand_term("licence")
+    assert "pricing" in corpus._expand_term("tarification")
+    assert "context" in corpus._expand_term("contexte")
+
+
+def test_query_phrases_ajoute_compose_hyphene_lettres():
+    assert '"sd wan"' in corpus._query_phrases("Cisco Catalyst SD-WAN design guide")
+    # Un compose avec chiffres reste porte par la phrase versionnee.
+    assert '"deepseek v4"' not in corpus._query_phrases("DeepSeek-V4 vs Qwen3.8-Max")
+
+
 def test_build_index_identite_index_et_hash(tmp_path, monkeypatch):
     _build_index(tmp_path, monkeypatch, {"zephyr.md": CHUNK_ZEPHYR})
     first = corpus.freshness()

@@ -51,7 +51,7 @@ INDEX_PATH = Path(os.getenv("CORPUS_INDEX_PATH", str(_REPO / "data" / "corpus.sq
 SCHEMA_VERSION = 3
 # A incrementer a chaque modification du classement (tri Python, boosts,
 # _query_phrases/_query_entities, _with_quality) : inclus dans scoringVersion.
-RANKING_VERSION = "2026-12-20.3"
+RANKING_VERSION = "2026-12-20.5"
 FTS_TOKENIZER = "unicode61 remove_diacritics 2"
 BM25_WEIGHTS = (3.0, 2.0, 1.0, 1.0, 1.0, 1.0)
 
@@ -286,8 +286,26 @@ def _query_entities(query: str) -> list[list[str]]:
 
 
 def _entity_pattern(tokens: list[str]) -> re.Pattern[str]:
-    """Regex du nom versionne, tolerante au separateur (« Fable 5.1 », « Fable-5.1 »)."""
-    body = r"[^a-z0-9]{0,2}".join(re.escape(token) for token in tokens)
+    """Regex du nom versionne, tolerante au separateur (« Fable 5.1 », « Fable-5.1 »).
+
+    Entre une version et un numero de build a 3+ chiffres (« V4.1 Flash 1214 »),
+    un mot de variante majeur peut s'intercaler.
+    """
+    parts: list[str] = []
+    for idx, token in enumerate(tokens):
+        parts.append(re.escape(token))
+        if idx == len(tokens) - 1:
+            break
+        nxt = tokens[idx + 1]
+        if token.isdigit() and nxt.isdigit() and len(nxt) >= 3:
+            parts.append(
+                r"(?:[^a-z0-9]{0,2}"
+                r"(?:flash|pro|lite|mini|max|ultra|fast|plus|air|turbo))?"
+                r"[^a-z0-9]{0,2}"
+            )
+        else:
+            parts.append(r"[^a-z0-9]{0,2}")
+    body = "".join(parts)
     return re.compile(r"(?<![a-z0-9])" + body + r"(?!\d)")
 
 
@@ -509,15 +527,31 @@ def _release_line(body: str, patterns: list[re.Pattern[str]]) -> int:
 
 
 def _query_phrases(query: str) -> list[str]:
-    """Phrases pour les noms versionnés (« GLM-5.3 » → `"glm 5 3"`, « Kimi K3 » → `"kimi k 3"`).
+    """Phrases pour les noms versionnés (« GLM-5.3 » → `"glm 5 3"`).
 
     L'index FTS tokenise « GLM-5.3 » en `glm 5 3` ; une phrase colle le nom exact,
     la ou le terme `glm` seul matcherait tous les GLM (5.2, 5.3, Quasar 438B…).
+    Un build numerique a 3+ chiffres (« 1214 ») est aussi ajoute seul pour
+    retrouver les fiches ou une variante (« Flash ») s'intercale.
     """
     phrases: list[str] = []
     seen: set[str] = set()
     for tokens in _version_tokens(query):
         phrase = " ".join(tokens)
+        if phrase not in seen:
+            seen.add(phrase)
+            phrases.append('"%s"' % phrase)
+        for token in tokens:
+            if token.isdigit() and len(token) >= 3 and token not in seen:
+                seen.add(token)
+                phrases.append('"%s"' % token)
+    for match in re.finditer(
+        r"(?<![a-z0-9])[a-z]{2,}(?:-[a-z]{2,})+(?![a-z0-9])", _normalize(query)
+    ):
+        words = match.group(0).split("-")
+        if any(word in _STOPWORDS or word in _RECENCY_FILLERS for word in words):
+            continue
+        phrase = " ".join(words)
         if phrase not in seen:
             seen.add(phrase)
             phrases.append('"%s"' % phrase)
@@ -665,6 +699,14 @@ _SYNONYMS: dict[str, tuple[str, ...]] = {
     "contexte": ("context",),
     "parametre": ("parameter", "parameters"),
     "parametres": ("parameter", "parameters"),
+    "caracteristiques": ("characteristics", "features", "specs", "specifications"),
+    "caracteristique": ("characteristic", "feature", "spec"),
+    "licence": ("license", "licensing"),
+    "licences": ("license", "licenses", "licensing"),
+    "tarification": ("pricing", "price", "cost"),
+    "tarifs": ("pricing", "price", "rates"),
+    "capacites": ("capabilities", "capacity", "features"),
+    "poids": ("weights", "weight"),
 }
 
 
@@ -2333,7 +2375,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
                     )
                 ),
                 "_entity_matched": bool(fresh_entity_hits),
-                "_score": float(row["score"] or 0.0),
+                "_score": float(row["score"] or 0.0) if "score" in row.keys() else 0.0,
             }
         )
 
