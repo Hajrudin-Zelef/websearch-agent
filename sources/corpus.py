@@ -48,7 +48,12 @@ CORPUS_OVERLAY_DIR = Path(
 ).expanduser()
 INDEX_PATH = Path(os.getenv("CORPUS_INDEX_PATH", str(_REPO / "data" / "corpus.sqlite"))).expanduser()
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
+# A incrementer a chaque modification du classement (tri Python, boosts,
+# _query_phrases/_query_entities, _with_quality) : inclus dans scoringVersion.
+RANKING_VERSION = "2026-12-20.1"
+FTS_TOKENIZER = "unicode61 remove_diacritics 2"
+BM25_WEIGHTS = (3.0, 2.0, 1.0, 1.0, 1.0, 1.0)
 
 BM25_MIN = float(os.getenv("RAG_BM25_MIN", "1.0"))
 RAG_MIN_RATIO = float(os.getenv("RAG_MIN_RATIO", "0.5"))
@@ -695,7 +700,7 @@ def _ratio(title: str, keywords: str, body: str, terms: list[str]) -> float:
 # Index
 # ---------------------------------------------------------------------------
 
-_SCHEMA = """
+_SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS collections (
   corpus TEXT PRIMARY KEY,
   title TEXT NOT NULL DEFAULT '',
@@ -719,7 +724,9 @@ CREATE TABLE IF NOT EXISTS index_runs (
   updated INTEGER NOT NULL DEFAULT 0,
   removed INTEGER NOT NULL DEFAULT 0,
   chunks INTEGER NOT NULL DEFAULT 0,
-  error TEXT NOT NULL DEFAULT ''
+  error TEXT NOT NULL DEFAULT '',
+  index_hash TEXT NOT NULL DEFAULT '',
+  scoring_version TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS chunk_issues (
   path TEXT NOT NULL,
@@ -757,7 +764,7 @@ CREATE TABLE IF NOT EXISTS chunks (
 CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(
   title, keywords, body, domain, actors, section,
   content='chunks', content_rowid='id',
-  tokenize="unicode61 remove_diacritics 2"
+  tokenize="{FTS_TOKENIZER}"
 );
 CREATE TRIGGER IF NOT EXISTS chunks_ai AFTER INSERT ON chunks BEGIN
   INSERT INTO chunks_fts(rowid, title, keywords, body, domain, actors, section)
@@ -797,6 +804,20 @@ def _migrate(conn: sqlite3.Connection) -> None:
     version = conn.execute("PRAGMA user_version").fetchone()[0]
     if version >= SCHEMA_VERSION:
         return
+    if version == 2:
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(index_runs)")}
+        if "index_hash" not in cols:
+            conn.execute(
+                "ALTER TABLE index_runs ADD COLUMN index_hash TEXT NOT NULL DEFAULT ''"
+            )
+        if "scoring_version" not in cols:
+            conn.execute(
+                "ALTER TABLE index_runs ADD COLUMN scoring_version TEXT NOT NULL DEFAULT ''"
+            )
+        conn.execute("PRAGMA user_version=%d" % SCHEMA_VERSION)
+        conn.commit()
+        logger.info("index corpus migre vers le schema v%d", SCHEMA_VERSION)
+        return
     conn.executescript(_DROP_TRIGGERS)
     for table in _V1_TABLES:
         conn.execute("DROP TABLE IF EXISTS %s" % table)
@@ -834,9 +855,40 @@ def _iso_utc(ts: float) -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(float(ts)))
 
 
-def freshness() -> dict[str, str]:
+def _scoring_version() -> str:
+    """Empreinte de la configuration de scoring et de classement."""
+    synonyms_hash = hashlib.sha256(
+        json.dumps(_SYNONYMS, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    payload = {
+        "schema": SCHEMA_VERSION,
+        "ranking": RANKING_VERSION,
+        "tokenizer": FTS_TOKENIZER,
+        "weights": list(BM25_WEIGHTS),
+        "synonyms": synonyms_hash,
+    }
+    encoded = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()[:16]
+
+
+def _index_hash(conn: sqlite3.Connection) -> str:
+    """SHA-256 des couples (path, sha256) actifs tries par path."""
+    digest = hashlib.sha256()
+    for path, sha in conn.execute("SELECT path, sha256 FROM chunks ORDER BY path"):
+        digest.update(f"{path}\t{sha}\n".encode("utf-8"))
+    return digest.hexdigest()
+
+
+def freshness() -> dict[str, Any]:
     """Fraicheur reelle de l'index (independante de l'etiquette VERSION)."""
-    out = {"corpusUpdatedAt": "", "indexedAt": "", "latestCollection": ""}
+    out: dict[str, Any] = {
+        "corpusUpdatedAt": "",
+        "indexedAt": "",
+        "latestCollection": "",
+        "indexRunId": None,
+        "indexHash": "",
+        "scoringVersion": "",
+    }
     try:
         conn = _connect()
         row = conn.execute("SELECT MAX(updated_at) AS max_updated FROM chunks").fetchone()
@@ -850,10 +902,15 @@ def freshness() -> dict[str, str]:
             if latest is not None:
                 out["latestCollection"] = str(latest["corpus"] or "")
         run = conn.execute(
-            "SELECT started_at FROM index_runs ORDER BY id DESC LIMIT 1"
+            "SELECT id, started_at, index_hash, scoring_version FROM index_runs "
+            "ORDER BY id DESC LIMIT 1"
         ).fetchone()
-        if run is not None and run["started_at"]:
-            out["indexedAt"] = _iso_utc(float(run["started_at"]))
+        if run is not None:
+            out["indexRunId"] = int(run["id"])
+            if run["started_at"]:
+                out["indexedAt"] = _iso_utc(float(run["started_at"]))
+            out["indexHash"] = str(run["index_hash"] or "")
+            out["scoringVersion"] = str(run["scoring_version"] or "")
         conn.close()
     except Exception:
         logger.debug("fraicheur corpus indisponible", exc_info=True)
@@ -1343,11 +1400,17 @@ def build_index(force: bool = False, trigger: str = "manual") -> dict[str, Any]:
             _version = _read_version()
             _ready = _chunks > 0
             layers = _layer_counts(conn, read_deletions())
-            conn.execute(
-                "INSERT INTO index_runs(trigger, started_at, seconds, added, updated, removed, chunks) "
-                "VALUES (?,?,?,?,?,?,?)",
-                (trigger, started, _build_seconds, added, updated, removed, _chunks),
+            index_hash = _index_hash(conn)
+            scoring_version = _scoring_version()
+            cursor = conn.execute(
+                "INSERT INTO index_runs(trigger, started_at, seconds, added, updated, removed, chunks, "
+                "index_hash, scoring_version) VALUES (?,?,?,?,?,?,?,?,?)",
+                (
+                    trigger, started, _build_seconds, added, updated, removed, _chunks,
+                    index_hash, scoring_version,
+                ),
             )
+            index_run_id = int(cursor.lastrowid or 0)
             conn.commit()
             logger.info(
                 "index corpus: %d chunks (+%d, ~%d, -%d) en %.1fs (base=%d add=%d override=%d tomb=%d)",
@@ -1367,6 +1430,9 @@ def build_index(force: bool = False, trigger: str = "manual") -> dict[str, Any]:
                 "removed": removed,
                 "seconds": _build_seconds,
                 "version": _version,
+                "indexRunId": index_run_id,
+                "indexHash": index_hash,
+                "scoringVersion": scoring_version,
                 "layers": layers,
             }
         except Exception as exc:
@@ -2329,6 +2395,9 @@ def status() -> dict[str, Any]:
         "corpusUpdatedAt": fresh["corpusUpdatedAt"],
         "indexedAt": fresh["indexedAt"],
         "latestCollection": fresh["latestCollection"],
+        "indexRunId": fresh["indexRunId"],
+        "indexHash": fresh["indexHash"],
+        "scoringVersion": fresh["scoringVersion"],
         "chunks": chunks_count,
         "corpora": corpora_count,
         "corpusDir": str(CORPUS_DIR),

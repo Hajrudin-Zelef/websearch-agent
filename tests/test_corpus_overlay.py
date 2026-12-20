@@ -92,11 +92,11 @@ def test_parse_chunk_reads_every_frontmatter_field():
     assert parsed["source_lines"] == [12, 48]
 
 
-def test_schema_is_v2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def test_schema_is_v3(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     base, overlay = _make_tree(tmp_path)
     _build(tmp_path, monkeypatch, base, overlay)
     conn = sqlite3.connect(str(tmp_path / "index.sqlite"))
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
     columns = {row[1] for row in conn.execute("PRAGMA table_info(chunks)")}
     for expected in (
         "doc_id", "role", "section", "actors", "dates", "source",
@@ -104,6 +104,8 @@ def test_schema_is_v2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         "body_len", "tokens_est",
     ):
         assert expected in columns, expected
+    run_columns = {row[1] for row in conn.execute("PRAGMA table_info(index_runs)")}
+    assert {"index_hash", "scoring_version"} <= run_columns
     assert conn.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name='collections'"
     ).fetchone()

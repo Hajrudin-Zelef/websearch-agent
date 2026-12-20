@@ -411,3 +411,27 @@ def test_rag_exposes_corpus_freshness_metadata_without_breaking_version(monkeypa
         assert body["latestCollection"] == "collect-261219-sujets"
     finally:
         clients.delete_client(created["id"])
+
+
+def test_rag_exposes_index_identity_and_scoring_version_as_optional_fields(monkeypatch):
+    import clients
+    from routes import rag as rag_module
+
+    monkeypatch.setattr(rag_module.corpus, "freshness", lambda: {
+        "corpusUpdatedAt": "2026-12-20T14:50:06Z",
+        "indexedAt": "2026-12-20T18:01:30Z",
+        "latestCollection": "collect-261219-sujets",
+        "indexRunId": 42,
+        "indexHash": "abc123",
+        "scoringVersion": "def456",
+    })
+    created, http = _rag_client(monkeypatch, _payload(True, 12.3))
+    try:
+        body = http.post("/rag/search", json={"query": "Gemini", "limit": 2},
+                         headers={"X-API-Key": created["api_key"]}).json()
+        assert body["corpusVersion"] == "t"
+        assert body["indexRunId"] == 42
+        assert body["indexHash"] == "abc123"
+        assert body["scoringVersion"] == "def456"
+    finally:
+        clients.delete_client(created["id"])

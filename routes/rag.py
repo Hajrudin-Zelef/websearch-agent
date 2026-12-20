@@ -34,6 +34,9 @@ _EMPTY = {
     "corpusUpdatedAt": "",
     "indexedAt": "",
     "latestCollection": "",
+    "indexRunId": None,
+    "indexHash": "",
+    "scoringVersion": "",
     "covered": False,
     "quality": False,
     "bm25Top": 0.0,
@@ -111,11 +114,14 @@ def _with_freshness(res: dict) -> dict:
     except Exception:  # fail-open : les champs restent vides
         logger.debug("fraicheur corpus indisponible (rag)", exc_info=True)
         fresh = {}
-    for key in ("corpusUpdatedAt", "indexedAt", "latestCollection"):
-        if fresh.get(key):
+    for key in (
+        "corpusUpdatedAt", "indexedAt", "latestCollection",
+        "indexRunId", "indexHash", "scoringVersion",
+    ):
+        if fresh.get(key) not in (None, ""):
             res[key] = fresh[key]
         else:
-            res.setdefault(key, "")
+            res.setdefault(key, _EMPTY.get(key, ""))
     return res
 
 

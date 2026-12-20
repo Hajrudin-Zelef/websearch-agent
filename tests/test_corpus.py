@@ -1083,3 +1083,64 @@ def test_rebuild_incremental_et_complet_memes_paths_ordre_scores(tmp_path, monke
     assert len(inc_scores) == len(full_scores)
     for (_, a), (_, b) in zip(inc_scores, full_scores):
         assert abs(a - b) < 1e-9
+
+
+def test_scoring_version_change_avec_ranking_version(monkeypatch):
+    base = corpus._scoring_version()
+    assert base == corpus._scoring_version()
+    monkeypatch.setattr(corpus, "RANKING_VERSION", "test-bump")
+    assert corpus._scoring_version() != base
+
+
+def test_build_index_identite_index_et_hash(tmp_path, monkeypatch):
+    _build_index(tmp_path, monkeypatch, {"zephyr.md": CHUNK_ZEPHYR})
+    first = corpus.freshness()
+    assert isinstance(first["indexRunId"], int) and first["indexRunId"] > 0
+    assert len(first["indexHash"]) == 64
+    assert first["scoringVersion"] == corpus._scoring_version()
+    first_run = first["indexRunId"]
+
+    stats = corpus.status()
+    assert stats["indexRunId"] == first_run
+    assert stats["indexHash"] == first["indexHash"]
+    assert stats["scoringVersion"] == first["scoringVersion"]
+
+    corpus.build_index(force=True)
+    again = corpus.freshness()
+    assert again["indexRunId"] > first_run
+    assert again["indexHash"] == first["indexHash"]
+    assert again["scoringVersion"] == first["scoringVersion"]
+
+    (tmp_path / "corpus" / "demo" / "zephyr.md").write_text(
+        CHUNK_ZEPHYR + "\nTexte supplementaire.\n", encoding="utf-8"
+    )
+    corpus.build_index()
+    changed = corpus.freshness()
+    assert changed["indexHash"] != first["indexHash"]
+
+
+def test_migration_v2_ajoute_index_hash_et_scoring_version(tmp_path, monkeypatch):
+    import sqlite3
+
+    db = tmp_path / "old.sqlite"
+    conn = sqlite3.connect(str(db))
+    conn.execute("PRAGMA user_version=2")
+    conn.execute(
+        "CREATE TABLE index_runs ("
+        "id INTEGER PRIMARY KEY, trigger TEXT NOT NULL DEFAULT 'manual', "
+        "started_at REAL NOT NULL, seconds REAL NOT NULL DEFAULT 0, "
+        "added INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL DEFAULT 0, "
+        "removed INTEGER NOT NULL DEFAULT 0, chunks INTEGER NOT NULL DEFAULT 0, "
+        "error TEXT NOT NULL DEFAULT '')"
+    )
+    conn.execute(
+        "INSERT INTO index_runs(trigger, started_at, chunks) VALUES ('manual', 123.0, 7)"
+    )
+    conn.commit()
+    corpus._migrate(conn)
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(index_runs)")}
+    assert {"index_hash", "scoring_version"} <= cols
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == corpus.SCHEMA_VERSION
+    row = conn.execute("SELECT trigger, chunks, index_hash, scoring_version FROM index_runs").fetchone()
+    assert row == ("manual", 7, "", "")
+    conn.close()
