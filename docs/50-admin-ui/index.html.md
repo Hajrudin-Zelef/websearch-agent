@@ -70,6 +70,7 @@
 - `tests/test_observability_ui.py`
 - `tests/test_public_docs.py`
 - `tests/test_rag_contract.py`
+- `tests/test_rag_eval.py`
 - `tests/test_rag_routes.py`
 - `tests/test_release_hygiene.py`
 - `tests/test_routes.py`

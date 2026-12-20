@@ -63,6 +63,7 @@
     "scripts/corpus_repo_export.py": "docs/60-operations/scripts/corpus_repo_export.md",
     "scripts/corpus_sync.py": "docs/60-operations/scripts/corpus_sync.md",
     "scripts/doctor.py": "docs/60-operations/scripts/doctor.md",
+    "scripts/eval_rag.py": "docs/60-operations/scripts/eval_rag.md",
     "scripts/fix_frontmatter.py": "docs/60-operations/scripts/fix_frontmatter.md",
     "scripts/fix_frontmatter_local.py": "docs/60-operations/scripts/fix_frontmatter_local.md",
     "scripts/gen_api_docs.py": "docs/60-operations/scripts/gen_api_docs.md",
@@ -180,5 +181,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 179
+  "count": 180
 }

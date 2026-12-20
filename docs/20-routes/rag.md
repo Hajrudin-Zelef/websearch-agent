@@ -45,6 +45,7 @@
 - `tests/test_merge.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_contract.py`
+- `tests/test_rag_eval.py`
 - `tests/test_rag_routes.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`

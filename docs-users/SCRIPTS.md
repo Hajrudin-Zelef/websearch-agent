@@ -40,9 +40,14 @@ Commandes :
 
 ```bash
 ./venv/bin/python sources/corpus.py
+./venv/bin/python scripts/eval_rag.py --golden tests/fixtures/rag_golden.json --limit 5
 ./venv/bin/python scripts/corpus_repo_export.py --source /corpus --dry-run
 ./venv/bin/python scripts/corpus_sync.py --repo <repo> --corpus /corpus --apply
 ```
+
+| Script | Rôle |
+|---|---|
+| `scripts/eval_rag.py` | Évalue un golden set RAG (recall@1/3/5, faux positifs/négatifs `quality`, métriques calibration/holdout) et enregistre l'identité de l'index |
 
 - `sources/corpus.py` reconstruit l'index.
 - `corpus_repo_export.py` prépare une version exportable.

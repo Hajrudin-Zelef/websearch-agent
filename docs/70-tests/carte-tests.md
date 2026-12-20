@@ -30,7 +30,7 @@
 | `tests/test_collector.py` | 19 | test_extract_inbox_urls_texte_et_markdown |
 | `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |
 | `tests/test_cookie_secure.py` | 2 | test_cookie_secure_follows_environment |
-| `tests/test_corpus.py` | 56 | test_match_query_drops_stopwords |
+| `tests/test_corpus.py` | 63 | test_match_query_drops_stopwords |
 | `tests/test_corpus_admin.py` | 19 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
 | `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |
@@ -83,7 +83,8 @@
 | `tests/test_provider_breaker.py` | 6 | test_breaker_starts_open |
 | `tests/test_public_docs.py` | 5 | test_guides_index_is_public |
 | `tests/test_rag_auth.py` | 1 | test_rag_routes_require_client_key |
-| `tests/test_rag_contract.py` | 22 | test_rag_hit_contract_is_stable |
+| `tests/test_rag_contract.py` | 23 | test_rag_hit_contract_is_stable |
+| `tests/test_rag_eval.py` | 2 | test_rag_golden_fichier_schema_et_holdout |
 | `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |
 | `tests/test_rate_limit.py` | 6 | Premiere requete autorisee. |
 | `tests/test_refusal.py` | 4 | test_short_valid_answer_is_not_a_refusal |

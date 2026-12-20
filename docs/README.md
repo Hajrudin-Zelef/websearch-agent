@@ -231,6 +231,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`scripts/corpus_repo_export.py`](60-operations/scripts/corpus_repo_export.md)
 - [`scripts/corpus_sync.py`](60-operations/scripts/corpus_sync.md)
 - [`scripts/doctor.py`](60-operations/scripts/doctor.md)
+- [`scripts/eval_rag.py`](60-operations/scripts/eval_rag.md)
 - [`scripts/fix_frontmatter.py`](60-operations/scripts/fix_frontmatter.md)
 - [`scripts/fix_frontmatter_local.py`](60-operations/scripts/fix_frontmatter_local.md)
 - [`scripts/gen_api_docs.py`](60-operations/scripts/gen_api_docs.md)

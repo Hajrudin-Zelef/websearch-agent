@@ -26,6 +26,7 @@
 - `tests/test_apikeys.py`
 - `tests/test_auth_security.py`
 - `tests/test_client_plans.py`
+- `tests/test_corpus.py`
 
 ## Points de vigilance
 

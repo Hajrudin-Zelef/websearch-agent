@@ -1,0 +1,151 @@
+"""Evalue le golden set RAG (recall@k, quality) separement calibration/holdout.
+
+Usage :
+  python scripts/eval_rag.py [--golden tests/fixtures/rag_golden.json] [--limit 5] [--json]
+
+Le rapport inclut l'identite de l'index (indexRunId, indexHash, scoringVersion)
+afin de rattacher chaque mesure a un etat precis du corpus.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+DEFAULT_GOLDEN = ROOT / "tests" / "fixtures" / "rag_golden.json"
+
+
+def _metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    positives = [row for row in rows if not row["expected_none"]]
+    negatives = [row for row in rows if row["expected_none"]]
+    recall_at: dict[str, float | None] = {}
+    for k in (1, 3, 5):
+        if positives:
+            hits = sum(
+                1 for row in positives
+                if row.get("hit_ranks") and row["hit_ranks"].get(str(k), False)
+            )
+            recall_at[str(k)] = round(hits / len(positives), 4)
+        else:
+            recall_at[str(k)] = None
+    return {
+        "count": len(rows),
+        "positive_count": len(positives),
+        "negative_count": len(negatives),
+        "recall_at": recall_at,
+        "quality_false_negative": sum(
+            1 for row in positives if not row["quality"]
+        ),
+        "quality_false_positive": sum(
+            1 for row in negatives if row["quality"]
+        ),
+    }
+
+
+def evaluate_golden(
+    cases: list[dict[str, Any]],
+    search_fn: Callable[[str, int], dict[str, Any]],
+    *,
+    limit: int = 5,
+    identity: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    rows: list[dict[str, Any]] = []
+    latencies: list[float] = []
+    for case in cases:
+        started = time.perf_counter()
+        res = search_fn(case["query"], limit) or {}
+        elapsed_ms = (time.perf_counter() - started) * 1000.0
+        latencies.append(elapsed_ms)
+        hits = res.get("hits") if isinstance(res.get("hits"), list) else []
+        paths = [str(hit.get("path") or "") for hit in hits[:limit] if isinstance(hit, dict)]
+        expected = list(case.get("expected_paths") or [])
+        hit_rank: int | None = None
+        if not case.get("expected_none"):
+            for idx, path in enumerate(paths, start=1):
+                if path in expected:
+                    hit_rank = idx
+                    break
+        hit_ranks = {
+            str(k): bool(hit_rank is not None and hit_rank <= k) for k in (1, 3, 5)
+        }
+        rows.append({
+            "id": case["id"],
+            "query": case["query"],
+            "category": case.get("category", ""),
+            "holdout": bool(case.get("holdout")),
+            "expected_none": bool(case.get("expected_none")),
+            "covered": bool(res.get("covered")),
+            "quality": bool(res.get("quality")),
+            "hit_rank": hit_rank,
+            "hit_ranks": hit_ranks,
+            "paths": paths,
+            "latency_ms": round(elapsed_ms, 1),
+        })
+    calibration = [row for row in rows if not row["holdout"]]
+    holdout = [row for row in rows if row["holdout"]]
+    identity = identity or {}
+    return {
+        "indexRunId": identity.get("indexRunId"),
+        "indexHash": identity.get("indexHash", ""),
+        "scoringVersion": identity.get("scoringVersion", ""),
+        "summary": {
+            **_metrics(rows),
+            "latency_ms_mean": round(statistics.mean(latencies), 1) if latencies else 0.0,
+        },
+        "groups": {
+            "calibration": _metrics(calibration),
+            "holdout": _metrics(holdout),
+        },
+        "cases": rows,
+    }
+
+
+def default_search(query: str, limit: int) -> dict[str, Any]:
+    from routes import rag
+    from sources import corpus
+
+    res = corpus.search_multi(query, limit)
+    res = rag._with_quality(res)
+    return rag._with_freshness(res)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Evalue le golden set RAG")
+    parser.add_argument("--golden", type=Path, default=DEFAULT_GOLDEN)
+    parser.add_argument("--limit", type=int, default=5)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    cases = json.loads(args.golden.read_text(encoding="utf-8"))
+    from routes import rag
+    from sources import corpus
+
+    identity = rag._with_freshness({"corpusVersion": corpus._read_version()})
+    report = evaluate_golden(cases, default_search, limit=args.limit, identity=identity)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(
+            f"indexRunId={report['indexRunId']} indexHash={report['indexHash'][:12]} "
+            f"scoringVersion={report['scoringVersion']}"
+        )
+        for name in ("calibration", "holdout"):
+            data = report["groups"][name]
+            print(
+                f"{name}: n={data['count']} recall@1={data['recall_at']['1']} "
+                f"recall@3={data['recall_at']['3']} recall@5={data['recall_at']['5']} "
+                f"FN_quality={data['quality_false_negative']} "
+                f"FP_quality={data['quality_false_positive']}"
+            )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
