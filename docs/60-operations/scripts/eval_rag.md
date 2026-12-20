@@ -2,12 +2,13 @@
 
 > Document généré par `scripts/gen_docs.py`. Ne pas éditer à la main.
 
-**Rôle** : Evalue le golden set RAG (recall@k, quality) separement calibration/holdout.
+**Rôle** : Evalue le golden set RAG (recall@k, quality) par groupe calibration/holdout/volatile.
 **Emplacement** : `scripts/eval_rag.py`
 
 ## API publique
 
-- `def evaluate_golden(cases: list[dict[str, Any]], search_fn: Callable[[str, int], dict[str, Any]], *, limit: int=5, identity: dict[str, Any] | None=None)`
+- `def evaluate_golden(cases: list[dict[str, Any]], search_fn: Callable[[str, int], dict[str, Any]], *, limit: int=5, identity: dict[str, Any] | None=None, phrase_hit_fn: Callable[[str], int] | None=None)`
+- `def default_phrase_hits(query: str)` — Nombre de chunks contenant la requete comme phrase exacte FTS5.
 - `def default_search(query: str, limit: int)`
 - `def main(argv: list[str] | None=None)`
 
@@ -18,6 +19,7 @@
 
 ## Données et effets de bord
 
+- Acces a une base SQLite locale.
 - Lit ou ecrit des fichiers sur disque.
 
 ## Événements loggés

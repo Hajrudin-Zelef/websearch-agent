@@ -1,4 +1,4 @@
-"""Golden set RAG : schema du fichier et calcul des metriques calibration/holdout."""
+"""Golden set RAG : schema du fichier, groupes et controle des negatifs."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ def _load_eval():
     return module
 
 
-def test_rag_golden_fichier_schema_et_holdout():
+def test_rag_golden_fichier_schema_et_groupes():
     path = ROOT / "tests" / "fixtures" / "rag_golden.json"
     assert path.is_file(), "tests/fixtures/rag_golden.json manquant"
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -26,15 +26,19 @@ def test_rag_golden_fichier_schema_et_holdout():
     ids = [case["id"] for case in data]
     assert len(ids) == len(set(ids))
     held = [case for case in data if case["holdout"]]
+    volatile = [case for case in data if case["volatile"]]
     ratio = len(held) / len(data)
     assert 0.25 <= ratio <= 0.35, ratio
+    assert len(volatile) >= 3
     for case in data:
         assert set(case) == {
-            "id", "query", "expected_paths", "expected_none", "category", "holdout"
+            "id", "query", "expected_paths", "expected_none", "category",
+            "holdout", "volatile",
         }, case.get("id")
         assert isinstance(case["query"], str) and case["query"].strip()
         assert isinstance(case["category"], str) and case["category"].strip()
         assert isinstance(case["holdout"], bool)
+        assert isinstance(case["volatile"], bool)
         assert isinstance(case["expected_none"], bool)
         assert isinstance(case["expected_paths"], list)
         if case["expected_none"]:
@@ -43,20 +47,25 @@ def test_rag_golden_fichier_schema_et_holdout():
             assert case["expected_paths"], case["id"]
             assert all(isinstance(p, str) and p.endswith(".md") for p in case["expected_paths"])
     categories = {case["category"] for case in data}
-    assert len(categories) >= 8, categories
+    assert len(categories) >= 9, categories
+    assert len([c for c in data if c["expected_none"]]) >= 7
 
 
-def test_evaluate_golden_separe_calibration_holdout_et_compte_qualite():
+def test_evaluate_golden_groupes_volatile_et_invalid_exclus():
     mod = _load_eval()
     cases = [
         {"id": "c1", "query": "q1", "expected_paths": ["demo/a.md"],
-         "expected_none": False, "category": "x", "holdout": False},
+         "expected_none": False, "category": "x", "holdout": False, "volatile": False},
         {"id": "c2", "query": "q2", "expected_paths": [],
-         "expected_none": True, "category": "x", "holdout": False},
+         "expected_none": True, "category": "x", "holdout": False, "volatile": False},
         {"id": "c3", "query": "q3", "expected_paths": ["demo/b.md"],
-         "expected_none": False, "category": "x", "holdout": True},
+         "expected_none": False, "category": "x", "holdout": True, "volatile": False},
         {"id": "c4", "query": "q4", "expected_paths": [],
-         "expected_none": True, "category": "x", "holdout": True},
+         "expected_none": True, "category": "x", "holdout": True, "volatile": False},
+        {"id": "c5", "query": "q5", "expected_paths": ["demo/c.md"],
+         "expected_none": False, "category": "x", "holdout": False, "volatile": True},
+        {"id": "c6", "query": "q6", "expected_paths": [],
+         "expected_none": True, "category": "x", "holdout": False, "volatile": False},
     ]
 
     def fake_search(query, limit=5):
@@ -66,29 +75,45 @@ def test_evaluate_golden_separe_calibration_holdout_et_compte_qualite():
             return {"covered": False, "quality": False, "hits": []}
         if query == "q3":
             return {"covered": True, "quality": False, "hits": [{"path": "demo/other.md"}]}
-        return {"covered": True, "quality": True, "hits": [{"path": "_subjects/x.md"}]}
+        if query == "q4":
+            return {"covered": True, "quality": True, "hits": [{"path": "_subjects/x.md"}]}
+        if query == "q5":
+            return {"covered": True, "quality": True, "hits": [{"path": "demo/c.md"}]}
+        return {"covered": True, "quality": True, "hits": [{"path": "demo/z.md"}]}
 
+    phrase_hits = {"q2": 0, "q4": 0, "q6": 2}
     report = mod.evaluate_golden(
         cases, fake_search, limit=5,
         identity={"indexRunId": 7, "indexHash": "h", "scoringVersion": "s"},
+        phrase_hit_fn=lambda query: phrase_hits[query],
     )
     assert report["indexRunId"] == 7
     assert report["indexHash"] == "h"
     assert report["scoringVersion"] == "s"
+    assert [item["id"] for item in report["invalid"]] == ["c6"]
+    by_id = {row["id"]: row for row in report["cases"]}
+    assert by_id["c6"]["invalid"] is True
+    assert by_id["c2"]["invalid"] is False
     summary = report["summary"]
-    assert summary["positive_count"] == 2
+    assert summary["invalid_count"] == 1
+    assert summary["positive_count"] == 3
     assert summary["negative_count"] == 2
-    assert summary["recall_at"]["1"] == 0.5
-    assert summary["recall_at"]["3"] == 0.5
-    assert summary["recall_at"]["5"] == 0.5
+    assert summary["recall_at"]["1"] == 0.6667
+    assert summary["recall_at"]["3"] == 0.6667
+    assert summary["recall_at"]["5"] == 0.6667
     assert summary["quality_false_negative"] == 1
     assert summary["quality_false_positive"] == 1
     cal = report["groups"]["calibration"]
     hold = report["groups"]["holdout"]
+    vol = report["groups"]["volatile"]
+    assert cal["count"] == 2
     assert cal["recall_at"]["3"] == 1.0
     assert cal["quality_false_positive"] == 0
+    assert cal["quality_false_negative"] == 0
+    assert hold["count"] == 2
     assert hold["recall_at"]["3"] == 0.0
     assert hold["quality_false_positive"] == 1
-    by_id = {row["id"]: row for row in report["cases"]}
+    assert vol["count"] == 1
+    assert vol["recall_at"]["1"] == 1.0
     assert by_id["c1"]["hit_rank"] == 1
     assert by_id["c3"]["hit_rank"] is None

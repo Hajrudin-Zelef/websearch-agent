@@ -1,7 +1,11 @@
-"""Evalue le golden set RAG (recall@k, quality) separement calibration/holdout.
+"""Evalue le golden set RAG (recall@k, quality) par groupe calibration/holdout/volatile.
 
 Usage :
   python scripts/eval_rag.py [--golden tests/fixtures/rag_golden.json] [--limit 5] [--json]
+
+Chaque negatif (`expected_none`) est verifie par une requete de phrase FTS :
+s'il renvoie > 0 hit, le cas est marque `invalid` et exclu des metriques
+(il n'est jamais compte comme faux positif quality).
 
 Le rapport inclut l'identite de l'index (indexRunId, indexHash, scoringVersion)
 afin de rattacher chaque mesure a un etat precis du corpus.
@@ -24,8 +28,9 @@ DEFAULT_GOLDEN = ROOT / "tests" / "fixtures" / "rag_golden.json"
 
 
 def _metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    positives = [row for row in rows if not row["expected_none"]]
-    negatives = [row for row in rows if row["expected_none"]]
+    valid = [row for row in rows if not row.get("invalid")]
+    positives = [row for row in valid if not row["expected_none"]]
+    negatives = [row for row in valid if row["expected_none"]]
     recall_at: dict[str, float | None] = {}
     for k in (1, 3, 5):
         if positives:
@@ -37,7 +42,8 @@ def _metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
         else:
             recall_at[str(k)] = None
     return {
-        "count": len(rows),
+        "count": len(valid),
+        "invalid_count": len(rows) - len(valid),
         "positive_count": len(positives),
         "negative_count": len(negatives),
         "recall_at": recall_at,
@@ -56,10 +62,16 @@ def evaluate_golden(
     *,
     limit: int = 5,
     identity: dict[str, Any] | None = None,
+    phrase_hit_fn: Callable[[str], int] | None = None,
 ) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     latencies: list[float] = []
     for case in cases:
+        phrase_hits: int | None = None
+        invalid = False
+        if case.get("expected_none") and phrase_hit_fn is not None:
+            phrase_hits = int(phrase_hit_fn(case["query"]) or 0)
+            invalid = phrase_hits > 0
         started = time.perf_counter()
         res = search_fn(case["query"], limit) or {}
         elapsed_ms = (time.perf_counter() - started) * 1000.0
@@ -81,6 +93,7 @@ def evaluate_golden(
             "query": case["query"],
             "category": case.get("category", ""),
             "holdout": bool(case.get("holdout")),
+            "volatile": bool(case.get("volatile")),
             "expected_none": bool(case.get("expected_none")),
             "covered": bool(res.get("covered")),
             "quality": bool(res.get("quality")),
@@ -88,9 +101,12 @@ def evaluate_golden(
             "hit_ranks": hit_ranks,
             "paths": paths,
             "latency_ms": round(elapsed_ms, 1),
+            "invalid": invalid,
+            "phrase_hits": phrase_hits,
         })
-    calibration = [row for row in rows if not row["holdout"]]
-    holdout = [row for row in rows if row["holdout"]]
+    calibration = [row for row in rows if not row["holdout"] and not row["volatile"]]
+    holdout = [row for row in rows if row["holdout"] and not row["volatile"]]
+    volatile = [row for row in rows if row["volatile"]]
     identity = identity or {}
     return {
         "indexRunId": identity.get("indexRunId"),
@@ -103,9 +119,40 @@ def evaluate_golden(
         "groups": {
             "calibration": _metrics(calibration),
             "holdout": _metrics(holdout),
+            "volatile": _metrics(volatile),
         },
+        "invalid": [
+            {
+                "id": row["id"],
+                "query": row["query"],
+                "phrase_hits": row["phrase_hits"],
+            }
+            for row in rows
+            if row["invalid"]
+        ],
         "cases": rows,
     }
+
+
+def default_phrase_hits(query: str) -> int:
+    """Nombre de chunks contenant la requete comme phrase exacte FTS5."""
+    import sqlite3
+
+    from sources import corpus
+
+    phrase = corpus._normalize(query).replace('"', " ").strip()
+    if not phrase:
+        return 0
+    conn = sqlite3.connect(f"file:{corpus.INDEX_PATH}?mode=ro", uri=True)
+    try:
+        return int(
+            conn.execute(
+                "SELECT COUNT(*) FROM chunks_fts WHERE chunks_fts MATCH ?",
+                ('"%s"' % phrase,),
+            ).fetchone()[0]
+        )
+    finally:
+        conn.close()
 
 
 def default_search(query: str, limit: int) -> dict[str, Any]:
@@ -128,7 +175,13 @@ def main(argv: list[str] | None = None) -> int:
     from sources import corpus
 
     identity = rag._with_freshness({"corpusVersion": corpus._read_version()})
-    report = evaluate_golden(cases, default_search, limit=args.limit, identity=identity)
+    report = evaluate_golden(
+        cases,
+        default_search,
+        limit=args.limit,
+        identity=identity,
+        phrase_hit_fn=default_phrase_hits,
+    )
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
@@ -136,14 +189,16 @@ def main(argv: list[str] | None = None) -> int:
             f"indexRunId={report['indexRunId']} indexHash={report['indexHash'][:12]} "
             f"scoringVersion={report['scoringVersion']}"
         )
-        for name in ("calibration", "holdout"):
+        for name in ("calibration", "holdout", "volatile"):
             data = report["groups"][name]
             print(
-                f"{name}: n={data['count']} recall@1={data['recall_at']['1']} "
-                f"recall@3={data['recall_at']['3']} recall@5={data['recall_at']['5']} "
+                f"{name}: n={data['count']} invalid={data['invalid_count']} "
+                f"recall@1={data['recall_at']['1']} recall@3={data['recall_at']['3']} "
+                f"recall@5={data['recall_at']['5']} "
                 f"FN_quality={data['quality_false_negative']} "
                 f"FP_quality={data['quality_false_positive']}"
             )
+        print(f"invalid: {report['invalid']}")
     return 0
 
 
