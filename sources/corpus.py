@@ -434,7 +434,7 @@ def _fresh_family_rows(
         if corpus_name:
             sql += " AND c.corpus = ?"
             params.append(corpus_name)
-        sql += " ORDER BY c.dates DESC LIMIT 60"
+        sql += " ORDER BY c.dates DESC, c.path LIMIT 60"
         rows = conn.execute(sql, params).fetchall()
         conn.close()
     except Exception as exc:
@@ -874,7 +874,7 @@ def _iter_base_chunks() -> list[Path]:
             # Fichiers racine (README...) : pas un corpus.
             continue
         out.append(path)
-    return out
+    return sorted(out, key=lambda p: _rel(p, CORPUS_DIR))
 
 
 def _iter_overlay_chunks() -> list[Path]:
@@ -895,7 +895,7 @@ def _iter_overlay_chunks() -> list[Path]:
             # Fichiers racine de l'overlay : pas un chunk.
             continue
         out.append(path)
-    return out
+    return sorted(out, key=lambda p: _rel(p, CORPUS_OVERLAY_DIR))
 
 
 def _rel(path: Path, root: Path) -> str:
@@ -1007,7 +1007,7 @@ def effective_files() -> list[dict[str, Any]]:
             "base_sha": "",
             "base_path": "",
         })
-    return out
+    return sorted(out, key=lambda entry: entry["rel"])
 
 
 def _entry_for(rel: str) -> dict[str, Any] | None:
@@ -1898,7 +1898,7 @@ def _recent_rows(
             clauses.append("(lower(c.title) LIKE ? OR lower(c.keywords) LIKE ?)")
             params.extend([f"%{family}%", f"%{family}%"])
         sql += " AND (" + " OR ".join(clauses) + ")"
-    sql += " ORDER BY c.updated_at DESC, score LIMIT ?"
+    sql += " ORDER BY c.updated_at DESC, score, c.path LIMIT ?"
     params.append(limit)
     return list(conn.execute(sql, params).fetchall())
 
@@ -2012,7 +2012,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         _pre_entities = _query_entities(query)
         _pre_temporal = bool(_TEMPORAL_RE.search(_normalize(query)))
         retrieval_limit = RAG_TEMPORAL_CANDIDATES if (_pre_temporal and _pre_entities) else 20
-        sql += " ORDER BY score LIMIT ?"
+        sql += " ORDER BY score, c.path LIMIT ?"
         params.append(retrieval_limit)
         rows = list(conn.execute(sql, params).fetchall())
         canonical_sql = (
@@ -2028,7 +2028,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         if corpus:
             canonical_sql += " AND c.corpus = ?"
             canonical_params.append(corpus)
-        canonical_sql += " ORDER BY score LIMIT 10"
+        canonical_sql += " ORDER BY score, c.path LIMIT 10"
         seen_paths = {row["path"] for row in rows}
         rows.extend(
             row for row in conn.execute(canonical_sql, canonical_params).fetchall()
@@ -2132,6 +2132,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
                 -item[4],
                 -item[5],
                 item[7],
+                item[8]["path"],
             )
         )
     else:
@@ -2144,11 +2145,14 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
                 -item[4],
                 -item[5],
                 item[7],
+                item[8]["path"],
             )
         )
     rows = [item[8] for item in scored]
 
-    # FTS5 bm25() est negatif : on expose une valeur positive (plus grand = mieux).
+    # FTS5 bm25() est negatif : plus bas = meilleur. SQL et le tri Python
+    # gardent ce score brut en ordre croissant (departage par path) ; l'API
+    # expose la valeur positive max(0, -score) dans `bm25Top`.
     bm25_top = max(0.0, -float(rows[0]["score"]))
 
     # Fraicheur : sur une question temporelle dont le meilleur extrait est un

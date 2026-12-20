@@ -978,3 +978,108 @@ def test_recherche_google_modele_dernierement_prefere_article_frais(tmp_path, mo
 
 def test_query_entities_ignore_une_annee(tmp_path, monkeypatch):
     assert corpus._query_entities("Depuis 2025 il n'a pas sorti de modèle") == []
+
+
+CHUNK_ZEPHYR = """---
+id: demo/zephyr
+title: "Zephyr Alpha"
+domain: demo
+task: reference
+keywords: ["zephyr"]
+---
+
+Zephyr est un terme de test present dans ce chunk de demonstration. Ce chunk
+contient suffisamment de texte pour depasser la longueur minimale et etre
+indexe par FTS5. Zephyr revient ici pour homogeneiser le score BM25.
+"""
+
+CHUNK_ZEPHYR_BETA = """---
+id: demo/zephyr-beta
+title: "Zephyr Beta"
+domain: demo
+task: reference
+keywords: ["zephyr"]
+---
+
+Zephyr est un terme de test present dans ce chunk de demonstration. Ce chunk
+contient suffisamment de texte pour depasser la longueur minimale et etre
+indexe par FTS5. Zephyr revient ici pour homogeneiser le score BM25.
+"""
+
+
+def _fts_snapshot(index_path: Path, query: str):
+    import sqlite3
+
+    conn = sqlite3.connect(str(index_path))
+    rows = conn.execute(
+        "SELECT c.path, bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
+        "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
+        "WHERE chunks_fts MATCH ? ORDER BY c.path",
+        ('"%s"' % corpus._query_terms(query)[0],),
+    ).fetchall()
+    conn.close()
+    return [(str(path), float(score)) for path, score in rows]
+
+
+def test_iter_base_chunks_est_trie(tmp_path, monkeypatch):
+    monkeypatch.setattr(corpus, "CORPUS_DIR", tmp_path)
+    demo = tmp_path / "demo"
+    demo.mkdir()
+    (demo / "z.md").write_text("z", encoding="utf-8")
+    (demo / "a.md").write_text("a", encoding="utf-8")
+    assert [p.name for p in corpus._iter_base_chunks()] == ["a.md", "z.md"]
+
+
+def test_egalite_score_departagee_par_path(tmp_path, monkeypatch):
+    _build_index(
+        tmp_path,
+        monkeypatch,
+        {"zephyr_b.md": CHUNK_ZEPHYR_BETA, "zephyr_a.md": CHUNK_ZEPHYR},
+    )
+    result = corpus.search("zephyr", limit=2)
+    assert [h["path"] for h in result["hits"]] == ["demo/zephyr_a.md", "demo/zephyr_b.md"]
+
+
+def test_convention_signe_bm25_negative_et_bm25top_positif(tmp_path, monkeypatch):
+    import sqlite3
+
+    _build_index(
+        tmp_path,
+        monkeypatch,
+        {"zephyr.md": CHUNK_ZEPHYR, "autre_a.md": CHUNK_A, "autre_b.md": CHUNK_B},
+    )
+    result = corpus.search("zephyr", limit=1)
+    assert result["covered"] is True
+    assert result["bm25Top"] > 0
+    conn = sqlite3.connect(str(tmp_path / "index.sqlite"))
+    raw = conn.execute(
+        "SELECT bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) "
+        "FROM chunks_fts WHERE chunks_fts MATCH '\"zephyr\"' LIMIT 1"
+    ).fetchone()[0]
+    conn.close()
+    assert raw < 0
+    assert result["bm25Top"] == round(-raw, 3)
+
+
+def test_rebuild_incremental_et_complet_memes_paths_ordre_scores(tmp_path, monkeypatch):
+    _build_index(
+        tmp_path,
+        monkeypatch,
+        {"zephyr_b.md": CHUNK_ZEPHYR_BETA, "zephyr_a.md": CHUNK_ZEPHYR},
+    )
+    (tmp_path / "corpus" / "demo" / "zephyr_c.md").write_text(CHUNK_ZEPHYR, encoding="utf-8")
+    corpus.build_index()
+    inc_scores = _fts_snapshot(tmp_path / "index.sqlite", "zephyr")
+    inc_order = [h["path"] for h in corpus.search("zephyr", limit=5)["hits"]]
+
+    for suffix in ("", "-wal", "-shm"):
+        Path(str(tmp_path / "index.sqlite") + suffix).unlink(missing_ok=True)
+    corpus.build_index(force=True)
+    full_scores = _fts_snapshot(tmp_path / "index.sqlite", "zephyr")
+    full_order = [h["path"] for h in corpus.search("zephyr", limit=5)["hits"]]
+
+    assert [p for p, _ in inc_scores] == [p for p, _ in full_scores]
+    assert inc_order == full_order
+    assert len(inc_scores) == len(full_scores)
+    for (_, a), (_, b) in zip(inc_scores, full_scores):
+        assert abs(a - b) < 1e-9
