@@ -146,6 +146,7 @@
 - `tests/test_rag_routes.py`
 - `tests/test_release_hygiene.py`
 - `tests/test_routes.py`
+- `tests/test_run_fr_labels.py`
 - `tests/test_search_enrich.py`
 - `tests/test_settings_contract.py`
 - `tests/test_settings_modal.py`

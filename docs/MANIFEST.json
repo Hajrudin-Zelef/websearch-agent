@@ -73,6 +73,7 @@
     "scripts/licenses.py": "docs/60-operations/scripts/licenses.md",
     "scripts/migrate.py": "docs/60-operations/scripts/migrate.md",
     "scripts/propose_holdout_v4.py": "docs/60-operations/scripts/propose_holdout_v4.md",
+    "scripts/run_fr_labels.py": "docs/60-operations/scripts/run_fr_labels.md",
     "scripts/soak.py": "docs/60-operations/scripts/soak.md",
     "scripts/test_sources.py": "docs/60-operations/scripts/test_sources.md",
     "server.py": "docs/05-application/server.md",
@@ -184,5 +185,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 183
+  "count": 184
 }

@@ -36,6 +36,7 @@
 - `tests/test_empty_completion.py`
 - `tests/test_memory_tokens.py`
 - `tests/test_models.py`
+- `tests/test_run_fr_labels.py`
 - `tests/test_settings.py`
 - `tests/test_settings_contract.py`
 

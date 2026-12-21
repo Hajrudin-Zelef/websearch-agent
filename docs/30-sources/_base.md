@@ -31,6 +31,7 @@
 - `tests/test_count_mojibake.py`
 - `tests/test_propose_holdout_v4.py`
 - `tests/test_public_docs.py`
+- `tests/test_run_fr_labels.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_registry.py`
 

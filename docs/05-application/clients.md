@@ -48,6 +48,7 @@
 - `tests/test_oauth.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_rag_contract.py`
+- `tests/test_run_fr_labels.py`
 - `tests/test_search_enrich.py`
 - `tests/test_upgrade.py`
 

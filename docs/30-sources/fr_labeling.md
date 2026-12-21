@@ -13,7 +13,7 @@
 - `def language_hits(text: str)` — (hits EN, hits FR) sur mots-outils, accents replies.
 - `def is_english_text(body: str)` — Langue du TEXTE de la fiche (pas du titre ni de la langue d'origine).
 - `def load_holdout_exclusions(holdout_path: Path)` — expected_paths + acceptable_paths du holdout v4 fige : a ne pas etiqueter.
-- `def select_candidates(rows: list[dict[str, Any]], excluded_paths: set[str])` — Fiches a etiqueter : texte EN, hors holdout v4.
+- `def select_candidates(rows: list[dict[str, Any]], excluded_paths: set[str], *, exclude_holdout: bool=True)` — Fiches a etiqueter : texte EN.
 - `def validate_label(label: Any, title: str)` — Erreurs de validation (liste vide = etiquette acceptee).
 - `def generate_label(client: Callable[[dict[str, Any]], str], fiche: dict[str, Any], *, model: str)` — Genere et valide une etiquette via le client injecte (aucun reseau ici).
 
@@ -32,6 +32,7 @@
 ## Tests associés
 
 - `tests/test_fr_labeling.py`
+- `tests/test_run_fr_labels.py`
 
 ## Points de vigilance
 

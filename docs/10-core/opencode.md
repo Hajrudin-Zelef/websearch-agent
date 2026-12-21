@@ -29,6 +29,7 @@
 
 - `tests/test_memory_tokens.py`
 - `tests/test_no_silent_errors.py`
+- `tests/test_run_fr_labels.py`
 
 ## Points de vigilance
 

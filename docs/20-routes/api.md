@@ -109,6 +109,7 @@
 - `tests/test_release_hygiene.py`
 - `tests/test_router.py`
 - `tests/test_routes.py`
+- `tests/test_run_fr_labels.py`
 - `tests/test_search_enrich.py`
 - `tests/test_search_read_top.py`
 - `tests/test_secrets.py`

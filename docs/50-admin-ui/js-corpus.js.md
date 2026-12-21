@@ -57,6 +57,7 @@
 - `tests/test_propose_holdout_v4.py`
 - `tests/test_rag_contract.py`
 - `tests/test_rag_routes.py`
+- `tests/test_run_fr_labels.py`
 - `tests/test_search_enrich.py`
 
 ## Points de vigilance

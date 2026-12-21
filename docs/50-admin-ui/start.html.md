@@ -55,6 +55,7 @@
 - `tests/test_public_docs.py`
 - `tests/test_release_hygiene.py`
 - `tests/test_routes.py`
+- `tests/test_run_fr_labels.py`
 - `tests/test_search_read_top.py`
 - `tests/test_secrets.py`
 - `tests/test_settings_contract.py`

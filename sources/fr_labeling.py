@@ -147,12 +147,21 @@ def load_holdout_exclusions(holdout_path: Path) -> set[str]:
 
 
 def select_candidates(
-    rows: list[dict[str, Any]], excluded_paths: set[str]
+    rows: list[dict[str, Any]],
+    excluded_paths: set[str],
+    *,
+    exclude_holdout: bool = True,
 ) -> list[dict[str, Any]]:
-    """Fiches a etiqueter : texte EN, hors holdout v4."""
+    """Fiches a etiqueter : texte EN.
+
+    exclude_holdout=True pour le pilote et tout reglage du prompt (ne jamais
+    etiqueter les fiches du holdout v4 pendant les reglages). False au
+    rollout : elles sont etiquetees comme les autres, meme prompt, sans
+    traitement special, sinon la mesure finale ne mesure rien.
+    """
     return [
         row for row in rows
-        if row.get("path") not in excluded_paths
+        if (not exclude_holdout or row.get("path") not in excluded_paths)
         and is_english_text(str(row.get("body") or ""))
     ]
 
