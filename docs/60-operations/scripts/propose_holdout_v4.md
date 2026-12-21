@@ -11,6 +11,7 @@
 - `def language_scores(title: str, body: str)` — Comptages de mots-outils EN/FR sur le titre et le debut du corps.
 - `def is_english(title: str, body: str)`
 - `def load_used_paths(path: Path)` — Chemins deja utilises par les golden v1/v2/v3 (un par ligne).
+- `def load_candidate_paths(path: Path)` — Chemins des candidates deja tirees, a exclure d'un retirage.
 - `def propose_candidates(db_path: Path, *, used_paths: set[str], positives: int=45, negatives: int=15, seed: int=DEFAULT_SEED)` — Selectionne les candidates depuis une copie .backup ouverte en lecture seule.
 - `def main(argv: list[str] | None=None)`
 

@@ -80,7 +80,7 @@
 | `tests/test_observability_ui.py` | 10 | test_metrics_page_has_observability_tabs |
 | `tests/test_parser.py` | 8 | Retourne [] pour texte vide. |
 | `tests/test_plans_concurrency.py` | 14 | test_plans_have_expected_limits |
-| `tests/test_propose_holdout_v4.py` | 6 | test_clean_excerpt_markdown_et_plafond_300 |
+| `tests/test_propose_holdout_v4.py` | 7 | test_clean_excerpt_markdown_et_plafond_300 |
 | `tests/test_provider_breaker.py` | 6 | test_breaker_starts_open |
 | `tests/test_public_docs.py` | 5 | test_guides_index_is_public |
 | `tests/test_rag_auth.py` | 1 | test_rag_routes_require_client_key |

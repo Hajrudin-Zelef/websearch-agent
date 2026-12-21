@@ -21,6 +21,13 @@ par eval_rag.py (cas `invalid` si la phrase renvoie un hit).
 
 Selection deterministe a graine fixee : meme index + meme graine = memes
 candidates, dans le meme ordre.
+
+Remplacantes (candidates inexploitables, decidees avant le hash) :
+  python scripts/propose_holdout_v4.py --replacement-positives N --replacement-negatives M
+Graine suivante par defaut (graine initiale + 1), memes filtres, memes
+exclusions plus toutes les candidates deja tirees (retenues et rejetees,
+lues dans eval/rag-fr-labels/holdout-v4-candidates.json), sortie dans
+eval/rag-fr-labels/holdout-v4-replacements.json.
 """
 
 from __future__ import annotations
@@ -42,6 +49,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB = ROOT / "data" / "corpus.sqlite.backup"
 DEFAULT_USED_PATHS = ROOT / ".operator" / "golden-used-paths.txt"
 DEFAULT_OUT = ROOT / "eval" / "rag-fr-labels" / "holdout-v4-candidates.json"
+DEFAULT_REPLACEMENTS_OUT = ROOT / "eval" / "rag-fr-labels" / "holdout-v4-replacements.json"
 DEFAULT_SEED = 20261221
 EXCERPT_CHARS = 300
 MIN_CLEAN_BODY_CHARS = 500
@@ -134,6 +142,32 @@ def load_used_paths(path: Path) -> set[str]:
     if not used:
         raise ValueError(f"fichier des chemins deja utilises vide : {path}")
     return used
+
+
+def load_candidate_paths(path: Path) -> set[str]:
+    """Chemins des candidates deja tirees, a exclure d'un retirage.
+
+    Refuse un fichier absent, illisible ou sans candidate : sans cette
+    liste, une remplacante pourrait re-tirer une fiche deja retenue ou
+    deja rejetee comme inexploitable.
+    """
+    if not path.is_file():
+        raise ValueError(f"fichier des candidates deja tirees introuvable : {path}")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"fichier des candidates illisible : {path} ({exc})") from exc
+    candidates = data.get("candidates") if isinstance(data, dict) else None
+    if not isinstance(candidates, list):
+        raise ValueError(f"fichier des candidates sans liste 'candidates' : {path}")
+    paths = {
+        str(cand["path"]).strip()
+        for cand in candidates
+        if isinstance(cand, dict) and str(cand.get("path") or "").strip()
+    }
+    if not paths:
+        raise ValueError(f"fichier des candidates sans aucun chemin : {path}")
+    return paths
 
 
 def _salient_title_term(title: str) -> str:
@@ -312,11 +346,34 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--db", type=Path, default=DEFAULT_DB,
                         help="copie .backup de l'index (jamais data/corpus.sqlite)")
     parser.add_argument("--used-paths", type=Path, default=DEFAULT_USED_PATHS)
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--out", type=Path, default=None,
+                        help="defaut : candidates, ou replacements en mode remplacantes")
     parser.add_argument("--positives", type=int, default=45)
     parser.add_argument("--negatives", type=int, default=15)
-    parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    parser.add_argument("--seed", type=int, default=None,
+                        help="defaut : graine initiale, ou graine suivante en mode remplacantes")
+    parser.add_argument("--replacement-positives", type=int, default=0,
+                        help="tirer N positives remplacantes (candidates inexploitables)")
+    parser.add_argument("--replacement-negatives", type=int, default=0,
+                        help="tirer N negatives remplacantes (candidates inexploitables)")
+    parser.add_argument("--exclude-candidates", type=Path, default=None,
+                        help="candidates deja tirees a exclure du retirage "
+                             "(defaut : eval/rag-fr-labels/holdout-v4-candidates.json)")
     args = parser.parse_args(argv)
+    replacements = args.replacement_positives > 0 or args.replacement_negatives > 0
+    if args.replacement_positives < 0 or args.replacement_negatives < 0:
+        print("Erreur : --replacement-positives/--replacement-negatives doivent etre >= 0.",
+              file=sys.stderr)
+        return 2
+    positives = args.replacement_positives if replacements else args.positives
+    negatives = args.replacement_negatives if replacements else args.negatives
+    seed = args.seed if args.seed is not None else (
+        DEFAULT_SEED + 1 if replacements else DEFAULT_SEED
+    )
+    out = args.out if args.out is not None else (
+        ROOT / "eval" / "rag-fr-labels" / "holdout-v4-replacements.json"
+        if replacements else DEFAULT_OUT
+    )
     if ".backup" not in args.db.name:
         print(
             f"Erreur : --db doit pointer sur une copie .backup, pas sur {args.db} "
@@ -326,25 +383,30 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         used_paths = load_used_paths(args.used_paths)
+        if replacements:
+            exclude = args.exclude_candidates or (
+                ROOT / "eval" / "rag-fr-labels" / "holdout-v4-candidates.json"
+            )
+            used_paths = used_paths | load_candidate_paths(exclude)
         report = propose_candidates(
             args.db,
             used_paths=used_paths,
-            positives=args.positives,
-            negatives=args.negatives,
-            seed=args.seed,
+            positives=positives,
+            negatives=negatives,
+            seed=seed,
         )
     except ValueError as exc:
         print(f"Erreur : {exc}", file=sys.stderr)
         return 2
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = args.out.with_suffix(args.out.suffix + ".tmp")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(out.suffix + ".tmp")
     tmp.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    tmp.replace(args.out)
+    tmp.replace(out)
     counts = report["counts"]
     print(
         f"candidates: {counts['positive']} positives + {counts['negative']} negatives "
         f"= {counts['total']} ; collections: {len(report['by_corpus'])} ; "
-        f"chemins exclus: {report['used_paths_count']} ; ecrit: {args.out}"
+        f"chemins exclus: {report['used_paths_count']} ; ecrit: {out}"
     )
     return 0
 

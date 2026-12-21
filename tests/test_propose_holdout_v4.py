@@ -198,3 +198,46 @@ def test_main_refuse_base_prod_et_ecrit_le_rapport():
         assert report["counts"]["total"] == 9
         assert report["used_paths_count"] == 1
         assert any("valide" in rule for rule in report["question_rules"])
+
+
+def test_remplacantes_graine_suivante_exclusions_et_sortie_dediee():
+    mod = _load()
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        db = tmp_path / "corpus-test.sqlite.backup"
+        _make_db(db)
+        used = tmp_path / "golden-used-paths.txt"
+        used.write_text("alpha-net/used.md\n", encoding="utf-8")
+        # Candidates deja tirees (retenues + rejetees) : toutes exclues du retirage.
+        previous = tmp_path / "eval" / "rag-fr-labels" / "holdout-v4-candidates.json"
+        previous.parent.mkdir(parents=True)
+        previous_paths = ["alpha-net/alpha0.md", "beta-cloud/beta0.md", "gamma-sec/gamma0.md"]
+        previous.write_text(
+            json.dumps({"candidates": [{"path": p} for p in previous_paths]}),
+            encoding="utf-8",
+        )
+        assert mod.load_candidate_paths(previous) == set(previous_paths)
+        try:
+            mod.load_candidate_paths(tmp_path / "absent.json")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("fichier candidates absent accepte")
+        # ROOT redirige : les chemins par defaut du mode remplacantes sont testes
+        # sans ecrire dans le vrai depot.
+        mod.ROOT = tmp_path
+        rc = mod.main([
+            "--db", str(db), "--used-paths", str(used),
+            "--exclude-candidates", str(previous),
+            "--replacement-positives", "2", "--replacement-negatives", "1",
+        ])
+        assert rc == 0
+        out = tmp_path / "eval" / "rag-fr-labels" / "holdout-v4-replacements.json"
+        report = json.loads(out.read_text(encoding="utf-8"))
+        assert report["counts"] == {"positive": 2, "negative": 1, "total": 3}
+        # Graine suivante par defaut, memes filtres et exclusions cumulees.
+        assert report["seed"] == mod.DEFAULT_SEED + 1
+        assert report["used_paths_count"] == 1 + len(previous_paths)
+        paths = [cand["path"] for cand in report["candidates"]]
+        assert not set(paths) & set(previous_paths)
+        assert "alpha-net/used.md" not in paths
