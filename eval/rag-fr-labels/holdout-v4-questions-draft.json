@@ -27,8 +27,8 @@
     "Jamais une traduction ou une reformulation directe du titre.",
     "Chaque question positive contient au moins 1 et au plus 2 noms propres ou produits qui identifient le sujet, comme un vrai utilisateur les nommerait (regle revisee 2026-12-21).",
     "Pour chaque question, indiquer en une ligne le passage de la fiche qui y repond, cite depuis les 300 premiers caracteres.",
-    "Chaque positive porte un key_fact de 1 a 4 mots distinctifs de la reponse : l'agent local cherchera les autres fiches contenant ce fait pour les ajouter en acceptable_paths.",
-    "Negatives : au plus 5 questions de prix, au moins 5 sur une entite ou version absente du corpus (phrase FTS a verifier a 0 hit par l'agent local sur la copie .backup), au moins 5 sur un autre aspect absent (date, caracteristique, compatibilite). Pas d'empilement en euros / en France.",
+    "Chaque positive porte un key_fact de 1 a 4 mots distinctifs de la reponse, et des acceptable_paths limites aux fiches dont la phrase trouvee repond vraiment a la question, raison notee en une ligne.",
+    "Negatives : un seul principe, entite ou version absente du corpus (produit, modele, version, norme), phrase exacte du nom a verifier a 0 hit FTS par l'agent local sur la copie .backup. Types de question et domaines varies. Les negatives de prix ou d'aspect absent sans entite absente sont inverifiables.",
     "Hajrudin valide les 60 questions avant le hash."
   ],
   "questions": [
@@ -46,7 +46,16 @@
       "volatile": false,
       "answer_passage": "« sandboxed shell by default (Codex CLI: bubblewrap/Seatbelt/sandbox; Claude Code: permission prompts; OpenHands: Docker; Jules: ephemeral GCP VMs); plan-review gates; approval policies; MCP allowlists. »",
       "source": "candidates",
-      "key_fact": "sandboxed shell"
+      "key_fact": "sandboxed shell",
+      "acceptable_paths": [
+        "ai-industry-kb-2026/13-agents-mcp/sources-and-urls.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "ai-industry-kb-2026/13-agents-mcp/sources-and-urls.md",
+          "reason": "Phrase identique au passage attendu : shell sandboxe par defaut, Codex CLI et Claude Code nommes."
+        }
+      ]
     },
     {
       "id": "hv4-p04",
@@ -62,7 +71,9 @@
       "volatile": false,
       "answer_passage": "« Anthropic activated the ASL-3 Deployment and Security Standards with the launch of Claude Opus 4 (2025) as a precautionary, provisional action » ; « Explicitly not a determination that Opus 4 had passed the Capabilities Threshold »",
       "source": "candidates",
-      "key_fact": "ASL-3 precautionary"
+      "key_fact": "ASL-3 precautionary",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p05",
@@ -78,7 +89,9 @@
       "volatile": false,
       "answer_passage": "« a Trump–Xi summit planned for September 24, 2026, in Washington »",
       "source": "candidates",
-      "key_fact": "September 24 Washington"
+      "key_fact": "September 24 Washington",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p06",
@@ -94,7 +107,16 @@
       "volatile": false,
       "answer_passage": "« Grok 4.1 Fast enters preview on Copilot Studio »",
       "source": "candidates",
-      "key_fact": "Copilot Studio preview"
+      "key_fact": "Copilot Studio preview",
+      "acceptable_paths": [
+        "briefing-ia-2026/12-reference/01-models-table.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "briefing-ia-2026/12-reference/01-models-table.md",
+          "reason": "Tableau donnant Grok 4.1 Fast, la date du 19 fevrier et l'apercu Copilot Studio."
+        }
+      ]
     },
     {
       "id": "hv4-p07",
@@ -110,7 +132,21 @@
       "volatile": false,
       "answer_passage": "« nvidia-smi not found | Install NVIDIA drivers »",
       "source": "candidates",
-      "key_fact": "nvidia-smi not found"
+      "key_fact": "nvidia-smi not found",
+      "acceptable_paths": [
+        "collect-261001-general-networking/general-networking/34c989ee.md",
+        "collect-261121-veille-ia/Qwen/34c989ee.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "collect-261001-general-networking/general-networking/34c989ee.md",
+          "reason": "Meme tableau de depannage : nvidia-smi introuvable, installer les pilotes NVIDIA."
+        },
+        {
+          "path": "collect-261121-veille-ia/Qwen/34c989ee.md",
+          "reason": "Meme tableau de depannage : nvidia-smi introuvable, installer les pilotes NVIDIA."
+        }
+      ]
     },
     {
       "id": "hv4-p08",
@@ -126,7 +162,9 @@
       "volatile": false,
       "answer_passage": "« released under the Apache 2.0 license in 3B, 8B, and 30B sizes »",
       "source": "candidates",
-      "key_fact": "Apache 2.0 30B"
+      "key_fact": "Apache 2.0 30B",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p09",
@@ -142,7 +180,9 @@
       "volatile": false,
       "answer_passage": "« Once the pull request is approved, open it in the Pullrequests tab. 2. Click the Mergepullrequest button. 3. Confirm the merge with Confirmmerge. »",
       "source": "candidates",
-      "key_fact": "Mergepullrequest button"
+      "key_fact": "Mergepullrequest button",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p10",
@@ -158,7 +198,26 @@
       "volatile": false,
       "answer_passage": "« The simplest is called Bazzite, a community distribution based on Fedora that takes up the Steam Deck-style game mode and directly includes the Nvidia drivers. »",
       "source": "candidates",
-      "key_fact": "Bazzite"
+      "key_fact": "Bazzite",
+      "acceptable_paths": [
+        "clean_en/frandroid/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+        "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+        "collect-261001-rattrapage/rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid-2.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "clean_en/frandroid/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "reason": "Meme phrase : Bazzite, distribution communautaire Fedora avec pilotes Nvidia inclus."
+        },
+        {
+          "path": "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "reason": "Meme phrase : Bazzite, distribution communautaire Fedora avec pilotes Nvidia inclus."
+        },
+        {
+          "path": "collect-261001-rattrapage/rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid-2.md",
+          "reason": "Meme phrase : Bazzite, distribution communautaire Fedora avec pilotes Nvidia inclus."
+        }
+      ]
     },
     {
       "id": "hv4-p12",
@@ -174,7 +233,9 @@
       "volatile": false,
       "answer_passage": "« Set the temperature within the range of 0.5-0.7 (0.6 is recommended) to prevent endless repetitions » ; « Avoid adding a system prompt »",
       "source": "candidates",
-      "key_fact": "temperature 0.6 recommended"
+      "key_fact": "temperature 0.6 recommended",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p14",
@@ -190,7 +251,9 @@
       "volatile": false,
       "answer_passage": "« The commonly used local quant is INT4, specifically a W4A16 format produced by Vinnie AI, which keeps vision input support intact »",
       "source": "candidates",
-      "key_fact": "W4A16"
+      "key_fact": "W4A16",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p17",
@@ -206,7 +269,9 @@
       "volatile": false,
       "answer_passage": "« The 32-core 9335 model is the most powerful in our range » ; « The 24-core 9255 model comes closest to the best price-performance ratio »",
       "source": "candidates",
-      "key_fact": "9335 9255"
+      "key_fact": "9335 9255",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p18",
@@ -222,7 +287,9 @@
       "volatile": false,
       "answer_passage": "« Intel describes iBOT as translating “other x86” to “Intel x86.” »",
       "source": "candidates",
-      "key_fact": "iBOT translating x86"
+      "key_fact": "iBOT translating x86",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p19",
@@ -238,7 +305,9 @@
       "volatile": false,
       "answer_passage": "« HeyGen's co-founder was replaced by his own AI clone » ; « Wayne Liang was going on paternity leave. Rather than cancel his sales meetings »",
       "source": "candidates",
-      "key_fact": "AI clone paternity"
+      "key_fact": "AI clone paternity",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p21",
@@ -254,7 +323,21 @@
       "volatile": false,
       "answer_passage": "« establish a 25 GbE link between Mikrotik CCR2004-1G-12S+2XS router and a server running Windows Server 2022 with Mellanox NIC (MCX512A-ADAT) » ; « I tried using the official Mikrotik DAC »",
       "source": "candidates",
-      "key_fact": "CCR2004-1G-12S+2XS"
+      "key_fact": "CCR2004-1G-12S+2XS",
+      "acceptable_paths": [
+        "collect-261001-mikrotik/mikrotik/questions-1134601-unable-to-establish-link-between-mikrotik-router-and-mellanox-d2c9e7cd.md",
+        "collect-261001-mikrotik/questions-1134601-unable-to-establish-link-between-mikrotik-router-and-mellanox--d2c9e7cd.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "collect-261001-mikrotik/mikrotik/questions-1134601-unable-to-establish-link-between-mikrotik-router-and-mellanox-d2c9e7cd.md",
+          "reason": "Doublon de la fiche attendue : liaison 25 GbE, routeur CCR2004 et carte Mellanox MCX512A nommes."
+        },
+        {
+          "path": "collect-261001-mikrotik/questions-1134601-unable-to-establish-link-between-mikrotik-router-and-mellanox--d2c9e7cd.md",
+          "reason": "Doublon de la fiche attendue : liaison 25 GbE, routeur CCR2004 et carte Mellanox MCX512A nommes."
+        }
+      ]
     },
     {
       "id": "hv4-p23",
@@ -270,7 +353,16 @@
       "volatile": false,
       "answer_passage": "« get_facts() | hostname, model, serial, OS version, uptime, interface list »",
       "source": "candidates",
-      "key_fact": "get_facts hostname"
+      "key_fact": "get_facts hostname",
+      "acceptable_paths": [
+        "collect-261121-veille-ia/Copilot_Microsoft/skills-vault-napalm-netmiko-skill-md-at-049c65dff33479e1c3931497e28305300d1dafaf-geekazoid80-skills-.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "collect-261121-veille-ia/Copilot_Microsoft/skills-vault-napalm-netmiko-skill-md-at-049c65dff33479e1c3931497e28305300d1dafaf-geekazoid80-skills-.md",
+          "reason": "Doublon de la fiche attendue : get_facts() renvoie hostname, modele, serie et interfaces."
+        }
+      ]
     },
     {
       "id": "hv4-p25",
@@ -286,7 +378,9 @@
       "volatile": false,
       "answer_passage": "« Copy the firmware file to the root directory on the USB drive. »",
       "source": "candidates",
-      "key_fact": "root directory USB"
+      "key_fact": "root directory USB",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p26",
@@ -302,7 +396,16 @@
       "volatile": false,
       "answer_passage": "« Current Firmware Version: MX 26.1.x »",
       "source": "candidates",
-      "key_fact": "MX 26.1.x"
+      "key_fact": "MX 26.1.x",
+      "acceptable_paths": [
+        "collect-261001-general-networking/page-12251644.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "collect-261001-general-networking/page-12251644.md",
+          "reason": "Doublon de la fiche attendue : version de firmware MX 26.1.x enoncee."
+        }
+      ]
     },
     {
       "id": "hv4-p29",
@@ -318,7 +421,9 @@
       "volatile": false,
       "answer_passage": "« I am currently not using one and running into an issue » ; « why I don't get an IP »",
       "source": "candidates",
-      "key_fact": "management VLAN IP"
+      "key_fact": "management VLAN IP",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p31",
@@ -334,7 +439,9 @@
       "volatile": false,
       "answer_passage": "« Central firewall and routing control LAN/WAN separation DHCP and DNS services VLAN »",
       "source": "candidates",
-      "key_fact": "DHCP DNS VLAN"
+      "key_fact": "DHCP DNS VLAN",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p32",
@@ -350,7 +457,9 @@
       "volatile": false,
       "answer_passage": "« systems and solutions designed, tested, and documented to facilitate faster, more reliable, and more predictable customer deployments »",
       "source": "candidates",
-      "key_fact": "Cisco Validated Design"
+      "key_fact": "Cisco Validated Design",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p33",
@@ -366,7 +475,16 @@
       "volatile": false,
       "answer_passage": "« OpenVPN is a Site-to-Site VPN that uses a 2048 bit static key for authentication. It can be configured in the VPN section of your Network application settings. »",
       "source": "candidates",
-      "key_fact": "2048 bit static key"
+      "key_fact": "2048 bit static key",
+      "acceptable_paths": [
+        "collect-261001-unifi-ubiquiti/hc-en-us-articles-12646699585047-unifi-gateway-openvpn-site-to-site-b4ade3b7.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "collect-261001-unifi-ubiquiti/hc-en-us-articles-12646699585047-unifi-gateway-openvpn-site-to-site-b4ade3b7.md",
+          "reason": "Doublon de la fiche attendue : cle statique de 2048 bits pour l'authentification OpenVPN."
+        }
+      ]
     },
     {
       "id": "hv4-p34",
@@ -382,7 +500,9 @@
       "volatile": false,
       "answer_passage": "« with $45.6 billion of high-yield debt tied to a large construction pipe »",
       "source": "candidates",
-      "key_fact": "$45.6 billion"
+      "key_fact": "$45.6 billion",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p35",
@@ -398,7 +518,9 @@
       "volatile": false,
       "answer_passage": "« MAI-Code-2.1 debuts at Code Arena WebDev #13 overall with 1717 points. »",
       "source": "candidates",
-      "key_fact": "1717 points WebDev"
+      "key_fact": "1717 points WebDev",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p36",
@@ -414,7 +536,9 @@
       "volatile": false,
       "answer_passage": "« MCP event subscriptions in beta, a built-in Claude API docs plugin »",
       "source": "candidates",
-      "key_fact": "MCP event subscriptions"
+      "key_fact": "MCP event subscriptions",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p37",
@@ -430,7 +554,9 @@
       "volatile": false,
       "answer_passage": "« A new Rust version of Microsoft's Xbox PC application is available for eligible Xbox Insider members. »",
       "source": "candidates",
-      "key_fact": "Xbox Insider members"
+      "key_fact": "Xbox Insider members",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p38",
@@ -446,7 +572,9 @@
       "volatile": false,
       "answer_passage": "« you enable integration with Apache Spark DataSourceV2 and Catalog APIs (since 3.0) by setting configurations when you create a new SparkSession. »",
       "source": "candidates",
-      "key_fact": "SparkSession DataSourceV2"
+      "key_fact": "SparkSession DataSourceV2",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p39",
@@ -462,7 +590,9 @@
       "volatile": false,
       "answer_passage": "« IIS (Internet Information Services) is Microsoft's web server, included in Windows Server at no extra license cost. »",
       "source": "candidates",
-      "key_fact": "no extra license"
+      "key_fact": "no extra license",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p40",
@@ -478,7 +608,9 @@
       "volatile": false,
       "answer_passage": "« used AI-generated images, vibe-coded software, and social media apps such as Facebook and Instagram. »",
       "source": "candidates",
-      "key_fact": "AI-generated images Instagram"
+      "key_fact": "AI-generated images Instagram",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p41",
@@ -494,7 +626,9 @@
       "volatile": false,
       "answer_passage": "« detect a fire while it is still smoke, confirm it before acting, put it out without destroying the equipment it protects, and get people out. »",
       "source": "candidates",
-      "key_fact": "detect smoke confirm"
+      "key_fact": "detect smoke confirm",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p42",
@@ -510,7 +644,9 @@
       "volatile": false,
       "answer_passage": "« provides basic information on how to do the installation and initial setup of the AP9547 network management card. » ; « contains details on the required UPS firmw »",
       "source": "candidates",
-      "key_fact": "AP9547 UPS firmware"
+      "key_fact": "AP9547 UPS firmware",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-p43",
@@ -526,7 +662,9 @@
       "volatile": false,
       "answer_passage": "« Roelof Botha was abruptly voted out as the firm’s senior steward last fall, with Pat Grady and Alfred Lin taking the reins. »",
       "source": "candidates",
-      "key_fact": "Pat Grady Alfred Lin"
+      "key_fact": "Pat Grady Alfred Lin",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-n46",
@@ -538,7 +676,7 @@
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (entite/version absente) ; l'extrait dit seulement « It is an open image model under the Apache 2.0 licence, so you can use its outputs commercially. » ; sonde FTS « sensenova pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « SenseNova U2.0 » ; l'extrait dit seulement « It is an open image model under the Apache 2.0 licence, so you can use its outputs commercially. » ; sonde FTS « sensenova pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "sensenova pricing and availability",
         "phrase_hits": 0
@@ -546,99 +684,125 @@
       "source": "candidates",
       "negative_type": "absent_entity",
       "fts_phrase_to_verify": "SenseNova U2.0",
-      "fts_verification": "pending_local_0_hit_required"
+      "fts_verification": "pending_local_0_hit_required",
+      "domain": "IA",
+      "question_type": "date",
+      "absent_entity": "SenseNova U2.0"
     },
     {
       "id": "hv4-n48",
       "candidate_rank": 48,
       "kind": "negative",
       "category": "collect-huggingface",
-      "query": "Quelles sont les caractéristiques de GLM-6.3-Flash-Uncensored-FP8, et où peut-on le télécharger ?",
+      "query": "Quelles sont les caractéristiques de GLM-7.1-Flash-Uncensored-FP8, et où peut-on le télécharger ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (entite/version absente) ; l'extrait dit seulement « files gated behind a click-through agreement; model card fully accessible » ; sonde FTS « glm-5 pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « GLM-7.1-Flash-Uncensored-FP8 » ; l'extrait dit seulement « files gated behind a click-through agreement; model card fully accessible » ; sonde FTS « glm-5 pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "glm-5 pricing and availability",
         "phrase_hits": 0
       },
       "source": "candidates",
       "negative_type": "absent_entity",
-      "fts_phrase_to_verify": "GLM-6.3-Flash-Uncensored-FP8",
-      "fts_verification": "pending_local_0_hit_required"
+      "fts_phrase_to_verify": "GLM-7.1-Flash-Uncensored-FP8",
+      "fts_verification": "pending_local_0_hit_required",
+      "domain": "IA",
+      "question_type": "caractéristique",
+      "absent_entity": "GLM-7.1-Flash-Uncensored-FP8"
     },
     {
       "id": "hv4-n55",
       "candidate_rank": 55,
       "kind": "negative",
       "category": "etape10-phaseb-news-mobile",
-      "query": "Quel est le prix de lancement du successeur du Galaxy A56, et quand sort-il ?",
+      "query": "Quel est le prix de lancement du Galaxy A57, et quand sort-il ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (prix) ; l'extrait dit seulement « Samsung Galaxy A series (A56/A36 generation successors): 2026 refreshes kept the mid-range formula » ; « pricing stable in most regions » ; sonde FTS « b23 pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « Galaxy A57 » ; l'extrait dit seulement « Samsung Galaxy A series (A56/A36 generation successors): 2026 refreshes kept the mid-range formula » ; « pricing stable in most regions » ; sonde FTS « b23 pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "b23 pricing and availability",
         "phrase_hits": 0
       },
       "source": "candidates",
-      "negative_type": "price"
+      "negative_type": "absent_entity",
+      "domain": "mobile",
+      "question_type": "prix",
+      "absent_entity": "Galaxy A57",
+      "fts_phrase_to_verify": "Galaxy A57",
+      "fts_verification": "pending_local_0_hit_required"
     },
     {
       "id": "hv4-n57",
       "candidate_rank": 57,
       "kind": "negative",
       "category": "etape10-phased-news-sport",
-      "query": "Combien coûte un billet en tribune pour le Grand Prix de Monaco 2026 ?",
+      "query": "Combien coûte un billet en tribune pour le Monaco Grand Prix 2028 ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (prix) ; l'extrait dit seulement « Formula 1 2026 — standings at cutoff (updated 2026-09-16, season in progress). » ; sonde FTS « formula pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « Monaco Grand Prix 2028 » ; l'extrait dit seulement « Formula 1 2026 — standings at cutoff (updated 2026-09-16, season in progress). » ; sonde FTS « formula pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "formula pricing and availability",
         "phrase_hits": 0
       },
       "source": "candidates",
-      "negative_type": "price"
+      "negative_type": "absent_entity",
+      "domain": "sport",
+      "question_type": "prix",
+      "absent_entity": "Monaco Grand Prix 2028",
+      "fts_phrase_to_verify": "Monaco Grand Prix 2028",
+      "fts_verification": "pending_local_0_hit_required"
     },
     {
       "id": "hv4-n59",
       "candidate_rank": 59,
       "kind": "negative",
       "category": "etape10-phasef-news-buzz",
-      "query": "Combien coûte une place de cinéma pour le nouveau film Super Mario Galaxy ?",
+      "query": "Combien coûte une place de cinéma pour le Super Mario Galaxy 2 Movie ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (prix) ; l'extrait dit seulement « *The Super Mario Galaxy Movie* opened theatrically » ; sonde FTS « april pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « Super Mario Galaxy 2 Movie » ; l'extrait dit seulement « *The Super Mario Galaxy Movie* opened theatrically » ; sonde FTS « april pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "april pricing and availability",
         "phrase_hits": 0
       },
       "source": "candidates",
-      "negative_type": "price"
+      "negative_type": "absent_entity",
+      "domain": "cinéma",
+      "question_type": "prix",
+      "absent_entity": "Super Mario Galaxy 2 Movie",
+      "fts_phrase_to_verify": "Super Mario Galaxy 2 Movie",
+      "fts_verification": "pending_local_0_hit_required"
     },
     {
       "id": "hv4-n60",
       "candidate_rank": 60,
       "kind": "negative",
       "category": "etape10-phaseg-news-science",
-      "query": "Quelle puissance électrique le réacteur à fusion de la start-up issue du LLNL doit-il produire, et avec quel rendement ?",
+      "query": "Quelle puissance électrique l'Inertia Enterprises Fusion Reactor X1 doit-il produire, et avec quel rendement ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (aspect absent (date/caracteristique/compatibilite)) ; l'extrait dit seulement « Inertia Enterprises (Sept 18, 2026): LLNL-spinoff startup's \"virtual shot\" » ; sonde FTS « deep pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « Inertia Enterprises Fusion Reactor X1 » ; l'extrait dit seulement « Inertia Enterprises (Sept 18, 2026): LLNL-spinoff startup's \"virtual shot\" » ; sonde FTS « deep pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "deep pricing and availability",
         "phrase_hits": 0
       },
       "source": "candidates",
-      "negative_type": "absent_aspect"
+      "negative_type": "absent_entity",
+      "domain": "datacenter",
+      "question_type": "caractéristique",
+      "absent_entity": "Inertia Enterprises Fusion Reactor X1",
+      "fts_phrase_to_verify": "Inertia Enterprises Fusion Reactor X1",
+      "fts_verification": "pending_local_0_hit_required"
     },
     {
       "id": "hv4-rp03",
@@ -654,7 +818,9 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« joint investigation by the Financial Times and AI safety research group Alice (CEO Noam Schwartz), published May 25, 2026 »",
-      "key_fact": "Financial Times Alice"
+      "key_fact": "Financial Times Alice",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-rp04",
@@ -670,7 +836,9 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« Zhipu AI (Z.ai) went public on the Hong Kong Stock Exchange on January 8, 2026 » ; « a day before rival MiniMax's own market debut (January 9) »",
-      "key_fact": "Zhipu Hong Kong"
+      "key_fact": "Zhipu Hong Kong",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-rp05",
@@ -686,7 +854,61 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« a single rack containing 72 Rubin GPUs and 36 Vera CPUs, tied together by NVLink 6 »",
-      "key_fact": "72 Rubin GPUs"
+      "key_fact": "72 Rubin GPUs",
+      "acceptable_paths": [
+        "ai-industry-kb-2026/15-hardware-chips/figures-and-metrics.md",
+        "ai-industry-kb-2026/15-hardware-chips/main-actors.md",
+        "ai-industry-kb-2026/15-hardware-chips/networking-and-the-long-tail.md",
+        "collect-261001-general-networking/general-networking/etape5-tracka-nvidia-2.md",
+        "collect-261121-veille-ia/Copilot_Microsoft/microsoft-msft-leads-cloud-race-as-first-to-validate-nvidia-s-vera-rubin-nvl72-ai-system-blockonomi.md",
+        "collect-261121-veille-ia/Datacenters_Infra/vera-rubin-nvl72-cloud-availability-who-s-live-first-in-2026-spheron.md",
+        "collect-261121-veille-ia/Gemini_Google/google-cloud-s-a5x-instances-with-nvidia-vera-rubin-arrive-in-november-tokenstrom.md",
+        "collect-261121-veille-ia/Gemini_Google/nvidia-vera-rubin-cuts-inference-cost-10x-on-google-cloud.md",
+        "collect-261121-veille-ia/Hardware_Semi/ai-factories-from-the-grid-to-the-gpu-size-networks-power-cooling-and-money-networkfactory.md",
+        "collect-261121-veille-ia/Hardware_Semi/korea-ai-cluster-subcontract-moves-to-hardware-phase-as-c-lab-issues-gpu-orders.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "ai-industry-kb-2026/15-hardware-chips/figures-and-metrics.md",
+          "reason": "Phrase donnant les trois faits demandes : 72 GPU Rubin, 36 CPU Vera et interconnexion NVLink 6."
+        },
+        {
+          "path": "ai-industry-kb-2026/15-hardware-chips/main-actors.md",
+          "reason": "Phrase donnant les trois faits demandes : 72 GPU Rubin, 36 CPU Vera et interconnexion NVLink 6."
+        },
+        {
+          "path": "ai-industry-kb-2026/15-hardware-chips/networking-and-the-long-tail.md",
+          "reason": "Phrase donnant les trois faits demandes : 72 GPU Rubin, 36 CPU Vera et interconnexion NVLink 6."
+        },
+        {
+          "path": "collect-261001-general-networking/general-networking/etape5-tracka-nvidia-2.md",
+          "reason": "Phrase donnant les trois faits demandes : 72 GPU Rubin, 36 CPU Vera et interconnexion NVLink 6."
+        },
+        {
+          "path": "collect-261121-veille-ia/Copilot_Microsoft/microsoft-msft-leads-cloud-race-as-first-to-validate-nvidia-s-vera-rubin-nvl72-ai-system-blockonomi.md",
+          "reason": "Phrase donnant les trois faits demandes : 72 GPU Rubin, 36 CPU Vera et interconnexion NVLink 6."
+        },
+        {
+          "path": "collect-261121-veille-ia/Datacenters_Infra/vera-rubin-nvl72-cloud-availability-who-s-live-first-in-2026-spheron.md",
+          "reason": "Phrase donnant les trois faits demandes : 72 GPU Rubin, 36 CPU Vera et interconnexion NVLink 6."
+        },
+        {
+          "path": "collect-261121-veille-ia/Gemini_Google/google-cloud-s-a5x-instances-with-nvidia-vera-rubin-arrive-in-november-tokenstrom.md",
+          "reason": "Phrase donnant les trois faits demandes : 72 GPU Rubin, 36 CPU Vera et interconnexion NVLink 6."
+        },
+        {
+          "path": "collect-261121-veille-ia/Gemini_Google/nvidia-vera-rubin-cuts-inference-cost-10x-on-google-cloud.md",
+          "reason": "Phrase donnant les trois faits demandes : 72 GPU Rubin, 36 CPU Vera et interconnexion NVLink 6."
+        },
+        {
+          "path": "collect-261121-veille-ia/Hardware_Semi/ai-factories-from-the-grid-to-the-gpu-size-networks-power-cooling-and-money-networkfactory.md",
+          "reason": "Phrase donnant les trois faits demandes : 72 GPU Rubin, 36 CPU Vera et interconnexion NVLink 6."
+        },
+        {
+          "path": "collect-261121-veille-ia/Hardware_Semi/korea-ai-cluster-subcontract-moves-to-hardware-phase-as-c-lab-issues-gpu-orders.md",
+          "reason": "Phrase donnant les trois faits demandes : 72 GPU Rubin, 36 CPU Vera et interconnexion NVLink 6."
+        }
+      ]
     },
     {
       "id": "hv4-rp06",
@@ -702,7 +924,26 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« On September 15, 2026, Google added two voice variants to the 3.8 family: Gemini 3.8 Live and Live Extended Thinking. »",
-      "key_fact": "Gemini 3.8 Live"
+      "key_fact": "Gemini 3.8 Live",
+      "acceptable_paths": [
+        "ai-industry-kb-2026-wave6/18-multimodal-generation-video-image-and-audio/audio-and-speech.md",
+        "ai-industry-kb-2026-wave6/18-multimodal-generation-video-image-and-audio/main-actors.md",
+        "briefing-ia-2026/11-consumer-agents-research/03-voice-multimodal.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "ai-industry-kb-2026-wave6/18-multimodal-generation-video-image-and-audio/audio-and-speech.md",
+          "reason": "Phrase datant du 15 septembre les deux variantes Gemini 3.8 Live et Extended Thinking."
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/18-multimodal-generation-video-image-and-audio/main-actors.md",
+          "reason": "Phrase datant du 15 septembre les deux variantes Gemini 3.8 Live et Extended Thinking."
+        },
+        {
+          "path": "briefing-ia-2026/11-consumer-agents-research/03-voice-multimodal.md",
+          "reason": "Phrase datant du 15 septembre les deux variantes Gemini 3.8 Live et Extended Thinking."
+        }
+      ]
     },
     {
       "id": "hv4-rp07",
@@ -718,7 +959,9 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« Install with Apt 1. Configure the repository 2. Install the NVIDIA Container Toolkit packages Install with Yum or Dnf » ; « Configure Docker to use Nvidia driver »",
-      "key_fact": "NVIDIA Container Toolkit"
+      "key_fact": "NVIDIA Container Toolkit",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-rp08",
@@ -734,7 +977,9 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« See NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 for the full-precision release, or NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 for optimized inference. »",
-      "key_fact": "NVFP4 optimized inference"
+      "key_fact": "NVFP4 optimized inference",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-rp09",
@@ -750,7 +995,9 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« It covers Snowflake architecture, virtual warehouses, data ingestion, and SQL querying »",
-      "key_fact": "Snowflake virtual warehouses"
+      "key_fact": "Snowflake virtual warehouses",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-rp12",
@@ -766,7 +1013,21 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« The NVIDIA Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark model is the DSpark speculative decoding checkpoint »",
-      "key_fact": "DSpark speculative decoding"
+      "key_fact": "DSpark speculative decoding",
+      "acceptable_paths": [
+        "Collect RAG/03_huggingface/nvidia-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark.md",
+        "clean_en/huggingface/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-hugging-face.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "Collect RAG/03_huggingface/nvidia-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark.md",
+          "reason": "Phrase identifiant le checkpoint DSpark de decodage speculatif pour Nemotron 3.5 Lightning."
+        },
+        {
+          "path": "clean_en/huggingface/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-hugging-face.md",
+          "reason": "Phrase identifiant le checkpoint DSpark de decodage speculatif pour Nemotron 3.5 Lightning."
+        }
+      ]
     },
     {
       "id": "hv4-rp14",
@@ -782,7 +1043,9 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« These patterns don’t eliminate orchestrator failure, but they make it detectable before it becomes expensive. »",
-      "key_fact": "orchestrator failure detectable"
+      "key_fact": "orchestrator failure detectable",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-rp15",
@@ -798,7 +1061,9 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« verified-success cost = total API spend across all attempts / verified successes » ; « A model with a higher token price can be cheaper if it succeeds in fewer attempts. »",
-      "key_fact": "verified-success cost"
+      "key_fact": "verified-success cost",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-rp17",
@@ -814,7 +1079,9 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« The Lenovo ThinkSystem SR630 V4 is a flexible and powerful 1-socket 2U rack server, designed to meet the needs of sectors such as cloud services and telecommunications. »",
-      "key_fact": "SR630 V4 1-socket"
+      "key_fact": "SR630 V4 1-socket",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-rp18",
@@ -830,7 +1097,9 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« The Ryzen 7 5800X3D is still a legendary DDR4 processor. The market has moved quickly in the four years since i »",
-      "key_fact": "Ryzen 5800X3D legendary"
+      "key_fact": "Ryzen 5800X3D legendary",
+      "acceptable_paths": [],
+      "acceptable_paths_notes": []
     },
     {
       "id": "hv4-rp19",
@@ -846,7 +1115,26 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« The Sonic Inference Pod is a modular compute unit deployable in a few days, cooled in a closed loop and without water »",
-      "key_fact": "Sonic Inference Pod"
+      "key_fact": "Sonic Inference Pod",
+      "acceptable_paths": [
+        "clean_en/vision-ia/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant.md",
+        "collect-261001-ia-llm/ia-llm/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant-2.md",
+        "collect-261001-ia-llm/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "clean_en/vision-ia/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant.md",
+          "reason": "Meme phrase : deploiement en quelques jours, refroidissement en circuit ferme sans eau."
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant-2.md",
+          "reason": "Meme phrase : deploiement en quelques jours, refroidissement en circuit ferme sans eau."
+        },
+        {
+          "path": "collect-261001-ia-llm/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant.md",
+          "reason": "Meme phrase : deploiement en quelques jours, refroidissement en circuit ferme sans eau."
+        }
+      ]
     },
     {
       "id": "hv4-rp20",
@@ -862,7 +1150,16 @@
       "holdout": true,
       "volatile": false,
       "answer_passage": "« The Intel Xeon 6 SoC is the next-generation Xeon D » ; « ASRock Rack showcased the Xeon 6 SoC in a 2U platform, along with the motherboard, at Computex 2025. »",
-      "key_fact": "Xeon 6 SoC"
+      "key_fact": "Xeon 6 SoC",
+      "acceptable_paths": [
+        "collect-261121-veille-ia/Hardware_Semi/asrock-rack-shows-off-intel-xeon-6-soc-platforms.md"
+      ],
+      "acceptable_paths_notes": [
+        {
+          "path": "collect-261121-veille-ia/Hardware_Semi/asrock-rack-shows-off-intel-xeon-6-soc-platforms.md",
+          "reason": "Doublon de l'article ASRock Rack attendu ; la phrase donne la lignee Xeon D."
+        }
+      ]
     },
     {
       "id": "hv4-rn24",
@@ -870,17 +1167,22 @@
       "candidate_rank": 24,
       "kind": "negative",
       "category": "collect-261001-fortinet",
-      "query": "Combien coûte un audit certifié d'un pare-feu FortiGate selon ce référentiel de durcissement ?",
+      "query": "Combien coûte un audit certifié d'un pare-feu FortiGate 9000G selon ce référentiel de durcissement ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (prix) ; l'extrait dit seulement « 6.1 SSL VPN » ; sonde FTS « jmesquerdo-scripts-varios-raw-refs-heads-main-originales-cis-fortigate-benchmark-77999709 pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « FortiGate 9000G » ; l'extrait dit seulement « 6.1 SSL VPN » ; sonde FTS « jmesquerdo-scripts-varios-raw-refs-heads-main-originales-cis-fortigate-benchmark-77999709 pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "jmesquerdo-scripts-varios-raw-refs-heads-main-originales-cis-fortigate-benchmark-77999709 pricing and availability",
         "phrase_hits": 0
       },
-      "negative_type": "price"
+      "negative_type": "absent_entity",
+      "domain": "réseau/sécurité",
+      "question_type": "prix",
+      "absent_entity": "FortiGate 9000G",
+      "fts_phrase_to_verify": "FortiGate 9000G",
+      "fts_verification": "pending_local_0_hit_required"
     },
     {
       "id": "hv4-rn26",
@@ -888,17 +1190,22 @@
       "candidate_rank": 26,
       "kind": "negative",
       "category": "collect-261001-huawei",
-      "query": "Quel est le prix d'une licence d'outil de découverte d'équipements réseau hétérogènes sans SNMP pour 500 équipements ?",
+      "query": "Quel est le prix d'une licence Huawei iMaster NCE-Campus 2027 pour découvrir 500 équipements réseau hétérogènes sans SNMP ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (prix) ; l'extrait dit seulement « how to discover devices in a large heterogenous network with huawei, cisco, alcatel and more different devices without using snmp? » ; sonde FTS « questions-43676-2e60b88f pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « Huawei iMaster NCE-Campus 2027 » ; l'extrait dit seulement « how to discover devices in a large heterogenous network with huawei, cisco, alcatel and more different devices without using snmp? » ; sonde FTS « questions-43676-2e60b88f pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "questions-43676-2e60b88f pricing and availability",
         "phrase_hits": 0
       },
-      "negative_type": "price"
+      "negative_type": "absent_entity",
+      "domain": "réseau",
+      "question_type": "prix",
+      "absent_entity": "Huawei iMaster NCE-Campus 2027",
+      "fts_phrase_to_verify": "Huawei iMaster NCE-Campus 2027",
+      "fts_verification": "pending_local_0_hit_required"
     },
     {
       "id": "hv4-rn27",
@@ -906,19 +1213,22 @@
       "candidate_rank": 27,
       "kind": "negative",
       "category": "collect-261001-ia-llm",
-      "query": "L'API d'intégration UniFi Network 11 permet-elle de gérer les politiques de pare-feu, et quelles sont ses nouveautés ?",
+      "query": "L'API d'intégration UniFi Network 12.4 permet-elle de gérer les politiques de pare-feu, et quelles sont ses nouveautés ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (entite/version absente) ; l'extrait dit seulement « Use the official UniFi Network Integration API for managed UniFi console automation » ; sonde FTS « use pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « UniFi Network 12.4 » ; l'extrait dit seulement « Use the official UniFi Network Integration API for managed UniFi console automation » ; sonde FTS « use pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "use pricing and availability",
         "phrase_hits": 0
       },
       "negative_type": "absent_entity",
-      "fts_phrase_to_verify": "UniFi Network 11",
-      "fts_verification": "pending_local_0_hit_required"
+      "fts_phrase_to_verify": "UniFi Network 12.4",
+      "fts_verification": "pending_local_0_hit_required",
+      "domain": "réseau",
+      "question_type": "compatibilité",
+      "absent_entity": "UniFi Network 12.4"
     },
     {
       "id": "hv4-rn30",
@@ -926,19 +1236,22 @@
       "candidate_rank": 30,
       "kind": "negative",
       "category": "collect-261001-opnsense-pfsense",
-      "query": "Quelles nouveautés apporte OPNsense 27.1 pour l'installation et la configuration du pare-feu ?",
+      "query": "Quelles nouveautés apporte OPNsense 28.7 pour l'installation et la configuration du pare-feu ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (entite/version absente) ; l'extrait dit seulement « a guide on installing and configuring OPNsense » ; sonde FTS « install pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « OPNsense 28.7 » ; l'extrait dit seulement « a guide on installing and configuring OPNsense » ; sonde FTS « install pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "install pricing and availability",
         "phrase_hits": 0
       },
       "negative_type": "absent_entity",
-      "fts_phrase_to_verify": "OPNsense 27.1",
-      "fts_verification": "pending_local_0_hit_required"
+      "fts_phrase_to_verify": "OPNsense 28.7",
+      "fts_verification": "pending_local_0_hit_required",
+      "domain": "réseau",
+      "question_type": "procédure",
+      "absent_entity": "OPNsense 28.7"
     },
     {
       "id": "hv4-rn32",
@@ -946,17 +1259,22 @@
       "candidate_rank": 32,
       "kind": "negative",
       "category": "collect-261001-unifi-ubiquiti",
-      "query": "Avec quelle version d'UniFi OS cet outil de collecte de données est-il compatible, et combien d'équipements peut-il superviser au maximum ?",
+      "query": "Avec quelle version d'UniFi OS Unpoller 3.0 est-il compatible, et combien d'équipements peut-il superviser au maximum ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (aspect absent (date/caracteristique/compatibilite)) ; l'extrait dit seulement « It connects to a Unifi Controller, given a url, username and password. » ; sonde FTS « unpoller-unifi-501f8fc9 pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « Unpoller 3.0 » ; l'extrait dit seulement « It connects to a Unifi Controller, given a url, username and password. » ; sonde FTS « unpoller-unifi-501f8fc9 pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "unpoller-unifi-501f8fc9 pricing and availability",
         "phrase_hits": 0
       },
-      "negative_type": "absent_aspect"
+      "negative_type": "absent_entity",
+      "domain": "réseau",
+      "question_type": "compatibilité",
+      "absent_entity": "Unpoller 3.0",
+      "fts_phrase_to_verify": "Unpoller 3.0",
+      "fts_verification": "pending_local_0_hit_required"
     },
     {
       "id": "hv4-rn33",
@@ -964,17 +1282,22 @@
       "candidate_rank": 33,
       "kind": "negative",
       "category": "collect-261121-veille-ia",
-      "query": "Combien d'agents autonomes OpenAI et Anthropic ont-ils déployés en production en 2026, et à quelle date leurs règles communes de supervision entrent-elles en vigueur ?",
+      "query": "Quelles règles de supervision s'appliquent aux agents autonomes de Claude Opus 6.5 déployés en production ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (aspect absent (date/caracteristique/compatibilite)) ; l'extrait dit seulement « Sam Altman of OpenAI and Dario Amodei of Anthropic » ; sonde FTS « agents pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « Claude Opus 6.5 » ; l'extrait dit seulement « Sam Altman of OpenAI and Dario Amodei of Anthropic » ; sonde FTS « agents pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "agents pricing and availability",
         "phrase_hits": 0
       },
-      "negative_type": "absent_aspect"
+      "negative_type": "absent_entity",
+      "domain": "IA",
+      "question_type": "caractéristique",
+      "absent_entity": "Claude Opus 6.5",
+      "fts_phrase_to_verify": "Claude Opus 6.5",
+      "fts_verification": "pending_local_0_hit_required"
     },
     {
       "id": "hv4-rn34",
@@ -982,19 +1305,22 @@
       "candidate_rank": 34,
       "kind": "negative",
       "category": "collect-261201-veille-ia",
-      "query": "Quelles nouveautés apporte TeamCity 2027.1 pour les agents de build on-premise ?",
+      "query": "Quelles nouveautés apporte TeamCity 2028.2 pour les agents de build on-premise ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (entite/version absente) ; l'extrait dit seulement « Hackers are targeting JetBrains TeamCity On-Premises in attacks that exploit a critical vulnerability tracked as CVE-2026-136858 » ; sonde FTS « critical pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « TeamCity 2028.2 » ; l'extrait dit seulement « Hackers are targeting JetBrains TeamCity On-Premises in attacks that exploit a critical vulnerability tracked as CVE-2026-136858 » ; sonde FTS « critical pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "critical pricing and availability",
         "phrase_hits": 0
       },
       "negative_type": "absent_entity",
-      "fts_phrase_to_verify": "TeamCity 2027.1",
-      "fts_verification": "pending_local_0_hit_required"
+      "fts_phrase_to_verify": "TeamCity 2028.2",
+      "fts_verification": "pending_local_0_hit_required",
+      "domain": "devops",
+      "question_type": "caractéristique",
+      "absent_entity": "TeamCity 2028.2"
     },
     {
       "id": "hv4-rn35",
@@ -1002,17 +1328,22 @@
       "candidate_rank": 35,
       "kind": "negative",
       "category": "collect-261217-urls",
-      "query": "Combien de vulnérabilités la CISA a-t-elle ajoutées à son catalogue KEV en janvier 2027, et à quelle date la plus critique a-t-elle été divulguée ?",
+      "query": "Combien de vulnérabilités le catalogue CISA KEV 2027 contient-il, et à quelle date a-t-il été publié ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (aspect absent (date/caracteristique/compatibilite)) ; l'extrait dit seulement « CISA pushed Known Exploited Vulnerabilities catalog version 2026.12.16 » ; sonde FTS « cisa pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « CISA KEV 2027 » ; l'extrait dit seulement « CISA pushed Known Exploited Vulnerabilities catalog version 2026.12.16 » ; sonde FTS « cisa pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "cisa pricing and availability",
         "phrase_hits": 0
       },
-      "negative_type": "absent_aspect"
+      "negative_type": "absent_entity",
+      "domain": "sécurité",
+      "question_type": "date",
+      "absent_entity": "CISA KEV 2027",
+      "fts_phrase_to_verify": "CISA KEV 2027",
+      "fts_verification": "pending_local_0_hit_required"
     },
     {
       "id": "hv4-rn37",
@@ -1020,17 +1351,22 @@
       "candidate_rank": 37,
       "kind": "negative",
       "category": "collect-261218-datacenter",
-      "query": "Quel PUE exact les centres de données haute densité d'Intel IT atteignent-ils, et quelle est leur densité par baie ?",
+      "query": "Quel PUE exact l'Intel IT Data Center 2028 atteint-il, et quelle est sa densité par baie ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Aspect absent (aspect absent (date/caracteristique/compatibilite)) ; l'extrait dit seulement « Intel IT: Extremely Energy-Efficient, High-Density Data Centers » ; sonde FTS « intel pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « Intel IT Data Center 2028 » ; l'extrait dit seulement « Intel IT: Extremely Energy-Efficient, High-Density Data Centers » ; sonde FTS « intel pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "intel pricing and availability",
         "phrase_hits": 0
       },
-      "negative_type": "absent_aspect"
+      "negative_type": "absent_entity",
+      "domain": "datacenter",
+      "question_type": "caractéristique",
+      "absent_entity": "Intel IT Data Center 2028",
+      "fts_phrase_to_verify": "Intel IT Data Center 2028",
+      "fts_verification": "pending_local_0_hit_required"
     }
   ],
   "rejected_candidates": [
@@ -1326,7 +1662,7 @@
   "validation": {
     "validated_by_user": false,
     "hash": null,
-    "note": "Draft corrige, non valide. Pas de hash avant validation des 60 questions par Hajrudin et verification FTS des entites absentes."
+    "note": "Draft corrige, non valide. Pas de hash avant validation des 60 questions par Hajrudin et verification FTS des 15 entites absentes."
   },
   "fr_detection_note": {
     "examined_candidates": 103,
@@ -1336,27 +1672,51 @@
     "note": "Aucune fiche au texte francais detectee comme EN parmi les 103 candidates examinees. Point a garder pour l'etape etiquettes : se fier au texte de la fiche, pas a la langue d'origine ni au titre, sinon on exclurait a tort des resumes EN de sources FR."
   },
   "negative_counts_by_type": {
-    "absent_entity": 5,
-    "price": 5,
-    "absent_aspect": 5
+    "absent_entity": 15
   },
   "negative_fts_verification": {
     "status": "pending_local",
+    "principle": "Un seul principe : entite ou version absente du corpus (produit, modele, version, norme). La phrase exacte du nom doit etre verifiee a 0 hit FTS par l'agent local sur la copie .backup avant le hash. Les negatives de prix ou d'aspect absent sans entite absente sont inverifiables et abandonnees.",
     "phrases": [
       "SenseNova U2.0",
-      "GLM-6.3-Flash-Uncensored-FP8",
-      "UniFi Network 11",
-      "OPNsense 27.1",
-      "TeamCity 2027.1"
+      "GLM-7.1-Flash-Uncensored-FP8",
+      "Galaxy A57",
+      "Monaco Grand Prix 2028",
+      "Super Mario Galaxy 2 Movie",
+      "Inertia Enterprises Fusion Reactor X1",
+      "FortiGate 9000G",
+      "Huawei iMaster NCE-Campus 2027",
+      "UniFi Network 12.4",
+      "OPNsense 28.7",
+      "Unpoller 3.0",
+      "Claude Opus 6.5",
+      "TeamCity 2028.2",
+      "CISA KEV 2027",
+      "Intel IT Data Center 2028"
     ],
-    "instruction": "Agent local : requete de phrase FTS5 sur la copie .backup pour chacune des 5 phrases d'entite/version absente, 0 hit exige. Si une phrase renvoie un hit, la question est invalide : la signaler, remplacement depuis les negatives de surnombre rangs 38-43 dans l'ordre, avant le hash.",
-    "surplus_negatives_unused_ranks": [
-      38,
-      39,
-      40,
-      41,
-      42,
-      43
+    "instruction": "Agent local : requete de phrase FTS5 exacte sur la copie .backup pour chacune des 15 phrases, 0 hit exige. Si une phrase renvoie un hit, la question est invalide : la signaler avant le hash, remplacement par une autre entite absente du meme domaine, reverifiee a 0 hit.",
+    "kept_from_previous_valid": [
+      "hv4-n46",
+      "hv4-n55",
+      "hv4-rn32"
+    ],
+    "kept_note": "hv4-n46 gardee telle quelle (deja verifiee a 0 hit) ; hv4-n55 et hv4-rn32 reecrites pour nommer l'entite absente (Galaxy A57, Unpoller 3.0) afin de respecter le principe unique."
+  },
+  "acceptable_paths_review": {
+    "source": "eval/rag-fr-labels/holdout-v4-verification.json",
+    "positives_with_equivalent_candidates": 21,
+    "positives_with_accepted_paths": 13,
+    "accepted_paths_total": 31,
+    "rule": "Une fiche n'est ajoutee en acceptable_paths que si la phrase trouvee par l'agent local repond vraiment a la question (tous les faits demandes), pas sur la seule presence du key_fact. Raison notee en une ligne par fiche.",
+    "positives_with_candidates_but_none_accepted": [
+      "hv4-p08",
+      "hv4-p14",
+      "hv4-p17",
+      "hv4-p32",
+      "hv4-p36",
+      "hv4-p39",
+      "hv4-rp07",
+      "hv4-rp15"
     ]
   }
 }
