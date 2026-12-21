@@ -37,6 +37,7 @@
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_tool.py`
 - `tests/test_corpus_verify.py`
+- `tests/test_count_mojibake.py`
 - `tests/test_deepsearch.py`
 - `tests/test_events.py`
 - `tests/test_feed_collector.py`

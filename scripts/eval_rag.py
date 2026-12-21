@@ -14,6 +14,7 @@ afin de rattacher chaque mesure a un etat precis du corpus.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import statistics
 import sys
@@ -26,6 +27,47 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 DEFAULT_GOLDEN = ROOT / "tests" / "fixtures" / "rag_golden.json"
 WARMUP_QUERY = "__warmup__"
+HOLDOUT_V4_NAME = "holdout-v4.json"
+
+
+def verify_holdout_v4_integrity(golden_path: Path) -> None:
+    """Refuse tout lancement du holdout v4 fige si son SHA-256 diverge.
+
+    Ne s'applique qu'au fichier nomme holdout-v4.json : le sidecar
+    holdout-v4.sha256 voisin doit exister et contenir l'empreinte exacte
+    des octets du fichier. Sinon ValueError, avant toute recherche.
+    """
+    if golden_path.name != HOLDOUT_V4_NAME:
+        return
+    sidecar = golden_path.with_name("holdout-v4.sha256")
+    if not sidecar.is_file():
+        raise ValueError(
+            "refus: holdout-v4.sha256 introuvable a cote du holdout v4 fige"
+        )
+    tokens = sidecar.read_text(encoding="utf-8").split()
+    expected = tokens[0].lower() if tokens else ""
+    actual = hashlib.sha256(golden_path.read_bytes()).hexdigest()
+    if len(expected) != 64 or actual != expected:
+        raise ValueError(
+            "refus: SHA-256 du holdout v4 different de holdout-v4.sha256 "
+            f"(attendu {expected[:12]}..., obtenu {actual[:12]}...) : "
+            "fichier modifie depuis le gel, lancement interdit"
+        )
+
+
+def load_cases(golden_path: Path) -> list[dict[str, Any]]:
+    """Charge les cas apres controle d'integrite du holdout v4 fige.
+
+    Accepte le format liste (golden) et le format objet du holdout v4
+    (cle "questions").
+    """
+    verify_holdout_v4_integrity(golden_path)
+    data = json.loads(golden_path.read_text(encoding="utf-8"))
+    if isinstance(data, dict):
+        data = data.get("questions")
+    if not isinstance(data, list):
+        raise ValueError(f"format de cas inconnu: {golden_path.name}")
+    return data
 
 
 def _percentile(values: list[float], pct: float) -> float:
@@ -105,7 +147,9 @@ def evaluate_golden(
         latencies.append(elapsed_ms)
         hits = res.get("hits") if isinstance(res.get("hits"), list) else []
         paths = [str(hit.get("path") or "") for hit in hits[:limit] if isinstance(hit, dict)]
-        expected = list(case.get("expected_paths") or [])
+        expected = list(case.get("expected_paths") or []) + list(
+            case.get("acceptable_paths") or []
+        )
         hit_rank: int | None = None
         if not case.get("expected_none"):
             for idx, path in enumerate(paths, start=1):
@@ -206,7 +250,11 @@ def main(argv: list[str] | None = None) -> int:
         help="N'execute pas les cas holdout (pour les runs intermediaires des lots)",
     )
     args = parser.parse_args(argv)
-    cases = json.loads(args.golden.read_text(encoding="utf-8"))
+    try:
+        cases = load_cases(args.golden)
+    except (OSError, ValueError) as exc:
+        print(f"Erreur: {exc}", file=sys.stderr)
+        return 2
     from routes import rag
     from sources import corpus
 

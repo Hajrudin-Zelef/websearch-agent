@@ -62,6 +62,7 @@
     "scripts/configure_mcporter.py": "docs/60-operations/scripts/configure_mcporter.md",
     "scripts/corpus_repo_export.py": "docs/60-operations/scripts/corpus_repo_export.md",
     "scripts/corpus_sync.py": "docs/60-operations/scripts/corpus_sync.md",
+    "scripts/count_mojibake.py": "docs/60-operations/scripts/count_mojibake.md",
     "scripts/doctor.py": "docs/60-operations/scripts/doctor.md",
     "scripts/eval_rag.py": "docs/60-operations/scripts/eval_rag.md",
     "scripts/fix_frontmatter.py": "docs/60-operations/scripts/fix_frontmatter.md",
@@ -182,5 +183,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 180
+  "count": 182
 }

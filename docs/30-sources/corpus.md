@@ -66,6 +66,7 @@
 - `tests/test_corpus_tool.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_corpus_verify.py`
+- `tests/test_count_mojibake.py`
 - `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_feed_collector.py`

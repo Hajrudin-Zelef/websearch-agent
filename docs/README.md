@@ -230,6 +230,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`scripts/configure_mcporter.py`](60-operations/scripts/configure_mcporter.md)
 - [`scripts/corpus_repo_export.py`](60-operations/scripts/corpus_repo_export.md)
 - [`scripts/corpus_sync.py`](60-operations/scripts/corpus_sync.md)
+- [`scripts/count_mojibake.py`](60-operations/scripts/count_mojibake.md)
 - [`scripts/doctor.py`](60-operations/scripts/doctor.md)
 - [`scripts/eval_rag.py`](60-operations/scripts/eval_rag.md)
 - [`scripts/fix_frontmatter.py`](60-operations/scripts/fix_frontmatter.md)

@@ -45,6 +45,7 @@
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_ui.py`
+- `tests/test_count_mojibake.py`
 - `tests/test_crosslingual.py`
 - `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`

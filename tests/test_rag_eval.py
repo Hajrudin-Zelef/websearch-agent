@@ -172,3 +172,36 @@ def test_evaluate_golden_exclut_holdout_avant_recherche():
     assert report["groups"]["holdout"]["count"] == 0
     assert report["groups"]["calibration"]["count"] == 1
     assert [row["id"] for row in report["cases"]] == ["c1"]
+
+
+def test_holdout_v4_refuse_si_sha256_diverge(tmp_path):
+    import hashlib
+
+    mod = _load_eval()
+    golden = tmp_path / "holdout-v4.json"
+    golden.write_text('{"questions": []}', encoding="utf-8")
+    sidecar = tmp_path / "holdout-v4.sha256"
+    sidecar.write_text(
+        hashlib.sha256(golden.read_bytes()).hexdigest() + "  holdout-v4.json\n",
+        encoding="utf-8",
+    )
+    assert mod.load_cases(golden) == []
+    golden.write_text('{"questions": [{"id": "x"}]}', encoding="utf-8")
+    try:
+        mod.load_cases(golden)
+    except ValueError as exc:
+        assert "SHA-256" in str(exc)
+    else:
+        raise AssertionError("un holdout v4 modifie doit etre refuse")
+    assert mod.main(["--golden", str(golden)]) == 2
+    sidecar.unlink()
+    try:
+        mod.verify_holdout_v4_integrity(golden)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("sidecar absent = refus")
+    # Un golden ordinaire n'est pas concerne par le controle.
+    other = tmp_path / "golden.json"
+    other.write_text("[]", encoding="utf-8")
+    assert mod.load_cases(other) == []

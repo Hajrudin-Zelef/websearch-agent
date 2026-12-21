@@ -40,6 +40,7 @@
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_corpus_verify.py`
+- `tests/test_count_mojibake.py`
 - `tests/test_feedback.py`
 - `tests/test_feedback_api.py`
 - `tests/test_logging_instrumentation.py`

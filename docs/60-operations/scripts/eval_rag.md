@@ -7,6 +7,8 @@
 
 ## API publique
 
+- `def verify_holdout_v4_integrity(golden_path: Path)` — Refuse tout lancement du holdout v4 fige si son SHA-256 diverge.
+- `def load_cases(golden_path: Path)` — Charge les cas apres controle d'integrite du holdout v4 fige.
 - `def evaluate_golden(cases: list[dict[str, Any]], search_fn: Callable[[str, int], dict[str, Any]], *, limit: int=5, identity: dict[str, Any] | None=None, phrase_hit_fn: Callable[[str], int] | None=None, exclude_holdout: bool=False, warm_up: bool=False)`
 - `def default_phrase_hits(query: str)` — Nombre de chunks contenant la requete comme phrase exacte FTS5.
 - `def default_search(query: str, limit: int)`

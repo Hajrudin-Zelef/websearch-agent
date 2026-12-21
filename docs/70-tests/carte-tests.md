@@ -43,6 +43,7 @@
 | `tests/test_corpus_tool.py` | 6 | test_corpus_search_formate_les_hits |
 | `tests/test_corpus_ui.py` | 8 | test_inline_handlers_are_defined |
 | `tests/test_corpus_verify.py` | 8 | test_clean_corpus_has_no_error |
+| `tests/test_count_mojibake.py` | 3 | test_refuse_base_sans_backup |
 | `tests/test_crosslingual.py` | 11 | test_detection_francais |
 | `tests/test_csrf.py` | 16 | test_generate_csrf_token_returns_string |
 | `tests/test_dashboard_ui.py` | 8 | test_mobile_kpi_grid_is_two_compact_columns |
@@ -85,7 +86,7 @@
 | `tests/test_public_docs.py` | 5 | test_guides_index_is_public |
 | `tests/test_rag_auth.py` | 1 | test_rag_routes_require_client_key |
 | `tests/test_rag_contract.py` | 25 | test_rag_hit_contract_is_stable |
-| `tests/test_rag_eval.py` | 4 | test_rag_golden_fichier_schema_et_groupes |
+| `tests/test_rag_eval.py` | 5 | test_rag_golden_fichier_schema_et_groupes |
 | `tests/test_rag_routes.py` | 3 | test_public_rebuild_is_not_exposed |
 | `tests/test_rate_limit.py` | 6 | Premiere requete autorisee. |
 | `tests/test_refusal.py` | 4 | test_short_valid_answer_is_not_a_refusal |
