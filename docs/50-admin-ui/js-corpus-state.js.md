@@ -73,6 +73,7 @@
 - `tests/test_corpus_ui.py`
 - `tests/test_crosslingual.py`
 - `tests/test_feed_collector.py`
+- `tests/test_import_livraisons.py`
 - `tests/test_migrations.py`
 - `tests/test_refusal.py`
 - `tests/test_secrets_resilience.py`

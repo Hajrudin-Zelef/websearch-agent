@@ -37,6 +37,7 @@
 - `tests/test_corpus_sync.py`
 - `tests/test_csrf.py`
 - `tests/test_empty_completion.py`
+- `tests/test_import_livraisons.py`
 - `tests/test_integration.py`
 - `tests/test_jina_reader.py`
 - `tests/test_memory_tokens.py`

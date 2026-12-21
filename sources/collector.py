@@ -403,6 +403,7 @@ def run_import_collect(
     repo_dir: Path,
     container: str = "websearch-agent",
     push: bool = False,
+    trigger_fr_labels: bool = True,
 ) -> dict:
     """Appelle `scripts/import-collect.sh` (copie, commit/tag, reindexation)."""
     script = ROOT / "scripts" / "import-collect.sh"
@@ -445,7 +446,10 @@ def run_import_collect(
             result["push_ok"] = False
             result["push_error"] = str(exc)
             logger.warning("push du depot corpus echoue: %s", exc)
-    fr_labels = _maybe_run_fr_labels_after_import(collection)
+    fr_labels = (
+        _maybe_run_fr_labels_after_import(collection)
+        if trigger_fr_labels else None
+    )
     if fr_labels is not None:
         result["fr_labels"] = fr_labels
     return result

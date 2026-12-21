@@ -33,6 +33,7 @@
 ## Tests associés
 
 - `tests/test_auto_fr_labels.py`
+- `tests/test_import_livraisons.py`
 - `tests/test_run_fr_labels.py`
 
 ## Points de vigilance

@@ -60,6 +60,7 @@
 - `tests/test_admin_ia.py`
 - `tests/test_admin_mobile_cards.py`
 - `tests/test_auto_fr_labels.py`
+- `tests/test_import_livraisons.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`

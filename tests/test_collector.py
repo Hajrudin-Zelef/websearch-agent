@@ -596,6 +596,35 @@ def test_run_import_collect_etiquetage_fr_active_et_fail_open(tmp_path, monkeypa
     assert "OpenCode indisponible" in result2["fr_labels"]["error"]
 
 
+def test_run_import_collect_peut_desactiver_etiquetage_fr(tmp_path, monkeypatch):
+    monkeypatch.setenv("NWS_FR_LABELS_AUTO", "1")
+
+    class _Result:
+        returncode = 0
+        stdout = "import ok"
+        stderr = ""
+
+    monkeypatch.setattr(collector.subprocess, "run", lambda cmd, **kwargs: _Result())
+    monkeypatch.setattr(
+        collector,
+        "_auto_fr_labels_after_import",
+        lambda collection=None: pytest.fail("etiquetage FR ne doit pas etre appele"),
+    )
+    staging = tmp_path / "stage"
+    staging.mkdir()
+    repo = tmp_path / "repo"
+    (repo / ".git").mkdir(parents=True)
+    result = collector.run_import_collect(
+        staging,
+        "collect-261217-urls",
+        corpus_dir=tmp_path / "corpus",
+        repo_dir=repo,
+        trigger_fr_labels=False,
+    )
+    assert result["ok"] is True
+    assert "fr_labels" not in result
+
+
 def test_collect_urls_hors_fenetre_skip_sans_effet(tmp_path):
     p = _paths(tmp_path)
     p["inbox_path"].write_text("https://example.com/a\n", encoding="utf-8")

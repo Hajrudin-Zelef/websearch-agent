@@ -44,6 +44,7 @@
 - `tests/test_feedback_contract.py`
 - `tests/test_fr_labeling.py`
 - `tests/test_fr_labels_index.py`
+- `tests/test_import_livraisons.py`
 - `tests/test_merge.py`
 - `tests/test_propose_holdout_v4.py`
 - `tests/test_rag_auth.py`

@@ -31,6 +31,7 @@
 ## Tests associés
 
 - `tests/test_fr_labels_index.py`
+- `tests/test_import_livraisons.py`
 
 ## Points de vigilance
 

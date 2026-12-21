@@ -29,6 +29,8 @@
 - `tests/test_collect_tmux.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_doctor.py`
+- `tests/test_import_livraisons.py`
+- `tests/test_livraisons_timer.py`
 - `tests/test_propose_holdout_v4.py`
 - `tests/test_systemctl.py`
 

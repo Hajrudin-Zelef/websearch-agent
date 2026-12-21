@@ -54,6 +54,8 @@
 - `tests/test_feedback_contract.py`
 - `tests/test_feedback_ui.py`
 - `tests/test_fr_labels_index.py`
+- `tests/test_import_livraisons.py`
+- `tests/test_livraisons_timer.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_propose_holdout_v4.py`

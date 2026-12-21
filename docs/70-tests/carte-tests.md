@@ -28,7 +28,7 @@
 | `tests/test_collect_timer.py` | 1 | test_install_collect_timer_dry_run |
 | `tests/test_collect_tmux.py` | 1 | test_install_collect_tmux_dry_run |
 | `tests/test_collect_window.py` | 5 | test_bornes_hiver_paris |
-| `tests/test_collector.py` | 21 | test_extract_inbox_urls_texte_et_markdown |
+| `tests/test_collector.py` | 22 | test_extract_inbox_urls_texte_et_markdown |
 | `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |
 | `tests/test_cookie_secure.py` | 2 | test_cookie_secure_follows_environment |
 | `tests/test_corpus.py` | 68 | test_match_query_drops_stopwords |
@@ -66,9 +66,11 @@
 | `tests/test_fr_labeling.py` | 10 | test_prompt_versionne_temperature_zero_et_nettoyage |
 | `tests/test_fr_labels_index.py` | 7 | test_labels_fr_chargees_depuis_muse_pilot_et_batches_avec_sha |
 | `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |
+| `tests/test_import_livraisons.py` | 9 | test_importe_archive_dedup_collection_label_et_etat |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
 | `tests/test_jina_reader.py` | 5 | test_cle_absente_appel_sans_authorization |
 | `tests/test_licenses.py` | 3 | test_collect_contains_core_packages |
+| `tests/test_livraisons_timer.py` | 1 | test_install_livraisons_timer_dry_run |
 | `tests/test_logging.py` | 8 | test_json_formatter_emits_expected_fields |
 | `tests/test_logging_instrumentation.py` | 4 | test_corpus_index_event |
 | `tests/test_logging_redaction.py` | 5 | test_github_token_is_redacted |
