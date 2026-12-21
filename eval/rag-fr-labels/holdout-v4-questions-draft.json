@@ -1328,12 +1328,12 @@
       "candidate_rank": 35,
       "kind": "negative",
       "category": "collect-261217-urls",
-      "query": "Combien de vulnérabilités le catalogue CISA KEV 2027 contient-il, et à quelle date a-t-il été publié ?",
+      "query": "À quelle date la norme NIST SP 800-999 a-t-elle été publiée, et quelles exigences impose-t-elle pour la journalisation des accès privilégiés ?",
       "expected_paths": [],
       "expected_none": true,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « CISA KEV 2027 » ; l'extrait dit seulement « CISA pushed Known Exploited Vulnerabilities catalog version 2026.12.16 » ; sonde FTS « cisa pricing and availability » = 0 hit.",
+      "answer_passage": "Entité absente à vérifier à 0 hit FTS : « NIST SP 800-999 » (forme courte : « SP 800-999 ») ; l'extrait dit seulement « CISA pushed Known Exploited Vulnerabilities catalog version 2026.12.16 » ; sonde FTS « cisa pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "cisa pricing and availability",
         "phrase_hits": 0
@@ -1341,9 +1341,10 @@
       "negative_type": "absent_entity",
       "domain": "sécurité",
       "question_type": "date",
-      "absent_entity": "CISA KEV 2027",
-      "fts_phrase_to_verify": "CISA KEV 2027",
-      "fts_verification": "pending_local_0_hit_required"
+      "absent_entity": "NIST SP 800-999",
+      "fts_phrase_to_verify": "NIST SP 800-999",
+      "fts_verification": "pending_local_0_hit_required",
+      "fts_phrase_short": "SP 800-999"
     },
     {
       "id": "hv4-rn37",
@@ -1691,7 +1692,7 @@
       "Unpoller 3.0",
       "Claude Opus 6.5",
       "TeamCity 2028.2",
-      "CISA KEV 2027",
+      "NIST SP 800-999",
       "Intel IT Data Center 2028"
     ],
     "instruction": "Agent local : requete de phrase FTS5 exacte sur la copie .backup pour chacune des 15 phrases, 0 hit exige. Si une phrase renvoie un hit, la question est invalide : la signaler avant le hash, remplacement par une autre entite absente du meme domaine, reverifiee a 0 hit.",
