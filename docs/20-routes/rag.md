@@ -39,6 +39,7 @@
 - `tests/test_collect_format.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_render.py`
+- `tests/test_corpus_warm.py`
 - `tests/test_crosslingual.py`
 - `tests/test_csrf.py`
 - `tests/test_feedback_contract.py`

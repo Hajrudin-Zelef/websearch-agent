@@ -44,6 +44,7 @@
 | `tests/test_corpus_tool.py` | 6 | test_corpus_search_formate_les_hits |
 | `tests/test_corpus_ui.py` | 8 | test_inline_handlers_are_defined |
 | `tests/test_corpus_verify.py` | 8 | test_clean_corpus_has_no_error |
+| `tests/test_corpus_warm.py` | 3 | test_warm_search_touche_recherche_fraicheur_et_sources |
 | `tests/test_count_mojibake.py` | 3 | test_refuse_base_sans_backup |
 | `tests/test_crosslingual.py` | 11 | test_detection_francais |
 | `tests/test_csrf.py` | 16 | test_generate_csrf_token_returns_string |

@@ -29,6 +29,7 @@
 
 ## Tests associés
 
+- `tests/test_corpus_warm.py`
 - `tests/test_crosslingual.py`
 - `tests/test_rag_contract.py`
 

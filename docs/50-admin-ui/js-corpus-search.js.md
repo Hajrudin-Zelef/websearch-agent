@@ -57,6 +57,7 @@
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_tool.py`
 - `tests/test_corpus_ui.py`
+- `tests/test_corpus_warm.py`
 - `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs_users.py`

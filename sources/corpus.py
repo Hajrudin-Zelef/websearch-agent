@@ -2201,6 +2201,44 @@ def search_multi(query: str, limit: int = 3, corpus_name: str | None = None) -> 
     return merged
 
 
+_WARM_QUERIES: tuple[str, ...] = (
+    "deepseek v4.1 flash 1214",
+    "modeles open source",
+)
+
+
+def warm_search() -> dict[str, Any]:
+    """Prechauffe FTS/SQLite et le chemin de requete /rag/search.
+
+    Appele au demarrage apres `ensure_index()` pour eviter qu'un premier appel
+    consommateur (timeout client court) paie une recherche froide. Fail-open :
+    les erreurs sont laissees a l'appelant qui journalise sans bloquer.
+    """
+    started = time.perf_counter()
+    ensure_index()
+    paths: list[str] = []
+    queries = 0
+    for query in _WARM_QUERIES:
+        result = search_multi(query, 3)
+        queries += 1
+        if not isinstance(result, dict):
+            continue
+        for hit in result.get("hits") or []:
+            path = str(hit.get("path") or "")
+            if path and path not in paths:
+                paths.append(path)
+                break
+    freshness()
+    if paths:
+        sources_for_paths(paths[:3])
+    entity_labels(_WARM_QUERIES[0])
+    return {
+        "ok": True,
+        "queries": queries,
+        "seconds": round(time.perf_counter() - started, 3),
+    }
+
+
 def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, Any]:
     """Recherche dans le corpus. Fail-open : resultat vide si tout echoue."""
     ensure_index()

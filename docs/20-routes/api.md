@@ -85,6 +85,7 @@
 - `tests/test_corpus_dedup.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_ui.py`
+- `tests/test_corpus_warm.py`
 - `tests/test_deepsearch.py`
 - `tests/test_diagnostic.py`
 - `tests/test_docs_coverage.py`

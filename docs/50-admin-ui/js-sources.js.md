@@ -54,6 +54,7 @@
 - `tests/test_corpus_tool.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_corpus_verify.py`
+- `tests/test_corpus_warm.py`
 - `tests/test_deepsearch.py`
 - `tests/test_docs_quality.py`
 - `tests/test_feed_collector.py`

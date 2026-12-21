@@ -537,6 +537,15 @@ async def startup_event():
         from sources import corpus
         corpus.ensure_index()
         logger.info("index corpus pret (%s chunks)", corpus.status().get("chunks"))
+        try:
+            warmed = corpus.warm_search()
+            log_event(
+                logger, "corpus.warm", msg="prechauffage recherche corpus",
+                queries=warmed.get("queries"),
+                seconds=warmed.get("seconds"),
+            )
+        except Exception as exc:
+            logger.warning("prechauffage recherche corpus: %s", exc)
     except Exception as exc:
         logger.warning("prechauffage corpus: %s", exc)
 

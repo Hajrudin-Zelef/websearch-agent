@@ -19,6 +19,7 @@
 - `def excerpt_is_usable(snippet: str, title: str='')` — Un snippet est utile s'il reste de la prose hors titre et boilerplate.
 - `def model_families(query: str, max_families: int=3)` — Familles de modeles citees dans la requete, dans l'ordre, dedoublonnees.
 - `def search_multi(query: str, limit: int=3, corpus_name: str | None=None)` — `search` + apport par famille quand la requete en cite plusieurs.
+- `def warm_search()` — Prechauffe FTS/SQLite et le chemin de requete /rag/search.
 - `def search(query: str, limit: int=3, corpus: str | None=None)` — Recherche dans le corpus. Fail-open : resultat vide si tout echoue.
 - `def sources_for_paths(paths: list[str])` — URL d'origine (champ `source`) des chunks demandes, par chemin.
 - `def corpora()` — Liste des corpus indexes avec leur nombre de chunks.
@@ -67,6 +68,7 @@
 - `tests/test_corpus_tool.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_corpus_verify.py`
+- `tests/test_corpus_warm.py`
 - `tests/test_count_mojibake.py`
 - `tests/test_dashboard_ui.py`
 - `tests/test_deepsearch.py`

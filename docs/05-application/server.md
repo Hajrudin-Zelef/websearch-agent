@@ -56,6 +56,7 @@
 
 ## Événements loggés
 
+- `corpus.warm`
 - `exception.suppressed`
 - `sources.ready`
 
@@ -64,6 +65,7 @@
 - `tests/test_activity.py`
 - `tests/test_activity_alerts.py`
 - `tests/test_corpus_admin.py`
+- `tests/test_corpus_warm.py`
 - `tests/test_csrf.py`
 - `tests/test_docs.py`
 - `tests/test_integration.py`
@@ -78,4 +80,4 @@
 
 ## Points de vigilance
 
-- 12 bloc(s) `except Exception` (chacun est journalise).
+- 13 bloc(s) `except Exception` (chacun est journalise).
