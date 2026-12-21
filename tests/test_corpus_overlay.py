@@ -92,16 +92,16 @@ def test_parse_chunk_reads_every_frontmatter_field():
     assert parsed["source_lines"] == [12, 48]
 
 
-def test_schema_is_v3(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def test_schema_is_v4(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     base, overlay = _make_tree(tmp_path)
     _build(tmp_path, monkeypatch, base, overlay)
     conn = sqlite3.connect(str(tmp_path / "index.sqlite"))
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
     columns = {row[1] for row in conn.execute("PRAGMA table_info(chunks)")}
     for expected in (
         "doc_id", "role", "section", "actors", "dates", "source",
         "source_anchor", "source_lines", "base_sha", "layer",
-        "body_len", "tokens_est",
+        "body_len", "tokens_est", "labels_fr",
     ):
         assert expected in columns, expected
     run_columns = {row[1] for row in conn.execute("PRAGMA table_info(index_runs)")}

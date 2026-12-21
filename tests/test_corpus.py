@@ -208,10 +208,10 @@ def test_fail_open_when_corpus_missing(tmp_path: Path, monkeypatch: pytest.Monke
     assert result["hits"] == []
 
 
-def test_bm25_uses_six_explicit_weights():
+def test_bm25_poids_explicites_avec_labels_fr():
     from pathlib import Path as _Path
     source = _Path(corpus.__file__).read_text(encoding="utf-8")
-    assert "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0)" in source
+    assert "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.5)" in source
     assert "porte = AND" not in source
 
 
@@ -1012,7 +1012,7 @@ def _fts_snapshot(index_path: Path, query: str):
 
     conn = sqlite3.connect(str(index_path))
     rows = conn.execute(
-        "SELECT c.path, bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
+        "SELECT c.path, bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.5) AS score "
         "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
         "WHERE chunks_fts MATCH ? ORDER BY c.path",
         ('"%s"' % corpus._query_terms(query)[0],),
@@ -1053,7 +1053,7 @@ def test_convention_signe_bm25_negative_et_bm25top_positif(tmp_path, monkeypatch
     assert result["bm25Top"] > 0
     conn = sqlite3.connect(str(tmp_path / "index.sqlite"))
     raw = conn.execute(
-        "SELECT bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) "
+        "SELECT bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.5) "
         "FROM chunks_fts WHERE chunks_fts MATCH '\"zephyr\"' LIMIT 1"
     ).fetchone()[0]
     conn.close()

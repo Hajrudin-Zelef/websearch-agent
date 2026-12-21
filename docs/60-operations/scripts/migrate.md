@@ -27,6 +27,7 @@
 - `tests/test_auth_security.py`
 - `tests/test_client_plans.py`
 - `tests/test_corpus.py`
+- `tests/test_fr_labels_index.py`
 
 ## Points de vigilance
 

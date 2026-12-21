@@ -47,13 +47,16 @@ CORPUS_OVERLAY_DIR = Path(
     os.getenv("CORPUS_OVERLAY_DIR", str(_REPO / "data" / "corpus-overlay"))
 ).expanduser()
 INDEX_PATH = Path(os.getenv("CORPUS_INDEX_PATH", str(_REPO / "data" / "corpus.sqlite"))).expanduser()
+FR_LABELS_ROOT = Path(
+    os.getenv("FR_LABELS_ROOT", str(_REPO / "eval" / "rag-fr-labels"))
+).expanduser()
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 # A incrementer a chaque modification du classement (tri Python, boosts,
 # _query_phrases/_query_entities, _with_quality) : inclus dans scoringVersion.
-RANKING_VERSION = "2026-12-20.5"
+RANKING_VERSION = "2026-12-21.1"
 FTS_TOKENIZER = "unicode61 remove_diacritics 2"
-BM25_WEIGHTS = (3.0, 2.0, 1.0, 1.0, 1.0, 1.0)
+BM25_WEIGHTS = (3.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.5)
 
 BM25_MIN = float(os.getenv("RAG_BM25_MIN", "1.0"))
 RAG_MIN_RATIO = float(os.getenv("RAG_MIN_RATIO", "0.5"))
@@ -453,7 +456,7 @@ def _fresh_family_rows(
         conn = _connect()
         expr = " AND ".join('"%s"' % word for word in family)
         sql = (
-            "SELECT c.path, c.corpus, c.title, c.keywords, c.body, c.dates "
+            "SELECT c.path, c.corpus, c.title, c.keywords, c.body, c.dates, c.labels_fr "
             "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
             "WHERE chunks_fts MATCH ? AND c.dates != ''"
         )
@@ -808,26 +811,27 @@ CREATE TABLE IF NOT EXISTS chunks (
   body_len INTEGER NOT NULL DEFAULT 0,
   tokens_est INTEGER NOT NULL DEFAULT 0,
   created_at REAL NOT NULL DEFAULT 0,
-  updated_at REAL NOT NULL DEFAULT 0
+  updated_at REAL NOT NULL DEFAULT 0,
+  labels_fr TEXT NOT NULL DEFAULT ''
 );
 CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(
-  title, keywords, body, domain, actors, section,
+  title, keywords, body, domain, actors, section, labels_fr,
   content='chunks', content_rowid='id',
   tokenize="{FTS_TOKENIZER}"
 );
 CREATE TRIGGER IF NOT EXISTS chunks_ai AFTER INSERT ON chunks BEGIN
-  INSERT INTO chunks_fts(rowid, title, keywords, body, domain, actors, section)
-  VALUES (new.id, new.title, new.keywords, new.body, new.domain, new.actors, new.section);
+  INSERT INTO chunks_fts(rowid, title, keywords, body, domain, actors, section, labels_fr)
+  VALUES (new.id, new.title, new.keywords, new.body, new.domain, new.actors, new.section, new.labels_fr);
 END;
 CREATE TRIGGER IF NOT EXISTS chunks_ad AFTER DELETE ON chunks BEGIN
-  INSERT INTO chunks_fts(chunks_fts, rowid, title, keywords, body, domain, actors, section)
-  VALUES ('delete', old.id, old.title, old.keywords, old.body, old.domain, old.actors, old.section);
+  INSERT INTO chunks_fts(chunks_fts, rowid, title, keywords, body, domain, actors, section, labels_fr)
+  VALUES ('delete', old.id, old.title, old.keywords, old.body, old.domain, old.actors, old.section, old.labels_fr);
 END;
 CREATE TRIGGER IF NOT EXISTS chunks_au AFTER UPDATE ON chunks BEGIN
-  INSERT INTO chunks_fts(chunks_fts, rowid, title, keywords, body, domain, actors, section)
-  VALUES ('delete', old.id, old.title, old.keywords, old.body, old.domain, old.actors, old.section);
-  INSERT INTO chunks_fts(rowid, title, keywords, body, domain, actors, section)
-  VALUES (new.id, new.title, new.keywords, new.body, new.domain, new.actors, new.section);
+  INSERT INTO chunks_fts(chunks_fts, rowid, title, keywords, body, domain, actors, section, labels_fr)
+  VALUES ('delete', old.id, old.title, old.keywords, old.body, old.domain, old.actors, old.section, old.labels_fr);
+  INSERT INTO chunks_fts(rowid, title, keywords, body, domain, actors, section, labels_fr)
+  VALUES (new.id, new.title, new.keywords, new.body, new.domain, new.actors, new.section, new.labels_fr);
 END;
 """
 
@@ -863,6 +867,17 @@ def _migrate(conn: sqlite3.Connection) -> None:
             conn.execute(
                 "ALTER TABLE index_runs ADD COLUMN scoring_version TEXT NOT NULL DEFAULT ''"
             )
+        version = 3
+    if version == 3:
+        chunks_cols = {row[1] for row in conn.execute("PRAGMA table_info(chunks)")}
+        if chunks_cols and "labels_fr" not in chunks_cols:
+            conn.execute(
+                "ALTER TABLE chunks ADD COLUMN labels_fr TEXT NOT NULL DEFAULT ''"
+            )
+        conn.executescript(_DROP_TRIGGERS)
+        conn.execute("DROP TABLE IF EXISTS chunks_fts")
+        conn.executescript(_SCHEMA)
+        conn.execute("INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild')")
         conn.execute("PRAGMA user_version=%d" % SCHEMA_VERSION)
         conn.commit()
         logger.info("index corpus migre vers le schema v%d", SCHEMA_VERSION)
@@ -878,6 +893,74 @@ def _migrate(conn: sqlite3.Connection) -> None:
 
 def _sha_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _fr_labels_paths() -> list[Path]:
+    """Fichiers labels.jsonl Muse : muse-pilot puis muse-batch-* tries."""
+    root = FR_LABELS_ROOT
+    paths: list[Path] = []
+    pilot = root / "muse-pilot" / "labels.jsonl"
+    if pilot.is_file():
+        paths.append(pilot)
+    paths.extend(sorted(root.glob("muse-batch-*/labels.jsonl")))
+    return paths
+
+
+def _load_fr_labels() -> dict[str, tuple[str, str]]:
+    """Charge les etiquettes FR par chemin : (source_sha256, texte labels_fr)."""
+    labels: dict[str, tuple[str, str]] = {}
+    for label_path in _fr_labels_paths():
+        try:
+            lines = label_path.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError) as exc:
+            logger.warning("etiquettes FR illisibles (%s): %s", label_path, exc)
+            continue
+        for line in lines:
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except ValueError:
+                logger.debug(
+                    "ligne etiquette FR ignoree",
+                    exc_info=True,
+                    extra={
+                        "event": "exception.suppressed",
+                        "fields": {"location": "sources/corpus.py:fr_labels"},
+                    },
+                )
+                continue
+            if not isinstance(record, dict):
+                continue
+            rel = str(record.get("path") or "").strip()
+            source_sha = str(record.get("source_sha256") or "").strip().lower()
+            if not rel or not source_sha:
+                continue
+            title = str(record.get("title_fr") or "").strip()
+            raw_keywords = record.get("keywords_fr")
+            if isinstance(raw_keywords, list):
+                keywords = " ".join(
+                    str(item).strip() for item in raw_keywords if str(item).strip()
+                )
+            else:
+                keywords = str(raw_keywords or "").strip()
+            summary = str(record.get("summary_fr") or "").strip()
+            text = " ".join(part for part in (title, keywords, summary) if part).strip()
+            if text:
+                labels[rel] = (source_sha, text)
+    return labels
+
+
+def _labels_fr_for(
+    rel: str, digest: str, labels: dict[str, tuple[str, str]] | None
+) -> str:
+    """Texte labels_fr seulement si le source_sha256 correspond au chunk indexe."""
+    if not labels:
+        return ""
+    found = labels.get(rel)
+    if not found or found[0] != digest:
+        return ""
+    return found[1]
 
 
 def _read_version() -> str:
@@ -1154,7 +1237,11 @@ def _entry_for(rel: str) -> dict[str, Any] | None:
     return None
 
 
-def _build_values(rel: str, entry: dict[str, Any]) -> tuple[tuple[Any, ...], str] | None:
+def _build_values(
+    rel: str,
+    entry: dict[str, Any],
+    fr_labels: dict[str, tuple[str, str]] | None = None,
+) -> tuple[tuple[Any, ...], str] | None:
     """Valeurs de ligne pour un chunk, ou None s'il doit etre ignore."""
     try:
         raw = entry["path"].read_text(encoding="utf-8", errors="replace")
@@ -1189,6 +1276,7 @@ def _build_values(rel: str, entry: dict[str, Any]) -> tuple[tuple[Any, ...], str
         parsed["body"],
         len(parsed["body"]),
         len(parsed["body"]) // 4,
+        _labels_fr_for(rel, digest, fr_labels),
     )
     return values, digest
 
@@ -1202,24 +1290,26 @@ def _upsert_values(
     force: bool = False,
 ) -> str:
     row = conn.execute(
-        "SELECT sha256, layer, base_sha FROM chunks WHERE path=?", (rel,)
+        "SELECT sha256, layer, base_sha, labels_fr FROM chunks WHERE path=?", (rel,)
     ).fetchone()
     if row is None:
         conn.execute(
             "INSERT INTO chunks(path, corpus, doc_id, title, keywords, domain, task, "
             "role, section, actors, dates, source, source_anchor, source_lines, sha256, "
-            "base_sha, layer, body, body_len, tokens_est, created_at, updated_at) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "base_sha, layer, body, body_len, tokens_est, labels_fr, created_at, updated_at) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             values + (now, now),
         )
         return "added"
-    if not force and (row["sha256"], row["layer"], row["base_sha"]) == (digest, values[16], values[15]):
+    if not force and (
+        row["sha256"], row["layer"], row["base_sha"], row["labels_fr"]
+    ) == (digest, values[16], values[15], values[20]):
         return "skipped"
     conn.execute(
         "UPDATE chunks SET corpus=?, doc_id=?, title=?, keywords=?, domain=?, "
         "task=?, role=?, section=?, actors=?, dates=?, source=?, source_anchor=?, "
         "source_lines=?, sha256=?, base_sha=?, layer=?, body=?, body_len=?, "
-        "tokens_est=?, updated_at=? WHERE path=?",
+        "tokens_est=?, labels_fr=?, updated_at=? WHERE path=?",
         values[1:] + (now, rel),
     )
     return "updated"
@@ -1243,7 +1333,7 @@ def index_path(rel: str, trigger: str = "mutation") -> dict[str, Any]:
             _migrate(conn)
             conn.executescript(_SCHEMA)
             entry = _entry_for(rel)
-            built = _build_values(entry["rel"], entry) if entry else None
+            built = _build_values(entry["rel"], entry, _load_fr_labels()) if entry else None
             now = time.time()
             if built is None:
                 cursor = conn.execute("DELETE FROM chunks WHERE path=?", (entry["rel"] if entry else rel,))
@@ -1366,9 +1456,14 @@ def build_index(force: bool = False, trigger: str = "manual") -> dict[str, Any]:
         try:
             _migrate(conn)
             conn.executescript(_SCHEMA)
+            fr_labels = _load_fr_labels()
             existing = {
-                row["path"]: (row["sha256"], row["layer"], row["base_sha"])
-                for row in conn.execute("SELECT path, sha256, layer, base_sha FROM chunks")
+                row["path"]: (
+                    row["sha256"], row["layer"], row["base_sha"], row["labels_fr"]
+                )
+                for row in conn.execute(
+                    "SELECT path, sha256, layer, base_sha, labels_fr FROM chunks"
+                )
             }
 
             # Garde-fou anti-effacement : un index rempli ne doit jamais etre vide
@@ -1376,7 +1471,7 @@ def build_index(force: bool = False, trigger: str = "manual") -> dict[str, Any]:
             # conteneur, test, generation de doc). Sans ce test, la purge des
             # chunks de base se fait sur un dossier vide et le corpus disparait.
             base_existing = sum(
-                1 for _sha, layer, _base in existing.values() if layer == "base"
+                1 for _sha, layer, _base, _labels in existing.values() if layer == "base"
             )
             allow_empty = os.getenv("RAG_ALLOW_EMPTY_CORPUS", "").strip().lower() in (
                 "1", "true", "yes",
@@ -1409,20 +1504,22 @@ def build_index(force: bool = False, trigger: str = "manual") -> dict[str, Any]:
 
             for entry in effective_files():
                 rel = entry["rel"]
-                built = _build_values(rel, entry)
+                built = _build_values(rel, entry, fr_labels)
                 if built is None:
                     # Artefact de collecte : ignore et retire de l'index s'il y etait.
                     continue
                 seen.add(rel)
                 values, digest = built
                 if rel in existing:
-                    if not force and existing[rel] == (digest, entry["layer"], entry["base_sha"]):
+                    if not force and existing[rel] == (
+                        digest, entry["layer"], entry["base_sha"], values[20]
+                    ):
                         continue
                     conn.execute(
                         "UPDATE chunks SET corpus=?, doc_id=?, title=?, keywords=?, domain=?, "
                         "task=?, role=?, section=?, actors=?, dates=?, source=?, source_anchor=?, "
                         "source_lines=?, sha256=?, base_sha=?, layer=?, body=?, body_len=?, "
-                        "tokens_est=?, updated_at=? WHERE path=?",
+                        "tokens_est=?, labels_fr=?, updated_at=? WHERE path=?",
                         values[1:] + (now, rel),
                     )
                     updated += 1
@@ -1430,8 +1527,8 @@ def build_index(force: bool = False, trigger: str = "manual") -> dict[str, Any]:
                     conn.execute(
                         "INSERT INTO chunks(path, corpus, doc_id, title, keywords, domain, task, "
                         "role, section, actors, dates, source, source_anchor, source_lines, sha256, "
-                        "base_sha, layer, body, body_len, tokens_est, created_at, updated_at) "
-                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        "base_sha, layer, body, body_len, tokens_est, labels_fr, created_at, updated_at) "
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                         values + (now, now),
                     )
                     added += 1
@@ -1996,9 +2093,9 @@ def _recent_rows(
     """Chunks les plus recemment indexes qui matchent la requete (hors cartes sujets)."""
     sql = (
         "SELECT c.path, c.corpus, c.title, c.keywords, c.body, c.dates, "
-        "c.role, c.domain, c.updated_at, "
+        "c.role, c.domain, c.updated_at, c.labels_fr, "
         "snippet(chunks_fts, 2, '', '', '…', 80) AS snippet, "
-        "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
+        "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.5) AS score "
         "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
         "WHERE chunks_fts MATCH ? "
         "AND NOT (c.role = 'canonical' OR c.domain = 'subject')"
@@ -2117,9 +2214,9 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         conn.row_factory = sqlite3.Row
         sql = (
             "SELECT c.path, c.corpus, c.title, c.keywords, c.body, c.dates, "
-            "c.role, c.domain, c.updated_at, "
+            "c.role, c.domain, c.updated_at, c.labels_fr, "
             "snippet(chunks_fts, 2, '', '', '…', 80) AS snippet, "
-            "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
+            "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.5) AS score "
             "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
             "WHERE chunks_fts MATCH ?"
         )
@@ -2136,9 +2233,9 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         rows = list(conn.execute(sql, params).fetchall())
         canonical_sql = (
             "SELECT c.path, c.corpus, c.title, c.keywords, c.body, c.dates, "
-            "c.role, c.domain, c.updated_at, "
+            "c.role, c.domain, c.updated_at, c.labels_fr, "
             "snippet(chunks_fts, 2, '', '', '…', 80) AS snippet, "
-            "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0) AS score "
+            "bm25(chunks_fts, 3.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.5) AS score "
             "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
             "WHERE chunks_fts MATCH ? "
             "AND (c.role = 'canonical' OR c.domain = 'subject')"
@@ -2184,8 +2281,13 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
     temporal = bool(_TEMPORAL_RE.search(_normalize(query)))
     scored: list[tuple[int, int, int, int, int, float, float, float, sqlite3.Row]] = []
     for row in rows:
+        labels_fr = (
+            str(row["labels_fr"] or "") if "labels_fr" in row.keys() else ""
+        )
+        anchor_keywords = f'{row["keywords"] or ""} {labels_fr}'.strip()
+        match_body = f'{row["body"] or ""} {labels_fr}'.strip()
         haystack = _normalize(
-            f'{row["title"] or ""} {row["keywords"] or ""} {row["body"] or ""}'
+            f'{row["title"] or ""} {row["keywords"] or ""} {row["body"] or ""} {labels_fr}'
         )
         canonical = int(
             (row["role"] or "") == "canonical"
@@ -2199,10 +2301,10 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         entity_hits = sum(1 for pattern in patterns if pattern.search(haystack))
         # Une entite versionnee exacte vaut ancrage : un titre de tableau
         # (« Figures and metrics ») ne repete pas le nom du modele.
-        if not entity_hits and not _anchored(row["title"], row["keywords"], terms):
+        if not entity_hits and not _anchored(row["title"], anchor_keywords, terms):
             continue
         matched = _matched_terms(
-            row["title"], row["keywords"], row["body"], terms
+            row["title"], row["keywords"], match_body, terms
         )
         ratio = (matched / len(terms)) if terms else 0.0
         if not entity_hits:
@@ -2281,7 +2383,12 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
     metric_by_path: dict[str, dict[str, Any]] = {}
     for item in scored:
         row = item[8]
-        q_matched = _matched_terms(row["title"], row["keywords"], row["body"], quality_terms)
+        labels_fr = (
+            str(row["labels_fr"] or "") if "labels_fr" in row.keys() else ""
+        )
+        anchor_keywords = f'{row["keywords"] or ""} {labels_fr}'.strip()
+        match_body = f'{row["body"] or ""} {labels_fr}'.strip()
+        q_matched = _matched_terms(row["title"], row["keywords"], match_body, quality_terms)
         q_coverage = (q_matched / len(quality_terms)) if quality_terms else 0.0
         entity_hits = int(item[0])
         specific = bool(entity_hits or query_families or len(quality_terms) >= 2)
@@ -2290,7 +2397,7 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "entity_hits": entity_hits,
             "anchored": bool(
                 specific
-                and (entity_hits or _anchored(row["title"], row["keywords"], quality_terms))
+                and (entity_hits or _anchored(row["title"], anchor_keywords, quality_terms))
             ),
         }
 

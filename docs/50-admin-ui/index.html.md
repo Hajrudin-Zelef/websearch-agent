@@ -63,6 +63,7 @@
 - `tests/test_docs_users.py`
 - `tests/test_feed_collector.py`
 - `tests/test_feedback_ui.py`
+- `tests/test_fr_labels_index.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
 - `tests/test_metrics_ui.py`

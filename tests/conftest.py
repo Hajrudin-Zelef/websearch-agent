@@ -21,6 +21,7 @@ _CORPUS_PROBE = tempfile.mkdtemp(prefix="corpus-tests-")
 os.environ["CORPUS_DIR"] = os.path.join(_CORPUS_PROBE, "corpus")
 os.environ["CORPUS_INDEX_PATH"] = os.path.join(_CORPUS_PROBE, "corpus.sqlite")
 os.environ["CORPUS_OVERLAY_DIR"] = os.path.join(_CORPUS_PROBE, "overlay")
+os.environ["FR_LABELS_ROOT"] = os.path.join(_CORPUS_PROBE, "fr-labels")
 
 # Le journal des appels API ne doit jamais ecrire dans data/api_calls.db pendant
 # les tests : base jetable imposee (meme logique que le corpus ci-dessus).

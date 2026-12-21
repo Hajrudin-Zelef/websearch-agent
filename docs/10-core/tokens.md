@@ -34,6 +34,7 @@
 - `tests/test_csrf.py`
 - `tests/test_deepsearch.py`
 - `tests/test_empty_completion.py`
+- `tests/test_fr_labels_index.py`
 - `tests/test_memory_tokens.py`
 - `tests/test_models.py`
 - `tests/test_run_fr_labels.py`

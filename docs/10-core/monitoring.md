@@ -30,7 +30,7 @@
 
 ## Tests associés
 
-- Aucun test dedie.
+- `tests/test_fr_labels_index.py`
 
 ## Points de vigilance
 
