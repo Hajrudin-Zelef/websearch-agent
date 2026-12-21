@@ -8,11 +8,11 @@
   "skipped_not_identical": 0,
   "skipped_by_status": {},
   "attempted": 2000,
-  "labeled_valid": 1779,
-  "rejected": 221,
-  "format_rate": 0.8895,
+  "labeled_valid": 1821,
+  "rejected": 179,
+  "format_rate": 0.9105,
   "reject_reasons": {
-    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 176,
+    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 133,
     "summary_fr: francais non detecte": 41,
     "keywords_fr: mot-cle vague seul interdit: 'performance'": 2,
     "summary_fr: 2 a 3 phrases attendues, 6 recues": 4,
@@ -20,5 +20,11 @@
     "summary_fr: 2 a 3 phrases attendues, 7 recues": 1
   },
   "elapsed_seconds": 137,
-  "review": null
+  "review": null,
+  "revalidation_2": {
+    "date": "2026-12-21",
+    "sans_appel_ia": true,
+    "validateur": "sources/medias et sigles generiques exclus des noms distinctifs",
+    "promues_depuis_rejets": 42
+  }
 }
