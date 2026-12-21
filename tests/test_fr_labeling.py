@@ -172,6 +172,20 @@ def test_validateur_v2_casse_slugs_et_phrases_robustes():
     # Acronyme generique traduit : pas exige tel quel.
     label = _valid_label()
     assert fl.validate_label(label, "AI TV URLs overview") == []
+    # Fragments hexadecimaux type hash : jamais exiges dans les mots-cles.
+    label = _valid_label()
+    assert fl.validate_label(label, "configuration a86d1f48") == []
+    assert fl.validate_label(label, "guide fbc0e6d") == []
+    assert fl.validate_label(label, "search-860e772b") == []
+    assert fl.validate_label(label, "edoc1100144753-a6a73ccf") == []
+    # Pluriels generiques : pas exiges tels quels.
+    assert fl.validate_label(label, "LLMs CVEs AIs GPUs overview") == []
+    # Un vrai nom distinctif reste exige malgre un hash a cote.
+    label = _valid_label()
+    label["keywords_fr"] = ["points d'accès", "commutateurs", "micrologiciel",
+                            "tableau de bord", "clients connectés"]
+    errors = fl.validate_label(label, "UniFi Network a86d1f48")
+    assert any("mots-cles" in e for e in errors)
     # Aucun nom distinctif dans les mots-cles : rejet.
     label = _valid_label()
     label["keywords_fr"] = ["points d'accès", "commutateurs", "micrologiciel",

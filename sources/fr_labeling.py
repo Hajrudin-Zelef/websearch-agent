@@ -179,23 +179,41 @@ def select_candidates(
 _GENERIC_TOKENS = frozenset({
     "ai", "tv", "url", "urls", "api", "sdk", "cli", "os", "id", "ip",
     "part", "step", "phase", "guide", "overview", "notes", "review",
+    "llm", "cve", "gpu", "cpu", "sku", "uuid", "ide", "vlan",
 })
+
+
+def _is_hex_fragment(segment: str) -> bool:
+    """Fragment hexadecimal type hash (a86d1f48, fbc0e6d), pas un produit."""
+    return (
+        len(segment) >= 6
+        and re.fullmatch(r"[0-9a-fA-F]+", segment) is not None
+        and any(ch.isdigit() for ch in segment)
+        and any(ch.isalpha() for ch in segment)
+    )
 
 
 def _product_tokens(title: str) -> list[str]:
     """Noms distinctifs du titre : CamelCase, acronymes, versions.
 
     Exclut les slugs techniques (tirets multiples, hash), les codes de
-    section (D14, E4.15.7) et les acronymes generiques (AI, TV, URLs) :
-    le pilote v1 rejetait des etiquettes correctes pour ces formes.
+    section (D14, E4.15.7), les acronymes generiques et leurs pluriels
+    (AI, TV, URLs, LLMs, CVEs, AIs) et les fragments hexadecimaux type
+    hash, seuls ou en suffixe (a86d1f48, fbc0e6d, search-860e772b) :
+    les lots 001-005 rejetaient des etiquettes correctes pour ces formes.
     """
     tokens = re.findall(r"[A-Za-z][A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)*", title or "")
     distinctive = []
     for token in tokens:
-        if _fold(token) in _GENERIC_TOKENS:
+        folded = _fold(token)
+        if folded in _GENERIC_TOKENS:
             continue
+        if folded.endswith("s") and folded[:-1] in _GENERIC_TOKENS:
+            continue  # pluriel generique : LLMs, CVEs, AIs, GPUs...
         if token.count("-") >= 2:
             continue  # slug technique, pas un nom de produit
+        if _is_hex_fragment(re.split(r"[-.]", token)[-1]):
+            continue  # fragment de hash, seul ou en suffixe de slug
         if re.fullmatch(r"[A-Z]\d+(\.\d+)*", token):
             continue  # code de section type D14 / E4.15.7
         if (
