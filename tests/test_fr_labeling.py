@@ -207,6 +207,20 @@ def test_validateur_v2_casse_slugs_et_phrases_robustes():
     assert any("mots-cles" in e for e in errors)
 
 
+def test_validateur_sources_medias_et_sigles_generiques():
+    label = _valid_label()
+    # Noms de sources/medias : jamais exiges dans les mots-cles.
+    assert fl.validate_label(label, "SiliconANGLE TechCrunch to5Mac") == []
+    # Sigles generiques : jamais exiges seuls.
+    assert fl.validate_label(label, "AM PM US CEO IPO") == []
+    # Un vrai nom distinctif reste exige a cote d'une source.
+    label = _valid_label()
+    label["keywords_fr"] = ["points d'accès", "commutateurs", "micrologiciel",
+                            "tableau de bord", "clients connectés"]
+    errors = fl.validate_label(label, "UniFi Network via TechCrunch")
+    assert any("mots-cles" in e for e in errors)
+
+
 def test_validateur_rejette_ip_privees():
     for ip in ("10.10.10.1", "192.168.1.1", "172.16.0.50", "172.31.255.1"):
         label = _valid_label()

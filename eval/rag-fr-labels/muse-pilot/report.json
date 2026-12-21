@@ -21,12 +21,18 @@
     }
   ],
   "attempted": 98,
-  "labeled_valid": 93,
-  "rejected": 5,
-  "format_rate": 0.949,
+  "labeled_valid": 96,
+  "rejected": 2,
+  "format_rate": 0.9796,
   "reject_reasons": {
-    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 5
+    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 2
   },
   "elapsed_seconds": 52,
-  "note": "Echantillon reproduit depuis muse-coverage.json (hors holdout) avec _stratified_sample; seules les fiches identiques etiquetees; SHA revérifié avant lecture; aucun appel OpenCode Go."
+  "note": "Echantillon reproduit depuis muse-coverage.json (hors holdout) avec _stratified_sample; seules les fiches identiques etiquetees; SHA revérifié avant lecture; aucun appel OpenCode Go.",
+  "revalidation_2": {
+    "date": "2026-12-21",
+    "sans_appel_ia": true,
+    "validateur": "sources/medias et sigles generiques exclus des noms distinctifs",
+    "promues_depuis_rejets": 3
+  }
 }

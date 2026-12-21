@@ -180,13 +180,25 @@ _GENERIC_TOKENS = frozenset({
     "ai", "tv", "url", "urls", "api", "sdk", "cli", "os", "id", "ip",
     "part", "step", "phase", "guide", "overview", "notes", "review",
     "llm", "cve", "gpu", "cpu",
+    "am", "pm", "us", "usa", "u.s", "ceo", "ipo", "ia", "ci", "gb",
+    "mb", "ram", "isp", "it", "ap", "moe", "wifi",
+    "name", "address", "interface", "secondary", "gateway", "network",
+    "open", "devicea", "readme.md",
+    "ui-team", "data-center", "open-weight", "open-source",
+})
+
+# Noms de sources/medias dans les titres : jamais exiges dans les
+# mots-cles (lots 010-011 sous les 90 % a cause d'eux).
+_MEDIA_TOKENS = frozenset({
+    "siliconangle", "techcrunch", "to5mac", "ghacks", "infohub",
+    "github",
 })
 
 # Pluriels generiques ; les singuliers LLM/CVE/GPU/CPU sont generiques
 # aussi (comme API/CLI), mais VLAN/IDE/SKU/UUID restent distinctifs.
 _GENERIC_PLURALS = frozenset({
     "llms", "cves", "ais", "gpus", "cpus", "apis", "skus", "uuids",
-    "ides", "vlans",
+    "ides", "vlans", "aps", "tpus",
 })
 
 
@@ -216,7 +228,9 @@ def _product_tokens(title: str, *, include_generic: bool = False) -> list[str]:
     distinctive = []
     for token in tokens:
         folded = _fold(token)
-        if not include_generic and folded in _GENERIC_TOKENS:
+        if not include_generic and (
+            folded in _GENERIC_TOKENS or folded in _MEDIA_TOKENS
+        ):
             continue
         if not include_generic and folded in _GENERIC_PLURALS:
             continue  # pluriel generique : LLMs, CVEs, AIs, GPUs...
