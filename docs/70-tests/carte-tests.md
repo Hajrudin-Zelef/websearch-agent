@@ -94,7 +94,7 @@
 | `tests/test_release_hygiene.py` | 5 | test_release_archive_excludes_internal_material |
 | `tests/test_router.py` | 20 | test_python |
 | `tests/test_routes.py` | 9 | Endpoint /health repond 200. |
-| `tests/test_run_fr_labels.py` | 5 | test_exclude_holdout_parametre_explicite |
+| `tests/test_run_fr_labels.py` | 6 | test_exclude_holdout_parametre_explicite |
 | `tests/test_search_enrich.py` | 21 | test_mode_defaults_to_off |
 | `tests/test_search_read_top.py` | 2 | test_read_top_ajoute_content |
 | `tests/test_secrets.py` | 10 | test_env_has_priority_over_settings |

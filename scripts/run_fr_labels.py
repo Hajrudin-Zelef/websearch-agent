@@ -344,7 +344,9 @@ def run_pilot(
         errors = fl.validate_label(label, str(row.get("title") or ""))
         return row, result, label, errors
 
-    with checkpoint_path.open("a", encoding="utf-8") as checkpoint:
+    rejects_path = out_dir / "rejects.jsonl"
+    with checkpoint_path.open("a", encoding="utf-8") as checkpoint, \
+            rejects_path.open("a", encoding="utf-8") as rejects:
         with ThreadPoolExecutor(max_workers=max(1, concurrency)) as pool:
             futures = {pool.submit(work, row): row for row in todo}
             for future in as_completed(futures):
@@ -375,6 +377,24 @@ def run_pilot(
                     stats["failures"].append(
                         {"path": row["path"], "error": "; ".join(errors)}
                     )
+                    # Sortie rejetee conservee pour analyse, jamais dans le
+                    # checkpoint des valides : redemandee au prochain run.
+                    rejects.write(json.dumps({
+                        "path": row["path"],
+                        "title_en": row.get("title") or "",
+                        "excerpt_300": fl.clean_body(
+                            str(row.get("body") or ""), max_chars=300
+                        ),
+                        "raw_output": result.content,
+                        "parsed_output": label,
+                        "reject_reasons": errors,
+                        "model": result.model,
+                        "prompt_version": fl.PROMPT_VERSION,
+                        "generated_at": datetime.now(timezone.utc).strftime(
+                            "%Y-%m-%dT%H:%M:%SZ"
+                        ),
+                    }, ensure_ascii=False) + "\n")
+                    rejects.flush()
                     continue
                 stats["format_ok"] += 1
                 record = {
@@ -464,6 +484,53 @@ def _write_review(
     review_path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def export_rejects(
+    out_dir: Path, dest: Path, count: int, seed: int = DEFAULT_SEED
+) -> int:
+    """Exporte N rejets au hasard en markdown, sans aucun appel IA."""
+    rejects_path = Path(out_dir) / "rejects.jsonl"
+    records: dict[str, dict[str, Any]] = {}
+    if rejects_path.is_file():
+        for line in rejects_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                try:
+                    record = json.loads(line)
+                except ValueError:
+                    continue
+                if record.get("path"):
+                    records[record["path"]] = record  # dernier rejet par fiche
+    pool = list(records.values())
+    rng = random.Random(seed)
+    rng.shuffle(pool)
+    picked = pool[:count]
+    lines = [
+        "# Pilote etiquettes FR — sorties rejetees",
+        "",
+        f"{len(picked)} rejets tires au hasard (graine {seed}) sur "
+        f"{len(pool)} fiches rejetees. Aucun appel IA pour cet export.",
+        "",
+    ]
+    for index, record in enumerate(picked, start=1):
+        lines += [
+            f"## {index}. {record['path']}",
+            "",
+            f"- **Titre EN** : {record.get('title_en') or ''}",
+            f"- **Extrait** : {record.get('excerpt_300') or ''}",
+            f"- **Raisons du rejet** : {'; '.join(record.get('reject_reasons') or [])}",
+            f"- **modele** : {record.get('model', '')}",
+            "",
+            "```json",
+            json.dumps(record.get("parsed_output"), ensure_ascii=False, indent=2)
+            if record.get("parsed_output") is not None
+            else str(record.get("raw_output") or ""),
+            "```",
+            "",
+        ]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text("\n".join(lines), encoding="utf-8")
+    return len(picked)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Pilote etiquettes FR")
     parser.add_argument("--db", type=Path,
@@ -481,9 +548,20 @@ def main(argv: list[str] | None = None) -> int:
                         default=ROOT / "eval" / "rag-fr-labels" / "pilot-review.md")
     parser.add_argument("--dry-run", action="store_true",
                         help="Selection seulement, aucun appel IA")
+    parser.add_argument("--export-rejects", type=int, default=None,
+                        metavar="N",
+                        help="Exporte N rejets au hasard, sans appel IA")
+    parser.add_argument("--rejects-out", type=Path,
+                        default=ROOT / "eval" / "rag-fr-labels" / "pilot-rejects.md")
     parser.add_argument("--no-exclude-holdout", action="store_true",
                         help="Rollout uniquement : etiqueter aussi le holdout v4")
     args = parser.parse_args(argv)
+    if args.export_rejects is not None:
+        exported = export_rejects(
+            args.out, args.rejects_out, args.export_rejects, seed=args.seed
+        )
+        print(f"{exported} rejets exportes -> {args.rejects_out}")
+        return 0
     try:
         report = run_pilot(
             db=args.db, sample=args.sample, concurrency=args.concurrency,

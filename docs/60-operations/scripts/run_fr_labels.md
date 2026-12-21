@@ -11,6 +11,7 @@
 - `class LabelCallError`
 - `class OpenCodeGoClient` — Client synchrone OpenCode Go, retries et repli, transport injectable.
 - `def run_pilot(*, db: Path, sample: int=200, concurrency: int=4, seed: int=DEFAULT_SEED, out_dir: Path, holdout_path: Path, report_path: Path, review_path: Path, dry_run: bool=False, exclude_holdout: bool=True, client: Any=None)`
+- `def export_rejects(out_dir: Path, dest: Path, count: int, seed: int=DEFAULT_SEED)` — Exporte N rejets au hasard en markdown, sans aucun appel IA.
 - `def main(argv: list[str] | None=None)`
 
 ## Dépendances

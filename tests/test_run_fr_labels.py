@@ -196,3 +196,55 @@ def test_runner_refuse_base_sans_backup(tmp_path):
         assert ".backup" in str(exc)
     else:
         raise AssertionError("base sans .backup refusee")
+
+
+def test_rejets_conserves_hors_checkpoint_et_exportables(tmp_path):
+    mod = _load()
+    db = tmp_path / "corpus.backup.sqlite"
+    _make_db(db)
+    holdout = tmp_path / "holdout-v4.json"
+    holdout.write_text('{"questions": []}', encoding="utf-8")
+    out = tmp_path / "fr-labels"
+    bad = dict(LABEL)
+    bad["keywords_fr"] = ["réseau", "points d'accès", "commutateurs",
+                          "micrologiciel", "clients connectés"]
+    calls = {"n": 0}
+
+    class BadClient:
+        def call(self, prompt):
+            calls["n"] += 1
+            return mod.CallResult(
+                content=json.dumps(bad, ensure_ascii=False),
+                model="deepseek-v4.1-flash", latency_ms=5.0,
+                cost_usd=0.0004, errors={},
+            )
+
+    kwargs = dict(db=db, sample=2, concurrency=1, out_dir=out,
+                  holdout_path=holdout, report_path=tmp_path / "r.json",
+                  review_path=tmp_path / "r.md", dry_run=False,
+                  client=BadClient())
+    report = mod.run_pilot(**kwargs)
+    assert report["format_rate"] == 0.0
+    rejects = [json.loads(line) for line in
+               (out / "rejects.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(rejects) == 2
+    first = rejects[0]
+    assert first["title_en"] == "UniFi Network guide"
+    assert first["excerpt_300"]
+    assert first["parsed_output"]["keywords_fr"][0] == "réseau"
+    assert "réseau" in first["raw_output"]
+    assert any("vague" in reason for reason in first["reject_reasons"])
+    checkpoint = out / "checkpoint.jsonl"
+    assert not checkpoint.read_text(encoding="utf-8").strip()
+
+    # Rejetees hors checkpoint : redemandees au prochain run.
+    mod.run_pilot(**kwargs)
+    assert calls["n"] == 4
+
+    dest = tmp_path / "pilot-rejects.md"
+    exported = mod.export_rejects(out, dest, 1, seed=42)
+    assert exported == 1
+    text = dest.read_text(encoding="utf-8")
+    assert "UniFi Network guide" in text
+    assert "vague" in text
+    assert "réseau" in text
