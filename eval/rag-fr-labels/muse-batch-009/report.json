@@ -8,16 +8,22 @@
   "skipped_not_identical": 0,
   "skipped_by_status": {},
   "attempted": 2000,
-  "labeled_valid": 1871,
-  "rejected": 129,
-  "format_rate": 0.9355,
+  "labeled_valid": 1916,
+  "rejected": 84,
+  "format_rate": 0.958,
   "reject_reasons": {
-    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 112,
+    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 67,
     "summary_fr: 2 a 3 phrases attendues, 4 recues": 3,
     "keywords_fr: mot-cle vague seul interdit: 'IA'": 1,
     "summary_fr: francais non detecte": 13,
     "summary_fr: 2 a 3 phrases attendues, 1 recues": 2
   },
   "elapsed_seconds": 154,
-  "review": null
+  "review": null,
+  "revalidation_2": {
+    "date": "2026-12-21",
+    "sans_appel_ia": true,
+    "validateur": "sources/medias et sigles generiques exclus des noms distinctifs",
+    "promues_depuis_rejets": 45
+  }
 }
