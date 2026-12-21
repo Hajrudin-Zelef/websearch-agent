@@ -1,0 +1,1717 @@
+{
+  "generated_at": "2026-12-21T13:35:50Z",
+  "db_file": "holdout_v4.backup.sqlite",
+  "sequences_searched": [
+    "â€™",
+    "â€˜",
+    "â€œ",
+    "â€�",
+    "â€“",
+    "â€”",
+    "â€¦",
+    "â€¢",
+    "â‚¬",
+    "â„¢",
+    "â€",
+    "â¢",
+    "Ã©",
+    "Ã¨",
+    "Ãª",
+    "Ã«",
+    "Ã ",
+    "Ã¢",
+    "Ã§",
+    "Ã´",
+    "Ã®",
+    "Ã¯",
+    "Ã¹",
+    "Ã»",
+    "Ã¼",
+    "Ã¶",
+    "Ã¤",
+    "ÃŸ",
+    "Ã±",
+    "Ã³",
+    "Ã­",
+    "Ã¡",
+    "Ã‰",
+    "Ãˆ",
+    "Ã‡",
+    "Ã€",
+    "Ã”",
+    "ÃŽ",
+    "Â¶",
+    "Â·",
+    "Â©",
+    "Â®",
+    "Â°",
+    "Â±",
+    "Âµ",
+    "Â«",
+    "Â»",
+    "Â ",
+    "ðŸ",
+    "ï¿½"
+  ],
+  "total_fiches": 29605,
+  "affected_fiches": 360,
+  "affected_pct": 1.22,
+  "occurrences": 20963,
+  "top_sequences": [
+    {
+      "sequence": "Ã©",
+      "occurrences": 11580
+    },
+    {
+      "sequence": "Ã¨",
+      "occurrences": 2020
+    },
+    {
+      "sequence": "Â¶",
+      "occurrences": 1662
+    },
+    {
+      "sequence": "Â·",
+      "occurrences": 1372
+    },
+    {
+      "sequence": "â¢",
+      "occurrences": 1118
+    },
+    {
+      "sequence": "Ãª",
+      "occurrences": 891
+    },
+    {
+      "sequence": "Ã§",
+      "occurrences": 333
+    },
+    {
+      "sequence": "Ã´",
+      "occurrences": 309
+    },
+    {
+      "sequence": "Ã ",
+      "occurrences": 231
+    },
+    {
+      "sequence": "Â ",
+      "occurrences": 211
+    },
+    {
+      "sequence": "Ã¢",
+      "occurrences": 186
+    },
+    {
+      "sequence": "Ã®",
+      "occurrences": 157
+    },
+    {
+      "sequence": "Â«",
+      "occurrences": 145
+    },
+    {
+      "sequence": "Â»",
+      "occurrences": 145
+    },
+    {
+      "sequence": "Ã»",
+      "occurrences": 119
+    },
+    {
+      "sequence": "Â±",
+      "occurrences": 110
+    },
+    {
+      "sequence": "Ã¹",
+      "occurrences": 98
+    },
+    {
+      "sequence": "Ã³",
+      "occurrences": 67
+    },
+    {
+      "sequence": "Ã¡",
+      "occurrences": 46
+    },
+    {
+      "sequence": "Ã¶",
+      "occurrences": 37
+    }
+  ],
+  "by_collection": {
+    "Collect RAG": {
+      "total_fiches": 156,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "Collect RAG Vague 2": {
+      "total_fiches": 16,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "_subjects": {
+      "total_fiches": 165,
+      "affected_fiches": 5,
+      "occurrences": 13,
+      "examples": [
+        {
+          "path": "_subjects/diffusiongemma.md",
+          "sequence": "Ã¨",
+          "excerpt": "- DiffusionGemma (26 milliards de paramÃ¨tres, 3,8 milliards actifs) tient en 18"
+        },
+        {
+          "path": "_subjects/diffusiongemma.md",
+          "sequence": "Ã©",
+          "excerpt": ",8 milliards actifs) tient en 18 Go de mÃ©moire vidÃ©o compressÃ©e, sort sous lice"
+        },
+        {
+          "path": "_subjects/diffusiongemma.md",
+          "sequence": "Ã©",
+          "excerpt": "s actifs) tient en 18 Go de mÃ©moire vidÃ©o compressÃ©e, sort sous licence Apache"
+        },
+        {
+          "path": "_subjects/diffusiongemma.md",
+          "sequence": "Ã©",
+          "excerpt": "ent en 18 Go de mÃ©moire vidÃ©o compressÃ©e, sort sous licence Apache 2.0 avec poi"
+        },
+        {
+          "path": "_subjects/diffusiongemma.md",
+          "sequence": "Ã©",
+          "excerpt": "ort sous licence Apache 2.0 avec poids tÃ©lÃ©chargeables sur Hugging Face, et fonc"
+        },
+        {
+          "path": "_subjects/diffusiongemma.md",
+          "sequence": "Ã©",
+          "excerpt": "sous licence Apache 2.0 avec poids tÃ©lÃ©chargeables sur Hugging Face, et fonctio"
+        },
+        {
+          "path": "_subjects/diffusiongemma.md",
+          "sequence": "Ã¨",
+          "excerpt": "en.md` — DiffusionGemma : le nouveau modÃ¨le de Google Ã©crit son texte d'un bloc,"
+        },
+        {
+          "path": "_subjects/diffusiongemma.md",
+          "sequence": "Ã©",
+          "excerpt": "ionGemma : le nouveau modÃ¨le de Google Ã©crit son texte d'un bloc, et 4 fois plus"
+        },
+        {
+          "path": "_subjects/regulation.md",
+          "sequence": "â¢",
+          "excerpt": "the AI Act can and cannot (yet) achieve â¢ European University Viadrina - `collect"
+        },
+        {
+          "path": "_subjects/google-cloud.md",
+          "sequence": "Â·",
+          "excerpt": "n A5X bare metal in its SC26 HPC lineup Â· Synthetic Anvil - `collect-261121-veill"
+        }
+      ],
+      "affected_pct": 3.03
+    },
+    "ai-industry-kb-2026": {
+      "total_fiches": 301,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "ai-industry-kb-2026-wave6": {
+      "total_fiches": 273,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "briefing-general-tech-2026": {
+      "total_fiches": 112,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "briefing-ia-2026": {
+      "total_fiches": 126,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "clean4": {
+      "total_fiches": 44,
+      "affected_fiches": 1,
+      "occurrences": 490,
+      "examples": [
+        {
+          "path": "clean4/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpuissants.md",
+          "sequence": "Ã©",
+          "excerpt": "t lâassurance de toujours avoir ses donnÃ©es Ã portÃ©e de main sans quâil soit nÃ©"
+        },
+        {
+          "path": "clean4/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpuissants.md",
+          "sequence": "Ã©",
+          "excerpt": "ce de toujours avoir ses donnÃ©es Ã portÃ©e de main sans quâil soit nÃ©cessaire de"
+        },
+        {
+          "path": "clean4/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpuissants.md",
+          "sequence": "Ã©",
+          "excerpt": "Ã©es Ã portÃ©e de main sans quâil soit nÃ©cessaire de dÃ©bourser des mille et des"
+        },
+        {
+          "path": "clean4/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpuissants.md",
+          "sequence": "Ã©",
+          "excerpt": "de main sans quâil soit nÃ©cessaire de dÃ©bourser des mille et des cents dans un a"
+        },
+        {
+          "path": "clean4/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpuissants.md",
+          "sequence": "Ã´",
+          "excerpt": "sans (trop) perdre en performance. PlutÃ´t que de proposer deux produits distinct"
+        },
+        {
+          "path": "clean4/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpuissants.md",
+          "sequence": "Ãª",
+          "excerpt": "istincts, Minisforum sâest donc mis en tÃªte de rÃ©unir le meilleur des deux monde"
+        },
+        {
+          "path": "clean4/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpuissants.md",
+          "sequence": "Ã©",
+          "excerpt": "Minisforum sâest donc mis en tÃªte de rÃ©unir le meilleur des deux mondes avec lâ"
+        },
+        {
+          "path": "clean4/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpuissants.md",
+          "sequence": "Ã¢",
+          "excerpt": "vec lâN5 MAX AI NAS qui, cerise sur le gÃ¢teau, embarque des composants au top afi"
+        },
+        {
+          "path": "clean4/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpuissants.md",
+          "sequence": "Ã©",
+          "excerpt": "composants au top afin de parer Ã toute Ã©ventualitÃ© : un processeur AMD Ryzen AI"
+        },
+        {
+          "path": "clean4/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpuissants.md",
+          "sequence": "Ã©",
+          "excerpt": "au top afin de parer Ã toute Ã©ventualitÃ© : un processeur AMD Ryzen AI Max+ 395,"
+        }
+      ],
+      "affected_pct": 2.27
+    },
+    "clean_en": {
+      "total_fiches": 652,
+      "affected_fiches": 6,
+      "occurrences": 16,
+      "examples": [
+        {
+          "path": "clean_en/korben/l-europe-veut-interdire-raseaux-sociaux-et-chatbots-ia-aux-moins-de-15-ans-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "tional Council this summer, and the ÃlysÃ©e has since been working on a new versio"
+        },
+        {
+          "path": "clean_en/frandroid/test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid.md",
+          "sequence": "Ãª",
+          "excerpt": "of what Apple presented as its raison d'Ãªtre in 2026. You can work around this bl"
+        },
+        {
+          "path": "clean_en/frandroid/faut-il-encore-craquer-pour-un-smartphone-sony-xperia-en-2026a.md",
+          "sequence": "â‚¬",
+          "excerpt": "e that bothers me. Now the XZ3 is at 320â‚¬ With its packaging but without accessor"
+        },
+        {
+          "path": "clean_en/frandroid/quels-sont-les-meilleurs-tv-55-pouces-en-2026.md",
+          "sequence": "Ã©",
+          "excerpt": "OLED TV ### LG OLED55G6 1,890 Son-VidÃ©o.com While 65 inches is gaining ground,"
+        },
+        {
+          "path": "clean_en/misc/go.md",
+          "sequence": "Â·",
+          "excerpt": "| $0.60 | $0.003 | - | ~~$15~~**$60**4x Â· Ends Sept 27 | | DeepSeek V4.1 Flash ("
+        },
+        {
+          "path": "clean_en/misc/go.md",
+          "sequence": "Â·",
+          "excerpt": "| $1.20 | $0.006 | - | ~~$15~~**$60**4x Â· Ends Sept 27 | | DeepSeek V4 Pro (Off-"
+        },
+        {
+          "path": "clean_en/misc/go.md",
+          "sequence": "Â·",
+          "excerpt": "00 | 16,300 | | DeepSeek V4.1 Flash 4x Â· Ends Sept 27 | ~~6,500~~**26,000** | ~~"
+        },
+        {
+          "path": "clean_en/misc/mimo-v2-6-flash-a-pricing-benchmarks-speed-command-code.md",
+          "sequence": "Â·",
+          "excerpt": "ts goes on MiMo V2.6 Flash. **$0.0003**Â· in $0.14 Â· out $0.28 Â· cache $0.0028"
+        },
+        {
+          "path": "clean_en/misc/mimo-v2-6-flash-a-pricing-benchmarks-speed-command-code.md",
+          "sequence": "Â·",
+          "excerpt": "iMo V2.6 Flash. **$0.0003**Â· in $0.14 Â· out $0.28 Â· cache $0.0028 per M **~6."
+        },
+        {
+          "path": "clean_en/misc/mimo-v2-6-flash-a-pricing-benchmarks-speed-command-code.md",
+          "sequence": "Â·",
+          "excerpt": "h. **$0.0003**Â· in $0.14 Â· out $0.28 Â· cache $0.0028 per M **~6.6K**quick fix"
+        }
+      ],
+      "affected_pct": 0.92
+    },
+    "collect-240926-datacamp": {
+      "total_fiches": 203,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-240926-frandroid": {
+      "total_fiches": 36,
+      "affected_fiches": 3,
+      "occurrences": 3,
+      "examples": [
+        {
+          "path": "collect-240926-frandroid/frandroid/test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid-3.md",
+          "sequence": "Ãª",
+          "excerpt": "of what Apple presented as its raison d'Ãªtre in 2026. You can work around this bl"
+        },
+        {
+          "path": "collect-240926-frandroid/frandroid/quels-sont-les-meilleurs-tv-55-pouces-en-2026-1.md",
+          "sequence": "Ã©",
+          "excerpt": "OLED TV ### LG OLED55G6 1,890 Son-VidÃ©o.com While 65 inches is gaining ground,"
+        },
+        {
+          "path": "collect-240926-frandroid/frandroid/faut-il-encore-craquer-pour-un-smartphone-sony-xperia-en-2026a-2.md",
+          "sequence": "â‚¬",
+          "excerpt": "e that bothers me. Now the XZ3 is at 320â‚¬ With its packaging but without accessor"
+        }
+      ],
+      "affected_pct": 8.33
+    },
+    "collect-240926-hardwarecooking": {
+      "total_fiches": 16,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-240926-huggingface": {
+      "total_fiches": 249,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-240926-korben": {
+      "total_fiches": 18,
+      "affected_fiches": 1,
+      "occurrences": 1,
+      "examples": [
+        {
+          "path": "collect-240926-korben/korben/l-europe-veut-interdire-raseaux-sociaux-et-chatbots-ia-aux-moins-de-15-ans-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "tional Council this summer, and the ÃlysÃ©e has since been working on a new versio"
+        }
+      ],
+      "affected_pct": 5.56
+    },
+    "collect-240926-mindstudio": {
+      "total_fiches": 393,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-240926-misc": {
+      "total_fiches": 45,
+      "affected_fiches": 2,
+      "occurrences": 12,
+      "examples": [
+        {
+          "path": "collect-240926-misc/misc/go-2.md",
+          "sequence": "Â·",
+          "excerpt": "| $0.60 | $0.003 | - | ~~$15~~**$60**4x Â· Ends Sept 27 | | DeepSeek V4.1 Flash ("
+        },
+        {
+          "path": "collect-240926-misc/misc/go-2.md",
+          "sequence": "Â·",
+          "excerpt": "| $1.20 | $0.006 | - | ~~$15~~**$60**4x Â· Ends Sept 27 | | DeepSeek V4 Pro (Off-"
+        },
+        {
+          "path": "collect-240926-misc/misc/go-2.md",
+          "sequence": "Â·",
+          "excerpt": "00 | 16,300 | | DeepSeek V4.1 Flash 4x Â· Ends Sept 27 | ~~6,500~~**26,000** | ~~"
+        },
+        {
+          "path": "collect-240926-misc/misc/mimo-v2-6-flash-a-pricing-benchmarks-speed-command-code.md",
+          "sequence": "Â·",
+          "excerpt": "ts goes on MiMo V2.6 Flash. **$0.0003**Â· in $0.14 Â· out $0.28 Â· cache $0.0028"
+        },
+        {
+          "path": "collect-240926-misc/misc/mimo-v2-6-flash-a-pricing-benchmarks-speed-command-code.md",
+          "sequence": "Â·",
+          "excerpt": "iMo V2.6 Flash. **$0.0003**Â· in $0.14 Â· out $0.28 Â· cache $0.0028 per M **~6."
+        },
+        {
+          "path": "collect-240926-misc/misc/mimo-v2-6-flash-a-pricing-benchmarks-speed-command-code.md",
+          "sequence": "Â·",
+          "excerpt": "h. **$0.0003**Â· in $0.14 Â· out $0.28 Â· cache $0.0028 per M **~6.6K**quick fix"
+        },
+        {
+          "path": "collect-240926-misc/misc/mimo-v2-6-flash-a-pricing-benchmarks-speed-command-code.md",
+          "sequence": "Â·",
+          "excerpt": "ull-repo agent run. | Task | Tokens in Â· out | MiMo V2.6 Flash | Muse Spark 1.3"
+        },
+        {
+          "path": "collect-240926-misc/misc/mimo-v2-6-flash-a-pricing-benchmarks-speed-command-code.md",
+          "sequence": "Â·",
+          "excerpt": "--|---| | Quick lookup / one-liner | 8K Â· 1K | $0.0004 | $0.0003 | $0.0065 | | R"
+        },
+        {
+          "path": "collect-240926-misc/misc/mimo-v2-6-flash-a-pricing-benchmarks-speed-command-code.md",
+          "sequence": "Â·",
+          "excerpt": "$0.0065 | | Review a 500-line PR | 60K Â· 4K | $0.0038 | $0.0027 | $0.04 | | Fix"
+        },
+        {
+          "path": "collect-240926-misc/misc/mimo-v2-6-flash-a-pricing-benchmarks-speed-command-code.md",
+          "sequence": "Â·",
+          "excerpt": "0.04 | | Fix a bug (agent loop) | 180K Â· 12K | $0.01 | $0.0072 | $0.12 | | Refa"
+        }
+      ],
+      "affected_pct": 4.44
+    },
+    "collect-240926-nerdykings": {
+      "total_fiches": 43,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-240926-storagereview": {
+      "total_fiches": 227,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-240926-tomshardware": {
+      "total_fiches": 121,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-240926-vision-ia": {
+      "total_fiches": 4,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-250926-servers-hardware": {
+      "total_fiches": 206,
+      "affected_fiches": 4,
+      "occurrences": 490,
+      "examples": [
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpui-4.md",
+          "sequence": "Ã©",
+          "excerpt": "visualiser, vous devez accepter l'usage Ã©tant opÃ©rÃ© par Disqus avec vos donnÃ©e"
+        },
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpui-4.md",
+          "sequence": "Ã©",
+          "excerpt": "r, vous devez accepter l'usage Ã©tant opÃ©rÃ© par Disqus avec vos donnÃ©es qui pou"
+        },
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpui-4.md",
+          "sequence": "Ã©",
+          "excerpt": "vous devez accepter l'usage Ã©tant opÃ©rÃ© par Disqus avec vos donnÃ©es qui pourro"
+        },
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpui-4.md",
+          "sequence": "Ã©",
+          "excerpt": "Ã©tant opÃ©rÃ© par Disqus avec vos donnÃ©es qui pourront Ãªtre utilisÃ©es pour le"
+        },
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpui-4.md",
+          "sequence": "Ãª",
+          "excerpt": "r Disqus avec vos donnÃ©es qui pourront Ãªtre utilisÃ©es pour les finalitÃ©s suiva"
+        },
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpui-4.md",
+          "sequence": "Ã©",
+          "excerpt": "c vos donnÃ©es qui pourront Ãªtre utilisÃ©es pour les finalitÃ©s suivantes : vous"
+        },
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpui-4.md",
+          "sequence": "Ã©",
+          "excerpt": "urront Ãªtre utilisÃ©es pour les finalitÃ©s suivantes : vous permettre de visualis"
+        },
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpui-4.md",
+          "sequence": "Ã©",
+          "excerpt": "r et de partager des contenus avec des mÃ©dias sociaux, favoriser le dÃ©veloppemen"
+        },
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpui-4.md",
+          "sequence": "Ã©",
+          "excerpt": "avec des mÃ©dias sociaux, favoriser le dÃ©veloppement et l'amÃ©lioration des produ"
+        },
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/on-a-testa-le-minisforum-n5-max-ai-nas-le-nas-cinq-baies-qui-joue-aussi-les-mini-pc-surpui-4.md",
+          "sequence": "Ã©",
+          "excerpt": "aux, favoriser le dÃ©veloppement et l'amÃ©lioration des produits d'Humanoid et de"
+        }
+      ],
+      "affected_pct": 1.94
+    },
+    "collect-260926-mikrotik": {
+      "total_fiches": 59,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-260926-rattrapage": {
+      "total_fiches": 12,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261001-automatisation-infra": {
+      "total_fiches": 118,
+      "affected_fiches": 1,
+      "occurrences": 6,
+      "examples": [
+        {
+          "path": "collect-261001-automatisation-infra/automatisation-infra/development-how-tos-api-html-2d78e67a.md",
+          "sequence": "Â ",
+          "excerpt": "upgraded') print ('download sizeÂ :Â %s'Â % response['download_size'])"
+        },
+        {
+          "path": "collect-261001-automatisation-infra/automatisation-infra/development-how-tos-api-html-2d78e67a.md",
+          "sequence": "Â ",
+          "excerpt": "raded') print ('download sizeÂ :Â %s'Â % response['download_size'])"
+        },
+        {
+          "path": "collect-261001-automatisation-infra/automatisation-infra/development-how-tos-api-html-2d78e67a.md",
+          "sequence": "Â ",
+          "excerpt": "') print ('download sizeÂ :Â %s'Â % response['download_size']) pri"
+        },
+        {
+          "path": "collect-261001-automatisation-infra/automatisation-infra/development-how-tos-api-html-2d78e67a.md",
+          "sequence": "Â ",
+          "excerpt": "ze']) print ('number of packagesÂ :Â %s'Â % response['updates']) i"
+        },
+        {
+          "path": "collect-261001-automatisation-infra/automatisation-infra/development-how-tos-api-html-2d78e67a.md",
+          "sequence": "Â ",
+          "excerpt": "]) print ('number of packagesÂ :Â %s'Â % response['updates']) if r"
+        },
+        {
+          "path": "collect-261001-automatisation-infra/automatisation-infra/development-how-tos-api-html-2d78e67a.md",
+          "sequence": "Â ",
+          "excerpt": "print ('number of packagesÂ :Â %s'Â % response['updates']) if respon"
+        }
+      ],
+      "affected_pct": 0.85
+    },
+    "collect-261001-cisco": {
+      "total_fiches": 1323,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261001-fortinet": {
+      "total_fiches": 1004,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261001-general-networking": {
+      "total_fiches": 2887,
+      "affected_fiches": 56,
+      "occurrences": 8205,
+      "examples": [
+        {
+          "path": "collect-261001-general-networking/t5-switching-switching-best-practices-loop-guard-root-guard-etc-m-p-958650-highl-38959b3b.md",
+          "sequence": "â€¢",
+          "excerpt": "hrough point-to-point links as follows: â€¢Edge ports: If you configure a port as a"
+        },
+        {
+          "path": "collect-261001-general-networking/test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid.md",
+          "sequence": "Ã¨",
+          "excerpt": "deux, pixels, jusqu, standard, point AprÃ¨s mon test de l’iPhone 17 Pro, voici, un"
+        },
+        {
+          "path": "collect-261001-general-networking/test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "celui du 18 Pro. Et pourtant, j’ai passÃ© l’annÃ©e avec un Air au final, que je n"
+        },
+        {
+          "path": "collect-261001-general-networking/test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "u 18 Pro. Et pourtant, j’ai passÃ© l’annÃ©e avec un Air au final, que je n’avais p"
+        },
+        {
+          "path": "collect-261001-general-networking/test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "un Air au final, que je n’avais pas testÃ© Ã l’Ã©poque. J’Ã©tais trop attirÃ© par"
+        },
+        {
+          "path": "collect-261001-general-networking/test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "au final, que je n’avais pas testÃ© Ã l’Ã©poque. J’Ã©tais trop attirÃ© par la nouv"
+        },
+        {
+          "path": "collect-261001-general-networking/test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "ue je n’avais pas testÃ© Ã l’Ã©poque. J’Ã©tais trop attirÃ© par la nouveautÃ©, mai"
+        },
+        {
+          "path": "collect-261001-general-networking/test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "testÃ© Ã l’Ã©poque. J’Ã©tais trop attirÃ© par la nouveautÃ©, mais les compromis d"
+        },
+        {
+          "path": "collect-261001-general-networking/test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "e. J’Ã©tais trop attirÃ© par la nouveautÃ©, mais les compromis de l’Air ont fini p"
+        },
+        {
+          "path": "collect-261001-general-networking/test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid.md",
+          "sequence": "Ã´",
+          "excerpt": "s de hausse, sans iPhone 18 standard Ã cÃ´tÃ© de lui, et avec une nouveautÃ© photo"
+        }
+      ],
+      "affected_pct": 1.94
+    },
+    "collect-261001-huawei": {
+      "total_fiches": 2223,
+      "affected_fiches": 5,
+      "occurrences": 450,
+      "examples": [
+        {
+          "path": "collect-261001-huawei/microsoft-lance-intelligent-terminal-un-terminal-open-source-qui-vous-laisse-choisir-votre-ia-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "sir votre IA ## Ce quâil faut retenir RÃ©sumÃ© gÃ©nÃ©rÃ© par IA 1. Microsoft a p"
+        },
+        {
+          "path": "collect-261001-huawei/microsoft-lance-intelligent-terminal-un-terminal-open-source-qui-vous-laisse-choisir-votre-ia-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "otre IA ## Ce quâil faut retenir RÃ©sumÃ© gÃ©nÃ©rÃ© par IA 1. Microsoft a prÃ©se"
+        },
+        {
+          "path": "collect-261001-huawei/microsoft-lance-intelligent-terminal-un-terminal-open-source-qui-vous-laisse-choisir-votre-ia-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "IA ## Ce quâil faut retenir RÃ©sumÃ© gÃ©nÃ©rÃ© par IA 1. Microsoft a prÃ©sentÃ©"
+        },
+        {
+          "path": "collect-261001-huawei/microsoft-lance-intelligent-terminal-un-terminal-open-source-qui-vous-laisse-choisir-votre-ia-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "## Ce quâil faut retenir RÃ©sumÃ© gÃ©nÃ©rÃ© par IA 1. Microsoft a prÃ©sentÃ© In"
+        },
+        {
+          "path": "collect-261001-huawei/microsoft-lance-intelligent-terminal-un-terminal-open-source-qui-vous-laisse-choisir-votre-ia-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "# Ce quâil faut retenir RÃ©sumÃ© gÃ©nÃ©rÃ© par IA 1. Microsoft a prÃ©sentÃ© Intel"
+        },
+        {
+          "path": "collect-261001-huawei/microsoft-lance-intelligent-terminal-un-terminal-open-source-qui-vous-laisse-choisir-votre-ia-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "umÃ© gÃ©nÃ©rÃ© par IA 1. Microsoft a prÃ©sentÃ© Intelligent Terminal 0.1, un term"
+        },
+        {
+          "path": "collect-261001-huawei/microsoft-lance-intelligent-terminal-un-terminal-open-source-qui-vous-laisse-choisir-votre-ia-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "Ã©nÃ©rÃ© par IA 1. Microsoft a prÃ©sentÃ© Intelligent Terminal 0.1, un terminal o"
+        },
+        {
+          "path": "collect-261001-huawei/microsoft-lance-intelligent-terminal-un-terminal-open-source-qui-vous-laisse-choisir-votre-ia-korben.md",
+          "sequence": "Ã¨",
+          "excerpt": "nal open source sous licence MIT qui intÃ¨gre des assistants IA dans une fenÃªtre"
+        },
+        {
+          "path": "collect-261001-huawei/microsoft-lance-intelligent-terminal-un-terminal-open-source-qui-vous-laisse-choisir-votre-ia-korben.md",
+          "sequence": "Ãª",
+          "excerpt": "intÃ¨gre des assistants IA dans une fenÃªtre de commandes via un panneau latÃ©ral"
+        },
+        {
+          "path": "collect-261001-huawei/microsoft-lance-intelligent-terminal-un-terminal-open-source-qui-vous-laisse-choisir-votre-ia-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "fenÃªtre de commandes via un panneau latÃ©ral appelÃ© agent pane, capable de dÃ©te"
+        }
+      ],
+      "affected_pct": 0.22
+    },
+    "collect-261001-ia-llm": {
+      "total_fiches": 1592,
+      "affected_fiches": 35,
+      "occurrences": 3890,
+      "examples": [
+        {
+          "path": "collect-261001-ia-llm/hugging-face-pirata-les-ia-amaricaines-refusent-de-les-aider-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "Hugging Face piratÃ©, les IA amÃ©ricaines refusent de les ai"
+        },
+        {
+          "path": "collect-261001-ia-llm/hugging-face-pirata-les-ia-amaricaines-refusent-de-les-aider-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "Hugging Face piratÃ©, les IA amÃ©ricaines refusent de les aider collect-2"
+        },
+        {
+          "path": "collect-261001-ia-llm/hugging-face-pirata-les-ia-amaricaines-refusent-de-les-aider-korben.md",
+          "sequence": "Ã©",
+          "excerpt": ", code, credentials # Hugging Face piratÃ©, les IA amÃ©ricaines refusent de les ai"
+        },
+        {
+          "path": "collect-261001-ia-llm/hugging-face-pirata-les-ia-amaricaines-refusent-de-les-aider-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "ntials # Hugging Face piratÃ©, les IA amÃ©ricaines refusent de les aider ## Ce qu"
+        },
+        {
+          "path": "collect-261001-ia-llm/hugging-face-pirata-les-ia-amaricaines-refusent-de-les-aider-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "de les aider ## Ce quâil faut retenir RÃ©sumÃ© gÃ©nÃ©rÃ© par IA 1. Un essaim d'a"
+        },
+        {
+          "path": "collect-261001-ia-llm/hugging-face-pirata-les-ia-amaricaines-refusent-de-les-aider-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "s aider ## Ce quâil faut retenir RÃ©sumÃ© gÃ©nÃ©rÃ© par IA 1. Un essaim d'agents"
+        },
+        {
+          "path": "collect-261001-ia-llm/hugging-face-pirata-les-ia-amaricaines-refusent-de-les-aider-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "der ## Ce quâil faut retenir RÃ©sumÃ© gÃ©nÃ©rÃ© par IA 1. Un essaim d'agents IA"
+        },
+        {
+          "path": "collect-261001-ia-llm/hugging-face-pirata-les-ia-amaricaines-refusent-de-les-aider-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "## Ce quâil faut retenir RÃ©sumÃ© gÃ©nÃ©rÃ© par IA 1. Un essaim d'agents IA aut"
+        },
+        {
+          "path": "collect-261001-ia-llm/hugging-face-pirata-les-ia-amaricaines-refusent-de-les-aider-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "# Ce quâil faut retenir RÃ©sumÃ© gÃ©nÃ©rÃ© par IA 1. Un essaim d'agents IA autono"
+        },
+        {
+          "path": "collect-261001-ia-llm/hugging-face-pirata-les-ia-amaricaines-refusent-de-les-aider-korben.md",
+          "sequence": "Ã©",
+          "excerpt": "uction de Hugging Face via un dataset piÃ©gÃ© exploitant des failles dans le pipel"
+        }
+      ],
+      "affected_pct": 2.2
+    },
+    "collect-261001-meraki": {
+      "total_fiches": 614,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261001-mikrotik": {
+      "total_fiches": 912,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261001-opnsense-pfsense": {
+      "total_fiches": 452,
+      "affected_fiches": 1,
+      "occurrences": 57,
+      "examples": [
+        {
+          "path": "collect-261001-opnsense-pfsense/opnsense-pfsense/pfsense-vs-opnsense-which-open-source-firewall-is-right-for-you.md",
+          "sequence": "Â ",
+          "excerpt": "leading open-source firewall solutions,Â **pfSense**Â andÂ **OPNsense**, dominate"
+        },
+        {
+          "path": "collect-261001-opnsense-pfsense/opnsense-pfsense/pfsense-vs-opnsense-which-open-source-firewall-is-right-for-you.md",
+          "sequence": "Â ",
+          "excerpt": "-source firewall solutions,Â **pfSense**Â andÂ **OPNsense**, dominate the marketâb"
+        },
+        {
+          "path": "collect-261001-opnsense-pfsense/opnsense-pfsense/pfsense-vs-opnsense-which-open-source-firewall-is-right-for-you.md",
+          "sequence": "Â ",
+          "excerpt": "ce firewall solutions,Â **pfSense**Â andÂ **OPNsense**, dominate the marketâbut wh"
+        },
+        {
+          "path": "collect-261001-opnsense-pfsense/opnsense-pfsense/pfsense-vs-opnsense-which-open-source-firewall-is-right-for-you.md",
+          "sequence": "Â ",
+          "excerpt": "t for your needs? This article comparesÂ **pfSense vs. OPNsense**Â in terms of fe"
+        },
+        {
+          "path": "collect-261001-opnsense-pfsense/opnsense-pfsense/pfsense-vs-opnsense-which-open-source-firewall-is-right-for-you.md",
+          "sequence": "Â ",
+          "excerpt": "ticle comparesÂ **pfSense vs. OPNsense**Â in terms of features, performance, secur"
+        },
+        {
+          "path": "collect-261001-opnsense-pfsense/opnsense-pfsense/pfsense-vs-opnsense-which-open-source-firewall-is-right-for-you.md",
+          "sequence": "Â ",
+          "excerpt": "security, and usability, followed by anÂ **FAQ**Â to help you decide. ### Key Di"
+        },
+        {
+          "path": "collect-261001-opnsense-pfsense/opnsense-pfsense/pfsense-vs-opnsense-which-open-source-firewall-is-right-for-you.md",
+          "sequence": "Â ",
+          "excerpt": ", and usability, followed by anÂ **FAQ**Â to help you decide. ### Key Differences"
+        },
+        {
+          "path": "collect-261001-opnsense-pfsense/opnsense-pfsense/pfsense-vs-opnsense-which-open-source-firewall-is-right-for-you.md",
+          "sequence": "Â ",
+          "excerpt": "ffers aÂ**modern, intuitive dashboard** Â with better visualization (graphs, traff"
+        },
+        {
+          "path": "collect-261001-opnsense-pfsense/opnsense-pfsense/pfsense-vs-opnsense-which-open-source-firewall-is-right-for-you.md",
+          "sequence": "Â ",
+          "excerpt": "raphs, traffic monitoring). **Winner:**Â **OPNsense**Â (better for beginners and"
+        },
+        {
+          "path": "collect-261001-opnsense-pfsense/opnsense-pfsense/pfsense-vs-opnsense-which-open-source-firewall-is-right-for-you.md",
+          "sequence": "Â ",
+          "excerpt": "monitoring). **Winner:**Â **OPNsense**Â (better for beginners and admins who pre"
+        }
+      ],
+      "affected_pct": 0.22
+    },
+    "collect-261001-rattrapage": {
+      "total_fiches": 1246,
+      "affected_fiches": 3,
+      "occurrences": 410,
+      "examples": [
+        {
+          "path": "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "sequence": "Ã§",
+          "excerpt": "Transformer un PC en console de salon faÃ§on Steam Deck prend dÃ©sormais environ u"
+        },
+        {
+          "path": "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "nsole de salon faÃ§on Steam Deck prend dÃ©sormais environ un quart d’heure. L’opÃ©"
+        },
+        {
+          "path": "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "Ã©sormais environ un quart d’heure. L’opÃ©ration ressemble Ã une installation de L"
+        },
+        {
+          "path": "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "de Linux classique, avec deux ou trois rÃ©glages qui font toute la diffÃ©rence ent"
+        },
+        {
+          "path": "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "u trois rÃ©glages qui font toute la diffÃ©rence entre une machine qui dÃ©marre du"
+        },
+        {
+          "path": "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "e la diffÃ©rence entre une machine qui dÃ©marre du premier coup et un Ã©cran noir"
+        },
+        {
+          "path": "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "hine qui dÃ©marre du premier coup et un Ã©cran noir frustrant. On dÃ©roule tout, s"
+        },
+        {
+          "path": "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "r coup et un Ã©cran noir frustrant. On dÃ©roule tout, sans rien laisser au hasard."
+        },
+        {
+          "path": "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "sequence": "Ã¨",
+          "excerpt": "posants, avant de lui installer son systÃ¨me. Si vous hÃ©sitez encore entre la mon"
+        },
+        {
+          "path": "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "sequence": "Ã©",
+          "excerpt": "de lui installer son systÃ¨me. Si vous hÃ©sitez encore entre la monter ou acheter"
+        }
+      ],
+      "affected_pct": 0.24
+    },
+    "collect-261001-unifi-ubiquiti": {
+      "total_fiches": 1000,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261121-veille-ia": {
+      "total_fiches": 5992,
+      "affected_fiches": 180,
+      "occurrences": 5105,
+      "examples": [
+        {
+          "path": "collect-261121-veille-ia/Apple_iOS/ios-27-2-1-security-update-a-bluetooth-pairing-flaw-and-how-to-check-and-update-your-iphone.md",
+          "sequence": "Ã©",
+          "excerpt": "in crowded places like the subway or cafÃ©s, the sooner you should update. ## Doe"
+        },
+        {
+          "path": "collect-261121-veille-ia/Apple_iOS/apple-releases-ios-26-7-3-watchos-27-2-1-and-more.md",
+          "sequence": "â¢",
+          "excerpt": "eceived no patches. By Dillip Chowdary â¢ Nov 09, 2026 â¢ Source: 9to5Mac At a g"
+        },
+        {
+          "path": "collect-261121-veille-ia/Apple_iOS/apple-releases-ios-26-7-3-watchos-27-2-1-and-more.md",
+          "sequence": "â¢",
+          "excerpt": "es. By Dillip Chowdary â¢ Nov 09, 2026 â¢ Source: 9to5Mac At a glance - Release"
+        },
+        {
+          "path": "collect-261121-veille-ia/Securite/cve-2026-97033-unexpected-code-execution-via-sysroot-target-isysroot-wl-syslibroot-and-x-cgo-flags-i.md",
+          "sequence": "Â·",
+          "excerpt": "-syslibroot, and -x cgo flags in cmd/go Â· Fencer Intel flags, target, code, execu"
+        },
+        {
+          "path": "collect-261121-veille-ia/Securite/cve-2026-97033-unexpected-code-execution-via-sysroot-target-isysroot-wl-syslibroot-and-x-cgo-flags-i.md",
+          "sequence": "Â©",
+          "excerpt": "ies ALPINE-CVE-2026-97033 Alpine secdb Â© Alpine Linux, from https://secdb.alpine"
+        },
+        {
+          "path": "collect-261121-veille-ia/Securite/cve-2026-97033-unexpected-code-execution-via-sysroot-target-isysroot-wl-syslibroot-and-x-cgo-flags-i.md",
+          "sequence": "Â©",
+          "excerpt": "und, no fix available Red Hat CSAF VEX Â© Red Hat, Inc., from https://security.ac"
+        },
+        {
+          "path": "collect-261121-veille-ia/Securite/cve-2026-97033-unexpected-code-execution-via-sysroot-target-isysroot-wl-syslibroot-and-x-cgo-flags-i.md",
+          "sequence": "Â·",
+          "excerpt": "ct statuses and remediations. CC BY 4.0 Â· csaf ## CISA SSVC - Exploitation - no"
+        },
+        {
+          "path": "collect-261121-veille-ia/Securite/new-agents-and-products-for-security-productivity-and-creative-work.md",
+          "sequence": "â¢",
+          "excerpt": "m Cyera and Rubrik. By Dillip Chowdary â¢ Nov 08, 2026 â¢ Source: Claude Blog At"
+        },
+        {
+          "path": "collect-261121-veille-ia/Securite/new-agents-and-products-for-security-productivity-and-creative-work.md",
+          "sequence": "â¢",
+          "excerpt": "ik. By Dillip Chowdary â¢ Nov 08, 2026 â¢ Source: Claude Blog At a glance - Cat"
+        },
+        {
+          "path": "collect-261121-veille-ia/Grok_xAI/xai-s-offer-sell-us-your-house-drop-the-noise-suit.md",
+          "sequence": "Â·",
+          "excerpt": "sippi homes if owners drop noise claims Â· Futurism â Elon Musk's Real Estate Goon"
+        }
+      ],
+      "affected_pct": 3.0
+    },
+    "collect-261201-veille-ia": {
+      "total_fiches": 809,
+      "affected_fiches": 27,
+      "occurrences": 453,
+      "examples": [
+        {
+          "path": "collect-261201-veille-ia/Securite/docker-sandboxes-bug-could-leak-ai-api-keys-via-malicious-updates.md",
+          "sequence": "â¢",
+          "excerpt": "icious kit updates. By Dillip Chowdary â¢ Dec 02, 2026 â¢ Source: BleepingCompute"
+        },
+        {
+          "path": "collect-261201-veille-ia/Securite/docker-sandboxes-bug-could-leak-ai-api-keys-via-malicious-updates.md",
+          "sequence": "â¢",
+          "excerpt": "es. By Dillip Chowdary â¢ Dec 02, 2026 â¢ Source: BleepingComputer At a glance"
+        },
+        {
+          "path": "collect-261201-veille-ia/Securite/nemesiis-turns-patch-tuesday-into-an-incident-response-deadline-a-security-io.md",
+          "sequence": "Â·",
+          "excerpt": "ly Edition â Thursday, 10 December 2026 Â· Executive decision brief # NemesIIS ma"
+        },
+        {
+          "path": "collect-261201-veille-ia/Securite/nemesiis-turns-patch-tuesday-into-an-incident-response-deadline-a-security-io.md",
+          "sequence": "Â·",
+          "excerpt": "somware. Security.io Intelligence Desk Â· Thursday, 10 December 2026 Executive c"
+        },
+        {
+          "path": "collect-261201-veille-ia/Securite/nemesiis-turns-patch-tuesday-into-an-incident-response-deadline-a-security-io.md",
+          "sequence": "Â·",
+          "excerpt": "t Security Update Guide CVE-2026-142748 Â· Canadian Cyber Centre Alert AL26-030 Â·"
+        },
+        {
+          "path": "collect-261201-veille-ia/Securite/nemesiis-turns-patch-tuesday-into-an-incident-response-deadline-a-security-io.md",
+          "sequence": "Â·",
+          "excerpt": "Â· Canadian Cyber Centre Alert AL26-030 Â· Huntress NemesIIS exploitation analysis"
+        },
+        {
+          "path": "collect-261201-veille-ia/Securite/nemesiis-turns-patch-tuesday-into-an-incident-response-deadline-a-security-io.md",
+          "sequence": "Â·",
+          "excerpt": "Huntress NemesIIS exploitation analysis Â· Bitdefender NemesIIS technical advisory"
+        },
+        {
+          "path": "collect-261201-veille-ia/Securite/hpe-warns-of-hardcoded-credentials-in-networking-cop-platform.md",
+          "sequence": "â¢",
+          "excerpt": "d SSH admin access. By Dillip Chowdary â¢ Dec 02, 2026 â¢ Source: BleepingCompute"
+        },
+        {
+          "path": "collect-261201-veille-ia/Securite/hpe-warns-of-hardcoded-credentials-in-networking-cop-platform.md",
+          "sequence": "â¢",
+          "excerpt": "ss. By Dillip Chowdary â¢ Dec 02, 2026 â¢ Source: BleepingComputer At a glance"
+        },
+        {
+          "path": "collect-261201-veille-ia/Securite/cve-2026-142506-cyberpanel-before-3-0-9.md",
+          "sequence": "Â·",
+          "excerpt": "tatus: **Protected by Atomicorp rules** Â· About protection statuses - CVE: CVE-20"
+        }
+      ],
+      "affected_pct": 3.34
+    },
+    "collect-261217-urls": {
+      "total_fiches": 276,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261217-veille-ia": {
+      "total_fiches": 40,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261218-datacenter": {
+      "total_fiches": 1268,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261218-urls": {
+      "total_fiches": 1325,
+      "affected_fiches": 3,
+      "occurrences": 6,
+      "examples": [
+        {
+          "path": "collect-261218-urls/kyoceradocumentsolutions-fr/support-produits-telechargements-3.md",
+          "sequence": "Ã©",
+          "excerpt": "France\\_NB\\_HD.pdf (Brochure accesibilitÃ© KDFR\\_NB.pdf)\",\"extension\":\"PDF\",\"size\""
+        },
+        {
+          "path": "collect-261218-urls/kyoceradocumentsolutions-fr/support-produits-telechargements-3.md",
+          "sequence": "Ã©",
+          "excerpt": "\":false,\"fileName\":\"Brochure accesibilitÃ© KDFR\\_NB.pdf\",\"dcId\":\"/content/dam/down"
+        },
+        {
+          "path": "collect-261218-urls/kyoceradocumentsolutions-fr/support-produits-telechargements.md",
+          "sequence": "Ã©",
+          "excerpt": "France\\_NB\\_HD.pdf (Brochure accesibilitÃ© KDFR\\_NB.pdf)\",\"extension\":\"PDF\",\"size\""
+        },
+        {
+          "path": "collect-261218-urls/kyoceradocumentsolutions-fr/support-produits-telechargements.md",
+          "sequence": "Ã©",
+          "excerpt": "\":false,\"fileName\":\"Brochure accesibilitÃ© KDFR\\_NB.pdf\",\"dcId\":\"/content/dam/down"
+        },
+        {
+          "path": "collect-261218-urls/kyoceradocumentsolutions-fr/support-produits-telechargements-4.md",
+          "sequence": "Ã©",
+          "excerpt": "France\\_NB\\_HD.pdf (Brochure accesibilitÃ© KDFR\\_NB.pdf)\",\"extension\":\"PDF\",\"size\""
+        },
+        {
+          "path": "collect-261218-urls/kyoceradocumentsolutions-fr/support-produits-telechargements-4.md",
+          "sequence": "Ã©",
+          "excerpt": "\":false,\"fileName\":\"Brochure accesibilitÃ© KDFR\\_NB.pdf\",\"dcId\":\"/content/dam/down"
+        }
+      ],
+      "affected_pct": 0.23
+    },
+    "collect-261218-veille-ia": {
+      "total_fiches": 26,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261219-sujets": {
+      "total_fiches": 248,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261219-urls": {
+      "total_fiches": 71,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261219-veille-ia": {
+      "total_fiches": 40,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261220-veille-ia": {
+      "total_fiches": 40,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-261221-veille-ia": {
+      "total_fiches": 24,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-271126-veille-ia": {
+      "total_fiches": 959,
+      "affected_fiches": 27,
+      "occurrences": 1356,
+      "examples": [
+        {
+          "path": "collect-271126-veille-ia/Meta_AI/c-weekly-8-roslyn-merges-type-parameter-inference-from-constraints-zero-c-explor.md",
+          "sequence": "Ã¼",
+          "excerpt": "ates & Divergent Views** : Author Onur GÃ¼mÃ¼Å released Zero C#, a bflat-derived b"
+        },
+        {
+          "path": "collect-271126-veille-ia/Meta_AI/c-weekly-8-roslyn-merges-type-parameter-inference-from-constraints-zero-c-explor.md",
+          "sequence": "Ã¼",
+          "excerpt": "s & Divergent Views** : Author Onur GÃ¼mÃ¼Å released Zero C#, a bflat-derived bare"
+        },
+        {
+          "path": "collect-271126-veille-ia/Grok_xAI/grok-4-6-benchmarks-pricing-specs-november-2026.md",
+          "sequence": "Â·",
+          "excerpt": "ge cost per task | Best of 5 runs 37.3% Â· Hours per task 13.8 h | | WeirdML | 6"
+        },
+        {
+          "path": "collect-271126-veille-ia/Grok_xAI/grok-4-6-benchmarks-pricing-specs-november-2026.md",
+          "sequence": "Â·",
+          "excerpt": "73 per program | First-try builds 75.0% Â· Failed programs 0.0% Â· Matches 5,358 Â"
+        },
+        {
+          "path": "collect-271126-veille-ia/Grok_xAI/grok-4-6-benchmarks-pricing-specs-november-2026.md",
+          "sequence": "Â·",
+          "excerpt": "ry builds 75.0% Â· Failed programs 0.0% Â· Matches 5,358 Â· Wins 2,896 Â· Draws 97"
+        },
+        {
+          "path": "collect-271126-veille-ia/Grok_xAI/grok-4-6-benchmarks-pricing-specs-november-2026.md",
+          "sequence": "Â·",
+          "excerpt": "· Failed programs 0.0% Â· Matches 5,358 Â· Wins 2,896 Â· Draws 974 Â· Losses 1,488"
+        },
+        {
+          "path": "collect-271126-veille-ia/Grok_xAI/grok-4-6-benchmarks-pricing-specs-november-2026.md",
+          "sequence": "Â·",
+          "excerpt": "ams 0.0% Â· Matches 5,358 Â· Wins 2,896 Â· Draws 974 Â· Losses 1,488 | | GoBench"
+        },
+        {
+          "path": "collect-271126-veille-ia/Grok_xAI/grok-4-6-benchmarks-pricing-specs-november-2026.md",
+          "sequence": "Â·",
+          "excerpt": "atches 5,358 Â· Wins 2,896 Â· Draws 974 Â· Losses 1,488 | | GoBench | 1043 Elo(x"
+        },
+        {
+          "path": "collect-271126-veille-ia/Grok_xAI/grok-4-6-benchmarks-pricing-specs-november-2026.md",
+          "sequence": "Â±",
+          "excerpt": "Elo(xHigh) | $0.05 per move | Interval (Â±) Â±189.0 Â· Seconds per move 35 s | |"
+        },
+        {
+          "path": "collect-271126-veille-ia/Grok_xAI/grok-4-6-benchmarks-pricing-specs-november-2026.md",
+          "sequence": "Â±",
+          "excerpt": "xHigh) | $0.05 per move | Interval (Â±) Â±189.0 Â· Seconds per move 35 s | | LMA"
+        }
+      ],
+      "affected_pct": 2.82
+    },
+    "collect-benchmarks": {
+      "total_fiches": 5,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-huggingface": {
+      "total_fiches": 125,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-korben": {
+      "total_fiches": 18,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-mindstudio": {
+      "total_fiches": 198,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-opencode-docs": {
+      "total_fiches": 14,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-presse-fr": {
+      "total_fiches": 9,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "collect-tutoriels": {
+      "total_fiches": 7,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape10-phasea-news-tech": {
+      "total_fiches": 17,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape10-phaseb-news-mobile": {
+      "total_fiches": 13,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape10-phasec-news-pc-mac": {
+      "total_fiches": 15,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape10-phased-news-sport": {
+      "total_fiches": 14,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape10-phasee-news-world": {
+      "total_fiches": 24,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape10-phasef-news-buzz": {
+      "total_fiches": 17,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape10-phaseg-news-science": {
+      "total_fiches": 17,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape4-tracka-vllm-sglang": {
+      "total_fiches": 22,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape4-trackb-local-inference": {
+      "total_fiches": 23,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape4-trackc-cuda-rocm-pytorch": {
+      "total_fiches": 5,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape4-trackd-unsloth-training": {
+      "total_fiches": 4,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape5-tracka-nvidia": {
+      "total_fiches": 4,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape5-trackb-amd": {
+      "total_fiches": 7,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape5-trackc-huawei-intel": {
+      "total_fiches": 4,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape5-trackd-servers": {
+      "total_fiches": 32,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phasea-vendors-dc": {
+      "total_fiches": 51,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phaseb-smb-networking": {
+      "total_fiches": 55,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phasec-optics-cabling": {
+      "total_fiches": 84,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phased1-fabrics-spine-leaf": {
+      "total_fiches": 14,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phased2-evpn-vxlan": {
+      "total_fiches": 16,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phased3-bgp-ha": {
+      "total_fiches": 16,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phased4-segmentation-qos-multicast": {
+      "total_fiches": 17,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phasee1-netbox-nautobot": {
+      "total_fiches": 16,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phasee2-ansible-nornir-terraform": {
+      "total_fiches": 22,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phasee3-gnmi-openconfig-telemetry": {
+      "total_fiches": 16,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phasee4-validation-cicd": {
+      "total_fiches": 16,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phasef1-nic-dpu-smartnic": {
+      "total_fiches": 15,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phasef2-fpga": {
+      "total_fiches": 16,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phasef3-platform-security": {
+      "total_fiches": 20,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-phasef4-virtualization-io": {
+      "total_fiches": 16,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-tracka-cisco-juniper": {
+      "total_fiches": 11,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-trackb-arista-sonic": {
+      "total_fiches": 8,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-trackc-huawei-mikrotik": {
+      "total_fiches": 5,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape6-trackd-firewalls": {
+      "total_fiches": 7,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape7-phasea-os": {
+      "total_fiches": 15,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape7-phaseb-containers": {
+      "total_fiches": 12,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape7-phasec-iac": {
+      "total_fiches": 15,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape7-phased-proxmox-backup": {
+      "total_fiches": 19,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape7-phasee-storage-software": {
+      "total_fiches": 14,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape7-phasef-databases": {
+      "total_fiches": 14,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape7-phaseg-linuxnet-vpn": {
+      "total_fiches": 18,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape7-phaseh-webproxy": {
+      "total_fiches": 16,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape7-phasei-media": {
+      "total_fiches": 15,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape8-phasea-system-languages": {
+      "total_fiches": 14,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape8-phaseb-web-mobile-languages": {
+      "total_fiches": 13,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape8-phasec-backend-frameworks": {
+      "total_fiches": 15,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape8-phased-frontend": {
+      "total_fiches": 1,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape8-phasee-aiml-stacks": {
+      "total_fiches": 13,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape8-phasef-data-messaging": {
+      "total_fiches": 16,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape9-phasea-enterprise-ssd": {
+      "total_fiches": 19,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape9-phaseb-form-factors-interfaces": {
+      "total_fiches": 19,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape9-phasec-memory": {
+      "total_fiches": 12,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape9-phased-data-protection-raid": {
+      "total_fiches": 23,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "etape9-phasee-storage-market": {
+      "total_fiches": 14,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "frontier-models-2026": {
+      "total_fiches": 13,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "labs-grok-platforms-2026": {
+      "total_fiches": 18,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "labs-hyperscalers-2026": {
+      "total_fiches": 68,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "lot-mikrotik": {
+      "total_fiches": 16,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "open-local-models-2026": {
+      "total_fiches": 30,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "tools-platforms-2026": {
+      "total_fiches": 14,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "vague2-briefia": {
+      "total_fiches": 1,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "vague2-datacamp": {
+      "total_fiches": 68,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "vague2-nerdykings": {
+      "total_fiches": 44,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    },
+    "vague2-vision-ia": {
+      "total_fiches": 55,
+      "affected_fiches": 0,
+      "occurrences": 0,
+      "examples": [],
+      "affected_pct": 0.0
+    }
+  }
+}
