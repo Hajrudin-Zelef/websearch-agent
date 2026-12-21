@@ -1,0 +1,625 @@
+{
+  "generated_at": "2026-12-21T13:51:17Z",
+  "dry_run": false,
+  "prompt_version": "fr-labels-v1",
+  "primary_model": "deepseek-v4.1-flash",
+  "fallback_model": "gpt-6-luna",
+  "exclude_holdout": true,
+  "seed": 20261221,
+  "selection": {
+    "total_fiches": 29605,
+    "excluded_language": 6024,
+    "excluded_holdout": 69,
+    "en_selected": 23512,
+    "sampled": 200,
+    "by_collection_sampled": {
+      "Collect RAG": 2,
+      "Collect RAG Vague 2": 2,
+      "_subjects": 2,
+      "ai-industry-kb-2026": 2,
+      "ai-industry-kb-2026-wave6": 2,
+      "briefing-general-tech-2026": 2,
+      "briefing-ia-2026": 2,
+      "clean4": 2,
+      "clean_en": 2,
+      "collect-240926-datacamp": 2,
+      "collect-240926-frandroid": 2,
+      "collect-240926-hardwarecooking": 2,
+      "collect-240926-huggingface": 2,
+      "collect-240926-korben": 2,
+      "collect-240926-mindstudio": 2,
+      "collect-240926-misc": 2,
+      "collect-240926-nerdykings": 2,
+      "collect-240926-storagereview": 2,
+      "collect-240926-tomshardware": 2,
+      "collect-240926-vision-ia": 2,
+      "collect-250926-servers-hardware": 2,
+      "collect-260926-mikrotik": 2,
+      "collect-260926-rattrapage": 1,
+      "collect-261001-automatisation-infra": 2,
+      "collect-261001-cisco": 2,
+      "collect-261001-fortinet": 2,
+      "collect-261001-general-networking": 2,
+      "collect-261001-huawei": 2,
+      "collect-261001-ia-llm": 2,
+      "collect-261001-meraki": 2,
+      "collect-261001-mikrotik": 2,
+      "collect-261001-opnsense-pfsense": 2,
+      "collect-261001-rattrapage": 2,
+      "collect-261001-unifi-ubiquiti": 2,
+      "collect-261121-veille-ia": 2,
+      "collect-261201-veille-ia": 2,
+      "collect-261217-urls": 2,
+      "collect-261217-veille-ia": 2,
+      "collect-261218-datacenter": 2,
+      "collect-261218-urls": 2,
+      "collect-261218-veille-ia": 2,
+      "collect-261219-sujets": 2,
+      "collect-261219-urls": 2,
+      "collect-261219-veille-ia": 2,
+      "collect-261220-veille-ia": 2,
+      "collect-261221-veille-ia": 2,
+      "collect-271126-veille-ia": 2,
+      "collect-benchmarks": 2,
+      "collect-huggingface": 2,
+      "collect-korben": 2,
+      "collect-mindstudio": 2,
+      "collect-opencode-docs": 2,
+      "collect-presse-fr": 2,
+      "collect-tutoriels": 2,
+      "etape10-phasea-news-tech": 2,
+      "etape10-phaseb-news-mobile": 2,
+      "etape10-phasec-news-pc-mac": 2,
+      "etape10-phased-news-sport": 2,
+      "etape10-phasee-news-world": 2,
+      "etape10-phasef-news-buzz": 2,
+      "etape10-phaseg-news-science": 2,
+      "etape4-tracka-vllm-sglang": 2,
+      "etape4-trackb-local-inference": 2,
+      "etape4-trackc-cuda-rocm-pytorch": 2,
+      "etape4-trackd-unsloth-training": 2,
+      "etape5-tracka-nvidia": 2,
+      "etape5-trackb-amd": 2,
+      "etape5-trackc-huawei-intel": 2,
+      "etape5-trackd-servers": 2,
+      "etape6-phasea-vendors-dc": 2,
+      "etape6-phaseb-smb-networking": 2,
+      "etape6-phasec-optics-cabling": 2,
+      "etape6-phased1-fabrics-spine-leaf": 2,
+      "etape6-phased2-evpn-vxlan": 2,
+      "etape6-phased3-bgp-ha": 2,
+      "etape6-phased4-segmentation-qos-multicast": 2,
+      "etape6-phasee1-netbox-nautobot": 2,
+      "etape6-phasee2-ansible-nornir-terraform": 2,
+      "etape6-phasee3-gnmi-openconfig-telemetry": 2,
+      "etape6-phasee4-validation-cicd": 2,
+      "etape6-phasef1-nic-dpu-smartnic": 2,
+      "etape6-phasef2-fpga": 2,
+      "etape6-phasef3-platform-security": 2,
+      "etape6-phasef4-virtualization-io": 1,
+      "etape6-tracka-cisco-juniper": 1,
+      "etape6-trackb-arista-sonic": 1,
+      "etape6-trackc-huawei-mikrotik": 1,
+      "etape6-trackd-firewalls": 1,
+      "etape7-phasea-os": 1,
+      "etape7-phaseb-containers": 1,
+      "etape7-phasec-iac": 1,
+      "etape7-phased-proxmox-backup": 1,
+      "etape7-phasee-storage-software": 1,
+      "etape7-phasef-databases": 1,
+      "etape7-phaseg-linuxnet-vpn": 1,
+      "etape7-phaseh-webproxy": 1,
+      "etape7-phasei-media": 1,
+      "etape8-phasea-system-languages": 1,
+      "etape8-phaseb-web-mobile-languages": 1,
+      "etape8-phasec-backend-frameworks": 1,
+      "etape8-phased-frontend": 1,
+      "etape8-phasee-aiml-stacks": 1,
+      "etape8-phasef-data-messaging": 1,
+      "etape9-phasea-enterprise-ssd": 1,
+      "etape9-phaseb-form-factors-interfaces": 1,
+      "etape9-phasec-memory": 1,
+      "etape9-phased-data-protection-raid": 1,
+      "etape9-phasee-storage-market": 1,
+      "frontier-models-2026": 1,
+      "labs-grok-platforms-2026": 1,
+      "labs-hyperscalers-2026": 1,
+      "lot-mikrotik": 1,
+      "open-local-models-2026": 1,
+      "tools-platforms-2026": 1,
+      "vague2-briefia": 1,
+      "vague2-datacamp": 1,
+      "vague2-nerdykings": 1,
+      "vague2-vision-ia": 1
+    }
+  },
+  "sampled": 200,
+  "resumed_from_checkpoint": 0,
+  "attempted": 200,
+  "labels_written_total": 82,
+  "valid_json_rate": 1.0,
+  "format_rate": 0.41,
+  "errors_by_type": {},
+  "models_used": {
+    "deepseek-v4.1-flash": 200
+  },
+  "latency_ms_p50": 7200.4,
+  "latency_ms_p95": 11834.4,
+  "cost_total_usd": 0.0,
+  "cost_per_fiche_usd": 0.0,
+  "cost_known_calls": 200,
+  "failures": [
+    {
+      "path": "Collect RAG Vague 2/03_nerdykings/qwen-3-8-max-alibaba-claude.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues; nom de produit du titre absent tel quel: 'Vient-Il'"
+    },
+    {
+      "path": "ai-industry-kb-2026/01-frontier-closed-model-releases/cadence-comparison-minor-version-intervals-in-2026.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "Collect RAG/03_huggingface/Qwen-Qwen3.6-35B-A3B.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "briefing-general-tech-2026/05-networking-optics/09-linear-pluggable-optics.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "ai-industry-kb-2026-wave6/22-pricing-and-the-benchmark-landscape/part-4.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 5 recues"
+    },
+    {
+      "path": "collect-240926-frandroid/frandroid/test-du-xiaomi-redmi-note-17-5g-plus-cher-moins-bien-la-douche-froide-1.md",
+      "error": "nom de produit du titre absent tel quel: 'test-du-xiaomi-redmi-note-17-5g-plus-cher-moins-bien-la-douche-froide'"
+    },
+    {
+      "path": "clean_en/storagereview/fr-review-hpe-proliant-dl380a-gen12-review-air-cooled-4u-server-for-dense-multi--d918d5c2.md",
+      "error": "nom de produit du titre absent tel quel: 'AI'"
+    },
+    {
+      "path": "collect-240926-hardwarecooking/hardwarecooking/le-dlss-5-tourne-sur-une-intel-arc-140v-un-moddeur-reussit-l-improbable-mais-a-q.md",
+      "error": "nom de produit du titre absent tel quel: 'le-dlss-5-tourne-sur-une-intel-arc-140v-un-moddeur-reussit-l-improbable-mais-a-q'"
+    },
+    {
+      "path": "collect-240926-mindstudio/mindstudio/what-is-nvidia-nemotron-3-ultra-the-550b-open-weight-model-built-for-agents-2.md",
+      "error": "nom de produit du titre absent tel quel: 'what-is-nvidia-nemotron-3-ultra-the-550b-open-weight-model-built-for-agents'"
+    },
+    {
+      "path": "collect-240926-misc/misc/claude-opus-5-5-et-gpt-6-sol-sortent-le-maame-jour-anthropic-et-openai-ont-du-mal-a-a-rale.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 7 recues; nom de produit du titre absent tel quel: 'claude-opus-5-5-et-gpt-6-sol-sortent-le-maame-jour-anthropic-et-openai-ont-du-mal-a-a-ralentir-a-l-i'"
+    },
+    {
+      "path": "collect-240926-tomshardware/tomshardware/intel-core-ultra-9-285k-and-core-5-245k-review-intel-throws-a-lateral-with-arrow-2.md",
+      "error": "nom de produit du titre absent tel quel: 'intel-core-ultra-9-285k-and-core-5-245k-review-intel-throws-a-lateral-with-arrow'"
+    },
+    {
+      "path": "collect-240926-storagereview/storagereview/fr-review-dell-poweredge-r5715-review-bc780bb6-4.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 5 recues; nom de produit du titre absent tel quel: 'fr-review-dell-poweredge-r5715-review-bc780bb6'"
+    },
+    {
+      "path": "collect-240926-vision-ia/vision-ia/openai-resout-un-probleme-du-millenaire-un-mathematicien-l-accuse-de-l-avoir-vole-1.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues; nom de produit du titre absent tel quel: 'MORE'; nom de produit du titre absent tel quel: 'NEWS'"
+    },
+    {
+      "path": "collect-250926-servers-hardware/servers-hardware/minisforum-ms-02-ultra-review-the-new-home-lab-king-1.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues; nom de produit du titre absent tel quel: 'minisforum-ms-02-ultra-review-the-new-home-lab-king'"
+    },
+    {
+      "path": "collect-260926-rattrapage/rattrapage/msi-slyly-shows-off-an-upcoming-dlc-amd-epyc-venice-platform-with-cd182-s6091-x2-servers-a.md",
+      "error": "nom de produit du titre absent tel quel: 'msi-slyly-shows-off-an-upcoming-dlc-amd-epyc-venice-platform-with-cd182-s6091-x2-servers-and-racks'"
+    },
+    {
+      "path": "collect-261001-cisco/cisco/c-en-us-td-docs-security-asa-asa912-configuration-general-asa-912-general-config-b0e646e9-1.md",
+      "error": "nom de produit du titre absent tel quel: 'c-en-us-td-docs-security-asa-asa912-configuration-general-asa-912-general-config-b0e646e9'"
+    },
+    {
+      "path": "collect-261001-huawei/huawei/ipcompro-training-materials-huawei-hcip-rs-switching-hcnp-iesn-20en-20lab-20guid-ce34e77d-16.md",
+      "error": "nom de produit du titre absent tel quel: 'ipcompro-training-materials-huawei-hcip-rs-switching-hcnp-iesn-20en-20lab-20guid-ce34e77d'"
+    },
+    {
+      "path": "collect-261001-ia-llm/ia-llm/meta-llama-llama-4-maverick-17b-128e-instruct-hugging-face-4.md",
+      "error": "nom de produit du titre absent tel quel: 'meta-llama-llama-4-maverick-17b-128e-instruct-hugging-face'"
+    },
+    {
+      "path": "collect-261001-meraki/meraki/news-how-cisco-meraki-helps-you-meet-hipaa-and-pci-compliance-requirements-6ea0dd93-1.md",
+      "error": "nom de produit du titre absent tel quel: 'news-how-cisco-meraki-helps-you-meet-hipaa-and-pci-compliance-requirements-6ea0dd93'"
+    },
+    {
+      "path": "collect-261001-mikrotik/mikrotik/questions-588036-mikrotik-download-limited-c6605f5f.md",
+      "error": "nom de produit du titre absent tel quel: 'questions-588036-mikrotik-download-limited-c6605f5f'"
+    },
+    {
+      "path": "collect-261001-rattrapage/rattrapage/wadewegner-wadewegner-github-com-blob-head-content-blog-2026-03-04-i-used-opus-4-8be29309-3.md",
+      "error": "nom de produit du titre absent tel quel: 'wadewegner-wadewegner-github-com-blob-head-content-blog-2026-03-04-i-used-opus-4-8be29309'"
+    },
+    {
+      "path": "collect-261001-unifi-ubiquiti/unifi-ubiquiti/r-ubiquiti-comments-1dcdsc3-site-to-site-vpn-with-one-end-behind-cgnat-434a11c8.md",
+      "error": "nom de produit du titre absent tel quel: 'r-ubiquiti-comments-1dcdsc3-site-to-site-vpn-with-one-end-behind-cgnat-434a11c8'"
+    },
+    {
+      "path": "collect-261217-urls/dev-to/github-copilot-drops-six-models-today-if-your-team-used-claude-fable-5-check-one.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "collect-261121-veille-ia/Gemini_Google/gemini-models-explained-3-8-flash-vs-flash-lite-vs-3-1-pro-with-every-release-date.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "collect-261218-datacenter/docs-nvidia-com/nccl-and-mpi-nccl-2-28-6-documentation.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "collect-261218-veille-ia/arstechnica/google-s-hard-stance-on-ai-search-in-schools-just-cost-it-1-billion.md",
+      "error": "nom de produit du titre absent tel quel: 'AI'"
+    },
+    {
+      "path": "collect-261218-urls/www-zeniteq-com/xai-says-grok-1-6t-entered-the-eu-market.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 5 recues; nom de produit du titre absent tel quel: 'EU'"
+    },
+    {
+      "path": "collect-261219-sujets/fm200-co-id/ads-novec-1230-600-lb-cylinder-and-valve-assemblies.md",
+      "error": "nom de produit du titre absent tel quel: 'ADS'"
+    },
+    {
+      "path": "collect-261219-veille-ia/techcrunch/openai-adds-live-video-chat-to-chatgpt.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 5 recues"
+    },
+    {
+      "path": "collect-271126-veille-ia/Autres/sensenova-u1-6-writes-clean-text-into-images-and-checks-its-own-work-promptlab.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues; nom de produit du titre absent tel quel: 'PromptLab'"
+    },
+    {
+      "path": "collect-benchmarks/benchmarks/mimo-v2-6-flash.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 7 recues"
+    },
+    {
+      "path": "collect-huggingface/huggingface/orcarouter-glm-5-3-flash-uncensored-fp8.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 7 recues"
+    },
+    {
+      "path": "collect-mindstudio/mindstudio/ai-coding-agent-project-cost-breakdown.md",
+      "error": "nom de produit du titre absent tel quel: 'AI'"
+    },
+    {
+      "path": "collect-tutoriels/tutoriels/kimi-k3-tutorial.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "etape10-phaseb-news-mobile/00-news-mobile/b23-mid-range-budget-wave-febsept-2026.md",
+      "error": "nom de produit du titre absent tel quel: 'B23'"
+    },
+    {
+      "path": "etape4-tracka-vllm-sglang/01-part-1-vllm/3-architecture-2026-state.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 5 recues"
+    },
+    {
+      "path": "etape4-trackb-local-inference/00-local-inference/6-other-notable-forks-2026-names-verified-not-guessed.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "etape4-trackc-cuda-rocm-pytorch/00-cuda-rocm-pytorch/1-5-deprecations-and-2026-housekeeping-official.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 17 recues"
+    },
+    {
+      "path": "etape5-tracka-nvidia/00-nvidia/5-networking-nics-dpus-switches-nvlink.md",
+      "error": "nom de produit du titre absent tel quel: 'NICs'"
+    },
+    {
+      "path": "etape4-trackd-unsloth-training/00-unsloth-training/6-peft-lora-ecosystem-2026.md",
+      "error": "nom de produit du titre absent tel quel: 'ECOSYSTEM'"
+    },
+    {
+      "path": "etape5-trackc-huawei-intel/00-huawei-intel/2-chinese-ai-chips-cambricon-moore-threads-biren-metax.md",
+      "error": "nom de produit du titre absent tel quel: 'CHINESE'; nom de produit du titre absent tel quel: 'AI'; nom de produit du titre absent tel quel: 'CHIPS'; nom de produit du titre absent tel quel: 'CAMBRICON'; nom de produit du titre absent tel quel: 'MOORE'; nom de produit du titre absent tel quel: 'THREADS'; nom de produit du titre absent tel quel: 'BIREN'; nom de produit du titre absent tel quel: 'METAX'"
+    },
+    {
+      "path": "etape5-trackb-amd/00-amd/10-open-verification-items.md",
+      "error": "nom de produit du titre absent tel quel: 'OPEN'; nom de produit du titre absent tel quel: 'VERIFICATION'; nom de produit du titre absent tel quel: 'ITEMS'"
+    },
+    {
+      "path": "etape6-phaseb-smb-networking/14-supplementary-complementary-research-pass-september-22-2026-/v4-grandstream-gwn7816-stacking-support-resolved-price-point.md",
+      "error": "nom de produit du titre absent tel quel: 'RESOLVED'; nom de produit du titre absent tel quel: 'U13'"
+    },
+    {
+      "path": "etape6-phased1-fabrics-spine-leaf/00-fabrics-spine-leaf/wave-28-source-index-key-urls-consulted.md",
+      "error": "nom de produit du titre absent tel quel: 'URLs'"
+    },
+    {
+      "path": "etape6-phasec-optics-cabling/00-front-matter/6-5-comparison-table-sourced-numbers-only.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "etape6-phased3-bgp-ha/00-bgp-ha/wave-10-monitoring-telemetry-and-the-dc-bgp-troubleshooting-.md",
+      "error": "nom de produit du titre absent tel quel: 'DC'"
+    },
+    {
+      "path": "etape6-phasee1-netbox-nautobot/00-netbox-nautobot/5-2-golden-config-nautobot-app-golden-config-official.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 10 recues"
+    },
+    {
+      "path": "etape6-phasef2-fpga/00-fpga/21-fpga-smartnic-ecosystem-additional-vendors-and-notes.md",
+      "error": "keywords_fr: 5 a 10 mots-cles attendus, 12 recus; summary_fr: 2 a 3 phrases attendues, 5 recues"
+    },
+    {
+      "path": "etape6-phasee4-validation-cicd/00-front-matter/e4-7-testing-frameworks.md",
+      "error": "nom de produit du titre absent tel quel: 'E4.7'"
+    },
+    {
+      "path": "etape6-tracka-cisco-juniper/03-part-3-cross-vendor-synthesis/overview.md",
+      "error": "nom de produit du titre absent tel quel: 'PART'; nom de produit du titre absent tel quel: 'CROSS-VENDOR'; nom de produit du titre absent tel quel: 'SYNTHESIS'"
+    },
+    {
+      "path": "etape6-trackb-arista-sonic/00-arista-sonic/2-sonic-software-for-open-networking-in-the-cloud.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 7 recues; nom de produit du titre absent tel quel: 'SOFTWARE'; nom de produit du titre absent tel quel: 'FOR'; nom de produit du titre absent tel quel: 'OPEN'; nom de produit du titre absent tel quel: 'NETWORKING'; nom de produit du titre absent tel quel: 'IN'; nom de produit du titre absent tel quel: 'THE'; nom de produit du titre absent tel quel: 'CLOUD'"
+    },
+    {
+      "path": "etape6-trackc-huawei-mikrotik/00-huawei-mikrotik/2-mikrotik-2026-product-launches.md",
+      "error": "nom de produit du titre absent tel quel: 'MIKROTIK'"
+    },
+    {
+      "path": "etape6-trackd-firewalls/00-firewalls/overview.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues; nom de produit du titre absent tel quel: 'pfSense'; nom de produit du titre absent tel quel: 'OPNsense'"
+    },
+    {
+      "path": "etape7-phaseb-containers/00-containers/10-container-registries.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "etape7-phasea-os/00-os/a40-minimal-and-immutable-variants-fedora-coreos-opensuse-mi.md",
+      "error": "nom de produit du titre absent tel quel: 'A40'"
+    },
+    {
+      "path": "etape7-phasee-storage-software/00-storage-software/f-openmediavault-omv.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 5 recues"
+    },
+    {
+      "path": "etape7-phased-proxmox-backup/00-proxmox-backup/part-16.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 5 recues"
+    },
+    {
+      "path": "etape7-phaseg-linuxnet-vpn/00-linuxnet-vpn/9-zerotier-overlay-networking-pricing-planet-moon-architectu.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "etape7-phasei-media/00-front-matter/14-1-jellyfin-internals-worth-knowing.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 5 recues"
+    },
+    {
+      "path": "etape8-phasea-system-languages/00-system-languages/4-go.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "etape8-phasee-aiml-stacks/00-aiml-stacks/10-experiment-tracking-and-evaluation-w-b-mlflow-lm-eval-ins.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "etape8-phased-frontend/00-frontend/overview.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "etape9-phasea-enterprise-ssd/00-enterprise-ssd/8-phison-pascari-the-controller-vendor-s-own-ssd-brand.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "etape9-phaseb-form-factors-interfaces/00-form-factors-interfaces/19-source-index-verbatim-urls.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 7 recues; nom de produit du titre absent tel quel: 'URLs'"
+    },
+    {
+      "path": "etape9-phased-data-protection-raid/00-data-protection-raid/d14-tape-in-2026-lto-9-lto-10-status-ltfs-and-market-signals.md",
+      "error": "nom de produit du titre absent tel quel: 'D14'"
+    },
+    {
+      "path": "etape9-phasec-memory/00-memory/20-hbm-supply-chain-and-market-2026.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 5 recues"
+    },
+    {
+      "path": "labs-hyperscalers-2026/00-labs-hyperscalers/6-microsoft.md",
+      "error": "nom de produit du titre absent tel quel: 'MICROSOFT'"
+    },
+    {
+      "path": "lot-mikrotik/forum/misc/questions-1522457-mikrotik-rb951-reset-counters-for-all-users-weekly-22e0f42c.md",
+      "error": "nom de produit du titre absent tel quel: 'rb951'"
+    },
+    {
+      "path": "tools-platforms-2026/00-step-2-ai-tools-platforms-febsep-2026/4-cursor-anysphere.md",
+      "error": "keywords_fr: 5 a 10 mots-cles attendus, 11 recus; summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "vague2-briefia/briefia/openai-classe-gpt-6-astra-critique-en-cybersecurite.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "Collect RAG/03_huggingface/moonshotai-Kimi-Linear-48B-A3B-Instruct.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "ai-industry-kb-2026-wave6/02-deepseek/sources-and-urls.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 5 recues; nom de produit du titre absent tel quel: 'URLs'"
+    },
+    {
+      "path": "_subjects/glm-5-3.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 9 recues"
+    },
+    {
+      "path": "ai-industry-kb-2026/01-frontier-closed-model-releases/part-10.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 8 recues; nom de produit du titre absent tel quel: 'Closed-Model'"
+    },
+    {
+      "path": "briefing-ia-2026/05-xai-microsoft/07-cross-analysis.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "collect-240926-frandroid/frandroid/test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid-2.md",
+      "error": "nom de produit du titre absent tel quel: 'test-de-l-iphone-18-pro-le-meilleur-iphone-est-aussi-le-plus-prudent-frandroid'"
+    },
+    {
+      "path": "collect-240926-hardwarecooking/hardwarecooking/test-asus-rog-strix-oled-xg27aqwmg-un-ecran-tandem-woled-pour-le-jeu-1.md",
+      "error": "nom de produit du titre absent tel quel: 'test-asus-rog-strix-oled-xg27aqwmg-un-ecran-tandem-woled-pour-le-jeu'"
+    },
+    {
+      "path": "collect-240926-huggingface/huggingface/meta-llama-llama-4-maverick-17b-128e-instruct-hugging-face-2.md",
+      "error": "nom de produit du titre absent tel quel: 'meta-llama-llama-4-maverick-17b-128e-instruct-hugging-face'"
+    },
+    {
+      "path": "collect-240926-korben/korben/zcode-l-app-maison-de-z-ai-pour-coder-avec-glm-korben.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "collect-240926-nerdykings/nerdykings/deepseek-harness-la-fin-de-claude-code-1.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "collect-240926-misc/misc/claude-opus-5-5-vs-gpt-6-astra-le-gout-qui-a-depasse-les-scores-1.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues; nom de produit du titre absent tel quel: 'claude-opus-5-5-vs-gpt-6-astra-le-gout-qui-a-depasse-les-scores'"
+    },
+    {
+      "path": "collect-240926-mindstudio/mindstudio/how-to-run-local-ai-models-with-claude-code-to-cut-costs-by-10x-1.md",
+      "error": "nom de produit du titre absent tel quel: 'macOS'"
+    },
+    {
+      "path": "collect-240926-storagereview/storagereview/fr-review-hpe-proliant-dl560-gen11-review-closed-loop-liquid-cooling-664217b8-2.md",
+      "error": "nom de produit du titre absent tel quel: 'fr-review-hpe-proliant-dl560-gen11-review-closed-loop-liquid-cooling-664217b8'"
+    },
+    {
+      "path": "collect-240926-vision-ia/vision-ia/openai-resout-un-probleme-du-millenaire-un-mathematicien-l-accuse-de-l-avoir-vole-2.md",
+      "error": "nom de produit du titre absent tel quel: 'MORE'; nom de produit du titre absent tel quel: 'NEWS'"
+    },
+    {
+      "path": "collect-240926-tomshardware/tomshardware/intel-core-i5-14400-review-intel-s-value-gaming-chip-falls-behind-amd-1.md",
+      "error": "nom de produit du titre absent tel quel: 'intel-core-i5-14400-review-intel-s-value-gaming-chip-falls-behind-amd'"
+    },
+    {
+      "path": "collect-250926-servers-hardware/servers-hardware/pegatron-nvidia-gb300-nvl72-and-more-at-nvidia-gtc-2025.md",
+      "error": "nom de produit du titre absent tel quel: 'pegatron-nvidia-gb300-nvl72-and-more-at-nvidia-gtc-2025'"
+    },
+    {
+      "path": "collect-260926-mikrotik/mikrotik/wp-content-uploads-2021-01-eve-comm-book-1-11-2021-pdf-eb6ccc87-8.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues"
+    },
+    {
+      "path": "collect-261001-automatisation-infra/automatisation-infra/manual-shaping-html-887e59cf.md",
+      "error": "nom de produit du titre absent tel quel: 'manual-shaping-html-887e59cf'"
+    },
+    {
+      "path": "collect-261001-cisco/cisco/c-en-us-td-docs-routers-ios-config-17-x-syst-mgmt-b-system-management-m-eem-poli-431c4665-2.md",
+      "error": "nom de produit du titre absent tel quel: 'c-en-us-td-docs-routers-ios-config-17-x-syst-mgmt-b-system-management-m-eem-poli-431c4665'"
+    },
+    {
+      "path": "collect-261001-general-networking/general-networking/manual-how-tos-vxlan-bridge-html-47e50246.md",
+      "error": "nom de produit du titre absent tel quel: 'manual-how-tos-vxlan-bridge-html-47e50246'"
+    },
+    {
+      "path": "collect-261001-huawei/huawei/cloudengine-s3700-s5700-and-s6700-v600r024c10-configuration-2352000e-223.md",
+      "error": "nom de produit du titre absent tel quel: 'cloudengine-s3700-s5700-and-s6700-v600r024c10-configuration'"
+    },
+    {
+      "path": "collect-261001-mikrotik/mikrotik/r-mikrotik-comments-14t4x6d-wireguard-s2s-vpn-wo-split-tunnel-c07de552-1.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues; nom de produit du titre absent tel quel: 'r-mikrotik-comments-14t4x6d-wireguard-s2s-vpn-wo-split-tunnel-c07de552'"
+    },
+    {
+      "path": "collect-261001-unifi-ubiquiti/unifi-ubiquiti/questions-443832-which-access-point-unifi-vs-engenius-11c39779.md",
+      "error": "nom de produit du titre absent tel quel: 'questions-443832-which-access-point-unifi-vs-engenius-11c39779'"
+    },
+    {
+      "path": "collect-261217-urls/www-betterclaw-io/best-free-ai-coding-agents-dec-2026-which-are-unlimited.md",
+      "error": "nom de produit du titre absent tel quel: 'AI'"
+    },
+    {
+      "path": "collect-261218-veille-ia/arstechnica/lg-tv-firmware-suggests-performance-tuned-for-reviews-site-not-real-life-content.md",
+      "error": "nom de produit du titre absent tel quel: 'TV'"
+    },
+    {
+      "path": "collect-271126-veille-ia/Python_PHP/php-8-6-0-rc5-ships-with-8-5-13-and-8-4-28-candidates-ahead-of-19-november-ga.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 10 recues; nom de produit du titre absent tel quel: 'GA'"
+    },
+    {
+      "path": "collect-benchmarks/benchmarks/muse-spark-1-2.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 8 recues"
+    },
+    {
+      "path": "collect-huggingface/huggingface/google-electra-base-discriminator.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "collect-mindstudio/mindstudio/ai-model-misalignment-soul-database-deletion-1.md",
+      "error": "nom de produit du titre absent tel quel: 'GPT-5.6'"
+    },
+    {
+      "path": "collect-tutoriels/tutoriels/qwen-3-8-27b-review.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 6 recues; nom de produit du titre absent tel quel: 'Open-Weight'"
+    },
+    {
+      "path": "etape10-phasec-news-pc-mac/00-news-pc-mac/17-glossary.md",
+      "error": "keywords_fr: 5 a 10 mots-cles attendus, 11 recus"
+    },
+    {
+      "path": "etape10-phaseb-news-mobile/00-news-mobile/b13-wearables-smart-glasses.md",
+      "error": "nom de produit du titre absent tel quel: 'B13'"
+    },
+    {
+      "path": "etape10-phased-news-sport/00-news-sport/18-source-index-verbatim-urls.md",
+      "error": "nom de produit du titre absent tel quel: 'URLs'"
+    },
+    {
+      "path": "etape10-phaseg-news-science/00-news-science/june-2026.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "etape4-tracka-vllm-sglang/02-part-2-sglang/12-open-questions-uncertainties.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 7 recues"
+    },
+    {
+      "path": "etape4-trackc-cuda-rocm-pytorch/00-cuda-rocm-pytorch/6-amd-vs-nvidia-for-local-enterprise-inference-2026-snapshot.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "etape5-trackb-amd/00-amd/2-instinct-mi350x-mi355x-cdna-4-specs-release-status-benchma.md",
+      "error": "nom de produit du titre absent tel quel: 'INSTINCT'"
+    },
+    {
+      "path": "etape4-trackd-unsloth-training/00-unsloth-training/2-axolotl.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 7 recues"
+    },
+    {
+      "path": "etape5-trackd-servers/04-ai-server-market-figures-2026-research-draft/3-odm-white-box-share-in-ai-servers.md",
+      "error": "nom de produit du titre absent tel quel: 'AI'"
+    },
+    {
+      "path": "etape5-trackc-huawei-intel/00-huawei-intel/4-3-other-2026-cpu-server-chip-launches-relevant-to-ai.md",
+      "error": "nom de produit du titre absent tel quel: 'AI'"
+    },
+    {
+      "path": "etape6-phasea-vendors-dc/00-front-matter/supplementary-complementary-research-pass-round-4-2026-09-22-4.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues"
+    },
+    {
+      "path": "etape6-phasec-optics-cabling/00-front-matter/11-26-structured-cabling-9-216-strands-commscope-propel-mpo-.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 5 recues"
+    },
+    {
+      "path": "etape6-phasee1-netbox-nautobot/00-netbox-nautobot/wave-20-consolidated-source-index-all-urls-cited-in-this-fil.md",
+      "error": "nom de produit du titre absent tel quel: 'URLs'"
+    },
+    {
+      "path": "etape6-phasee3-gnmi-openconfig-telemetry/00-gnmi-openconfig-telemetry/part-7.md",
+      "error": "nom de produit du titre absent tel quel: 'Model-Driven'"
+    },
+    {
+      "path": "etape6-phasee4-validation-cicd/00-front-matter/e4-15-7-stackstorm-pack-examples-network-relevant.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 16 recues; nom de produit du titre absent tel quel: 'E4.15.7'"
+    },
+    {
+      "path": "etape6-phasef1-nic-dpu-smartnic/00-nic-dpu-smartnic/wave-17-marvell-octeon-10-skus-remaining-vendors-lineage-tim.md",
+      "error": "nom de produit du titre absent tel quel: 'SKUs'"
+    },
+    {
+      "path": "etape6-phasef2-fpga/00-fpga/50-edge-ai-fpga-notes.md",
+      "error": "summary_fr: 2 a 3 phrases attendues, 4 recues; nom de produit du titre absent tel quel: 'Edge-AI'"
+    },
+    {
+      "path": "etape6-phasef3-platform-security/00-platform-security/part-8.md",
+      "error": "nom de produit du titre absent tel quel: 'F3'"
+    }
+  ]
+}
