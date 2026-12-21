@@ -49,6 +49,7 @@ Commandes :
 |---|---|
 | `scripts/eval_rag.py` | Évalue un golden set RAG (recall@1/3/5, faux positifs/négatifs `quality`, métriques calibration/holdout) et enregistre l'identité de l'index |
 | `scripts/propose_holdout_v4.py` | Propose les fiches EN candidates du holdout v4 (45 positives, 15 négatives) depuis une copie `.backup` de l'index, sans consulter la base de prod |
+| `scripts/count_mojibake.py` | Compte les séquences de mojibake UTF-8 par collection sur une copie `.backup` de l'index |
 
 - `sources/corpus.py` reconstruit l'index.
 - `corpus_repo_export.py` prépare une version exportable.
