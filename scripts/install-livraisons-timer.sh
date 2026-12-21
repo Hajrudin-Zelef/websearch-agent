@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installe le timer systemd utilisateur d'import quotidien des livraisons Muse :
 #   - nws-livraisons.service : pull + import des nouveaux livraisons/AAAAMMJJ/
-#   - nws-livraisons.timer   : chaque jour a 09:30 Europe/Paris
+#   - nws-livraisons.timer   : chaque jour a 08:30 UTC
 #
 # Le depot nws-livraisons est lu uniquement (jamais de push).
 #
@@ -72,10 +72,10 @@ EOF
 livraisons_timer() {
   cat <<'EOF'
 [Unit]
-Description=Import des livraisons Muse chaque jour a 09:30 Europe/Paris
+Description=Import des livraisons Muse chaque jour a 08:30 UTC
 
 [Timer]
-OnCalendar=*-*-* 09:30:00 Europe/Paris
+OnCalendar=*-*-* 08:30:00 UTC
 Persistent=true
 
 [Install]
