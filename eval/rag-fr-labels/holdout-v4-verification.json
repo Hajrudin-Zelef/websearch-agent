@@ -1,0 +1,2145 @@
+{
+  "generated_at": "2026-12-21T12:12:15+00:00",
+  "db": "/tmp/opencode/holdout_v4.backup.sqlite",
+  "source_draft": "eval/rag-fr-labels/holdout-v4-questions-draft.json",
+  "method": "FTS5 brut MATCH sur chunks_fts (copie .backup en lecture seule)",
+  "index_identity": {
+    "index_hash": "157653a971cfa3a963296f1cd8c13e58427396dd5de2566b1dc1aeb8859221d8",
+    "scoring_version": "d258d5017f925fce"
+  },
+  "summary": {
+    "negatives_total": 15,
+    "negatives_to_replace_count": 12,
+    "negatives_to_replace_ids": [
+      "hv4-n48",
+      "hv4-n57",
+      "hv4-n59",
+      "hv4-n60",
+      "hv4-rn24",
+      "hv4-rn26",
+      "hv4-rn27",
+      "hv4-rn30",
+      "hv4-rn33",
+      "hv4-rn34",
+      "hv4-rn35",
+      "hv4-rn37"
+    ],
+    "negatives_ok_ids": [
+      "hv4-n46",
+      "hv4-n55",
+      "hv4-rn32"
+    ],
+    "positives_total": 45,
+    "positives_with_equivalent_count": 21,
+    "positives_with_equivalent_ids": [
+      "hv4-p03",
+      "hv4-p06",
+      "hv4-p07",
+      "hv4-p08",
+      "hv4-p10",
+      "hv4-p14",
+      "hv4-p17",
+      "hv4-p21",
+      "hv4-p23",
+      "hv4-p26",
+      "hv4-p32",
+      "hv4-p33",
+      "hv4-p36",
+      "hv4-p39",
+      "hv4-rp05",
+      "hv4-rp06",
+      "hv4-rp07",
+      "hv4-rp12",
+      "hv4-rp15",
+      "hv4-rp19",
+      "hv4-rp20"
+    ],
+    "positives_without_equivalent_count": 24,
+    "positives_without_equivalent_ids": [
+      "hv4-p04",
+      "hv4-p05",
+      "hv4-p09",
+      "hv4-p12",
+      "hv4-p18",
+      "hv4-p19",
+      "hv4-p25",
+      "hv4-p29",
+      "hv4-p31",
+      "hv4-p34",
+      "hv4-p35",
+      "hv4-p37",
+      "hv4-p38",
+      "hv4-p40",
+      "hv4-p41",
+      "hv4-p42",
+      "hv4-p43",
+      "hv4-rp03",
+      "hv4-rp04",
+      "hv4-rp08",
+      "hv4-rp09",
+      "hv4-rp14",
+      "hv4-rp17",
+      "hv4-rp18"
+    ]
+  },
+  "negatives": [
+    {
+      "id": "hv4-n46",
+      "kind": "negative",
+      "category": "collect-271126-veille-ia",
+      "negative_type": "absent_entity",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"sensenova pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "fts_phrase_to_verify",
+          "match": "\"SenseNova U2.0\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "sensenova AND u2 AND (text OR texte OR image OR images)",
+          "hits": 0
+        }
+      ],
+      "hits_total": 0,
+      "status": "ok"
+    },
+    {
+      "id": "hv4-n48",
+      "kind": "negative",
+      "category": "collect-huggingface",
+      "negative_type": "absent_entity",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"glm-5 pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "fts_phrase_to_verify",
+          "match": "\"GLM-6.3-Flash-Uncensored-FP8\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "glm AND 6 AND 3 AND flash AND uncensored",
+          "hits": 19
+        }
+      ],
+      "hits_total": 19,
+      "status": "à remplacer"
+    },
+    {
+      "id": "hv4-n55",
+      "kind": "negative",
+      "category": "etape10-phaseb-news-mobile",
+      "negative_type": "price",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"b23 pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "galaxy AND a57 AND price",
+          "hits": 0
+        }
+      ],
+      "hits_total": 0,
+      "status": "ok"
+    },
+    {
+      "id": "hv4-n57",
+      "kind": "negative",
+      "category": "etape10-phased-news-sport",
+      "negative_type": "price",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"formula pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "monaco AND (ticket OR tickets OR price OR pricing OR billet OR billets) AND 2026",
+          "hits": 1
+        }
+      ],
+      "hits_total": 1,
+      "status": "à remplacer"
+    },
+    {
+      "id": "hv4-n59",
+      "kind": "negative",
+      "category": "etape10-phasef-news-buzz",
+      "negative_type": "price",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"april pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "mario AND galaxy AND (price OR pricing OR ticket OR billet OR cinema)",
+          "hits": 1
+        }
+      ],
+      "hits_total": 1,
+      "status": "à remplacer"
+    },
+    {
+      "id": "hv4-n60",
+      "kind": "negative",
+      "category": "etape10-phaseg-news-science",
+      "negative_type": "absent_aspect",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"deep pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "llnl AND fusion AND (power OR electrical OR efficiency OR rendement OR puissance)",
+          "hits": 8
+        }
+      ],
+      "hits_total": 8,
+      "status": "à remplacer"
+    },
+    {
+      "id": "hv4-rn24",
+      "kind": "negative",
+      "category": "collect-261001-fortinet",
+      "negative_type": "price",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"jmesquerdo-scripts-varios-raw-refs-heads-main-originales-cis-fortigate-benchmark-77999709 pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "fortigate AND (audit OR certification OR certified) AND (price OR pricing OR cost OR prix)",
+          "hits": 15
+        }
+      ],
+      "hits_total": 15,
+      "status": "à remplacer"
+    },
+    {
+      "id": "hv4-rn26",
+      "kind": "negative",
+      "category": "collect-261001-huawei",
+      "negative_type": "price",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"questions-43676-2e60b88f pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "discover AND devices AND (license OR licence OR price OR pricing) AND snmp",
+          "hits": 14
+        }
+      ],
+      "hits_total": 14,
+      "status": "à remplacer"
+    },
+    {
+      "id": "hv4-rn27",
+      "kind": "negative",
+      "category": "collect-261001-ia-llm",
+      "negative_type": "absent_entity",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"use pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "fts_phrase_to_verify",
+          "match": "\"UniFi Network 11\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "unifi AND network AND 11 AND (api OR firewall OR policies)",
+          "hits": 79
+        }
+      ],
+      "hits_total": 79,
+      "status": "à remplacer"
+    },
+    {
+      "id": "hv4-rn30",
+      "kind": "negative",
+      "category": "collect-261001-opnsense-pfsense",
+      "negative_type": "absent_entity",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"install pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "fts_phrase_to_verify",
+          "match": "\"OPNsense 27.1\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "opnsense AND 27 AND 1 AND (install OR installation OR firewall)",
+          "hits": 37
+        }
+      ],
+      "hits_total": 37,
+      "status": "à remplacer"
+    },
+    {
+      "id": "hv4-rn32",
+      "kind": "negative",
+      "category": "collect-261001-unifi-ubiquiti",
+      "negative_type": "absent_aspect",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"unpoller-unifi-501f8fc9 pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "unpoller AND unifi AND (os OR version OR compatibility OR compatible)",
+          "hits": 0
+        }
+      ],
+      "hits_total": 0,
+      "status": "ok"
+    },
+    {
+      "id": "hv4-rn33",
+      "kind": "negative",
+      "category": "collect-261121-veille-ia",
+      "negative_type": "absent_aspect",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"agents pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "openai AND anthropic AND (agents OR agent) AND (production OR deployed OR supervision)",
+          "hits": 987
+        }
+      ],
+      "hits_total": 987,
+      "status": "à remplacer"
+    },
+    {
+      "id": "hv4-rn34",
+      "kind": "negative",
+      "category": "collect-261201-veille-ia",
+      "negative_type": "absent_entity",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"critical pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "fts_phrase_to_verify",
+          "match": "\"TeamCity 2027.1\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "teamcity AND 2027 AND 1 AND (agents OR build OR onpremises)",
+          "hits": 2
+        }
+      ],
+      "hits_total": 2,
+      "status": "à remplacer"
+    },
+    {
+      "id": "hv4-rn35",
+      "kind": "negative",
+      "category": "collect-261217-urls",
+      "negative_type": "absent_aspect",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"cisa pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "cisa AND kev AND (january OR janvier) AND 2027",
+          "hits": 12
+        }
+      ],
+      "hits_total": 12,
+      "status": "à remplacer"
+    },
+    {
+      "id": "hv4-rn37",
+      "kind": "negative",
+      "category": "collect-261218-datacenter",
+      "negative_type": "absent_aspect",
+      "probes": [
+        {
+          "label": "draft_probe",
+          "match": "\"intel pricing and availability\"",
+          "hits": 0
+        },
+        {
+          "label": "absent_aspect_1",
+          "match": "intel AND pue",
+          "hits": 41
+        }
+      ],
+      "hits_total": 41,
+      "status": "à remplacer"
+    }
+  ],
+  "positives": [
+    {
+      "id": "hv4-p03",
+      "kind": "positive",
+      "category": "ai-industry-kb-2026",
+      "key_fact": "sandboxed shell",
+      "fts_match": "\"sandboxed shell\"",
+      "expected_paths": [
+        "ai-industry-kb-2026/13-agents-mcp/the-78-retraction-figures-governance.md"
+      ],
+      "match_count_including_expected": 12,
+      "other_matches_total": 11,
+      "other_matches": [
+        {
+          "path": "ai-industry-kb-2026/13-agents-mcp/agentic-commerce-protocols.md",
+          "title": "Agentic commerce protocols",
+          "sentence": "Surface: background subagents by default, nesting up to 5 levels, `/effort ultracode` fanning out tens-to-hundreds of subagents, scheduled agents, Hooks, Skills, MCP servers; sandboxed shell with explicit permission prompts.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/13-agents-mcp/open-source-and-niche-frameworks.md",
+          "title": "Open-source and niche frameworks",
+          "sentence": "- **Anthropic / Claude Code** — fastest-growing Cursor competitor (JetBrains AI Pulse Jan 2026: 18% work usage, tied with Cursor); sandboxed shell with explicit permission prompts; Pro $20/mo, Max $100–200/mo.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/13-agents-mcp/sources-and-urls.md",
+          "title": "Sources and URLs",
+          "sentence": "**Coding agents crossed from autocomplete to execution, and the guardrail pattern is now consensus.** Sandboxed shell by default (Codex CLI bubblewrap/Seatbelt; Claude Code permission prompts; OpenHands Docker; Jules ephemeral GCP VMs); plan-review gates; approval policies; MCP allowlists.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Claude_Anthropic/choose-a-permission-mode-claude-code-docs.md",
+          "title": "Choose a permission mode - Claude Code Docs",
+          "sentence": "- In a session with server-side classifier review, file edits, read-only shell commands, and sandboxed shell commands wait for that review and are blocked if it flags them",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Claude_Anthropic/claude-changelog-dated-updates-with-official-sources.md",
+          "title": "Claude Changelog: Dated Updates With Official Sources",
+          "sentence": "This release speeds up resuming long and compacted sessions, extends auto mode's server-side review to read-only and sandboxed shell commands, and adds a 2-minute timeout with a rewrite hint before dangerous rm commands are denied in unattended sessions.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Claude_Anthropic/claude-code-changelog-claude-code-docs-1.md",
+          "title": "Claude Code changelog - Claude Code Docs",
+          "sentence": "- Changed auto mode so that, where its classifier review runs server-side, read-only and sandboxed shell commands also wait for that review and are blocked when it flags them",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261201-veille-ia/Claude_Anthropic/whats-new-in-ai-coding-tools-limits-pricing-models.md",
+          "title": "What’s New in AI Coding Tools: Limits, Pricing, Models",
+          "sentence": "**nanobot**Release✓ Confirmed in official docs release: nanobot v0.4.1: TLS verification, sandboxed shell and workspace-permission fixes, steadier retries and recovery, a file-context graph with previews, shared syntax highlighting, lower memory use; 0.3.5 can upgrade straight to 0.4.1; last release accepting the temporary OpenAI apiType conversion",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261201-veille-ia/Outils_Agents/claude-code-codex-gemini-cli-changelog-every-release.md",
+          "title": "Claude Code, Codex, Gemini CLI changelog: every release",
+          "sentence": "- .NET builds with SourceLink work in sandboxed shell commands without requiring access to your global Git config.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261218-urls/stackpick-app/what-shipped-in-github-copilot.md",
+          "title": "What shipped in GitHub Copilot",
+          "sentence": ".NET builds with SourceLink work in sandboxed shell commands without access to the global Git config.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-271126-veille-ia/Autres/github-release-notes.md",
+          "title": "GitHub Release Notes",
+          "sentence": "- Sandboxed shell commands can read the session plan without prompting you to bypass the sandbox.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-271126-veille-ia/Autres/llms-full-txt-1fc645e9.md",
+          "title": "Havoptic - AI Coding Tool Release Tracker (Full Context)",
+          "sentence": "- 2026-11-25 · GitHub Copilot CLI · improvement: Sandboxed shell commands can read session plan without prompting (https://www.havoptic.com/r/github-copilot-v1.0.116)",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p04",
+      "kind": "positive",
+      "category": "ai-industry-kb-2026-wave6",
+      "key_fact": "ASL-3 precautionary",
+      "fts_match": "\"ASL-3 precautionary\"",
+      "expected_paths": [
+        "ai-industry-kb-2026-wave6/13-anthropic/asl-3-responsible-scaling-policy.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p05",
+      "kind": "positive",
+      "category": "briefing-general-tech-2026",
+      "key_fact": "September 24 Washington",
+      "fts_match": "\"September 24 Washington\"",
+      "expected_paths": [
+        "briefing-general-tech-2026/07-agi-governance/10-trump-xi-summit.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p06",
+      "kind": "positive",
+      "category": "briefing-ia-2026",
+      "key_fact": "Copilot Studio preview",
+      "fts_match": "\"Copilot Studio preview\"",
+      "expected_paths": [
+        "briefing-ia-2026/05-xai-microsoft/11-precursor-numbers-foundations.md"
+      ],
+      "match_count_including_expected": 2,
+      "other_matches_total": 2,
+      "other_matches": [
+        {
+          "path": "briefing-ia-2026/12-reference/01-models-table.md",
+          "title": "Appendix 1: complete models table",
+          "sentence": "| Grok 4.1 Fast | February 19 | — | — | — (Copilot Studio preview) |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Copilot_Microsoft/microsoft-ignite-2026-only-76-of-215-new-features-are-ready-today.md",
+          "title": "Microsoft Ignite 2026: only 76 of 215 new features are ready today",
+          "sentence": "| December 2026 | Windows 365 for Agents in the Microsoft Copilot harness of Copilot Studio | Preview |",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p07",
+      "kind": "positive",
+      "category": "clean4",
+      "key_fact": "nvidia-smi not found",
+      "fts_match": "\"nvidia-smi not found\"",
+      "expected_paths": [
+        "clean4/34c989ee.md"
+      ],
+      "match_count_including_expected": 5,
+      "other_matches_total": 4,
+      "other_matches": [
+        {
+          "path": "collect-261001-general-networking/general-networking/34c989ee.md",
+          "title": "34c989ee",
+          "sentence": "| `nvidia-smi not found` | Install NVIDIA drivers from https://www.nvidia.com/Download/index.aspx |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/unsloth-studio-installation-unsloth-documentation-2.md",
+          "title": "unsloth-studio-installation-unsloth-documentation",
+          "sentence": "`nvidia-smi not found`",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Gemini_Google/unsloth-studio-installation-unsloth-documentation.md",
+          "title": "Unsloth Studio Installation | Unsloth Documentation",
+          "sentence": "`nvidia-smi not found`",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Qwen/34c989ee.md",
+          "title": "34c989ee",
+          "sentence": "| `nvidia-smi not found` | Install NVIDIA drivers from https://www.nvidia.com/Download/index.aspx |",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p08",
+      "kind": "positive",
+      "category": "clean_en",
+      "key_fact": "Apache 2.0 30B",
+      "fts_match": "\"Apache 2.0 30B\"",
+      "expected_paths": [
+        "clean_en/mindstudio/ibm-granite-4-2-3b-vs-8b-local-reasoning-model-tested.md"
+      ],
+      "match_count_including_expected": 1,
+      "other_matches_total": 1,
+      "other_matches": [
+        {
+          "path": "ai-industry-kb-2026-wave6/23-master-model-inventory/xai.md",
+          "title": "xAI",
+          "sentence": "- **Qwen3 dense family** (2025-04-29): 0.6B/1.7B/4B (32K), 8B/14B/32B (128K); Apache 2.0; 30B-A3B MoE (30.5B/3.3B active, 48 layers, 128 experts/8 active, 32K→131K YaRN) [SECONDARY].",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p09",
+      "kind": "positive",
+      "category": "collect-240926-datacamp",
+      "key_fact": "Mergepullrequest button",
+      "fts_match": "\"Mergepullrequest button\"",
+      "expected_paths": [
+        "collect-240926-datacamp/datacamp/qu-est-ce-que-github-le-guide-ultime-2.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p10",
+      "kind": "positive",
+      "category": "collect-240926-frandroid",
+      "key_fact": "Bazzite",
+      "fts_match": "\"Bazzite\"",
+      "expected_paths": [
+        "collect-240926-frandroid/frandroid/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid-2.md"
+      ],
+      "match_count_including_expected": 7,
+      "other_matches_total": 6,
+      "other_matches": [
+        {
+          "path": "clean_en/frandroid/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "title": "What configuration to run SteamOS?",
+          "sentence": "The simplest is called Bazzite, a community distribution based on Fedora that takes up the Steam Deck-style game mode and directly includes the Nvidia drivers.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid.md",
+          "title": "Quelle configuration pour faire tourner SteamOS ?",
+          "sentence": "La plus simple s’appelle Bazzite, une distribution communautaire basÃ©e sur Fedora qui reprend le mode jeu faÃ§on Steam Deck et embarque directement les pilotes Nvidia.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-rattrapage/rattrapage/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid-2.md",
+          "title": "comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid",
+          "sentence": "La plus simple s’appelle Bazzite, une distribution communautaire basÃ©e sur Fedora qui reprend le mode jeu faÃ§on Steam Deck et embarque directement les pilotes Nvidia.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261217-veille-ia/arstechnica/hands-on-with-microsoft-s-faster-lighter-rust-based-xbox-pc-app.md",
+          "title": "Hands-on with Microsoft’s faster, lighter, Rust-based Xbox PC app",
+          "sentence": "And hey, there's always Bazzite if this whole thing doesn't work out.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-271126-veille-ia/Autres/archive-202611-839e0478.md",
+          "title": "Compatibility",
+          "sentence": "Bazzite Linux 45.20261125 Released with Kernel Bump",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-271126-veille-ia/Linux_Kernel/bazzite-linux-45-20261104-released-first-fedora-45-stable-build-with-kde-6-8-gno.md",
+          "title": "Bazzite Linux 45.20261104 Released: First Fedora 45 Stable Build with KDE 6.8, GNOME 51 and Kernel Update",
+          "sentence": "### Bazzite ships its first Fedora 45 image the day Fedora 45 launches",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p12",
+      "kind": "positive",
+      "category": "collect-240926-huggingface",
+      "key_fact": "temperature 0.6 recommended",
+      "fts_match": "\"temperature 0.6 recommended\"",
+      "expected_paths": [
+        "collect-240926-huggingface/huggingface/deepseek-ai-deepseek-r1-hugging-face-2.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p14",
+      "kind": "positive",
+      "category": "collect-240926-mindstudio",
+      "key_fact": "W4A16",
+      "fts_match": "\"W4A16\"",
+      "expected_paths": [
+        "collect-240926-mindstudio/mindstudio/run-qwen-3-8-flash-next-locally-on-quad-rtx-3090s-with-vllm-2.md"
+      ],
+      "match_count_including_expected": 119,
+      "other_matches_total": 118,
+      "other_matches": [
+        {
+          "path": "Collect RAG/00_INDEX.md",
+          "title": "",
+          "sentence": "| [CohereLabs-North-Small-Translate-1.0-w4a16.md](03_huggingface/CohereLabs-North-Small-Translate-1.0-w4a16.md) | North-Small-Translate-1.0-w4a16 - Hugging Face model card | ✅ |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "Collect RAG/03_huggingface/CohereLabs-North-Small-Translate-1.0-w4a16.md",
+          "title": "North-Small-Translate-1.0-w4a16 - Hugging Face model card",
+          "sentence": "# North-Small-Translate-1.0-w4a16 - Hugging Face model card",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "Collect RAG/03_huggingface/CohereLabs-North-Small-Translate-1.0.md",
+          "title": "North-Small-Translate-1.0 - Hugging Face model card",
+          "sentence": "Quantizations: BF16 (4 x B200 / 8 x H100), FP8 (2 x B200 / 4 x H100), NVFP4 W4A16 (1 x B200 / 2 x H100), all production-served.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "Collect RAG/03_huggingface/google-gemma-4-26B-A4B-it-qat-q4_0-gguf.md",
+          "title": "gemma-4-26B-A4B-it-qat-q4 0-gguf - Hugging Face model card",
+          "sentence": "The card describes four QAT checkpoint families: unquantized QAT checkpoints (Q4_0, half-precision weights extracted from the QAT pipeline for custom downstream compilation and research, available for E2B, E4B, 12B, 26B A4B, 31B and their drafter models); GGUF (Q4_0, ready-to-deploy formats for broad ecosystem compatibility); mobile-optimized wNa8o8 (a custom schema with targeted 2-bit decoding layers, optimized KV caches, and static activations for VRAM savings, for E2B/E4B); and compressed tensors w4a16 (serialized for optimized vLLM inference, for E2B/E4B/12B/31B).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "Collect RAG/03_huggingface/nvidia-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4.md",
+          "title": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 - Hugging Face model card",
+          "sentence": "The model was pre-trained with over 20T tokens using an NVFP4 recipe, followed by continued pre-training of Multi-Token Prediction (MTP) layers, supervised fine-tuning, GRPO reinforcement learning, and finally post-training quantization (Four Over Six NVFP4 W4A16 on experts, FP8 per-tensor dynamic scales on Mamba projections and KV cache).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "Collect RAG/03_huggingface/unsloth-gemma-4-26B-A4B-it-qat-GGUF.md",
+          "title": "gemma-4-26B-A4B-it-qat-GGUF - Hugging Face model card",
+          "sentence": "Four QAT checkpoint families are described: unquantized QAT checkpoints (Q4_0, half-precision weights extracted from the QAT pipeline, for custom compilation/research, available for E2B, E4B, 12B, 26B A4B, 31B and their drafters); GGUF (Q4_0, ready-to-deploy formats for broad ecosystem compatibility); mobile-optimized wNa8o8 (a custom schema with targeted 2-bit decoding layers, optimized KV caches, and static activations for VRAM savings, for E2B/E4B); and compressed tensors w4a16 (QAT checkpoints serialized for optimized vLLM inference, for E2B/E4B/12B/31B).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "Collect RAG/03_huggingface/unsloth-gemma-4-31B-it-qat-GGUF.md",
+          "title": "gemma-4-31B-it-qat-GGUF - Hugging Face model card",
+          "sentence": "Four QAT checkpoint families are described: unquantized QAT checkpoints (Q4_0, half-precision weights extracted from the QAT pipeline, for custom compilation/research, available for E2B, E4B, 12B, 26B A4B, 31B and their drafters); GGUF (Q4_0, ready-to-deploy for broad ecosystem compatibility); mobile-optimized wNa8o8 (targeted 2-bit decoding layers, optimized KV caches, static activations for VRAM savings, for E2B/E4B); and compressed tensors w4a16 (for optimized vLLM inference, for E2B/E4B/12B/31B).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/17-other-chinese-labs/part-5.md",
+          "title": "§17. Other Chinese Labs (part 5)",
+          "sentence": "First-party API pricing: $0.075/M input, $0.22/M output (inclusionAI API and DeepInfra); checkpoints published in BF16, FP8 (E4M3), INT4 (W4A16) and MXFP4 [COMMUNITY].",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/20-small-models-edge-quantization-serving-embeddings-and-rerank/overview.md",
+          "title": "§20. Small Models, Edge, Quantization, Serving, Embeddings, and Rerankers",
+          "sentence": "- llm-compressor v0.13.0: REAP expert pruning; Humming arbitrary bit-widths (3/5/6/7; W2–W8 × A4/A8/A16); observer fusion; XPU support; Llama 4 W4A16; NVFP4 examples; AutoAWQ deprecated in favor of llm-compressor [SECONDARY].",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/20-small-models-edge-quantization-serving-embeddings-and-rerank/part-5.md",
+          "title": "§20. Small Models, Edge, Quantization, Serving, Embeddings, and Rerankers (part 5)",
+          "sentence": "- AWQ is W4A16 (4-bit weights, FP16 activations, usually group size 128); GPTQ supports 2/3/4/8-bit weight-only paths [COMMUNITY].",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/20-small-models-edge-quantization-serving-embeddings-and-rerank/part-6.md",
+          "title": "§20. Small Models, Edge, Quantization, Serving, Embeddings, and Rerankers (part 6)",
+          "sentence": "- Hardware portability: GGUF runs broadly on CPU/GPU via llama.cpp; AWQ/GPTQ need CUDA kernels; NVFP4 W4A4 requires Blackwell-native paths (W4A16 Marlin support is broader); EXL3/QTIP targets ~4 bpw on consumer NVIDIA via ExLlamaV3 [COMMUNITY].",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/20-small-models-edge-quantization-serving-embeddings-and-rerank/part-7.md",
+          "title": "§20. Small Models, Edge, Quantization, Serving, Embeddings, and Rerankers (part 7)",
+          "sentence": "- NVFP4 W4A4 requires Blackwell-native paths, but W4A16 via Marlin support is broader — the same format label covers two different hardware gates [COMMUNITY].",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/06-inference-engines/execution-stack-facts-2026-verified-from-release-notes.md",
+          "title": "Execution stack facts (2026, verified from release notes)",
+          "sentence": "- **AMD/ROCm:** MI300X/MI325X/MI355 class functional; community forks document BF16 safetensors, GPT-OSS MXFP4 via built-in Triton MXFP4 MoE path, FP8 KV cache (~halving KV memory), hybrid RDNA W4A16 AWQ INT4 paths on gfx11/gfx12; GGUF explicitly excluded in those forks.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/08-quantization-model-formats/awq-and-gptq-in-2026-tooling-turnover-deployment-nuance.md",
+          "title": "AWQ and GPTQ in 2026: tooling turnover, deployment nuance",
+          "sentence": "- Methods recap: **AWQ** (Activation-aware Weight Quantization) scales weights by activation importance before quantization; consensus best INT4 PTQ quality; W4A16 typical, group size 128; official kernel is the default vLLM path, with **Marlin/Machete** kernels available when large-batch throughput matters.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/08-quantization-model-formats/figures-and-metrics-continued.md",
+          "title": "Figures and metrics (continued)",
+          "sentence": "Notation: **W4A16 / W8A8 / W4A4** = weight-bits + activation-bits.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/08-quantization-model-formats/figures-and-metrics.md",
+          "title": "Figures and metrics",
+          "sentence": "| vLLM | AWQ W4A16 (best compat quality), GPTQ W4A16, NVFP4 | AWQ/GPTQ SM75+ (Marlin); NVFP4 W4A4 SM100+ |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/08-quantization-model-formats/fp4-nvfp4-and-mxfp4-the-2026-frontier.md",
+          "title": "FP4 — NVFP4 and MXFP4, the 2026 frontier",
+          "sentence": "- AWQ (Lin et al., arXiv 2306.00978): scales weights by activation importance before quantization; W4A16, group size 128; consensus best INT4 PTQ quality; official kernel is the default vLLM path, Marlin/Machete when large-batch throughput matters.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/08-quantization-model-formats/implications-continued.md",
+          "title": "Implications (continued)",
+          "sentence": "**FP4's bottleneck is no longer math but deployment surface**: the formulas are verified (−0.1 MMLU at 671B scale; ~4.5 bits/element), while kernel coverage (SM100/103 native, SM120 software dequant, Marlin fallback elsewhere), KV-cache gating, and checkout-time W4A16-vs-W4A4 confusion are the practical limits.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/08-quantization-model-formats/implications.md",
+          "title": "Implications",
+          "sentence": "Checklist: MXFP4 is Hopper+ (no Ampere kernel — gpt-oss-120b does not run on A100); NVFP4 W4A4 needs Blackwell; W4A16 rides the Marlin fallback.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/08-quantization-model-formats/key-dated-facts-continued.md",
+          "title": "Key dated facts (continued)",
+          "sentence": "- [COMMUNITY] vLLM quant deployment rules (MXFP4 Hopper+ only, NVFP4 W4A16 via Marlin on Ampere, AWQ --dtype float16) — https://github.com/billyhargroveofficial/billy-skills-hub/blob/HEAD/cloud-gpu-vllm-uncensored/SKILL.md",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": true
+    },
+    {
+      "id": "hv4-p17",
+      "kind": "positive",
+      "category": "collect-240926-storagereview",
+      "key_fact": "9335 9255",
+      "fts_match": "\"9335 9255\"",
+      "expected_paths": [
+        "collect-240926-storagereview/storagereview/fr-review-from-database-and-virtualized-workloads-to-backup-dell-poweredge-r4715-92e34903-3.md"
+      ],
+      "match_count_including_expected": 6,
+      "other_matches_total": 5,
+      "other_matches": [
+        {
+          "path": "clean4/fr-review-from-database-and-virtualized-workloads-to-backup-dell-poweredge-r4715-92e34903.md",
+          "title": "Bien que les serveurs Dell PowerEdge R4715 et R5715 soient deux produits distincts, ils peuvent être considérés comme une solution configurable. Cette solution comprend deux châssi",
+          "sentence": "| Processeurs testés | AMD EPYC 9335, 9255, 9135, 9015 | AMD EPYC 9015 |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "clean_en/storagereview/fr-review-from-database-and-virtualized-workloads-to-backup-dell-poweredge-r4715-92e34903.md",
+          "title": "Although the Dell PowerEdge R4715 and R5715 servers are two distinct products, they can be considered a configurable solution. This solution includes two chassis, four AMD EPYC 900",
+          "sentence": "| Processors tested | AMD EPYC 9335, 9255, 9135, 9015 | AMD EPYC 9015 |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/fr-review-from-database-and-virtualized-workloads-to-backup-dell-poweredge-r4715-92e34903-2.md",
+          "title": "fr-review-from-database-and-virtualized-workloads-to-backup-dell-poweredge-r4715-92e34903",
+          "sentence": "| Processeurs testés | AMD EPYC 9335, 9255, 9135, 9015 | AMD EPYC 9015 |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-rattrapage/datacenter_cpu_ram_guide.md",
+          "title": "CPU SERVEUR, RAM SERVEUR, CHÂSSIS & VENTILATION",
+          "sentence": "| Stockage / SDS | Zen 5c entrée | 9335, 9255 | PCIe, prix |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-rattrapage/rattrapage/datacenter-cpu-ram-guide-2.md",
+          "title": "CPU SERVEUR, RAM SERVEUR, CHÂSSIS & VENTILATION",
+          "sentence": "| Stockage / SDS | Zen 5c entrée | 9335, 9255 | PCIe, prix |",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p18",
+      "kind": "positive",
+      "category": "collect-240926-tomshardware",
+      "key_fact": "iBOT translating x86",
+      "fts_match": "\"iBOT translating x86\"",
+      "expected_paths": [
+        "collect-240926-tomshardware/tomshardware/intel-core-ultra-7-270k-plus-review-back-from-the-brink-2.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p19",
+      "kind": "positive",
+      "category": "collect-240926-vision-ia",
+      "key_fact": "AI clone paternity",
+      "fts_match": "\"AI clone paternity\"",
+      "expected_paths": [
+        "collect-240926-vision-ia/vision-ia/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant-1.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p21",
+      "kind": "positive",
+      "category": "collect-260926-mikrotik",
+      "key_fact": "CCR2004-1G-12S+2XS",
+      "fts_match": "\"CCR2004-1G-12S+2XS\"",
+      "expected_paths": [
+        "collect-260926-mikrotik/mikrotik/questions-1134601-unable-to-establish-link-between-mikrotik-router-and-mellanox-d2c9e7cd.md"
+      ],
+      "match_count_including_expected": 4,
+      "other_matches_total": 3,
+      "other_matches": [
+        {
+          "path": "collect-261001-general-networking/general-networking/remplacer-livebox-guide-de-connexion-fibre-directement-sur-un-routeur-voire-meme-78ebcdaf.md",
+          "title": "La fibre Orange à 8Gbps, sur un routeur MikroTik 10Gbps CCR2004, via un ONT SFP+",
+          "sentence": "**Tutoriel — configuration IPv4 pour Mikrotik CCR2004-1G-12S+2XS** (inspiré du post de Seb59, janvier 2017) :",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-mikrotik/mikrotik/questions-1134601-unable-to-establish-link-between-mikrotik-router-and-mellanox-d2c9e7cd.md",
+          "title": "questions-1134601-unable-to-establish-link-between-mikrotik-router-and-mellanox--d2c9e7cd",
+          "sentence": "I am trying to establish a 25 GbE link between Mikrotik CCR2004-1G-12S+2XS router and a server running Windows Server 2022 with Mellanox NIC (MCX512A-ADAT).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-mikrotik/questions-1134601-unable-to-establish-link-between-mikrotik-router-and-mellanox--d2c9e7cd.md",
+          "title": "I am trying to establish a 25 GbE link between Mikrotik CCR2004-1G-12S+2XS router and a server running Windows Server 2022 with Mellanox NIC (MCX512A-ADAT)",
+          "sentence": "I am trying to establish a 25 GbE link between Mikrotik CCR2004-1G-12S+2XS router and a server running Windows Server 2022 with Mellanox NIC (MCX512A-ADAT).",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p23",
+      "kind": "positive",
+      "category": "collect-261001-automatisation-infra",
+      "key_fact": "get_facts hostname",
+      "fts_match": "\"get_facts hostname\"",
+      "expected_paths": [
+        "collect-261001-automatisation-infra/automatisation-infra/skills-vault-napalm-netmiko-skill-md-at-049c65dff33479e1c3931497e28305300d1dafaf-geekazoid-2.md"
+      ],
+      "match_count_including_expected": 2,
+      "other_matches_total": 1,
+      "other_matches": [
+        {
+          "path": "collect-261121-veille-ia/Copilot_Microsoft/skills-vault-napalm-netmiko-skill-md-at-049c65dff33479e1c3931497e28305300d1dafaf-geekazoid80-skills-.md",
+          "title": "Skills-Vault/napalm-netmiko/SKILL.md at 049c65dff33479e1c3931497e28305300d1dafaf · geekazoid80/Skills-Vault",
+          "sentence": "| `get_facts()` | hostname, model, serial, OS version, uptime, interface list | Inventory baseline, version audit |",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p25",
+      "kind": "positive",
+      "category": "collect-261001-fortinet",
+      "key_fact": "root directory USB",
+      "fts_match": "\"root directory USB\"",
+      "expected_paths": [
+        "collect-261001-fortinet/fortinet/document-fortigate-7-4-5-administration-guide-183352-f6edb44a.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p26",
+      "kind": "positive",
+      "category": "collect-261001-general-networking",
+      "key_fact": "MX 26.1.x",
+      "fts_match": "\"MX 26.1.x\"",
+      "expected_paths": [
+        "collect-261001-general-networking/general-networking/page-12251644-1.md"
+      ],
+      "match_count_including_expected": 2,
+      "other_matches_total": 1,
+      "other_matches": [
+        {
+          "path": "collect-261001-general-networking/page-12251644.md",
+          "title": "MX Sizing Guide and Principles",
+          "sentence": "Current Firmware Version: MX 26.1.x",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p29",
+      "kind": "positive",
+      "category": "collect-261001-meraki",
+      "key_fact": "management VLAN IP",
+      "fts_match": "\"management VLAN IP\"",
+      "expected_paths": [
+        "collect-261001-meraki/r-meraki-comments-10yxmis-help-setting-up-management-vlan-be923d6f.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p31",
+      "kind": "positive",
+      "category": "collect-261001-opnsense-pfsense",
+      "key_fact": "DHCP DNS VLAN",
+      "fts_match": "\"DHCP DNS VLAN\"",
+      "expected_paths": [
+        "collect-261001-opnsense-pfsense/opnsense-pfsense/anselem-okeke-homelab-blob-head-opnsense-opnsense-firewall-setup-md-bed1edb1-1.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p32",
+      "kind": "positive",
+      "category": "collect-261001-rattrapage",
+      "key_fact": "Cisco Validated Design",
+      "fts_match": "\"Cisco Validated Design\"",
+      "expected_paths": [
+        "collect-261001-rattrapage/c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-datacenter-aci-sap-netapp-1dd1622b.md"
+      ],
+      "match_count_including_expected": 18,
+      "other_matches_total": 17,
+      "other_matches": [
+        {
+          "path": "collect-261001-cisco/c-en-us-td-docs-solutions-enterprise-campus-vss30dg-campusvss-dg-html-8298778c.md",
+          "title": "The documentation set for this product strives to use bias-free language. For the purposes of this documentation set, bias-free is defined as language that does not imply discrimin",
+          "sentence": "This Cisco Validated Design (CVD) document presents design guidance and configuration examples for the campus network when it is desirable to implement Virtual Switching Systems (VSS).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-cisco/c-en-us-td-docs-solutions-enterprise-security-safe-rg-safesmallentnetworks-html-7d3f529d.md",
+          "title": "Table Of Contents",
+          "sentence": "The Cisco SAFE leverages Cisco's many years of design and deployment experience and is an architecture that is thoroughly tested and validated as part of the Cisco Validated Design (CVD) program.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-cisco/c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-esxi67-n9k-aci-metroclust-ceab6d9f.md",
+          "title": "Last Updated: September 5, 2018",
+          "sentence": "About the Cisco Validated Design Program",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-cisco/cisco/c-en-us-td-docs-solutions-enterprise-campus-vss30dg-campusvss-dg-html-8298778c.md",
+          "title": "c-en-us-td-docs-solutions-enterprise-campus-vss30dg-campusvss-dg-html-8298778c",
+          "sentence": "This Cisco Validated Design (CVD) document presents design guidance and configuration examples for the campus network when it is desirable to implement Virtual Switching Systems (VSS).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-cisco/cisco/c-en-us-td-docs-solutions-enterprise-security-safe-rg-safesmallentnetworks-html-7d3f529d-1.md",
+          "title": "c-en-us-td-docs-solutions-enterprise-security-safe-rg-safesmallentnetworks-html-7d3f529d",
+          "sentence": "The Cisco SAFE leverages Cisco's many years of design and deployment experience and is an architecture that is thoroughly tested and validated as part of the Cisco Validated Design (CVD) program.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-cisco/cisco/c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-esxi67-n9k-aci-metroclust-ceab6d9f-1.md",
+          "title": "c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-esxi67-n9k-aci-metroclust-ceab6d9f",
+          "sentence": "About the Cisco Validated Design Program",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-huawei/c-en-us-solutions-design-zone-campus-branch-html-6a78aee8.md",
+          "title": "Scale support and drive resilience by automating operations throughout the owned and unowned digital landscape",
+          "sentence": "| Building Quantum-Resilient Mission-Critical Networks with SRv6 | Mission-Critical Infrastructure, SD-Routing, LAN/WAN, SAFE, Internet | On-Prem | This Cisco Validated Design serves as the architectural blueprint and technical guide for building a next-generation, zero-downtime, and quantum-safe network infrastructure.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-huawei/huawei/c-en-us-solutions-design-zone-campus-branch-html-6a78aee8-1.md",
+          "title": "c-en-us-solutions-design-zone-campus-branch-html-6a78aee8",
+          "sentence": "| Building Quantum-Resilient Mission-Critical Networks with SRv6 | Mission-Critical Infrastructure, SD-Routing, LAN/WAN, SAFE, Internet | On-Prem | This Cisco Validated Design serves as the architectural blueprint and technical guide for building a next-generation, zero-downtime, and quantum-safe network infrastructure.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-rattrapage/rattrapage/c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-datacenter-aci-sap-netapp-1dd1622b-1.md",
+          "title": "c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-datacenter-aci-sap-netapp-1dd1622b",
+          "sentence": "About the Cisco Validated Design Program",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-rattrapage/rattrapage/c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-datacenter-aci-sap-netapp-1dd1622b-14.md",
+          "title": "c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-datacenter-aci-sap-netapp-1dd1622b",
+          "sentence": "This Cisco Validated Design uses guidelines provided by SAP.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-rattrapage/rattrapage/c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-datacenter-aci-sap-netapp-1dd1622b-15.md",
+          "title": "c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-datacenter-aci-sap-netapp-1dd1622b",
+          "sentence": "For their support and contribution to the design, validation, and creation of this Cisco Validated Design, the authors would like to thank:",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-unifi-ubiquiti/c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-x-series-sap-hana-tdi-des-963ef259.md",
+          "title": "In partnership with",
+          "sentence": "About the Cisco Validated Design Program",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-unifi-ubiquiti/unifi-ubiquiti/c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-x-series-sap-hana-tdi-des-963ef259-1.md",
+          "title": "c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-x-series-sap-hana-tdi-des-963ef259",
+          "sentence": "About the Cisco Validated Design Program",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-unifi-ubiquiti/unifi-ubiquiti/c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-x-series-sap-hana-tdi-des-963ef259-17.md",
+          "title": "c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-x-series-sap-hana-tdi-des-963ef259",
+          "sentence": "For their support and contribution to the design, validation, and creation of this Cisco Validated Design, the authors would like to thank:",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261218-datacenter/cisco-com/cisco-nexus-9000-series-switches-for-ai-clusters-white-paper.md",
+          "title": "Cisco Nexus 9000 Series Switches for AI Clusters White Paper",
+          "sentence": "● [Cisco Validated Design for Data Center Networking Blueprint for AI/ML Applications](https://www.cisco.com/c/en/us/td/docs/dcn/whitepapers/cvd-for-data-center-networking-blueprint-for-ai.html).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261218-datacenter/cisco-com/cisco-validated-design-for-data-center-networking-blueprint-for-ai-ml-applicatio.md",
+          "title": "Cisco Validated Design for Data Center Networking Blueprint for AI/ML Applications",
+          "sentence": "# Cisco Validated Design for Data Center Networking Blueprint for AI/ML Applications",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261218-datacenter/community-netapp-com/ransomware-resilient-data-protection-for-bare-metal-storagegrid-on-flexpod-netap.md",
+          "title": "Ransomware-Resilient Data Protection for Bare-Metal StorageGRID on FlexPod - NetApp Community",
+          "sentence": "Two Cisco Validated Design documents, a design guide (January 2024) and a deployment guide (May 2024), define a \"FlexPod Datacenter Zero Trust Framework\" aligned with the Cisco SAFE reference architecture rather than NIST 800-207 or the CISA maturity model.",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p33",
+      "kind": "positive",
+      "category": "collect-261001-unifi-ubiquiti",
+      "key_fact": "2048 bit static key",
+      "fts_match": "\"2048 bit static key\"",
+      "expected_paths": [
+        "collect-261001-unifi-ubiquiti/unifi-ubiquiti/hc-en-us-articles-12646699585047-unifi-gateway-openvpn-site-to-site-b4ade3b7.md"
+      ],
+      "match_count_including_expected": 2,
+      "other_matches_total": 1,
+      "other_matches": [
+        {
+          "path": "collect-261001-unifi-ubiquiti/hc-en-us-articles-12646699585047-unifi-gateway-openvpn-site-to-site-b4ade3b7.md",
+          "title": "UniFi Gateway - OpenVPN Site-to-Site",
+          "sentence": "OpenVPN is a Site-to-Site VPN that uses a 2048 bit static key for authentication.",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p34",
+      "kind": "positive",
+      "category": "collect-261121-veille-ia",
+      "key_fact": "$45.6 billion",
+      "fts_match": "\"$45.6 billion\"",
+      "expected_paths": [
+        "collect-261121-veille-ia/Datacenters_Infra/the-ai-credit-blast-radius-morgan-stanley-exposes-the-risks-behind-ai-risks.md"
+      ],
+      "match_count_including_expected": 1,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p35",
+      "kind": "positive",
+      "category": "collect-261201-veille-ia",
+      "key_fact": "1717 points WebDev",
+      "fts_match": "\"1717 points WebDev\"",
+      "expected_paths": [
+        "collect-261201-veille-ia/Microsoft_Actu/microsoft-s-mai-code-2-1-hits-arena-s-top-13-at-5-of-claude-s-price.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p36",
+      "kind": "positive",
+      "category": "collect-261217-urls",
+      "key_fact": "MCP event subscriptions",
+      "fts_match": "\"MCP event subscriptions\"",
+      "expected_paths": [
+        "collect-261217-urls/www-havoptic-com/claude-code-v2-1-349.md"
+      ],
+      "match_count_including_expected": 11,
+      "other_matches_total": 10,
+      "other_matches": [
+        {
+          "path": "collect-261121-veille-ia/Divers_Tech/background-subagents-by-default.md",
+          "title": "Background Subagents by Default",
+          "sentence": "- SDKEvent subscriptions can now receive `experimental.mcp.event` events from MCP event subscriptions.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Divers_Tech/opencode-changelog-and-release-notes-for-every-version-10.md",
+          "title": "OpenCode | Changelog and release notes for every version",
+          "sentence": "- SDKEvent subscriptions can now receive `experimental.mcp.event` events from MCP event subscriptions.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Divers_Tech/opencode-changelog-and-release-notes-for-every-version-11.md",
+          "title": "OpenCode | Changelog and release notes for every version",
+          "sentence": "- SDKEvent subscriptions can now receive `experimental.mcp.event` events from MCP event subscriptions.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Divers_Tech/opencode-changelog-and-release-notes-for-every-version-4.md",
+          "title": "OpenCode | Changelog and release notes for every version",
+          "sentence": "- SDKEvent subscriptions can now receive `experimental.mcp.event` events from MCP event subscriptions.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Divers_Tech/opencode-changelog-and-release-notes-for-every-version-7.md",
+          "title": "OpenCode | Changelog and release notes for every version",
+          "sentence": "- SDKEvent subscriptions can now receive `experimental.mcp.event` events from MCP event subscriptions.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Divers_Tech/opencode-changelog-and-release-notes-for-every-version-8.md",
+          "title": "OpenCode | Changelog and release notes for every version",
+          "sentence": "- SDKEvent subscriptions can now receive `experimental.mcp.event` events from MCP event subscriptions.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Divers_Tech/opencode-changelog-and-release-notes-for-every-version-9.md",
+          "title": "OpenCode | Changelog and release notes for every version",
+          "sentence": "- SDKEvent subscriptions can now receive `experimental.mcp.event` events from MCP event subscriptions.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Divers_Tech/opencode-v2-3-0-release-notes-breaking-changes.md",
+          "title": "OpenCode v2.3.0 release notes & breaking changes",
+          "sentence": "- Event subscriptions can now receive `experimental.mcp.event` events from MCP event subscriptions.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261201-veille-ia/Apple_iOS/apps-opencode-desktop-versions-858f95f3.md",
+          "title": "apps-opencode-desktop-versions-858f95f3",
+          "sentence": "A Alt+Enter to place a follow-up first in the queue and Mod+Enter to steer the next queued prompt.experimental.mcp.event events from MCP event subscriptions.parentID field.ToolContext.signal.session.fork hook.@opencode/plugin/effect now exports Tool, so an execute.before hook can reject a call with Tool.Error without importing @opencode/schema/tool.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-271126-veille-ia/Autres/what-changed-in-opencode-from-1-to-2-what-s-new.md",
+          "title": "What changed in opencode from 1 to 2 · What's New",
+          "sentence": "- Event subscriptions can now receive `experimental.mcp.event` events from MCP event subscriptions.",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p37",
+      "kind": "positive",
+      "category": "collect-261217-veille-ia",
+      "key_fact": "Xbox Insider members",
+      "fts_match": "\"Xbox Insider members\"",
+      "expected_paths": [
+        "collect-261217-veille-ia/arstechnica/hands-on-with-microsoft-s-faster-lighter-rust-based-xbox-pc-app.md"
+      ],
+      "match_count_including_expected": 1,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p38",
+      "kind": "positive",
+      "category": "collect-261218-datacenter",
+      "key_fact": "SparkSession DataSourceV2",
+      "fts_match": "\"SparkSession DataSourceV2\"",
+      "expected_paths": [
+        "collect-261218-datacenter/docs-delta-io/table-utility-commands.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p39",
+      "kind": "positive",
+      "category": "collect-261218-urls",
+      "key_fact": "no extra license",
+      "fts_match": "\"no extra license\"",
+      "expected_paths": [
+        "collect-261218-urls/ouiheberg-com/how-to-install-iis-on-windows-server-documentation.md"
+      ],
+      "match_count_including_expected": 7,
+      "other_matches_total": 6,
+      "other_matches": [
+        {
+          "path": "_subjects/mimo-v2-6.md",
+          "title": "MiMo V2.6 (Xiaomi)",
+          "sentence": "**Réponse courte** : 1Every open MiMo checkpoint ships under plain MIT, so commercial use and fine-tuning need no extra license.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-general-networking/general-networking/ngfw-solutions-compared-features-pricing-6165e511-3.md",
+          "title": "ngfw-solutions-compared-features-pricing-6165e511",
+          "sentence": "- SD-WAN included at no extra license cost",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-general-networking/ngfw-solutions-compared-features-pricing-6165e511.md",
+          "title": "Twelve firewalls, one question: which NGFW earns a place at your network edge in 2026? For most enterprises the shortlist starts with Fortinet FortiGate (best price-performance) an",
+          "sentence": "- SD-WAN included at no extra license cost",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-meraki/meraki/anyconnect-vpn-on-meraki-mx-a-first-impression.md",
+          "title": "anyconnect-vpn-on-meraki-mx-a-first-impression",
+          "sentence": "While in Beta, no extra license is needed, you even can download the AnyConnect client through the dashboard.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/GPT_OpenAI/anyconnect-vpn-on-meraki-mx-a-first-impression.md",
+          "title": "AnyConnect VPN on Meraki MX – A First Impression",
+          "sentence": "While in Beta, no extra license is needed, you even can download the AnyConnect client through the dashboard.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Xiaomi_MiMo/every-xiaomi-mimo-model-explained-and-compared-nov-2026-second-talent.md",
+          "title": "Every Xiaomi MiMo Model Explained and Compared (Nov 2026) - Second Talent",
+          "sentence": "1Every open MiMo checkpoint ships under plain MIT, so commercial use and fine-tuning need no extra license.",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p40",
+      "kind": "positive",
+      "category": "collect-261218-veille-ia",
+      "key_fact": "AI-generated images Instagram",
+      "fts_match": "\"AI-generated images Instagram\"",
+      "expected_paths": [
+        "collect-261218-veille-ia/arstechnica/russia-lured-foreigners-to-fight-in-ukraine-using-silicon-valley-s-ai-tools.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p41",
+      "kind": "positive",
+      "category": "collect-261219-sujets",
+      "key_fact": "detect smoke confirm",
+      "fts_match": "\"detect smoke confirm\"",
+      "expected_paths": [
+        "collect-261219-sujets/resistancezero-com/data-center-fire-protection-detection-suppression-lithium-ion.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p42",
+      "kind": "positive",
+      "category": "collect-261219-urls",
+      "key_fact": "AP9547 UPS firmware",
+      "fts_match": "\"AP9547 UPS firmware\"",
+      "expected_paths": [
+        "collect-261219-urls/www-se-com/ap9547-installation-guide-and-requirements-schneider-electric-egypt-and-north-ea.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-p43",
+      "kind": "positive",
+      "category": "collect-261219-veille-ia",
+      "key_fact": "Pat Grady Alfred Lin",
+      "fts_match": "\"Pat Grady Alfred Lin\"",
+      "expected_paths": [
+        "collect-261219-veille-ia/techcrunch/sequoia-s-returns-hold-up-most-of-its-peers-do-not-uc-s-portfolio-indicates.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-rp03",
+      "kind": "positive",
+      "category": "ai-industry-kb-2026",
+      "key_fact": "Financial Times Alice",
+      "fts_match": "\"Financial Times Alice\"",
+      "expected_paths": [
+        "ai-industry-kb-2026/18-governance-regulation/eu-ai-act-enforcement-august-2026.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-rp04",
+      "kind": "positive",
+      "category": "ai-industry-kb-2026-wave6",
+      "key_fact": "Zhipu Hong Kong",
+      "fts_match": "\"Zhipu Hong Kong\"",
+      "expected_paths": [
+        "ai-industry-kb-2026-wave6/04-glm-and-z-ai/ipo-january-8-2026-hong-kong.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-rp05",
+      "kind": "positive",
+      "category": "briefing-general-tech-2026",
+      "key_fact": "72 Rubin GPUs",
+      "fts_match": "\"72 Rubin GPUs\"",
+      "expected_paths": [
+        "briefing-general-tech-2026/02-gpus-accelerators/02-rubin-nvl72-specs.md"
+      ],
+      "match_count_including_expected": 36,
+      "other_matches_total": 35,
+      "other_matches": [
+        {
+          "path": "ai-industry-kb-2026-wave6/01-compute-and-capital-deals/metacoreweave-21b-35b-total-through-2032-2026-04-secondary.md",
+          "title": "Meta–CoreWeave — +$21B, ~$35B total through 2032, 2026-04 [SECONDARY]",
+          "sentence": "- Technology milestone: CoreWeave became the **first neocloud to deploy Nvidia Vera Rubin NVL72** in production (72 Rubin GPUs + 36 Vera CPUs per rack-scale unit); Nebius and IREN had not yet introduced it.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/15-hardware-chips/figures-and-metrics.md",
+          "title": "Figures and metrics",
+          "sentence": "| NVIDIA Vera Rubin NVL72 | 72 Rubin GPUs + 36 Vera CPUs | 3.6 EF FP4 / 1.2 EF FP8 (~3.3× GB300 NVL72) | 75 TB HBM4, 13 TB/s | NVLink 6, 260 TB/s | Full production; cloud cohort deploying H2 2026; no public rental price |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/15-hardware-chips/main-actors.md",
+          "title": "Main actors",
+          "sentence": "- **NVIDIA** — Vera Rubin NVL72 (72 Rubin GPUs + 36 Vera CPUs, NVLink 6, HBM4); six co-designed platform chips; \"full production\" declared CES 2026 (Jan 5) and re-confirmed Jul 21, 2026; ~$1T Blackwell+Rubin bookings visibility through 2027 claimed at GTC 2026; $20B non-exclusive Groq licensing (Dec 24, 2025); Rubin CPX cancelled at GTC 2026; roadmap defense vs SemiAnalysis Ultra/Kyber slip report.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/15-hardware-chips/networking-and-the-long-tail.md",
+          "title": "Networking and the long tail",
+          "sentence": "Rack = 72 Rubin GPUs + 36 Vera CPUs, NVLink 6 (3.6 TB/s per GPU, 260 TB/s scale-up), 1.6 Tb/s backend per GPU.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/nvidia-vera-rubin-nvl72-rack-and-more-in-the-pegatron-booth-at-gtc-2026.md",
+          "title": "nvidia-vera-rubin-nvl72-rack-and-more-in-the-pegatron-booth-at-gtc-2026",
+          "sentence": "This is a liquid-cooled rack-scale system that unifies 72 Rubin GPUs with 36 Vera CPUs into a single platform designed for AI factory workloads.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-general-networking/etape5_trackA_nvidia.md",
+          "title": "Step 5 — Track A: NVIDIA GPUs (B200/B300/Rubin), DGX Systems & Networking",
+          "sentence": "- 72 Rubin GPUs in NVL72; rack delivers 3.6 EFLOPS NVFP4 inference + 2.5 EFLOPS training → **~50 PFLOPS NVFP4 per GPU** (derived) [secondary]",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-general-networking/general-networking/etape5-tracka-nvidia-1.md",
+          "title": "Step 5 — Track A: NVIDIA GPUs (B200/B300/Rubin), DGX Systems & Networking",
+          "sentence": "- 72 Rubin GPUs in NVL72; rack delivers 3.6 EFLOPS NVFP4 inference + 2.5 EFLOPS training → **~50 PFLOPS NVFP4 per GPU** (derived) [secondary]",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-general-networking/general-networking/etape5-tracka-nvidia-2.md",
+          "title": "Step 5 — Track A: NVIDIA GPUs (B200/B300/Rubin), DGX Systems & Networking",
+          "sentence": "- **Configuration:** 72 Rubin GPUs + 36 Vera CPUs, 18 compute trays, 9 NVLink switch trays, ~5,000 copper cables in NVLink spine (over 2 miles) [secondary]",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Copilot_Microsoft/microsoft-msft-leads-cloud-race-as-first-to-validate-nvidia-s-vera-rubin-nvl72-ai-system-blockonomi.md",
+          "title": "Microsoft (MSFT) Leads Cloud Race as First to Validate Nvidia's Vera Rubin NVL72 AI System - Blockonomi",
+          "sentence": "- Each rack houses 72 Rubin GPUs paired with 36 custom Vera CPUs, interconnected through sixth-generation NVLink at 260TB/s",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Copilot_Microsoft/microsoft-receives-first-production-nvidia-vera-rubin-systems-for-ai-data-centers-memeburn.md",
+          "title": "Microsoft Receives First Production NVIDIA Vera Rubin Systems for AI Data Centers - Memeburn",
+          "sentence": "- Each Vera Rubin NVL72 rack contains 72 Rubin GPUs and 36 Vera CPUs, delivers 3.6 exaflops of inference performance, and costs between $7 million and $8 million",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Datacenters_Infra/vera-rubin-nvl72-cloud-availability-who-s-live-first-in-2026-spheron.md",
+          "title": "Vera Rubin NVL72 Cloud Availability: Who's Live First in 2026 | Spheron",
+          "sentence": "Vera Rubin NVL72 packs 72 Rubin GPUs and 36 Vera CPUs per rack, connected by NVLink 6, and it's the successor architecture to Blackwell Ultra (B300).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Gemini_Google/google-cloud-8th-generation-tpu-family-splits-training-and-inference.md",
+          "title": "Google Cloud: 8th-Generation TPU Family Splits Training and Inference",
+          "sentence": "| Architecture | Dedicated training ASIC; 3D torus topology at 9,600-chip superpod scale | Dedicated inference ASIC; Boardfly topology optimized for MoE all-to-all | Unified GPU platform; 72 Rubin GPUs per rack with NVLink interconnect | Unified ASIC; single chip design with all-to-all switched topology for training and inference | Google’s bifurcation is the most aggressive specialization bet; NVIDIA and AWS favor flexible single-architecture approaches |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Gemini_Google/google-cloud-opens-a5x-vera-rubin-ai-instances-with-1-15-tb-gpu-memory.md",
+          "title": "Google Cloud Opens A5X Vera Rubin AI Instances With 1.15 TB GPU Memory",
+          "sentence": "An NVL72 domain connects up to 18 A5X instances and 72 Rubin GPUs over NVLink 6, enabling fast exchanges between model partitions.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Gemini_Google/google-cloud-s-a5x-instances-with-nvidia-vera-rubin-arrive-in-november-tokenstrom.md",
+          "title": "Google Cloud's A5X instances with Nvidia Vera Rubin arrive in November – Tokenstrom",
+          "sentence": "- Nvidia Vera Rubin NVL72: According to Unite.ai, this rack-sized system contains 72 Rubin GPUs, 36 Vera CPUs, NVLink 6 interconnects, ConnectX-9 SuperNICs and BlueField-4 DPUs.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Gemini_Google/google-cloud-to-launch-nvidia-vera-rubin-a5x-instances-next-month.md",
+          "title": "Google Cloud to launch NVIDIA Vera Rubin A5X instances next month",
+          "sentence": "Current published Vera Rubin NVL72 specifications describe a rack-scale system with 72 Rubin GPUs and 36 Vera CPUs, along with ConnectX-9 SuperNICs and BlueField-4 DPUs.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Gemini_Google/nvidia-vera-rubin-cuts-inference-cost-10x-on-google-cloud.md",
+          "title": "Nvidia Vera Rubin Cuts Inference Cost 10x on Google Cloud",
+          "sentence": "According to the NVIDIA blog announcement, each Vera Rubin NVL72 rack packs **72 Rubin GPUs**, 36 Vera CPUs, NVLink 6 interconnects, ConnectX-9 SuperNICs, and BlueField-4 DPUs into a single integrated unit.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Gemini_Google/nvidia-vera-rubin-nvl72-reaches-general-availability-on-oracle-cloud-and-google-cloud.md",
+          "title": "NVIDIA Vera Rubin NVL72 reaches general availability on Oracle Cloud and Google Cloud",
+          "sentence": "A Vera Rubin NVL72 is one rack that combines 72 Rubin GPUs with 36 Vera CPUs.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Hardware_Semi/7-best-ways-to-self-host-ai-inference-on-cloud-gpus-in-2026-gcp-a5x-aws-and-scaleway-compared-qovery.md",
+          "title": "7 best ways to self-host AI inference on cloud GPUs in 2026 (GCP A5X, AWS and Scaleway compared) - Qovery Blog",
+          "sentence": "- **GPU:** NVIDIA Rubin, packaged as Vera Rubin NVL72 (72 Rubin GPUs and 36 Vera CPUs per rack) (NVIDIA).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Hardware_Semi/ai-factories-from-the-grid-to-the-gpu-size-networks-power-cooling-and-money-networkfactory.md",
+          "title": "AI factories, from the grid to the GPU: size, networks, power, cooling and money | NetworkFactory",
+          "sentence": "| NVIDIA Vera Rubin NVL72 | 72 Rubin GPUs and 36 Vera CPUs; NVLink 6 at 3 TB/s per GPU; 288 GB HBM4 per GPU | Ramping into full production |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Hardware_Semi/korea-ai-cluster-subcontract-moves-to-hardware-phase-as-c-lab-issues-gpu-orders.md",
+          "title": "Korea AI Cluster Subcontract Moves to Hardware Phase as C-Lab Issues GPU Orders",
+          "sentence": "It is a rack-scale compute fabric: 72 Rubin GPUs, 36 Vera CPUs, NVLink 6 interconnect switches, ConnectX-9 SuperNICs, BlueField-4 DPUs, and Spectrum-6 Ethernet switches — six co-designed chip types integrated into a single logical compute system.",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": true
+    },
+    {
+      "id": "hv4-rp06",
+      "kind": "positive",
+      "category": "briefing-ia-2026",
+      "key_fact": "Gemini 3.8 Live",
+      "fts_match": "\"Gemini 3.8 Live\"",
+      "expected_paths": [
+        "briefing-ia-2026/04-google-meta/02-gemini-live-voice.md"
+      ],
+      "match_count_including_expected": 91,
+      "other_matches_total": 90,
+      "other_matches": [
+        {
+          "path": "Collect RAG Vague 2/00_INDEX.md",
+          "title": "",
+          "sentence": "| [gemini-3-8-live.md](02_datacamp/gemini-3-8-live.md) | Gemini 3.8 Live : fonctionnalités, benchmarks, tarifs et accès | ✅ |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/18-multimodal-generation-video-image-and-audio/audio-and-speech.md",
+          "title": "Audio and speech",
+          "sentence": "- **2026-09-15** — Gemini 3.8 Live / Extended Thinking: speech-to-speech with reasons+tools while talking; Extended Thinking #1 AA speech-to-speech (82.6, τ-Voice 68.6%), $0.005/$0.018 per min in/out [SECONDARY].",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/18-multimodal-generation-video-image-and-audio/main-actors.md",
+          "title": "Main actors",
+          "sentence": "- **2026-09-15** — Gemini 3.8 Live / Extended Thinking [SECONDARY].",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/25-annex-b-alphabetical-index/part-2.md",
+          "title": "Annex B — Alphabetical Index (part 2)",
+          "sentence": "- Gemini 3.8 Live — §18",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/26-annex-c-keyword-list/part-2.md",
+          "title": "Annex C — Keyword List (part 2)",
+          "sentence": "gemini 3.8 live",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "briefing-ia-2026/00-front-matter/01-table-of-contents.md",
+          "title": "Detailed table of contents (source)",
+          "sentence": "- [2.6 GPT-Live (July 8): full-duplex voice and the response to Gemini 3.8 Live](#s02-7)",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "briefing-ia-2026/00-front-matter/02-alphabetical-index.md",
+          "title": "Alphabetical index (source)",
+          "sentence": "- **Gemini** : Flash cadence, Gemini 3.8 Live (native voice), 1 billion monthly users, Irregular incident, Gemini 4 only teased → [§4](#s04)",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "briefing-ia-2026/00-front-matter/03-thematic-keywords.md",
+          "title": "Thematic keywords (source)",
+          "sentence": "- **Full-duplex voice** : simultaneous two-way voice conversation (GPT-Live, Gemini 3.8 Live); voice becomes in 2026 a native agent channel.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "briefing-ia-2026/02-openai/07-gpt-live.md",
+          "title": "GPT-Live (July 8): full-duplex voice",
+          "sentence": "### 2.6 GPT-Live (July 8): full-duplex voice and the riposte to Gemini 3.8 Live",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "briefing-ia-2026/02-openai/10-summary-threads.md",
+          "title": "OpenAI summary: master chronology, security and product threads",
+          "sentence": "| 15/09/2026 | Google launches Gemini 3.8 Live (native speech-to-speech, 97 languages) — riposte to GPT-Live |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "briefing-ia-2026/02-openai/11-summary-questions-method.md",
+          "title": "OpenAI summary: ecosystem thread, open questions, method note",
+          "sentence": "against GPT-Live with Gemini 3.8 Live, native speech-to-speech in 97 languages —",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "briefing-ia-2026/04-google-meta/04-irregular-incident.md",
+          "title": "The Irregular incident: a cybersecurity exercise out of the sandbox",
+          "sentence": "and that of Gemini 3.8 Live (September 15).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "briefing-ia-2026/04-google-meta/07-meta-muse.md",
+          "title": "Meta Muse: Meta's personal agent",
+          "sentence": "Google's launch of Gemini 3.8 Live.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "briefing-ia-2026/11-consumer-agents-research/03-voice-multimodal.md",
+          "title": "Voice and multimodal: the agentic interface race",
+          "sentence": "**Gemini 3.8 Live and Live Extended Thinking (Google,",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "briefing-ia-2026/11-consumer-agents-research/05-distribution.md",
+          "title": "Distribution: scale as a strategic weapon",
+          "sentence": "Google can deploy Gemini 3.8 Live, agentic features and",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "briefing-ia-2026/12-reference/01-models-table.md",
+          "title": "Appendix 1: complete models table",
+          "sentence": "| Gemini 3.8 Live | September 15 | — | — | $0.005 / $0.018 per audio minute |",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "briefing-ia-2026/12-reference/03-actors-index.md",
+          "title": "Appendix 3: index of actors",
+          "sentence": "- **Google** — Gemini 3.5 Flash, Gemini 3.8 Flash (promo through end of 2026), Gemini 3.8 Live (audio pricing).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "clean_en/datacamp/gemini-3-8-live-fonctionnalites-benchmarks-tarifs-acces.md",
+          "title": "In brief",
+          "sentence": "<!-- source: https://www.datacamp.com/fr/blog/gemini-3-8-live -->",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-240926-datacamp/datacamp/gemini-3-8-live-fonctionnalites-benchmarks-tarifs-acces-1.md",
+          "title": "gemini-3-8-live-fonctionnalites-benchmarks-tarifs-acces",
+          "sentence": "# gemini-3-8-live-fonctionnalites-benchmarks-tarifs-acces",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-240926-datacamp/datacamp/gemini-3-8-live-fonctionnalites-benchmarks-tarifs-acces-2.md",
+          "title": "gemini-3-8-live-fonctionnalites-benchmarks-tarifs-acces",
+          "sentence": "# gemini-3-8-live-fonctionnalites-benchmarks-tarifs-acces",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": true
+    },
+    {
+      "id": "hv4-rp07",
+      "kind": "positive",
+      "category": "clean4",
+      "key_fact": "NVIDIA Container Toolkit",
+      "fts_match": "\"NVIDIA Container Toolkit\"",
+      "expected_paths": [
+        "clean4/docker-ollama.md"
+      ],
+      "match_count_including_expected": 38,
+      "other_matches_total": 37,
+      "other_matches": [
+        {
+          "path": "clean_en/huggingface/juspay-xor-hugging-face.md",
+          "title": "Xor ( xor ) is a post-trained version of Qwen/Qwen3.6-35B-A3B for typed decision tasks. It is served through a TypeSafe-compatible /v1/systemone API",
+          "sentence": "The setup requires Linux x86-64, the Hugging Face CLI, Docker Engine with Docker Compose v2, the NVIDIA Container Toolkit, and approximately 120 GB of free disk space",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-240926-huggingface/huggingface/juspay-xor-hugging-face.md",
+          "title": "juspay-xor-hugging-face",
+          "sentence": "The setup requires Linux x86-64, the Hugging Face CLI, Docker Engine with Docker Compose v2, the NVIDIA Container Toolkit, and approximately 120 GB of free disk space",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-general-networking/general-networking/eb1c9b1e.md",
+          "title": "How to Run models with Unsloth Studio",
+          "sentence": "* On Linux, make sure the NVIDIA Container Toolkit is installed.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-general-networking/general-networking/juspay-xor-hugging-face.md",
+          "title": "juspay-xor-hugging-face",
+          "sentence": "The setup requires Linux x86-64, the Hugging Face CLI, Docker Engine with Docker Compose v2, the NVIDIA Container Toolkit, and approximately 120 GB of free disk space",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-general-networking/juspay-xor-hugging-face.md",
+          "title": "Xor ( xor ) is a post-trained version of Qwen/Qwen3.6-35B-A3B for typed decision tasks. It is served through a TypeSafe-compatible /v1/systemone API",
+          "sentence": "The setup requires Linux x86-64, the Hugging Face CLI, Docker Engine with Docker Compose v2, the NVIDIA Container Toolkit, and approximately 120 GB of free disk space",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/docker-ollama.md",
+          "title": "docker-ollama",
+          "sentence": "Install the NVIDIA Container Toolkit.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/faq-ollama-1.md",
+          "title": "faq-ollama",
+          "sentence": "This requires the nvidia-container-toolkit.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/how-to-run-models-with-unsloth-studio-unsloth-documentation.md",
+          "title": "how-to-run-models-with-unsloth-studio-unsloth-documentation",
+          "sentence": "- On Linux, make sure the NVIDIA Container Toolkit is installed.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/llm-gateways-infra-27.md",
+          "title": "Passerelles et infra LLM — OpenRouter, Groq, Cerebras, gratuit, self-hosting, TEI, HF, location GPU",
+          "sentence": "Prérequis : GPU NVIDIA (datacenter, workstation ou RTX récent — il existe des NIM « RTX » pour postes locaux, produit distinct de l'offre cloud), driver récent, Docker + nvidia-container-toolkit, et une **clé API NGC** (gratuite, depuis ton compte NVIDIA) pour tirer les conteneurs du registre `nvcr.io`.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/llm-gateways-infra-7.md",
+          "title": "Passerelles et infra LLM — OpenRouter, Groq, Cerebras, gratuit, self-hosting, TEI, HF, location GPU",
+          "sentence": "Prérequis : **nvidia-container-toolkit** installé sur l'hôte (`nvidia-smi` doit fonctionner dans le conteneur).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/tutoriel-ollama-2026-llm-local-en-13-etapes-4.md",
+          "title": "Vérifier la version du pilote NVIDIA",
+          "sentence": "L’image officielle `ollama/ollama` est maintenue activement et supporte CPU, GPU NVIDIA (via nvidia-container-toolkit) et GPU AMD (via ROCm).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/unsloth-on-windows-2.md",
+          "title": "Install Unsloth on Windows",
+          "sentence": "**Install Docker and NVIDIA Container Toolkit.**",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/unsloth-via-docker-1.md",
+          "title": "Install Unsloth via Docker",
+          "sentence": "If you do not have Docker installed for NVIDIA Container Toolkit, follow the below:",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/llm_gateways_infra.md",
+          "title": "Passerelles et infra LLM — OpenRouter, Groq, Cerebras, gratuit, self-hosting, TEI, HF, location GPU",
+          "sentence": "Prérequis : **nvidia-container-toolkit** installé sur l'hôte (`nvidia-smi` doit fonctionner dans le conteneur).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Claude_Anthropic/tutoriel-ollama-2026-llm-local-en-13-etapes.md",
+          "title": "Tutoriel Ollama 2026 : LLM Local en 13 Étapes",
+          "sentence": "L’image officielle `ollama/ollama` est maintenue activement et supporte CPU, GPU NVIDIA (via nvidia-container-toolkit) et GPU AMD (via ROCm).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/GPT_OpenAI/how-to-run-models-with-unsloth-studio-unsloth-documentation.md",
+          "title": "How to Run models with Unsloth Studio | Unsloth Documentation",
+          "sentence": "- On Linux, make sure the NVIDIA Container Toolkit is installed.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Gemini_Google/4f3ada11.md",
+          "title": "Install Unsloth via Docker",
+          "sentence": "If you do not have Docker installed for NVIDIA Container Toolkit, follow the below:",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Gemini_Google/docker-ollama.md",
+          "title": "Docker - Ollama",
+          "sentence": "Install the NVIDIA Container Toolkit.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Gemini_Google/faq-ollama.md",
+          "title": "FAQ - Ollama",
+          "sentence": "This requires the nvidia-container-toolkit.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/NVIDIA_Hardware/get-started-with-nvidia-nemotron-3-5-super-vl-120b-a12b.md",
+          "title": "Get Started with NVIDIA-Nemotron-3.5-Super-VL-120B-A12B#",
+          "sentence": "The NVIDIA Container Toolkit enables Docker containers to access the host GPU.",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": true
+    },
+    {
+      "id": "hv4-rp08",
+      "kind": "positive",
+      "category": "clean_en",
+      "key_fact": "NVFP4 optimized inference",
+      "fts_match": "\"NVFP4 optimized inference\"",
+      "expected_paths": [
+        "clean_en/huggingface/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-base-bf16-hugging-face.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-rp09",
+      "kind": "positive",
+      "category": "collect-240926-datacamp",
+      "key_fact": "Snowflake virtual warehouses",
+      "fts_match": "\"Snowflake virtual warehouses\"",
+      "expected_paths": [
+        "collect-240926-datacamp/datacamp/les-meilleures-certifications-sql-en-2026-une-evaluation-honnete-2.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-rp12",
+      "kind": "positive",
+      "category": "collect-240926-huggingface",
+      "key_fact": "DSpark speculative decoding",
+      "fts_match": "\"DSpark speculative decoding\"",
+      "expected_paths": [
+        "collect-240926-huggingface/huggingface/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-hugging-face-1.md"
+      ],
+      "match_count_including_expected": 97,
+      "other_matches_total": 96,
+      "other_matches": [
+        {
+          "path": "Collect RAG Vague 2/03_nerdykings/deepseek-v4-flash-post-entrainement-x7.md",
+          "title": "DeepSeek V4 Flash : x7 De Performance Grâce Au Post-Entraînement",
+          "sentence": "- **DSpark** speculative decoding accelerates generation by proposing/verifying multiple tokens at once.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "Collect RAG/03_huggingface/RadixArk-Kimi-K3-DSpark.md",
+          "title": "Kimi K3 DSpark speculator - Hugging Face model card",
+          "sentence": "This card documents a state-of-the-art DSpark speculative-decoding draft model for a 1M-context frontier model (Kimi K3), with exact architecture, training, and acceptance-length benchmarks.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "Collect RAG/03_huggingface/deepseek-ai-DeepSeek-V4-Flash-0731.md",
+          "title": "DeepSeek-V4-Flash-0731 - Hugging Face model card",
+          "sentence": "DSpark speculative decoding is enabled in vLLM with a `--speculative-config` flag (`{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"greedy\"}`), and in SGLang with `--speculative-algorithm DSPARK` (no separate draft model path needed since target and draft weights come from the same checkpoint).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "Collect RAG/03_huggingface/deepseek-ai-DeepSeek-V4-Flash-Vision-Exp.md",
+          "title": "DeepSeek-V4-Flash-Vision-Exp - Hugging Face model card",
+          "sentence": "- vLLM and SGLang serving recipes with DSpark speculative decoding documented.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "Collect RAG/03_huggingface/deepseek-ai-DeepSeek-V4.1-Flash.md",
+          "title": "DeepSeek-V4.1-Flash - Hugging Face model card",
+          "sentence": "Additional components include Single-Pass mHC, Engram conditional memory (196B parameters, token-based sparse lookup), and DSpark speculative decoding.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "Collect RAG/03_huggingface/nvidia-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark.md",
+          "title": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark - Hugging Face model card",
+          "sentence": "This repository hosts the DSpark speculative decoding checkpoint for NVIDIA's Nemotron-3.5-Lightning-30B-A3B model family.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "Collect RAG/03_huggingface/unsloth-DeepSeek-V4-Flash-0731-GGUF.md",
+          "title": "DeepSeek-V4-Flash-0731-GGUF - Hugging Face model card",
+          "sentence": "This is Unsloth AI's GGUF quantization of DeepSeek-V4-Flash-0731, the official DeepSeek-V4-Flash release with enhanced agentic capabilities and an attached DSpark speculative-decoding module.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/02-deepseek/timeline-and-context.md",
+          "title": "Timeline and context",
+          "sentence": "- **2026-07-31** — V4 Flash-0731: 284B/~13B, hybrid compressed attention, DSpark speculative decoding.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/02-deepseek/v3-2-exp-2025-09-29-the-sparse-attention-experiment-secondar.md",
+          "title": "V3.2-Exp — 2025-09-29, the sparse-attention experiment [SECONDARY]",
+          "sentence": "- V4 Flash-0731 (2026-07-31) kept the same 284B/~13B footprint but added **hybrid compressed attention** and **DSpark speculative decoding**.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026-wave6/02-deepseek/v4-1-flash-ga-2026-09-10-ground-up-redesign-secondary.md",
+          "title": "V4.1-Flash — GA 2026-09-10, ground-up redesign [SECONDARY]",
+          "sentence": "- **DSpark speculative decoding**: a lightweight **3-block drafter** generating **5 draft tokens per forward pass**, trained separately after pre-training and kept aligned during post-training; it **replaces the MTP module** from DeepSeek V3.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/06-inference-engines/mla-and-attention-support-on-vllm-2026.md",
+          "title": "MLA and attention support on vLLM (2026)",
+          "sentence": "- **v0.28.0 (August 2026):** **sparse MLA works end-to-end for DeepSeek V4** (plain decode, MTP, DSpark speculative decoding); the GLM-5.3-Flash NVFP4 1M-context DGX Spark deployment required extending vLLM's SM90 NoPE sparse-MLA backend to SM121 [COMMUNITY patch — evidence of day-0 MLA-class model support with per-architecture tuning]; ROCm enablement on gfx11 and gfx950.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/06-inference-engines/overview.md",
+          "title": "6. Inference Engines",
+          "sentence": "**vLLM v0.28.0 was tagged 2026-08-26 (584 commits, 270 contributors)** — a *core* vLLM release, correcting Wave 2's \"vLLM-Omni v0.28.0\" mislabel: headliners are the Kimi-K3 performance push (Decode Context Parallel, FlashKDA kernels, SiTU for MegaMoE, ~17 GiB/GPU shared-expert sharding savings), end-to-end sparse MLA for DeepSeek V4 (plain decode, MTP, DSpark speculative decoding), Model Runner V2 maturation (E/P/D disaggregation, weight offloading), and tiered KV-cache offloading including **disk offloading** and out-of-tree secondary tier managers (KV-cache mechanics live in §7).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/06-inference-engines/structured-generation-on-vllm-xgrammar-and-the-streaming-par.md",
+          "title": "Structured generation on vLLM: XGrammar and the Streaming Parser Engine",
+          "sentence": "Headliners: **Kimi-K3 push** (Decode Context Parallel, fused FlashKDA decode/prefill kernels, SiTU for MegaMoE, GEMM-RS for sequence parallelism, combined all-gathers 1.5–3x kernel-level speedup, adaptive speculative token budget ~60% better DSpark TTFT, optional shared-expert sharding saving ~17 GiB/GPU; Kimi-K3 also runs on ROCm with the V2 model runner) [VENDOR]; **DeepSeek V4: sparse MLA end-to-end** (plain decode, MTP, DSpark speculative decoding; AMD Quark NVFP4; reasoning-effort prompts; ROCm gfx11/gfx950 enablement); **speculative decoding advances** (DFlash2 with local convolution and candidate selector; DSpark confidence-scheduled verification; async scheduling auto-enabled for draft models); **Model Runner V2 maturation** (E/P/D disaggregation; weight offloading; multi-layer MTP KV cache; encoder CUDA graphs; decoder token-wise pooling; attention-free models; `thinking_token_budget`); **tiered KV-cache offloading** (disk offloading; out-of-tree secondary tier managers via `module_path`; partial secondary-tier load results; tiering metrics; canonical CPU layout for parallelism-agnostic offload); **Rust frontend & gRPC** (standalone renderer, multimodal image inference over gRPC, RL lifecycle control, protobuf schemas on Buf); new defaults (`max_num_batched_tokens` 8192→16384; prefix caching default-on for Mamba models; Blackwell CUDA-graph capture default raised to 1024); **breaking changes** (bitsandbytes migrated to out-of-tree plugin; Transformers 5.15.0; `calculate_kv_scales` and `override_attention_dtype` removed); new model support (Muse Glimmer, Ling 3.0 Flash, Dots3 NOTE, Qwen3.8 on AMD ROCm, MiniMax-M3 NVFP4 inference, Gemma 4 variable-length audio batch padding).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/07-kv-cache-long-context-techniques/key-dated-facts.md",
+          "title": "Key dated facts",
+          "sentence": "**v0.28.0 (tagged 2026-08-26):** sparse MLA end-to-end (plain decode, MTP, DSpark speculative decoding); AMD Quark NVFP4 support.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "ai-industry-kb-2026/08-quantization-model-formats/kv-cache-quantization-fp8-mainstream-int4-practical-fp4-limi.md",
+          "title": "KV-cache quantization — FP8 mainstream, INT4 practical, FP4 limited",
+          "sentence": "- **DSpark speculative-decoding drafter**: lossless **1.37× decode speedup** on the CUDA path; ships as a 4-bit pack (1.79 GB Q4_1).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "clean_en/huggingface/deepseek-ai-deepseek-v4-1-flash-hugging-face.md",
+          "title": "We introduce DeepSeek-V4.1-Flash , a multimodal Mixture-of-Experts (MoE) model with 552B backbone parameters and support for contexts of up to one million tokens. The model nativel",
+          "sentence": "**Additional architectural components** include Single-Pass mHC (revised residual-stream mixing with an efficient Mega-mHC kernel), Engram conditional memory (196B parameters, sparsely accessed via token-based lookup), and DSpark speculative decoding (semi-autoregressive draft generation with confidence-scheduled verification).",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "clean_en/huggingface/deepseek-ai-deepseek-v4-flash-0731-hugging-face.md",
+          "title": "messages - string",
+          "sentence": "DSpark speculative decoding is enabled with a single flag — add --speculative-config with method: dspark to your vLLM launch command:",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "clean_en/huggingface/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-hugging-face.md",
+          "title": "The NVIDIA Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark model is the DSpark speculative decoding checkpoint for NVIDIA's Nemotron-3.5-Lightning-30B-A3B model family, which is a hybr",
+          "sentence": "The NVIDIA Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark model is the DSpark speculative decoding checkpoint for NVIDIA's Nemotron-3.5-Lightning-30B-A3B model family, which is a hybrid LatentMoE language model designed for reasoning, chat, and agentic workflows.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "clean_en/huggingface/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-hugging-face.md",
+          "title": "Hardware Matrix",
+          "sentence": "Run it with vLLM — this recipe uses DSpark speculative decoding, tuned for DGX Spark.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "clean_en/mindstudio/how-to-run-deepseek-v4-pro-locally-with-vllm-or-sglang.md",
+          "title": "What is DeepSeek V4 Pro and why run it locally?",
+          "sentence": "- **DeepSeek-V4-Pro-0813** is the production successor to the V4 Pro preview, adding a DSpark speculative decoding module and notably stronger agentic benchmark scores across coding and tool-use tasks.",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": true
+    },
+    {
+      "id": "hv4-rp14",
+      "kind": "positive",
+      "category": "collect-240926-mindstudio",
+      "key_fact": "orchestrator failure detectable",
+      "fts_match": "\"orchestrator failure detectable\"",
+      "expected_paths": [
+        "collect-240926-mindstudio/mindstudio/multi-agent-ai-systems-how-to-catch-hallucinations-without-reading-every-output-2.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-rp15",
+      "kind": "positive",
+      "category": "collect-240926-misc",
+      "key_fact": "verified-success cost",
+      "fts_match": "\"verified-success cost\"",
+      "expected_paths": [
+        "collect-240926-misc/misc/kimi-k3-coding-test-a-reproducible-repository-and-agent-evaluation-2.md"
+      ],
+      "match_count_including_expected": 5,
+      "other_matches_total": 4,
+      "other_matches": [
+        {
+          "path": "clean_en/misc/kimi-k3-coding-test-a-reproducible-repository-and-agent-evaluation.md",
+          "title": "What a Kimi K3 coding test should measure",
+          "sentence": "verified-success cost =",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/kimi-k3-coding-test-a-reproducible-repository-and-agent-evaluation-1.md",
+          "title": "kimi-k3-coding-test-a-reproducible-repository-and-agent-evaluation",
+          "sentence": "verified-success cost =",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/kimi-k3-coding-test-a-reproducible-repository-and-agent-evaluation.md",
+          "title": "What a Kimi K3 coding test should measure",
+          "sentence": "verified-success cost =",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-tutoriels/tutoriels/kimi-k3-coding-test.md",
+          "title": "Kimi K3 Coding Test: A Reproducible Repository and Agent Evaluation",
+          "sentence": "verified-success cost =",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-rp17",
+      "kind": "positive",
+      "category": "collect-240926-storagereview",
+      "key_fact": "SR630 V4 1-socket",
+      "fts_match": "\"SR630 V4 1-socket\"",
+      "expected_paths": [
+        "collect-240926-storagereview/storagereview/fr-review-lenovo-thinksystem-sr630-v4-review-540efd2f-2.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-rp18",
+      "kind": "positive",
+      "category": "collect-240926-tomshardware",
+      "key_fact": "Ryzen 5800X3D legendary",
+      "fts_match": "\"Ryzen 5800X3D legendary\"",
+      "expected_paths": [
+        "collect-240926-tomshardware/tomshardware/amd-ryzen-7-5800x3d-re-review-maxing-out-ddr4-s-gaming-potential-1.md"
+      ],
+      "match_count_including_expected": 0,
+      "other_matches_total": 0,
+      "other_matches": [],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-rp19",
+      "kind": "positive",
+      "category": "collect-240926-vision-ia",
+      "key_fact": "Sonic Inference Pod",
+      "fts_match": "\"Sonic Inference Pod\"",
+      "expected_paths": [
+        "collect-240926-vision-ia/vision-ia/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant-2.md"
+      ],
+      "match_count_including_expected": 4,
+      "other_matches_total": 3,
+      "other_matches": [
+        {
+          "path": "clean_en/vision-ia/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant.md",
+          "title": "🗞️MORE NEWS",
+          "sentence": "The Sonic Inference Pod is a modular compute unit deployable in a few days, cooled in a closed loop and without water, which Runware positions against the mega-installations of OpenAI or SpaceX.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant-2.md",
+          "title": "**🗞️PLUS D'ACTUALITÉS**",
+          "sentence": "Le Sonic Inference Pod est une unité de calcul modulaire déployable en quelques jours, refroidie en circuit fermé et sans eau, que Runware oppose aux méga-installations d'OpenAI ou de SpaceX.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant.md",
+          "title": "🗞️PLUS D'ACTUALITÉS",
+          "sentence": "Le Sonic Inference Pod est une unité de calcul modulaire déployable en quelques jours, refroidie en circuit fermé et sans eau, que Runware oppose aux méga-installations d'OpenAI ou de SpaceX.",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    },
+    {
+      "id": "hv4-rp20",
+      "kind": "positive",
+      "category": "collect-250926-servers-hardware",
+      "key_fact": "Xeon 6 SoC",
+      "fts_match": "\"Xeon 6 SoC\"",
+      "expected_paths": [
+        "collect-250926-servers-hardware/servers-hardware/asrock-rack-shows-off-intel-xeon-6-soc-platforms.md"
+      ],
+      "match_count_including_expected": 6,
+      "other_matches_total": 5,
+      "other_matches": [
+        {
+          "path": "collect-250926-servers-hardware/servers-hardware/supermicro-sys-112d-40c-fn8p-review-a-40-core-intel-xeon-6-soc-server-with-8x-25gbe.md",
+          "title": "supermicro-sys-112d-40c-fn8p-review-a-40-core-intel-xeon-6-soc-server-with-8x-25gbe",
+          "sentence": "# supermicro-sys-112d-40c-fn8p-review-a-40-core-intel-xeon-6-soc-server-with-8x-25gbe",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261001-ia-llm/ia-llm/big-ai-cluster-little-power-the-8x-nvidia-gb10-cluster-2.md",
+          "title": "big-ai-cluster-little-power-the-8x-nvidia-gb10-cluster",
+          "sentence": "I thought your SM Xeon 6 SOC review was unreal good.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Hardware_Semi/asrock-rack-shows-off-intel-xeon-6-soc-platforms.md",
+          "title": "ASRock Rack Shows off Intel Xeon 6 SoC Platforms",
+          "sentence": "The Intel Xeon 6 SoC is the next-generation Xeon D, but it is one that we have not seen overly often at this point.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/Hardware_Semi/supermicro-sys-112d-40c-fn8p-review-a-40-core-intel-xeon-6-soc-server-with-8x-25gbe.md",
+          "title": "Supermicro SYS-112D-40C-FN8P Review A 40 Core Intel Xeon 6 SoC Server with 8x 25GbE",
+          "sentence": "In our Supermicro SYS-112D-40C-FN8P review, we are going to take a look at the Intel Xeon 6 SoC (Granite Rapids-D) in action.",
+          "sentence_match": "contiguous"
+        },
+        {
+          "path": "collect-261121-veille-ia/NVIDIA_Hardware/big-ai-cluster-little-power-the-8x-nvidia-gb10-cluster.md",
+          "title": "BIG AI Cluster Little Power the 8x NVIDIA GB10 Cluster",
+          "sentence": "I thought your SM Xeon 6 SOC review was unreal good.",
+          "sentence_match": "contiguous"
+        }
+      ],
+      "truncated_to_20": false
+    }
+  ]
+}
