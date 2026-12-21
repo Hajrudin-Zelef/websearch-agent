@@ -179,7 +179,14 @@ def select_candidates(
 _GENERIC_TOKENS = frozenset({
     "ai", "tv", "url", "urls", "api", "sdk", "cli", "os", "id", "ip",
     "part", "step", "phase", "guide", "overview", "notes", "review",
-    "llm", "cve", "gpu", "cpu", "sku", "uuid", "ide", "vlan",
+    "llm", "cve", "gpu", "cpu",
+})
+
+# Pluriels generiques ; les singuliers LLM/CVE/GPU/CPU sont generiques
+# aussi (comme API/CLI), mais VLAN/IDE/SKU/UUID restent distinctifs.
+_GENERIC_PLURALS = frozenset({
+    "llms", "cves", "ais", "gpus", "cpus", "apis", "skus", "uuids",
+    "ides", "vlans",
 })
 
 
@@ -193,7 +200,7 @@ def _is_hex_fragment(segment: str) -> bool:
     )
 
 
-def _product_tokens(title: str) -> list[str]:
+def _product_tokens(title: str, *, include_generic: bool = False) -> list[str]:
     """Noms distinctifs du titre : CamelCase, acronymes, versions.
 
     Exclut les slugs techniques (tirets multiples, hash), les codes de
@@ -201,14 +208,17 @@ def _product_tokens(title: str) -> list[str]:
     (AI, TV, URLs, LLMs, CVEs, AIs) et les fragments hexadecimaux type
     hash, seuls ou en suffixe (a86d1f48, fbc0e6d, search-860e772b) :
     les lots 001-005 rejetaient des etiquettes correctes pour ces formes.
+    include_generic=True garde les acronymes generiques : presents dans
+    les mots-cles, ils suffisent a valider (titre "... LLM ... CTO",
+    mot-cle "observabilite LLM"), ils ne sont juste jamais exiges seuls.
     """
     tokens = re.findall(r"[A-Za-z][A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)*", title or "")
     distinctive = []
     for token in tokens:
         folded = _fold(token)
-        if folded in _GENERIC_TOKENS:
+        if not include_generic and folded in _GENERIC_TOKENS:
             continue
-        if folded.endswith("s") and folded[:-1] in _GENERIC_TOKENS:
+        if not include_generic and folded in _GENERIC_PLURALS:
             continue  # pluriel generique : LLMs, CVEs, AIs, GPUs...
         if token.count("-") >= 2:
             continue  # slug technique, pas un nom de produit
@@ -235,6 +245,13 @@ def _sentence_count(summary: str) -> int:
         lambda m: m.group(1) + "\x00", text, flags=re.IGNORECASE,
     )
     return len([part for part in re.split(r"[.!?…]+", text) if part.strip()])
+
+
+_PRIVATE_IP_RE = re.compile(
+    r"\b(?:10(?:\.\d{1,3}){3}"
+    r"|192\.168(?:\.\d{1,3}){2}"
+    r"|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})\b"
+)
 
 
 def validate_label(label: Any, title: str) -> list[str]:
@@ -274,10 +291,16 @@ def validate_label(label: Any, title: str) -> list[str]:
         en, fr = language_hits(summary)
         if fr < 3 or fr <= en:
             errors.append("summary_fr: francais non detecte")
+    # Aucune adresse IP privee dans l'etiquette (10/8, 192.168/16,
+    # 172.16/12) : elle part dans l'index et les revues.
+    label_text = " ".join([title_fr, *keywords, summary])
+    if _PRIVATE_IP_RE.search(label_text):
+        errors.append("etiquette: adresse IP privee interdite")
     tokens = _product_tokens(title)
     if tokens:
         keywords_folded = _fold(" ".join(keywords))
-        if not any(_fold(token) in keywords_folded for token in tokens):
+        acceptable = _product_tokens(title, include_generic=True)
+        if not any(_fold(token) in keywords_folded for token in acceptable):
             errors.append(
                 "keywords_fr: au moins 1 nom distinctif du titre attendu "
                 f"dans les mots-cles ({', '.join(tokens[:5])})"

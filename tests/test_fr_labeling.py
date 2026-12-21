@@ -180,6 +180,19 @@ def test_validateur_v2_casse_slugs_et_phrases_robustes():
     assert fl.validate_label(label, "edoc1100144753-a6a73ccf") == []
     # Pluriels generiques : pas exiges tels quels.
     assert fl.validate_label(label, "LLMs CVEs AIs GPUs overview") == []
+    # Le singulier reste distinctif : VLAN seul dans le titre est exige.
+    errors = fl.validate_label(label, "From Kali (GUEST VLAN)")
+    assert any("mots-cles" in e for e in errors)
+    label = _valid_label()
+    label["keywords_fr"] = ["VLAN", "Kali", "pentest", "HSRP", "RSTP"]
+    assert fl.validate_label(label, "From Kali (GUEST VLAN)") == []
+    # Acronyme generique present dans les mots-cles : il suffit, meme si
+    # un autre nom distinctif du titre n'y est pas.
+    label = _valid_label()
+    label["keywords_fr"] = ["observabilité LLM", "Datadog", "agents IA",
+                            "revue de code", "DASH 2026"]
+    assert fl.validate_label(
+        label, "Observabilité des LLM : 6 leçons du CTO de Datadog") == []
     # Un vrai nom distinctif reste exige malgre un hash a cote.
     label = _valid_label()
     label["keywords_fr"] = ["points d'accès", "commutateurs", "micrologiciel",
@@ -192,3 +205,21 @@ def test_validateur_v2_casse_slugs_et_phrases_robustes():
                             "tableau de bord", "clients connectés"]
     errors = fl.validate_label(label, "UniFi Network guide")
     assert any("mots-cles" in e for e in errors)
+
+
+def test_validateur_rejette_ip_privees():
+    for ip in ("10.10.10.1", "192.168.1.1", "172.16.0.50", "172.31.255.1"):
+        label = _valid_label()
+        label["summary_fr"] += f" L'interface {ip} relie les deux sites."
+        label["summary_fr"] = label["summary_fr"].replace(
+            "UniFi Network", "UniFi Network", 1)
+        errors = fl.validate_label(label, "UniFi Network guide")
+        assert any("IP privee" in e for e in errors), ip
+    # IP publique et version a 4 nombres hors plages privees : acceptees.
+    label = _valid_label()
+    label["summary_fr"] = (
+        "Le contrôleur UniFi Network gère les points d'accès du site "
+        "via 8.8.8.8 et la version 172.32.0.1 du micrologiciel. Il "
+        "affiche les clients connectés sur chaque port du réseau local."
+    )
+    assert fl.validate_label(label, "UniFi Network guide") == []
