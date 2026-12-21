@@ -40,7 +40,7 @@ logger = logging.getLogger("websearch-agent.corpus")
 
 DEFAULT_LIVRAISONS_REPO = ROOT.parent / "nws-livraisons"
 ARCHIVE_SUFFIXES = (".tar.gz", ".tgz", ".tar")
-DATE_DIR_RE = re.compile(r"^\d{8}$")
+DATE_DIR_RE = re.compile(r"^\d{8}(?:-[A-Za-z0-9][A-Za-z0-9_-]*)?$")
 _FM_RE = re.compile(r"^---\s*\n.*?\n---\s*\n", re.DOTALL)
 _SHA_RE = re.compile(r"^([0-9a-fA-F]{64})(?:\s|$)")
 

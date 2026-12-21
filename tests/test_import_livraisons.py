@@ -459,6 +459,28 @@ def test_importe_format_manifest_articles_sha_et_rapport_ignore(tmp_path: Path):
     assert entry["archives"] == []
 
 
+def test_dossier_suffixe_accepte_avec_collection_dediee(tmp_path: Path):
+    mod = _load()
+    backup = _backup_index(tmp_path, {})
+    repo, folder = _fake_repo(tmp_path, "20261221-test2")
+    _manifest_delivery(folder, {
+        "articles/new.md": _chunk("Nouvelle", BODY_NEW, "new"),
+    })
+    summary, imports, labels, logs = _run(mod, repo, tmp_path, backup)
+    assert summary["ok"] is True
+    assert summary["imported"] == ["20261221-test2"]
+    assert imports == [("livraison-261221-test2", ["articles/new.md"])]
+    assert labels == ["livraison-261221-test2"]
+    assert len(logs) == 1
+    assert logs[0][1]["folder"] == "20261221-test2"
+    assert logs[0][1]["collection"] == "livraison-261221-test2"
+    state = json.loads(
+        (tmp_path / "livraisons-state.json").read_text(encoding="utf-8")
+    )
+    assert "20261221-test2" in state["imported"]
+    assert state["imported"]["20261221-test2"]["collection"] == "livraison-261221-test2"
+
+
 def test_manifest_sha_article_invalide_rejette_tout_le_dossier(tmp_path: Path):
     mod = _load()
     backup = _backup_index(tmp_path, {})
