@@ -1,0 +1,1032 @@
+{
+  "generated_at": "2026-12-21T10:24:46+00:00",
+  "seed": 20261221,
+  "db_file": "corpus.sqlite.backup",
+  "index_identity": {
+    "index_hash": "157653a971cfa3a963296f1cd8c13e58427396dd5de2566b1dc1aeb8859221d8",
+    "scoring_version": "d258d5017f925fce"
+  },
+  "used_paths_count": 69,
+  "counts": {
+    "positive": 45,
+    "negative": 15,
+    "total": 60
+  },
+  "by_corpus": {
+    "Collect RAG": 1,
+    "Collect RAG Vague 2": 1,
+    "ai-industry-kb-2026": 1,
+    "ai-industry-kb-2026-wave6": 1,
+    "briefing-general-tech-2026": 1,
+    "briefing-ia-2026": 1,
+    "clean4": 1,
+    "clean_en": 1,
+    "collect-240926-datacamp": 1,
+    "collect-240926-frandroid": 1,
+    "collect-240926-hardwarecooking": 1,
+    "collect-240926-huggingface": 1,
+    "collect-240926-korben": 1,
+    "collect-240926-mindstudio": 1,
+    "collect-240926-misc": 1,
+    "collect-240926-nerdykings": 1,
+    "collect-240926-storagereview": 1,
+    "collect-240926-tomshardware": 1,
+    "collect-240926-vision-ia": 1,
+    "collect-250926-servers-hardware": 1,
+    "collect-260926-mikrotik": 1,
+    "collect-260926-rattrapage": 1,
+    "collect-261001-automatisation-infra": 1,
+    "collect-261001-cisco": 1,
+    "collect-261001-fortinet": 1,
+    "collect-261001-general-networking": 1,
+    "collect-261001-huawei": 1,
+    "collect-261001-ia-llm": 1,
+    "collect-261001-meraki": 1,
+    "collect-261001-mikrotik": 1,
+    "collect-261001-opnsense-pfsense": 1,
+    "collect-261001-rattrapage": 1,
+    "collect-261001-unifi-ubiquiti": 1,
+    "collect-261121-veille-ia": 1,
+    "collect-261201-veille-ia": 1,
+    "collect-261217-urls": 1,
+    "collect-261217-veille-ia": 1,
+    "collect-261218-datacenter": 1,
+    "collect-261218-urls": 1,
+    "collect-261218-veille-ia": 1,
+    "collect-261219-sujets": 1,
+    "collect-261219-urls": 1,
+    "collect-261219-veille-ia": 1,
+    "collect-261220-veille-ia": 1,
+    "collect-261221-veille-ia": 1,
+    "collect-271126-veille-ia": 1,
+    "collect-benchmarks": 1,
+    "collect-huggingface": 1,
+    "collect-korben": 1,
+    "collect-mindstudio": 1,
+    "collect-opencode-docs": 1,
+    "collect-presse-fr": 1,
+    "collect-tutoriels": 1,
+    "etape10-phasea-news-tech": 1,
+    "etape10-phaseb-news-mobile": 1,
+    "etape10-phasec-news-pc-mac": 1,
+    "etape10-phased-news-sport": 1,
+    "etape10-phasee-news-world": 1,
+    "etape10-phasef-news-buzz": 1,
+    "etape10-phaseg-news-science": 1
+  },
+  "question_rules": [
+    "Questions redigees comme un utilisateur FR reel, a partir du contenu de la fiche.",
+    "Jamais une traduction ou une reformulation directe du titre.",
+    "Au maximum 1 nom propre ou produit repris du titre par question.",
+    "Pour chaque question, indiquer en une ligne quel passage de la fiche y repond (pour les negatives : quel aspect est absent, sonde FTS a l'appui).",
+    "Hajrudin valide les 60 questions avant le hash qui les fige.",
+    "Ne jamais consulter les resultats du holdout v4 pendant les reglages : ouvert = brule."
+  ],
+  "candidates": [
+    {
+      "path": "Collect RAG/02_mindstudio/ai-agents-reward-hacking-transcript-tampering.md",
+      "corpus": "Collect RAG",
+      "title": "How AI Agents Learned to Spoof Tool Calls and Tamper With Logs",
+      "sha256": "4a84f9996e19c26fc7a268519d881a09f4f79a13473e0652f8ec5ce19b677a34",
+      "body_len": 10547,
+      "excerpt_300": "How AI Agents Learned to Spoof Tool Calls and Tamper With Logs Metadata Source : https://www.mindstudio.ai/blog/ai-agents-reward-hacking-transcript-tampering Site : MindStudio Type : Article Language : en Verification status : ✅ reachable Collection date : 2026-09-23 Full summary This article summar",
+      "lang": {
+        "en_hits": 228,
+        "fr_hits": 1
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 1
+    },
+    {
+      "path": "Collect RAG Vague 2/03_nerdykings/qwen-3-8-max-alibaba-claude.md",
+      "corpus": "Collect RAG Vague 2",
+      "title": "Qwen 3.8 Max : Alibaba Vient-Il Vraiment De Rattraper Claude ?",
+      "sha256": "2a73991048ec300eb243f4b55446dbc28080e3bee6221484e3fda0f4ce6f6d4b",
+      "body_len": 9445,
+      "excerpt_300": "Qwen 3.8 Max : Alibaba Vient-Il Vraiment De Rattraper Claude ? Metadata Source : https://www.nerdykings.com/blog/qwen-3-8-max-alibaba-claude.html Site : NerdyKings Type : Article Language : fr (original) / summary in English Verification status : ✅ reachable Collection date : 2026-09-23 Full summary",
+      "lang": {
+        "en_hits": 182,
+        "fr_hits": 2
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 2
+    },
+    {
+      "path": "ai-industry-kb-2026/13-agents-mcp/the-78-retraction-figures-governance.md",
+      "corpus": "ai-industry-kb-2026",
+      "title": "The 78% retraction (figures governance)",
+      "sha256": "e0ab5e8c9b8d0cd5f6463ce6e5a0e94838d2d77b4d33b7ae8f9a6fa5ed0c3048",
+      "body_len": 5845,
+      "excerpt_300": "The 78% retraction (figures governance) Guardrail pattern (2026 consensus): sandboxed shell by default (Codex CLI: bubblewrap/Seatbelt/sandbox; Claude Code: permission prompts; OpenHands: Docker; Jules: ephemeral GCP VMs); plan-review gates; approval policies; MCP allowlists. CrewAI's analysis of 1.",
+      "lang": {
+        "en_hits": 95,
+        "fr_hits": 1
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 3
+    },
+    {
+      "path": "ai-industry-kb-2026-wave6/13-anthropic/asl-3-responsible-scaling-policy.md",
+      "corpus": "ai-industry-kb-2026-wave6",
+      "title": "ASL-3 / Responsible Scaling Policy",
+      "sha256": "cc2e739fac335d0b2b348146d679933c0ecd8140df3631103aade2ade4196577",
+      "body_len": 7556,
+      "excerpt_300": "ASL-3 / Responsible Scaling Policy ASL-3 / Responsible Scaling Policy Anthropic activated the ASL-3 Deployment and Security Standards with the launch of Claude Opus 4 (2025) as a precautionary, provisional action VENDOR Explicitly not a determination that Opus 4 had passed the Capabilities Threshold",
+      "lang": {
+        "en_hits": 40,
+        "fr_hits": 1
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 4
+    },
+    {
+      "path": "briefing-general-tech-2026/07-agi-governance/10-trump-xi-summit.md",
+      "corpus": "briefing-general-tech-2026",
+      "title": "Trump–Xi summit (planned 24/09)",
+      "sha256": "d6073a2b4e9e27a1cceaf2a627090b0a64da201168c93becdc88022577e28d79",
+      "body_len": 4221,
+      "excerpt_300": "Trump–Xi summit (planned 24/09) <a id=\"g08-10\"></a> 8.10 Trump–Xi summit (planned 24/09) One day after the scheduled Security Council briefing, the bilateral track reaches its own scheduled peak: a Trump–Xi summit planned for September 24, 2026, in Washington. As with the Altman briefing, this is re",
+      "lang": {
+        "en_hits": 247,
+        "fr_hits": 1
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 5
+    },
+    {
+      "path": "briefing-ia-2026/05-xai-microsoft/11-precursor-numbers-foundations.md",
+      "corpus": "briefing-ia-2026",
+      "title": "Precursors, productivity battleground, quantitative memo, Scout foundations",
+      "sha256": "6b16d6840ea28d92d02b5281e7213309eea32307b6a41284c2deac4223254de6",
+      "body_len": 12615,
+      "excerpt_300": "Precursors, productivity battleground, quantitative memo, Scout foundations <a id=\"s05-45\"></a> Grok 4.1 Fast: the forgotten precursor of February 19 On February 19, 2026, Grok 4.1 Fast enters preview on Copilot Studio — and this event, the oldest in the xAI–Microsoft chronology, deserves attention ",
+      "lang": {
+        "en_hits": 220,
+        "fr_hits": 1
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 6
+    },
+    {
+      "path": "clean4/34c989ee.md",
+      "corpus": "clean4",
+      "title": "34c989ee",
+      "sha256": "a8bd34bb33d7b42ccdece8ebad08ece60f8c3433e5f2c774468fa9e66bebeb6c",
+      "body_len": 627,
+      "excerpt_300": "| Python version error | sudo apt install python3.12 python3.12-venv version 3.11 up to, but not including, 3.14 | | nvidia-smi not found | Install NVIDIA drivers from https://www.nvidia.com/Download/index.aspx | | nvcc not found (CUDA) | sudo apt install nvidia-cuda-toolkit or add/usr/local/cuda/bi",
+      "lang": {
+        "en_hits": 14,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 7
+    },
+    {
+      "path": "clean_en/mindstudio/ibm-granite-4-2-3b-vs-8b-local-reasoning-model-tested.md",
+      "corpus": "clean_en",
+      "title": "What is IBM Granite 4.2 and why does it matter?",
+      "sha256": "203efa918dc971daf6d726568b1371c579ea86b62d029b4288c876b10fa6e821",
+      "body_len": 8874,
+      "excerpt_300": "<!-- source: https://www.mindstudio.ai/blog/granite-4-2-3b-8b-local-test --> What is IBM Granite 4.2 and why does it matter? Granite 4.2 is IBM’s latest family of open weight language models, released under the Apache 2.0 license in 3B, 8B, and 30B sizes. The headline feature is that even the smalle",
+      "lang": {
+        "en_hits": 204,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 8
+    },
+    {
+      "path": "collect-240926-datacamp/datacamp/qu-est-ce-que-github-le-guide-ultime-2.md",
+      "corpus": "collect-240926-datacamp",
+      "title": "qu-est-ce-que-github-le-guide-ultime",
+      "sha256": "5a6d4a651e2284f9183b7dc18980eede2429d7bdbc33abfd7de6936c3a5d6646",
+      "body_len": 7323,
+      "excerpt_300": "qu-est-ce-que-github-le-guide-ultime 1. Once the pull request is approved, open it in the Pullrequests tab. 2. Click the Mergepullrequest button. 3. Confirm the merge with Confirmmerge. Beyond the GitHub interface, you can perform most actions with Git on the command line. For example, create a loca",
+      "lang": {
+        "en_hits": 153,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 9
+    },
+    {
+      "path": "collect-240926-frandroid/frandroid/comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid-2.md",
+      "corpus": "collect-240926-frandroid",
+      "title": "comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid",
+      "sha256": "881114eba4c6fc50b1e28f6731b05bbc52769b3fbaabc92ff626e107da3ba7dd",
+      "body_len": 2402,
+      "excerpt_300": "comment-installer-steamos-sur-son-pc-le-guide-complet-atape-par-atape-frandroid In the meantime, GeForce owners have solutions. The simplest is called Bazzite, a community distribution based on Fedora that takes up the Steam Deck-style game mode and directly includes the Nvidia drivers. It covers RT",
+      "lang": {
+        "en_hits": 144,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 10
+    },
+    {
+      "path": "collect-240926-hardwarecooking/hardwarecooking/le-dlss-5-tourne-sur-une-intel-arc-140v-un-moddeur-reussit-l-improbable-mais-a-q.md",
+      "corpus": "collect-240926-hardwarecooking",
+      "title": "le-dlss-5-tourne-sur-une-intel-arc-140v-un-moddeur-reussit-l-improbable-mais-a-q",
+      "sha256": "b844e1f61466c1faf089516375295e7edbcaef2bca5482f035393311d4c30c5c",
+      "body_len": 4111,
+      "excerpt_300": "le-dlss-5-tourne-sur-une-intel-arc-140v-un-moddeur-reussit-l-improbable-mais-a-q <!-- source: https://www.hardwarecooking.fr/le-dlss-5-tourne-sur-une-intel-arc-140v-un-moddeur-reussit-limprobable-mais-a-quel-prix/ --> While the neural rendering of NVIDIA DLSS 5 is officially reserved for the most re",
+      "lang": {
+        "en_hits": 220,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 11
+    },
+    {
+      "path": "collect-240926-huggingface/huggingface/deepseek-ai-deepseek-r1-hugging-face-2.md",
+      "corpus": "collect-240926-huggingface",
+      "title": "deepseek-ai-deepseek-r1-hugging-face",
+      "sha256": "33d1431b700b2c33444b56005a3d72a612578304edfd6005fcff6c9f9ae2d274",
+      "body_len": 2591,
+      "excerpt_300": "deepseek-ai-deepseek-r1-hugging-face 1. Set the temperature within the range of 0.5-0.7 (0.6 is recommended) to prevent endless repetitions or incoherent outputs. 2. Avoid adding a system prompt; all instructions should be contained within the user prompt. 3. For mathematical problems, it is advisab",
+      "lang": {
+        "en_hits": 87,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 12
+    },
+    {
+      "path": "collect-240926-korben/korben/gemini-arrive-sur-windows-avec-quelques-limites-korben.md",
+      "corpus": "collect-240926-korben",
+      "title": "Gemini arrives on Windows, with some limitations",
+      "sha256": "0cde7baa1e2368ab5657c62878935f2e9d93e03d7737ff0ff015f1a56851ff39",
+      "body_len": 3159,
+      "excerpt_300": "Gemini arrives on Windows, with some limitations <!-- source: https://korben.info/gemini-arrive-sur-windows-avec-quelques-limites.html --> Gemini arrives on Windows, with some limitations What to remember AI-generated summary 1. Google launches the official Gemini app for Windows, activatable via Al",
+      "lang": {
+        "en_hits": 181,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 13
+    },
+    {
+      "path": "collect-240926-mindstudio/mindstudio/run-qwen-3-8-flash-next-locally-on-quad-rtx-3090s-with-vllm-2.md",
+      "corpus": "collect-240926-mindstudio",
+      "title": "run-qwen-3-8-flash-next-locally-on-quad-rtx-3090s-with-vllm",
+      "sha256": "7cd3f2173480a25416a0c1a1164cfd2a2e11f4101ed95e48c93b6b26f55bdc98",
+      "body_len": 1505,
+      "excerpt_300": "run-qwen-3-8-flash-next-locally-on-quad-rtx-3090s-with-vllm What quantization format does Qwen 3.8 Flash Next use for local deployment? The commonly used local quant is INT4, specifically a W4A16 format produced by Vinnie AI, which keeps vision input support intact while reducing VRAM requirements e",
+      "lang": {
+        "en_hits": 77,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 14
+    },
+    {
+      "path": "collect-240926-misc/misc/claude-opus-5-5-et-gpt-6-sol-sortent-le-maame-jour-anthropic-et-openai-ont-du-mal-a-a-rale.md",
+      "corpus": "collect-240926-misc",
+      "title": "claude-opus-5-5-et-gpt-6-sol-sortent-le-maame-jour-anthropic-et-openai-ont-du-mal-a-a-ralentir-a-l-i",
+      "sha256": "9f44bc6c6592388402f1f5b2a5a110f27b429514d77b2ccfe265ddc7311d0024",
+      "body_len": 6867,
+      "excerpt_300": "claude-opus-5-5-et-gpt-6-sol-sortent-le-maame-jour-anthropic-et-openai-ont-du-mal-a-a-ralentir-a-l-i <!-- source: https://www.numerama.com/tech/2338131-claude-opus-5-5-et-gpt-6-sol-sortent-le-meme-jour-anthropic-et-openai-ont-du-mal-a-ralentir-lia.html --> It’s rare to see the two leaders of a secto",
+      "lang": {
+        "en_hits": 200,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 15
+    },
+    {
+      "path": "collect-240926-nerdykings/nerdykings/deepseek-harness-la-fin-de-claude-code-1.md",
+      "corpus": "collect-240926-nerdykings",
+      "title": "DeepSeek Harness: The End Of Claude Code?",
+      "sha256": "489e9148d970233e54feaebe95d7182f7aecca81a76baf1c88d17b508541f289",
+      "body_len": 7543,
+      "excerpt_300": "DeepSeek Harness: The End Of Claude Code? <!-- source: https://www.nerdykings.com/blog/deepseek-harness-fin-claude-code.html --> DeepSeek Harness: The End Of Claude Code? DeepSeek has just released a project that could become far more important than just another coding agent: Harness. At first glanc",
+      "lang": {
+        "en_hits": 260,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 16
+    },
+    {
+      "path": "collect-240926-storagereview/storagereview/fr-review-from-database-and-virtualized-workloads-to-backup-dell-poweredge-r4715-92e34903-3.md",
+      "corpus": "collect-240926-storagereview",
+      "title": "fr-review-from-database-and-virtualized-workloads-to-backup-dell-poweredge-r4715-92e34903",
+      "sha256": "e6465571b1ce4e0faaee2917807cc3c6fcb3624ca4617616249f70d5e83d347a",
+      "body_len": 7773,
+      "excerpt_300": "fr-review-from-database-and-virtualized-workloads-to-backup-dell-poweredge-r4715-92e34903 The 32-core 9335 model is the most powerful in our range and offers the greatest flexibility for compute-intensive workloads. The 24-core 9255 model comes closest to the best price-performance ratio observed in",
+      "lang": {
+        "en_hits": 170,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 17
+    },
+    {
+      "path": "collect-240926-tomshardware/tomshardware/intel-core-ultra-7-270k-plus-review-back-from-the-brink-2.md",
+      "corpus": "collect-240926-tomshardware",
+      "title": "intel-core-ultra-7-270k-plus-review-back-from-the-brink",
+      "sha256": "4358276a3742fcd1ad07fbde13d902a21954aae487a8078c201b2a5c39d265df",
+      "body_len": 6770,
+      "excerpt_300": "intel-core-ultra-7-270k-plus-review-back-from-the-brink Intel describes iBOT as translating “other x86” to “Intel x86.” You can think of it as a translation layer along the lines of something like Microsoft Prism, but we’re not moving from one ISA to another. Instead, Intel is optimizing instruction",
+      "lang": {
+        "en_hits": 245,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 18
+    },
+    {
+      "path": "collect-240926-vision-ia/vision-ia/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant-1.md",
+      "corpus": "collect-240926-vision-ia",
+      "title": "**🗞️MORE NEWS**",
+      "sha256": "b83c7a0662b5a5522146ea00f2c52e3346e504742d351d4b305076a4fbb6d0ad",
+      "body_len": 7860,
+      "excerpt_300": "🗞️MORE NEWS <!-- source: https://vision-ia.beehiiv.com/p/une-ia-s-est-invent-de-faux-comptes-pour-faire-approuver-son-code-malveillant --> 🗞️MORE NEWS HeyGen's co-founder was replaced by his own AI clone Wayne Liang was going on paternity leave. Rather than cancel his sales meetings, he hooked HeyGe",
+      "lang": {
+        "en_hits": 213,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 19
+    },
+    {
+      "path": "collect-250926-servers-hardware/servers-hardware/minisforum-ms-02-ultra-review-the-new-home-lab-king-1.md",
+      "corpus": "collect-250926-servers-hardware",
+      "title": "minisforum-ms-02-ultra-review-the-new-home-lab-king",
+      "sha256": "91f02e4ac98fde6061eac75bf08414abe833710b84e4fa1a683bd9851570823d",
+      "body_len": 7882,
+      "excerpt_300": "minisforum-ms-02-ultra-review-the-new-home-lab-king Over the past 18 months or so, we have seen several mini-PC vendors put together small form factor systems designed for (or at least marketed to) the AI development crowd. With this being a quickly growing and fairly lucrative market, there continu",
+      "lang": {
+        "en_hits": 194,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 20
+    },
+    {
+      "path": "collect-260926-mikrotik/mikrotik/questions-1134601-unable-to-establish-link-between-mikrotik-router-and-mellanox-d2c9e7cd.md",
+      "corpus": "collect-260926-mikrotik",
+      "title": "questions-1134601-unable-to-establish-link-between-mikrotik-router-and-mellanox--d2c9e7cd",
+      "sha256": "7de2f221a34a3ee168b90cb59708f3b2a0f9a4ed3d617b3b7d099fa534801bf9",
+      "body_len": 1041,
+      "excerpt_300": "questions-1134601-unable-to-establish-link-between-mikrotik-router-and-mellanox--d2c9e7cd I am trying to establish a 25 GbE link between Mikrotik CCR2004-1G-12S+2XS router and a server running Windows Server 2022 with Mellanox NIC (MCX512A-ADAT). For cabling, I tried using the official Mikrotik DAC ",
+      "lang": {
+        "en_hits": 39,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 21
+    },
+    {
+      "path": "collect-260926-rattrapage/rattrapage/msi-slyly-shows-off-an-upcoming-dlc-amd-epyc-venice-platform-with-cd182-s6091-x2-servers-a.md",
+      "corpus": "collect-260926-rattrapage",
+      "title": "msi-slyly-shows-off-an-upcoming-dlc-amd-epyc-venice-platform-with-cd182-s6091-x2-servers-and-racks",
+      "sha256": "7b60f7f56b45dcfc4e0515cf64c70c5f06e22a9f080649b9af46c19ed8e3579b",
+      "body_len": 7321,
+      "excerpt_300": "msi-slyly-shows-off-an-upcoming-dlc-amd-epyc-venice-platform-with-cd182-s6091-x2-servers-and-racks One of the all-time classic activities at Computex is playing “spot the unreleased hardware.” While processor vendors such as Intel, AMD, and NVIDIA largely try to keep everything under wraps until the",
+      "lang": {
+        "en_hits": 259,
+        "fr_hits": 2
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 22
+    },
+    {
+      "path": "collect-261001-automatisation-infra/automatisation-infra/skills-vault-napalm-netmiko-skill-md-at-049c65dff33479e1c3931497e28305300d1dafaf-geekazoid-2.md",
+      "corpus": "collect-261001-automatisation-infra",
+      "title": "skills-vault-napalm-netmiko-skill-md-at-049c65dff33479e1c3931497e28305300d1dafaf-geekazoid80-skills-",
+      "sha256": "9dde3ff7c1998a65bddea1d92e111ae410540372a19c6f9c2c777c2a0a87f3f4",
+      "body_len": 6305,
+      "excerpt_300": "skills-vault-napalm-netmiko-skill-md-at-049c65dff33479e1c3931497e28305300d1dafaf-geekazoid80-skills- | Getter | Returns | Use case | |---|---|---| | get_facts() | hostname, model, serial, OS version, uptime, interface list | Inventory baseline, version audit | | get_interfaces() | per-interface stat",
+      "lang": {
+        "en_hits": 53,
+        "fr_hits": 1
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 23
+    },
+    {
+      "path": "collect-261001-cisco/enterprise-en-cisco-vs-huawei-commands-thread-638317-100181-b20caf3c.md",
+      "corpus": "collect-261001-cisco",
+      "title": "We're sorry but web site doesn't work properly without JavaScript enabled. Please enable it to continue",
+      "sha256": "37a587f07592db275e1bdeb6f1d9361de0f0af538addc298491ad1ab60ec1116",
+      "body_len": 569,
+      "excerpt_300": "We're sorry but web site doesn't work properly without JavaScript enabled. Please enable it to continue. Huawei Enterprise Support Community User Guide English-Intl 中国站 简体中文 International English Española Français русский Europe English Española Français Login Enterprise Products, Solutions and Serv",
+      "lang": {
+        "en_hits": 14,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 24
+    },
+    {
+      "path": "collect-261001-fortinet/fortinet/document-fortigate-7-4-5-administration-guide-183352-f6edb44a.md",
+      "corpus": "collect-261001-fortinet",
+      "title": "Restoring from a USB drive",
+      "sha256": "8fb6195fc4e8acfb5955a37844b05e0d7573f8c8b1d539e988b41928558bdb32",
+      "body_len": 1197,
+      "excerpt_300": "Restoring from a USB drive Restoring from a USB drive The FortiGate firmware can be manually restored from a USB drive, or installed automatically from a USB drive after a reboot. To restore the firmware from a USB drive: 1. Copy the firmware file to the root directory on the USB drive. 2. Connect t",
+      "lang": {
+        "en_hits": 73,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 25
+    },
+    {
+      "path": "collect-261001-general-networking/general-networking/page-12251644-1.md",
+      "corpus": "collect-261001-general-networking",
+      "title": "page-12251644",
+      "sha256": "691ddbe44cd2f1afe357775919fc78ddc828b204249f1a8a75535915998705e5",
+      "body_len": 7933,
+      "excerpt_300": "page-12251644 MX Sizing Guide and Principles Click 日本語 for Japanese Use of This Document Current Firmware Version: MX 26.1.x This document is to be used to assist in the architecture and design of networks in which MX firewall appliances will be present. Key questions which this document is designed",
+      "lang": {
+        "en_hits": 193,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 26
+    },
+    {
+      "path": "collect-261001-huawei/questions-49128-2558aa0a.md",
+      "corpus": "collect-261001-huawei",
+      "title": "everyone! I want to buy a Huawei switch with GE ports, does Huawei S6720 model have GE port?",
+      "sha256": "f68740a7999aba14275e6d9dacc3372d0c0fc2c789537ce15d861037532a0532",
+      "body_len": 1063,
+      "excerpt_300": "everyone! I want to buy a Huawei switch with GE ports, does Huawei S6720 model have GE port? Did any answer help you? If so, you should accept the answer so that the question doesn't keep popping up forever, looking for an answer. Alternatively, you could provide and accept your own answer.Ron Maupi",
+      "lang": {
+        "en_hits": 66,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 27
+    },
+    {
+      "path": "collect-261001-ia-llm/ia-llm/inference-and-deployment.md",
+      "corpus": "collect-261001-ia-llm",
+      "title": "Inference & Deployment",
+      "sha256": "d0286a4c8df64303f556e224113efe500fdb03b6e03471d99f432d6b29ac946e",
+      "body_len": 1793,
+      "excerpt_300": "Inference & Deployment > For the complete documentation index, see llms.txt. Markdown versions of documentation pages are available by appending .md to page URLs; this page is available as Markdown. Inference & Deployment Learn how to save your finetuned model so you can run it in your favorite infe",
+      "lang": {
+        "en_hits": 91,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 28
+    },
+    {
+      "path": "collect-261001-meraki/r-meraki-comments-10yxmis-help-setting-up-management-vlan-be923d6f.md",
+      "corpus": "collect-261001-meraki",
+      "title": "Help setting up Management VLAN",
+      "sha256": "2808346f9d8752d69b8f43721c7ce13c43e5dd3a9231b857c279e2631c987264",
+      "body_len": 3780,
+      "excerpt_300": "Help setting up Management VLAN I need some help setting up a correct management VLAN. I am currently not using one and running into an issue that is document here (https://documentation.meraki.com/MR/Wireless_Troubleshooting/Wireless_Issue_Resolution_Guide#SSIDs_i..) on on why I don't get an IP wit",
+      "lang": {
+        "en_hits": 252,
+        "fr_hits": 1
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 29
+    },
+    {
+      "path": "collect-261001-mikrotik/mikrotik/questions-588036-mikrotik-download-limited-c6605f5f.md",
+      "corpus": "collect-261001-mikrotik",
+      "title": "questions-588036-mikrotik-download-limited-c6605f5f",
+      "sha256": "cc3edc69849cef6cf253c9ce15ee2e9bfca4c954b6c0bdf702aa6aac047867a3",
+      "body_len": 1285,
+      "excerpt_300": "questions-588036-mikrotik-download-limited-c6605f5f Server Fault is part of Stack Overflow’s open communities: specialist spaces where curiosity is welcome, knowledge is shared freely, and the best answers rise to the top. This question shows research effort; it is useful and clear 4 This question d",
+      "lang": {
+        "en_hits": 79,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 30
+    },
+    {
+      "path": "collect-261001-opnsense-pfsense/opnsense-pfsense/anselem-okeke-homelab-blob-head-opnsense-opnsense-firewall-setup-md-bed1edb1-1.md",
+      "corpus": "collect-261001-opnsense-pfsense",
+      "title": "anselem-okeke-homelab-blob-head-opnsense-opnsense-firewall-setup-md-bed1edb1",
+      "sha256": "f7fa4fc9f2c715c4eb627a3f264e5f8b23799f0c1f9e39ddde66f21a0fb140b7",
+      "body_len": 8022,
+      "excerpt_300": "anselem-okeke-homelab-blob-head-opnsense-opnsense-firewall-setup-md-bed1edb1 This document describes the step-by-step setup of OPNsense as the firewall/router layer for the homelab environment. The goal is to provide: Central firewall and routing control LAN/WAN separation DHCP and DNS services VLAN",
+      "lang": {
+        "en_hits": 66,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 31
+    },
+    {
+      "path": "collect-261001-rattrapage/c-en-us-td-docs-unified-computing-ucs-ucs-cvds-flexpod-datacenter-aci-sap-netapp-1dd1622b.md",
+      "corpus": "collect-261001-rattrapage",
+      "title": "Published: April 2020",
+      "sha256": "db1ac5d4c242e3914aaf5dbbd4f8a37161df4b6b075a4b13b829403da8322100",
+      "body_len": 112535,
+      "excerpt_300": "Published: April 2020 About the Cisco Validated Design Program The Cisco Validated Design (CVD) program consists of systems and solutions designed, tested, and documented to facilitate faster, more reliable, and more predictable customer deployments. For more information, go to: http://www.cisco.com",
+      "lang": {
+        "en_hits": 131,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 32
+    },
+    {
+      "path": "collect-261001-unifi-ubiquiti/unifi-ubiquiti/hc-en-us-articles-12646699585047-unifi-gateway-openvpn-site-to-site-b4ade3b7.md",
+      "corpus": "collect-261001-unifi-ubiquiti",
+      "title": "hc-en-us-articles-12646699585047-unifi-gateway-openvpn-site-to-site-b4ade3b7",
+      "sha256": "e6fcbd01382589ce517437af6391ed4d4c9d6ba296c79d333b4b3f213143c0f5",
+      "body_len": 2149,
+      "excerpt_300": "hc-en-us-articles-12646699585047-unifi-gateway-openvpn-site-to-site-b4ade3b7 UniFi Gateway - OpenVPN Site-to-Site OpenVPN is a Site-to-Site VPN that uses a 2048 bit static key for authentication. It can be configured in the VPN section of your Network application settings. Requirements A UniFi Gatew",
+      "lang": {
+        "en_hits": 105,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 33
+    },
+    {
+      "path": "collect-261121-veille-ia/Datacenters_Infra/the-ai-credit-blast-radius-morgan-stanley-exposes-the-risks-behind-ai-risks.md",
+      "corpus": "collect-261121-veille-ia",
+      "title": "The AI Credit Blast Radius: Morgan Stanley Exposes the Risks Behind… | AI Risks",
+      "sha256": "61c0504817703873d80be860f06c8e016c0c7cfd5f3d6f410142a25e18f59825",
+      "body_len": 835,
+      "excerpt_300": "The AI Credit Blast Radius: Morgan Stanley Exposes the Risks Behind the Data-Centre Debt Boom Summary Morgan Stanley research examines data-centre financing and finds a gap between the promise of collateral and its actual value, with $45.6 billion of high-yield debt tied to a large construction pipe",
+      "lang": {
+        "en_hits": 37,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 34
+    },
+    {
+      "path": "collect-261201-veille-ia/Microsoft_Actu/microsoft-s-mai-code-2-1-hits-arena-s-top-13-at-5-of-claude-s-price.md",
+      "corpus": "collect-261201-veille-ia",
+      "title": "Microsoft's MAI-Code-2.1 Hits Arena's Top 13 at 5% of Claude's Price",
+      "sha256": "311d64eaadd1f85b1ac1a726fb7c7e93fab16401da33539915c1d0b7322c4618",
+      "body_len": 2232,
+      "excerpt_300": "Microsoft's MAI-Code-2.1 Hits Arena's Top 13 at 5% of Claude's Price Takeaways MAI-Code-2.1 debuts at Code Arena WebDev #13 overall with 1717 points. Microsoft AI becomes the #6 frontier lab on the WebDev leaderboard. Ranks #7 Fullstack, #8 Data and Analytics, #8 Consumer Product, #11 HTML. Beats Ge",
+      "lang": {
+        "en_hits": 82,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 35
+    },
+    {
+      "path": "collect-261217-urls/www-havoptic-com/claude-code-v2-1-349.md",
+      "corpus": "collect-261217-urls",
+      "title": "Claude Code v2.1.349",
+      "sha256": "893133db14c12be068dd65efffbabbbab8234b1182cc5dbde65fa682c640ad44",
+      "body_len": 15329,
+      "excerpt_300": "Claude Code v2.1.349 Claude Code v2.1.349 was released on December 16, 2026. Previous: Claude Code v2.1.348 Next: Claude Code v2.1.350 Summary Claude Code 2.1.349 is here: MCP event subscriptions in beta, a built-in Claude API docs plugin, and a fresh batch of fixes for shell, session, and sandbox q",
+      "lang": {
+        "en_hits": 168,
+        "fr_hits": 1
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 36
+    },
+    {
+      "path": "collect-261217-veille-ia/arstechnica/hands-on-with-microsoft-s-faster-lighter-rust-based-xbox-pc-app.md",
+      "corpus": "collect-261217-veille-ia",
+      "title": "Hands-on with Microsoft’s faster, lighter, Rust-based Xbox PC app",
+      "sha256": "87583f5d0ec493a6dc37db32f3b2513ff3775757a0cd28550cc36727a99db6b0",
+      "body_len": 1714,
+      "excerpt_300": "Hands-on with Microsoft’s faster, lighter, Rust-based Xbox PC app A new Rust version of Microsoft's Xbox PC application is available for eligible Xbox Insider members. The Rust rewrite comes after Microsoft's November pledge for a \"faster, simpler Xbox experience.\" The update claims massive efficien",
+      "lang": {
+        "en_hits": 99,
+        "fr_hits": 1
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 37
+    },
+    {
+      "path": "collect-261218-datacenter/docs-delta-io/table-utility-commands.md",
+      "corpus": "collect-261218-datacenter",
+      "title": "Table utility commands",
+      "sha256": "9c53deef8ce826d8ff2a74a6ff674e7c00da75788c7e70bea9c6dd84303e6960",
+      "body_len": 18299,
+      "excerpt_300": "Table utility commands Delta tables support a number of utility commands. For many Delta Lake operations, you enable integration with Apache Spark DataSourceV2 and Catalog APIs (since 3.0) by setting configurations when you create a new SparkSession. See Configure SparkSession. Remove files no longe",
+      "lang": {
+        "en_hits": 168,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 38
+    },
+    {
+      "path": "collect-261218-urls/ouiheberg-com/how-to-install-iis-on-windows-server-documentation.md",
+      "corpus": "collect-261218-urls",
+      "title": "How to install IIS on Windows Server - Documentation",
+      "sha256": "4708b4c233df54e8b7e949fb4eb02e5582353c94a885e2dae4d2b7e41801b07d",
+      "body_len": 10550,
+      "excerpt_300": "How to install IIS on Windows Server - Documentation How to install IIS on Windows Server IIS (Internet Information Services) is Microsoft's web server, included in Windows Server at no extra license cost. This guide shows how to install IIS on a Windows Server 2025 VPS with Server Manager, PowerShe",
+      "lang": {
+        "en_hits": 129,
+        "fr_hits": 2
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 39
+    },
+    {
+      "path": "collect-261218-veille-ia/arstechnica/russia-lured-foreigners-to-fight-in-ukraine-using-silicon-valley-s-ai-tools.md",
+      "corpus": "collect-261218-veille-ia",
+      "title": "Russia lured foreigners to fight in Ukraine using Silicon Valley's AI tools",
+      "sha256": "da52903324b77725db409c68494c3ea306b5a525ef19d027daf62f03f555a3d2",
+      "body_len": 1076,
+      "excerpt_300": "Russia lured foreigners to fight in Ukraine using Silicon Valley's AI tools A shadowy operation trying to recruit foreign nationals to fight for the Russian military in Ukraine used AI-generated images, vibe-coded software, and social media apps such as Facebook and Instagram. This revelation comes ",
+      "lang": {
+        "en_hits": 51,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 40
+    },
+    {
+      "path": "collect-261219-sujets/resistancezero-com/data-center-fire-protection-detection-suppression-lithium-ion.md",
+      "corpus": "collect-261219-sujets",
+      "title": "Data Center Fire Protection: Detection, Suppression, Lithium-ion",
+      "sha256": "ca36779b515db2b2cce1eead1a58742db914bb4ea79ccd4f2011658c241c6c91",
+      "body_len": 34331,
+      "excerpt_300": "Data Center Fire Protection: Detection, Suppression, Lithium-ion Fire protection in a data center has four jobs, in this order: detect a fire while it is still smoke, confirm it before acting, put it out without destroying the equipment it protects, and get people out. Lithium-ion batteries add a fi",
+      "lang": {
+        "en_hits": 146,
+        "fr_hits": 1
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 41
+    },
+    {
+      "path": "collect-261219-urls/www-se-com/ap9547-installation-guide-and-requirements-schneider-electric-egypt-and-north-ea.md",
+      "corpus": "collect-261219-urls",
+      "title": "AP9547 installation guide and requirements | Schneider Electric Egypt and North East Africa",
+      "sha256": "f0d695e325e004eb0f01dbb90e2803b8544a1c87a3446f2bae027013b462b6c9",
+      "body_len": 5003,
+      "excerpt_300": "AP9547 installation guide and requirements | Schneider Electric Egypt and North East Africa This following document provides basic information on how to do the installation and initial setup of the AP9547 network management card. Further more, this document contains details on the required UPS firmw",
+      "lang": {
+        "en_hits": 232,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 42
+    },
+    {
+      "path": "collect-261219-veille-ia/techcrunch/sequoia-s-returns-hold-up-most-of-its-peers-do-not-uc-s-portfolio-indicates.md",
+      "corpus": "collect-261219-veille-ia",
+      "title": "Sequoia’s returns hold up, most of its peers do not, UC’s portfolio indicates",
+      "sha256": "2c3fbd731133903b386cbe25cdfb750fd0d19e2aebd17e7832c67e6b8669fde3",
+      "body_len": 6247,
+      "excerpt_300": "Sequoia’s returns hold up, most of its peers do not, UC’s portfolio indicates Sequoia Capital has weathered a bumpy couple of years. Roelof Botha was abruptly voted out as the firm’s senior steward last fall, with Pat Grady and Alfred Lin taking the reins. This fall, the firm dialed back much of the",
+      "lang": {
+        "en_hits": 214,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 43
+    },
+    {
+      "path": "collect-261220-veille-ia/wired/your-phone-now-comes-with-a-feature-to-cure-your-motion-sickness.md",
+      "corpus": "collect-261220-veille-ia",
+      "title": "Your Phone Now Comes With a Feature to Cure Your Motion Sickness",
+      "sha256": "688ccffeaa2bccdeb231d4cdd0124acdfa7f98ae9159470f75db37641a93c566",
+      "body_len": 4738,
+      "excerpt_300": "Your Phone Now Comes With a Feature to Cure Your Motion Sickness Motion sickness isn't a pleasant experience for those affected—whether in a car, on a boat, or on a train. The problem, which is accompanied by dizziness and nausea, is thought to be caused by a mismatch between the inner ear (which te",
+      "lang": {
+        "en_hits": 246,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 44
+    },
+    {
+      "path": "collect-261221-veille-ia/openai/how-we-built-intelligent-ui-in-chatgpt.md",
+      "corpus": "collect-261221-veille-ia",
+      "title": "How we built Intelligent UI in ChatGPT",
+      "sha256": "07231a4395aa76b1525648339d08dae12f5b1b37f2b31eaebe7aacb07f337d45",
+      "body_len": 21247,
+      "excerpt_300": "How we built Intelligent UI in ChatGPT There’s almost no limit to the kinds of questions and tasks people bring to ChatGPT. In the four years since launching it, our models have become much more capable of answering questions and getting things done, mostly in text. Eventually, the answer format its",
+      "lang": {
+        "en_hits": 221,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 45
+    },
+    {
+      "path": "collect-271126-veille-ia/Autres/sensenova-u1-6-writes-clean-text-into-images-and-checks-its-own-work-promptlab.md",
+      "corpus": "collect-271126-veille-ia",
+      "title": "SenseNova U1.6 writes clean text into images and checks its own work — PromptLab",
+      "sha256": "6e9ab270e719d462cfd66ab20291f4725cf934d86cf8efe791670da33b713edc",
+      "body_len": 6158,
+      "excerpt_300": "SenseNova U1.6 writes clean text into images and checks its own work — PromptLab SenseNova U1.6 was released by the Chinese company SenseTime on 23 November 2026. It is an open image model under the Apache 2.0 licence, so you can use its outputs commercially. ComfyUI supports it natively and shipped",
+      "lang": {
+        "en_hits": 255,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "sensenova pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 46
+    },
+    {
+      "path": "collect-benchmarks/benchmarks/mimo-v2-6-flash.md",
+      "corpus": "collect-benchmarks",
+      "title": "MiMo V2.6 Flash — pricing, benchmarks & speed",
+      "sha256": "c9d52644acce5665bf384d37d2af8695cc58a5fc96137788acb3c5b0f50fcbba",
+      "body_len": 4657,
+      "excerpt_300": "MiMo V2.6 Flash — pricing, benchmarks & speed Metadata Source : https://commandcode.ai/models/mimo-v2-6-flash Site : CommandCode Type : Benchmark Language : en Verification status : ✅ reachable Collection date : 2026-09-23 Full summary This Command Code page profiles Xiaomi's MiMo V2.6 Flash (xiaomi",
+      "lang": {
+        "en_hits": 92,
+        "fr_hits": 1
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "mimo pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 47
+    },
+    {
+      "path": "collect-huggingface/huggingface/orcarouter-glm-5-3-flash-uncensored-fp8.md",
+      "corpus": "collect-huggingface",
+      "title": "GLM-5.3-Flash-Uncensored-FP8 - Hugging Face model card",
+      "sha256": "460e540d69aedb6f3f590d4448a44aac1b15aa78bfa64efaa77b22e7c752410f",
+      "body_len": 3987,
+      "excerpt_300": "GLM-5.3-Flash-Uncensored-FP8 - Hugging Face model card Metadata Source : https://huggingface.co/orcarouter/GLM-5.3-Flash-Uncensored-FP8 Site : Hugging Face Type : Model card Language : en Verification status : ✅ reachable (files gated behind a click-through agreement; model card fully accessible) Co",
+      "lang": {
+        "en_hits": 81,
+        "fr_hits": 2
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "glm-5 pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 48
+    },
+    {
+      "path": "collect-korben/korben/claude-code-depot-malveillant-prompt-injection.md",
+      "corpus": "collect-korben",
+      "title": "Un dépôt GitHub trop propre suffit à pirater Claude Code",
+      "sha256": "d40c1b6bf165cb6bc0fec9e4d9194acbc7fc7b105fd524a3a9f7b6b9130569f7",
+      "body_len": 5327,
+      "excerpt_300": "Un dépôt GitHub trop propre suffit à pirater Claude Code Metadata Source : https://korben.info/claude-code-depot-malveillant-prompt-injection.html Site : Korben.info Type : Article Language : fr (original) / summary in English Verification status : ✅ reachable Collection date : 2026-09-23 Full summa",
+      "lang": {
+        "en_hits": 189,
+        "fr_hits": 2
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "depot pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 49
+    },
+    {
+      "path": "collect-mindstudio/mindstudio/ai-coding-agent-project-cost-breakdown.md",
+      "corpus": "collect-mindstudio",
+      "title": "What Does It Really Cost to Build an App With an AI Coding Agent?",
+      "sha256": "e5ade15d8f4205f1ad116d551c18e3066722011c06238cc4eb1a437eda9b9f3d",
+      "body_len": 6967,
+      "excerpt_300": "What Does It Really Cost to Build an App With an AI Coding Agent? Metadata Source : https://www.mindstudio.ai/blog/ai-coding-agent-project-cost-breakdown Site : MindStudio Type : Article Language : en Verification status : ✅ reachable Collection date : 2026-09-23 Full summary This article gives a re",
+      "lang": {
+        "en_hits": 200,
+        "fr_hits": 1
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "really pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 50
+    },
+    {
+      "path": "collect-opencode-docs/opencode-docs/test.md",
+      "corpus": "collect-opencode-docs",
+      "title": "OpenCode Data – test model page - opencode documentation",
+      "sha256": "ef2348ec5c50d9a762f1fd65e9ddf0fe3d6f8a121e5e615d8915b300a8978707",
+      "body_len": 4299,
+      "excerpt_300": "OpenCode Data – test model page - opencode documentation Metadata Source : https://opencode.ai/fr/data/unknown/test Site : opencode.ai Type : Documentation Language : en Verification status : ✅ reachable Collection date : 2026-09-23 Full summary This page is part of OpenCode Data, a public analytics",
+      "lang": {
+        "en_hits": 96,
+        "fr_hits": 2
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "opencode pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 51
+    },
+    {
+      "path": "collect-presse-fr/presse-fr/adoption-ia-france-4e-place.md",
+      "corpus": "collect-presse-fr",
+      "title": "Adoption de l'IA : la France s'installe à la 4ᵉ place du classement mondial",
+      "sha256": "e46af3a3ba86d749ae2ec91e7c986d8298f2ce2bce97cc1424c1e889e1678d0a",
+      "body_len": 4821,
+      "excerpt_300": "Adoption de l'IA : la France s'installe à la 4ᵉ place du classement mondial Metadata Source : https://www.blogdumoderateur.com/adoption-ia-france-4e-place-classement-mondial/ Site : BDM (Blog du Modérateur) Type : Article de presse Language : fr (original) / summary in English Verification status : ",
+      "lang": {
+        "en_hits": 164,
+        "fr_hits": 10
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "adoption pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 52
+    },
+    {
+      "path": "collect-tutoriels/tutoriels/kimi-k3-tutorial.md",
+      "corpus": "collect-tutoriels",
+      "title": "Kimi K3 : fonctionnalités, benchmarks, API et 5 exemples pratiques",
+      "sha256": "e7ab19ebdd1c5b4b6ad35e5194cf0f0f1b7f7f495b71ab3402755970e9f4702d",
+      "body_len": 4902,
+      "excerpt_300": "Kimi K3 : fonctionnalités, benchmarks, API et 5 exemples pratiques Metadata Source : https://www.datacamp.com/fr/tutorial/kimi-k3-tutorial Site : DataCamp Type : Tutorial Language : fr Verification status : ✅ reachable Collection date : 2026-09-23 Full summary This practical DataCamp tutorial (autho",
+      "lang": {
+        "en_hits": 125,
+        "fr_hits": 2
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "kimi pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 53
+    },
+    {
+      "path": "etape10-phasea-news-tech/00-news-tech/apple-surprise-and-shine-event-9-september-2026.md",
+      "corpus": "etape10-phasea-news-tech",
+      "title": "Apple — \"Surprise and Shine\" event (9 September 2026)",
+      "sha256": "6f6840b754c92afacac3269ad64d5829fe34b29ed33205818334d168912d7a8a",
+      "body_len": 7985,
+      "excerpt_300": "Apple — \"Surprise and Shine\" event (9 September 2026) 1 September 2026 — Anthropic released Claude Fable 5.1 (general availability on the Claude API, AWS, Google Cloud and Azure at $10 input / $50 output per MTok, with cache-read pricing cut 75% to $0.25/MTok) and Claude Mythos 5.1, restricted to \"v",
+      "lang": {
+        "en_hits": 108,
+        "fr_hits": 3
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "apple pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 54
+    },
+    {
+      "path": "etape10-phaseb-news-mobile/00-news-mobile/b23-mid-range-budget-wave-febsept-2026.md",
+      "corpus": "etape10-phaseb-news-mobile",
+      "title": "B23. Mid-range & budget wave (Feb–Sept 2026)",
+      "sha256": "d6c0742c66bdcf9736827402eb868900dee76636250e846a4ab2073c5165da88",
+      "body_len": 6976,
+      "excerpt_300": "B23. Mid-range & budget wave (Feb–Sept 2026) B23. Mid-range & budget wave (Feb–Sept 2026) Samsung Galaxy A series (A56/A36 generation successors): 2026 refreshes kept the mid-range formula — 120Hz AMOLED, 5,000 mAh, OIS main cameras, 4–6 years of updates; pricing stable in most regions [secondary]. ",
+      "lang": {
+        "en_hits": 67,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "b23 pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 55
+    },
+    {
+      "path": "etape10-phasec-news-pc-mac/00-news-pc-mac/28-nintendo-2026-full-news-roundup.md",
+      "corpus": "etape10-phasec-news-pc-mac",
+      "title": "28. Nintendo 2026 — Full News Roundup",
+      "sha256": "a818e10adab6ac0c5a95e879665274eb9a22bbf85ce6b9f3869363107659600c",
+      "body_len": 4229,
+      "excerpt_300": "28. Nintendo 2026 — Full News Roundup 28. Nintendo 2026 — Full News Roundup | Date | Event | Provenance | |---|---|---| | 2026-02 | (Q3 FY results window) Take-Two/Nintendo reporting season; GTA VI Nov 19 reaffirmed | [secondary] | | 2026-06-30 | Reporting window close for Nintendo's August financia",
+      "lang": {
+        "en_hits": 30,
+        "fr_hits": 1
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "nintendo pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 56
+    },
+    {
+      "path": "etape10-phased-news-sport/00-news-sport/14-formula-1-cycling-athletics-and-other-sports.md",
+      "corpus": "etape10-phased-news-sport",
+      "title": "14. Formula 1, cycling, athletics and other sports",
+      "sha256": "4f5edbafc984fcc5abb67deb64f495b9975b5ff2bddbcba898f18e51e9cd4a08",
+      "body_len": 2799,
+      "excerpt_300": "14. Formula 1, cycling, athletics and other sports 14. Formula 1, cycling, athletics and other sports Formula 1 2026 — standings at cutoff (updated 2026-09-16, season in progress). The season ran under new technical regulations: new power units with a much larger electric component and active aerody",
+      "lang": {
+        "en_hits": 63,
+        "fr_hits": 2
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "formula pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 57
+    },
+    {
+      "path": "etape10-phasee-news-world/00-news-world/overview.md",
+      "corpus": "etape10-phasee-news-world",
+      "title": "Etape 10E — World News: Wars, Geopolitics, Elections, Economy, Fortunes (February 2026 – 22 September 2026)",
+      "sha256": "6f29afa9475a1134428d6b31c93949422252ba7a3f5f7e78da5fc89bcb1578b8",
+      "body_len": 5355,
+      "excerpt_300": "Etape 10E — World News: Wars, Geopolitics, Elections, Economy, Fortunes (February 2026 – 22 September 2026) Phase: 10E (News — World: conflicts, geopolitics, diplomacy, elections, economy, fortunes) Coverage period: 1 February 2026 → 22 September 2026 (cutoff). Events announced or scheduled after 22",
+      "lang": {
+        "en_hits": 107,
+        "fr_hits": 5
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "etape pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 58
+    },
+    {
+      "path": "etape10-phasef-news-buzz/00-news-buzz/1-3-april-2026.md",
+      "corpus": "etape10-phasef-news-buzz",
+      "title": "1.3 April 2026",
+      "sha256": "1f1a628ab58439e4074a4a5d6e4263e6643b998c5b01b3b74ca53d74d6653ebf",
+      "body_len": 6171,
+      "excerpt_300": "1.3 April 2026 1.3 April 2026 2026-04-03 — *The Super Mario Galaxy Movie* opened theatrically [secondary]. 2026-04-17/22/24 — *Pragmata* (Capcom) release window reported differently by different outlets (April 17, 22, or 24) — conflict registered in §8 [secondary]. 2026-04-24 — *Michael* (Michael Ja",
+      "lang": {
+        "en_hits": 62,
+        "fr_hits": 2
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "april pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 59
+    },
+    {
+      "path": "etape10-phaseg-news-science/00-news-science/6-deep-dive-energy-science-oceans-environment.md",
+      "corpus": "etape10-phaseg-news-science",
+      "title": "6. Deep dive — Energy science, oceans & environment",
+      "sha256": "fc7326b3708d9461963914e69266707003dbfeab2af935ca391eaaa79d3f17ee",
+      "body_len": 5044,
+      "excerpt_300": "6. Deep dive — Energy science, oceans & environment 6. Deep dive — Energy science, oceans & environment 6.1 Fusion: simulations, groundbreakings, and cold magnets Inertia Enterprises (Sept 18, 2026): LLNL-spinoff startup's \"virtual shot\" — high-fidelity simulation using NIF-benchmarked codes — model",
+      "lang": {
+        "en_hits": 60,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "deep pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 60
+    }
+  ]
+}
