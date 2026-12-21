@@ -62,6 +62,7 @@
 - `tests/test_doctor.py`
 - `tests/test_integration.py`
 - `tests/test_observability_ui.py`
+- `tests/test_propose_holdout_v4.py`
 - `tests/test_rag_contract.py`
 - `tests/test_search_enrich.py`
 - `tests/test_secrets.py`

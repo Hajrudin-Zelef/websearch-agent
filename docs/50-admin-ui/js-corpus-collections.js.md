@@ -43,6 +43,7 @@
 - `tests/test_corpus_mobile.py`
 - `tests/test_corpus_overlay.py`
 - `tests/test_corpus_ui.py`
+- `tests/test_propose_holdout_v4.py`
 
 ## Points de vigilance
 

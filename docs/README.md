@@ -239,5 +239,6 @@ Index genere par `scripts/gen_docs.py`.
 - [`scripts/gen_docs.py`](60-operations/scripts/gen_docs.md)
 - [`scripts/licenses.py`](60-operations/scripts/licenses.md)
 - [`scripts/migrate.py`](60-operations/scripts/migrate.md)
+- [`scripts/propose_holdout_v4.py`](60-operations/scripts/propose_holdout_v4.md)
 - [`scripts/soak.py`](60-operations/scripts/soak.md)
 - [`scripts/test_sources.py`](60-operations/scripts/test_sources.md)

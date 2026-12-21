@@ -68,6 +68,7 @@
 - `tests/test_metrics_ui.py`
 - `tests/test_no_silent_errors.py`
 - `tests/test_observability_ui.py`
+- `tests/test_propose_holdout_v4.py`
 - `tests/test_public_docs.py`
 - `tests/test_rag_contract.py`
 - `tests/test_rag_eval.py`

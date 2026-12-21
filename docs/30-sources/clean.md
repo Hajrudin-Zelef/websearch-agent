@@ -33,6 +33,7 @@
 - `tests/test_corpus.py`
 - `tests/test_corpus_verify.py`
 - `tests/test_crosslingual.py`
+- `tests/test_propose_holdout_v4.py`
 - `tests/test_provider_breaker.py`
 - `tests/test_rate_limit.py`
 - `tests/test_source_groups.py`

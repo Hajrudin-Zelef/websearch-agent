@@ -43,6 +43,7 @@
 - `tests/test_feedback.py`
 - `tests/test_feedback_api.py`
 - `tests/test_logging_instrumentation.py`
+- `tests/test_propose_holdout_v4.py`
 - `tests/test_rag_contract.py`
 - `tests/test_search_enrich.py`
 

@@ -49,6 +49,7 @@
 - `tests/test_no_prints.py`
 - `tests/test_oauth.py`
 - `tests/test_observability_ui.py`
+- `tests/test_propose_holdout_v4.py`
 - `tests/test_provider_breaker.py`
 - `tests/test_public_docs.py`
 - `tests/test_release_hygiene.py`

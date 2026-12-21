@@ -33,6 +33,7 @@
 - `tests/test_diagnostic.py`
 - `tests/test_licenses.py`
 - `tests/test_migrations.py`
+- `tests/test_propose_holdout_v4.py`
 - `tests/test_rag_contract.py`
 - `tests/test_routes.py`
 - `tests/test_upgrade.py`

@@ -66,6 +66,7 @@
 - `tests/test_no_silent_errors.py`
 - `tests/test_oauth.py`
 - `tests/test_plans_concurrency.py`
+- `tests/test_propose_holdout_v4.py`
 - `tests/test_public_docs.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_contract.py`

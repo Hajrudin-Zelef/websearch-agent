@@ -53,6 +53,7 @@
 - `tests/test_feedback_ui.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`
+- `tests/test_propose_holdout_v4.py`
 - `tests/test_rag_contract.py`
 - `tests/test_rag_routes.py`
 - `tests/test_search_enrich.py`

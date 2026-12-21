@@ -42,6 +42,7 @@
 - `tests/test_feed_collector.py`
 - `tests/test_jina_reader.py`
 - `tests/test_merge.py`
+- `tests/test_propose_holdout_v4.py`
 - `tests/test_rag_contract.py`
 - `tests/test_refusal.py`
 - `tests/test_release_hygiene.py`
