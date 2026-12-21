@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 DEFAULT_GOLDEN = ROOT / "tests" / "fixtures" / "rag_golden.json"
+WARMUP_QUERY = "__warmup__"
 
 
 def _percentile(values: list[float], pct: float) -> float:
@@ -83,9 +84,13 @@ def evaluate_golden(
     identity: dict[str, Any] | None = None,
     phrase_hit_fn: Callable[[str], int] | None = None,
     exclude_holdout: bool = False,
+    warm_up: bool = False,
 ) -> dict[str, Any]:
     if exclude_holdout:
         cases = [case for case in cases if not case.get("holdout")]
+    if warm_up and cases:
+        # Hors chronometre : le premier appel peut payer ensure_index()/build_index().
+        search_fn(WARMUP_QUERY, 1)
     rows: list[dict[str, Any]] = []
     latencies: list[float] = []
     for case in cases:
@@ -213,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
         identity=identity,
         phrase_hit_fn=default_phrase_hits,
         exclude_holdout=args.exclude_holdout,
+        warm_up=True,
     )
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))

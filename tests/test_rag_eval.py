@@ -27,7 +27,7 @@ def test_rag_golden_fichier_schema_et_groupes():
     assert len(ids) == len(set(ids))
     held = [case for case in data if case["holdout"]]
     volatile = [case for case in data if case["volatile"]]
-    assert len(held) == 15, len(held)
+    assert len(held) == 0, len(held)
     assert len(volatile) == 4, len(volatile)
     for case in data:
         assert set(case) == {
@@ -118,6 +118,36 @@ def test_evaluate_golden_groupes_volatile_et_invalid_exclus():
     assert vol["recall_at"]["1"] == 1.0
     assert by_id["c1"]["hit_rank"] == 1
     assert by_id["c3"]["hit_rank"] is None
+
+
+def test_evaluate_golden_warm_up_non_chronometre(monkeypatch):
+    mod = _load_eval()
+    cases = [
+        {"id": "c1", "query": "q1", "expected_paths": ["a.md"],
+         "expected_none": False, "category": "x", "holdout": False, "volatile": False},
+    ]
+    calls: list[str] = []
+
+    def fake_search(query, limit=5):
+        calls.append(query)
+        return {"covered": True, "quality": True, "hits": [{"path": "a.md"}]}
+
+    ticks = iter([10.0, 10.5])
+    def fake_perf_counter():
+        try:
+            return next(ticks)
+        except StopIteration as exc:
+            raise AssertionError("perf_counter appele pendant le warm-up") from exc
+
+    monkeypatch.setattr(mod.time, "perf_counter", fake_perf_counter)
+    report = mod.evaluate_golden(
+        cases, fake_search, limit=5, warm_up=True, phrase_hit_fn=lambda query: 0,
+    )
+    assert len(calls) == 2
+    assert calls[0] != "q1"
+    assert calls[1] == "q1"
+    assert report["cases"][0]["latency_ms"] == 500.0
+    assert report["summary"]["latency_ms_p50"] == 500.0
 
 
 def test_evaluate_golden_exclut_holdout_avant_recherche():

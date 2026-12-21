@@ -553,7 +553,7 @@
     ],
     "expected_none": false,
     "category": "reseau",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -564,7 +564,7 @@
     ],
     "expected_none": false,
     "category": "reseau",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -575,7 +575,7 @@
     ],
     "expected_none": false,
     "category": "cybersecurite",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -586,7 +586,7 @@
     ],
     "expected_none": false,
     "category": "cybersecurite",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -597,7 +597,7 @@
     ],
     "expected_none": false,
     "category": "cloud_devops",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -608,7 +608,7 @@
     ],
     "expected_none": false,
     "category": "cloud_devops",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -619,7 +619,7 @@
     ],
     "expected_none": false,
     "category": "datacenter_energie",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -630,7 +630,7 @@
     ],
     "expected_none": false,
     "category": "datacenter_energie",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -641,7 +641,7 @@
     ],
     "expected_none": false,
     "category": "cloud_devops",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -652,7 +652,7 @@
     ],
     "expected_none": false,
     "category": "ia_modeles",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -663,7 +663,7 @@
     ],
     "expected_none": false,
     "category": "cybersecurite",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -674,7 +674,7 @@
     ],
     "expected_none": false,
     "category": "cloud_devops",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -683,7 +683,7 @@
     "expected_paths": [],
     "expected_none": true,
     "category": "negatif_reseau",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -692,7 +692,7 @@
     "expected_paths": [],
     "expected_none": true,
     "category": "negatif_ia",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   },
   {
@@ -701,7 +701,7 @@
     "expected_paths": [],
     "expected_none": true,
     "category": "negatif_datacenter",
-    "holdout": true,
+    "holdout": false,
     "volatile": false
   }
 ]

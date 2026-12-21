@@ -7,7 +7,7 @@
 
 ## API publique
 
-- `def evaluate_golden(cases: list[dict[str, Any]], search_fn: Callable[[str, int], dict[str, Any]], *, limit: int=5, identity: dict[str, Any] | None=None, phrase_hit_fn: Callable[[str], int] | None=None, exclude_holdout: bool=False)`
+- `def evaluate_golden(cases: list[dict[str, Any]], search_fn: Callable[[str, int], dict[str, Any]], *, limit: int=5, identity: dict[str, Any] | None=None, phrase_hit_fn: Callable[[str], int] | None=None, exclude_holdout: bool=False, warm_up: bool=False)`
 - `def default_phrase_hits(query: str)` — Nombre de chunks contenant la requete comme phrase exacte FTS5.
 - `def default_search(query: str, limit: int)`
 - `def main(argv: list[str] | None=None)`
