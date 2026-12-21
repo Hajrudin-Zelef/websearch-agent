@@ -69,6 +69,7 @@
 - `tests/test_public_docs.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_contract.py`
+- `tests/test_rag_eval.py`
 - `tests/test_refusal.py`
 - `tests/test_routes.py`
 - `tests/test_search_enrich.py`

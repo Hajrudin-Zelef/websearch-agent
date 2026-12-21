@@ -27,10 +27,24 @@ if str(ROOT) not in sys.path:
 DEFAULT_GOLDEN = ROOT / "tests" / "fixtures" / "rag_golden.json"
 
 
+def _percentile(values: list[float], pct: float) -> float:
+    ordered = sorted(values)
+    if not ordered:
+        return 0.0
+    if len(ordered) == 1:
+        return ordered[0]
+    pos = (len(ordered) - 1) * (pct / 100.0)
+    low = int(pos)
+    high = min(low + 1, len(ordered) - 1)
+    frac = pos - low
+    return ordered[low] * (1 - frac) + ordered[high] * frac
+
+
 def _metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
     valid = [row for row in rows if not row.get("invalid")]
     positives = [row for row in valid if not row["expected_none"]]
     negatives = [row for row in valid if row["expected_none"]]
+    latencies = [float(row.get("latency_ms") or 0.0) for row in valid]
     recall_at: dict[str, float | None] = {}
     for k in (1, 3, 5):
         if positives:
@@ -53,6 +67,11 @@ def _metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "quality_false_positive": sum(
             1 for row in negatives if row["quality"]
         ),
+        "quality_on_miss": sum(
+            1 for row in positives if row["quality"] and row["hit_rank"] is None
+        ),
+        "latency_ms_p50": round(_percentile(latencies, 50), 1),
+        "latency_ms_p95": round(_percentile(latencies, 95), 1),
     }
 
 
@@ -63,7 +82,10 @@ def evaluate_golden(
     limit: int = 5,
     identity: dict[str, Any] | None = None,
     phrase_hit_fn: Callable[[str], int] | None = None,
+    exclude_holdout: bool = False,
 ) -> dict[str, Any]:
+    if exclude_holdout:
+        cases = [case for case in cases if not case.get("holdout")]
     rows: list[dict[str, Any]] = []
     latencies: list[float] = []
     for case in cases:
@@ -104,9 +126,14 @@ def evaluate_golden(
             "invalid": invalid,
             "phrase_hits": phrase_hits,
         })
-    calibration = [row for row in rows if not row["holdout"] and not row["volatile"]]
-    holdout = [row for row in rows if row["holdout"] and not row["volatile"]]
-    volatile = [row for row in rows if row["volatile"]]
+    if exclude_holdout:
+        calibration = [row for row in rows if not row["holdout"] and not row["volatile"]]
+        holdout = []
+        volatile = [row for row in rows if row["volatile"]]
+    else:
+        calibration = [row for row in rows if not row["holdout"] and not row["volatile"]]
+        holdout = [row for row in rows if row["holdout"] and not row["volatile"]]
+        volatile = [row for row in rows if row["volatile"]]
     identity = identity or {}
     return {
         "indexRunId": identity.get("indexRunId"),
@@ -169,6 +196,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--golden", type=Path, default=DEFAULT_GOLDEN)
     parser.add_argument("--limit", type=int, default=5)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--exclude-holdout", action="store_true",
+        help="N'execute pas les cas holdout (pour les runs intermediaires des lots)",
+    )
     args = parser.parse_args(argv)
     cases = json.loads(args.golden.read_text(encoding="utf-8"))
     from routes import rag
@@ -181,6 +212,7 @@ def main(argv: list[str] | None = None) -> int:
         limit=args.limit,
         identity=identity,
         phrase_hit_fn=default_phrase_hits,
+        exclude_holdout=args.exclude_holdout,
     )
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -196,7 +228,9 @@ def main(argv: list[str] | None = None) -> int:
                 f"recall@1={data['recall_at']['1']} recall@3={data['recall_at']['3']} "
                 f"recall@5={data['recall_at']['5']} "
                 f"FN_quality={data['quality_false_negative']} "
-                f"FP_quality={data['quality_false_positive']}"
+                f"FP_quality={data['quality_false_positive']} "
+                f"quality_on_miss={data['quality_on_miss']} "
+                f"p50={data['latency_ms_p50']}ms p95={data['latency_ms_p95']}ms"
             )
         print(f"invalid: {report['invalid']}")
     return 0

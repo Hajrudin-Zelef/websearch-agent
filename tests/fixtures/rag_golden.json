@@ -1,51 +1,707 @@
 [
-  {"id":"gemini_latest","query":"Quels sont les derniers modèles Gemini annoncés ?","expected_paths":["collect-261220-veille-ia/arstechnica/gemini-helium-is-available-today-replacing-the-month-old-gemini-4-hydrogen.md"],"expected_none":false,"category":"ia_modeles","holdout":false,"volatile":true},
-  {"id":"google_recent_model","query":"Google a fait sorti un modèle dernièrement ?","expected_paths":["collect-261219-urls/medium-com/nano-banana-3-google-s-image-model-grows-up-layers-transparent-backgrounds-and-a.md","collect-261220-veille-ia/arstechnica/gemini-helium-is-available-today-replacing-the-month-old-gemini-4-hydrogen.md"],"expected_none":false,"category":"ia_modeles","holdout":false,"volatile":true},
-  {"id":"nano_banana_3","query":"Quelles nouveautés Google a-t-il ajoutées à Nano Banana 3 pour l'édition d'images ?","expected_paths":["collect-261219-urls/medium-com/nano-banana-3-google-s-image-model-grows-up-layers-transparent-backgrounds-and-a.md","collect-261201-veille-ia/Google_Ecosystem/google-s-nano-banana-3-adds-layers-to-take-on-pro-image-editing.md"],"expected_none":false,"category":"ia_modeles","holdout":false,"volatile":false},
-  {"id":"nano_banana_3_details","query":"Que change Nano Banana 3 pour l'édition d'images chez Google et quels sont ses tarifs ?","expected_paths":["collect-261201-veille-ia/Google_Ecosystem/google-s-nano-banana-3-adds-layers-to-take-on-pro-image-editing.md","collect-261219-urls/medium-com/nano-banana-3-google-s-image-model-grows-up-layers-transparent-backgrounds-and-a.md"],"expected_none":false,"category":"ia_modeles","holdout":true,"volatile":false},
-  {"id":"deepseek_1214_price","query":"Combien coûte l'API de DeepSeek V4.1 Flash 1214 ?","expected_paths":["collect-261217-urls/llmsranked-com/deepseek-v4-1-flash-1214-adds-parallel-tools-at-the-same-price.md","collect-261217-urls/thebenchmarque-com/deepseek-v4-1-flash-1214-near-opus-agents-at-1-14-the-price.md","collect-261218-urls/www-blog-brightcoding-dev/deepseek-v4-1-flash-1214-22-more-points-on-terminal-bench-same-api-price.md"],"expected_none":false,"category":"ia_modeles","holdout":false,"volatile":false},
-  {"id":"deepseek_1214_details_failed","query":"Quelles sont les caractéristiques, le prix et la fenêtre de contexte de DeepSeek V4.1 1214 ?","expected_paths":["collect-261217-urls/llmsranked-com/deepseek-v4-1-flash-1214-adds-parallel-tools-at-the-same-price.md","collect-261217-urls/thebenchmarque-com/deepseek-v4-1-flash-1214-near-opus-agents-at-1-14-the-price.md","collect-261218-urls/www-blog-brightcoding-dev/deepseek-v4-1-flash-1214-22-more-points-on-terminal-bench-same-api-price.md"],"expected_none":false,"category":"ia_modeles","holdout":false,"volatile":false},
-  {"id":"fable_52","query":"Que vaut Fable 5.2 d'Anthropic ?","expected_paths":["collect-261121-veille-ia/Claude_Anthropic/fable-5-2-benchmarks-how-good-is-anthropics-latest-ai-model.md","collect-261121-veille-ia/Claude_Anthropic/claude-fable-5-2-api-pricing-and-day-0-support-on-litellm-litellm.md","collect-261121-veille-ia/Claude_Anthropic/claude-fable-5-2-what-changed-pricing-and-how-to-migrate.md"],"expected_none":false,"category":"ia_modeles","holdout":false,"volatile":false},
-  {"id":"h2o_heavy_hitter","query":"Comment H2O Heavy-Hitter Oracle réduit-il le cache KV des grands modèles ?","expected_paths":["collect-261218-datacenter/arxiv-org/h-2-o-heavy-hitter-oracle-for-efficient-generative-inference-of-large-language-m.md"],"expected_none":false,"category":"ia_modeles","holdout":false,"volatile":false},
-  {"id":"gpt_62_astra","query":"Que vaut GPT-6.2 Astra d'OpenAI ?","expected_paths":["collect-261121-veille-ia/GPT_OpenAI/openai-releases-gpt-6-2-astra-and-gpt-6-2-sol-improving-document-creation-and-pc-operation-and-enabl.md"],"expected_none":false,"category":"ia_modeles","holdout":false,"volatile":false},
-  {"id":"et_deepseek","query":"Et DeepSeek ?","expected_paths":["_subjects/deepseek.md","_subjects/deepseek-v4-1-flash.md","_subjects/deepseek-v4.md"],"expected_none":false,"category":"ia_modeles","holdout":false,"volatile":true},
-  {"id":"mikrotik_vlan","query":"Comment configurer un VLAN sur MikroTik RouterOS ?","expected_paths":["_subjects/mikrotik.md","_subjects/vlan.md"],"expected_none":false,"category":"reseau","holdout":false,"volatile":false},
-  {"id":"cisco_sdwan","query":"Comment concevoir un réseau SD-WAN avec Cisco Catalyst ?","expected_paths":["collect-261219-sujets/cisco-com/design-zone-for-branch-wan-cisco-catalyst-sd-wan-design-guide.md"],"expected_none":false,"category":"reseau","holdout":false,"volatile":false},
-  {"id":"huawei_cloudengine","query":"Comment configurer les commutateurs Huawei CloudEngine S5700 ?","expected_paths":["collect-261001-huawei/huawei/cloudengine-s3700-s5700-and-s6700-v600r024c10-configuration-b8cfe64e-111.md"],"expected_none":false,"category":"reseau","holdout":true,"volatile":false},
-  {"id":"fortigate_ztna","query":"Comment sécuriser un accès VPN FortiGate avec les tags ZTNA ?","expected_paths":["collect-261001-fortinet/fortinet/document-fortigate-7-4-2-administration-guide-735065-augmenting-vpn-security-wit-cd778f31-2.md"],"expected_none":false,"category":"reseau","holdout":false,"volatile":false},
-  {"id":"cisco_wifi7","query":"Comment migrer un réseau Cisco vers le Wi-Fi 7 et la bande 6 GHz ?","expected_paths":["collect-261219-sujets/cisco-com/migrate-to-6-ghz-and-wi-fi-7-with-cisco-wireless.md"],"expected_none":false,"category":"reseau","holdout":false,"volatile":false},
-  {"id":"unifi_wireguard","query":"Comment configurer un serveur VPN WireGuard sur une passerelle UniFi ?","expected_paths":["collect-261001-unifi-ubiquiti/hc-en-us-articles-115005445768-unifi-gateway-wireguard-vpn-server-6517adea.md"],"expected_none":false,"category":"reseau","holdout":true,"volatile":false},
-  {"id":"opnsense_suricata","query":"Comment déployer la détection d'intrusion OPNsense avec Suricata et ELK ?","expected_paths":["collect-261001-opnsense-pfsense/opnsense-pfsense/imane-erraji-intrusion-detection-platform-opnsense-suricata-elk-74d859e8.md"],"expected_none":false,"category":"reseau","holdout":false,"volatile":false},
-  {"id":"nist_zero_trust","query":"Que recommande le NIST pour une architecture Zero Trust (SP 800-207) ?","expected_paths":["collect-261219-sujets/csrc-nist-gov/sp-800-207-zero-trust-architecture.md"],"expected_none":false,"category":"cybersecurite","holdout":false,"volatile":false},
-  {"id":"anssi_zero_trust","query":"Quels sont les principes du modèle Zero Trust selon l'ANSSI ?","expected_paths":["collect-261219-sujets/messervices-cyber-gouv-fr/anssi-modele-zero-trust-les-fondamentaux.md"],"expected_none":false,"category":"cybersecurite","holdout":false,"volatile":false},
-  {"id":"crowdstrike_edr","query":"Comment fonctionne la détection et réponse sur les endpoints (EDR) selon CrowdStrike ?","expected_paths":["collect-261219-sujets/crowdstrike-com/what-is-edr-endpoint-detection-response-defined.md","collect-261219-sujets/crowdstrike-com/edr-vs-mdr-vs-xdr-everything-you-need-to-know.md"],"expected_none":false,"category":"cybersecurite","holdout":false,"volatile":false},
-  {"id":"cisa_misconfigs","query":"Quelles sont les dix principales erreurs de configuration cybersécurité selon la CISA ?","expected_paths":["collect-261219-sujets/cisa-gov/nsa-and-cisa-red-and-blue-teams-share-top-ten-cybersecurity-misconfigurations.md"],"expected_none":false,"category":"cybersecurite","holdout":false,"volatile":false},
-  {"id":"mitre_atlas","query":"Comment modéliser les menaces contre les systèmes d'IA avec MITRE ATLAS ?","expected_paths":["collect-261219-sujets/atlas-mitre-org/mitre-atlas-for-secai-ai-threat-modeling-pbq-lab.md"],"expected_none":false,"category":"cybersecurite","holdout":true,"volatile":false},
-  {"id":"cve_faq","query":"Comment le programme CVE identifie-t-il les vulnérabilités et où consulter les fiches NVD ?","expected_paths":["collect-261219-sujets/cve-org/cve-frequently-asked-questions.md","collect-261219-sujets/nvd-nist-gov/what-is-the-nvd-the-national-vulnerability-database-explained-vulnerability-rese.md"],"expected_none":false,"category":"cybersecurite","holdout":false,"volatile":false},
-  {"id":"lustre_lfsck","query":"Comment LFSCK Phase 3 vérifie-t-il la cohérence entre plusieurs MDT Lustre ?","expected_paths":["collect-261218-datacenter/wiki-lustre-org/lfsck-phase-3-mdt-mdt-consistency-high-level-design-lustre-wiki.md"],"expected_none":false,"category":"datacenter_energie","holdout":false,"volatile":false},
-  {"id":"frontier_slingshot","query":"Comment l'architecture Frontier de l'OLCF utilise-t-elle le réseau Slingshot Dragonfly ?","expected_paths":["collect-261218-datacenter/olcf-ornl-gov/frontier-architecture-slingshot-dragonfly-olcf.md"],"expected_none":false,"category":"datacenter_energie","holdout":false,"volatile":false},
-  {"id":"eaton_lithium_ups","query":"Quels avantages offrent les batteries lithium-ion pour les onduleurs Eaton ?","expected_paths":["collect-261219-sujets/eaton-com/lithium-ion-ups-lithium-ion-batteries.md"],"expected_none":false,"category":"datacenter_energie","holdout":true,"volatile":false},
-  {"id":"socomec_bess","query":"Quelles solutions de stockage d'énergie Socomec propose-t-il pour le réseau et les sites industriels ?","expected_paths":["collect-261219-sujets/socomec-co-uk/socomec-launches-bess-platforms-for-c-i-and-grid-storage-energy-storage.md"],"expected_none":false,"category":"datacenter_energie","holdout":false,"volatile":false},
-  {"id":"dc_electrical","query":"Quels équipements (PDU, onduleurs, tableaux) composent la distribution électrique d'un datacenter ?","expected_paths":["collect-261219-sujets/lorisweb-com/electrical-distribution-equipment-in-data-center-environments.md","collect-261218-datacenter/mart-cummins-com/5410892-data-center-design-decisions-and-their-impact-on-power-system-infrastruc.md"],"expected_none":false,"category":"datacenter_energie","holdout":true,"volatile":false},
-  {"id":"iec_62619","query":"Que couvre la norme IEC 62619 pour les batteries des systèmes BESS ?","expected_paths":["collect-261219-sujets/bess-courses/iec-62619-explained-bess-reference.md"],"expected_none":false,"category":"datacenter_energie","holdout":false,"volatile":false},
-  {"id":"k8s_best_practices","query":"Quelles bonnes pratiques adopter pour faire tourner Kubernetes en production ?","expected_paths":["collect-261219-sujets/codewithvenu-com/kubernetes-production-best-practices.md","collect-261219-sujets/wartner-io/kubernetes-production-best-practices.md","collect-261219-sujets/devpages-io/kubernetes-best-practices-in-2025-production-ready-deployments.md"],"expected_none":false,"category":"cloud_devops","holdout":false,"volatile":false},
-  {"id":"dockerfile_reference","query":"Comment écrire un Dockerfile et quelles bonnes pratiques suivre pour construire une image ?","expected_paths":["collect-261219-sujets/docs-docker-com/dockerfile-reference.md","collect-261219-sujets/docs-docker-com/building-best-practices.md"],"expected_none":false,"category":"cloud_devops","holdout":false,"volatile":false},
-  {"id":"k8s_concepts","query":"Quels composants et abstractions Kubernetes (Pods, Services, Deployments) sont expliqués dans la section Concepts ?","expected_paths":["collect-261219-sujets/kubernetes-io/concepts.md","collect-261219-sujets/kubernetes-io/cluster-architecture.md"],"expected_none":false,"category":"cloud_devops","holdout":true,"volatile":false},
-  {"id":"langchain_rag","query":"Comment améliorer la qualité de la recherche dans un RAG avec LangChain ?","expected_paths":["collect-261219-sujets/docs-langchain-com/improve-retrieval-quality-docs-by-langchain.md","collect-261219-sujets/docs-langchain-com/build-a-custom-rag-agent-with-langgraph-docs-by-langchain.md"],"expected_none":false,"category":"cloud_devops","holdout":false,"volatile":false},
-  {"id":"elastic_defend","query":"Comment déployer et administrer la protection Elastic Defend ?","expected_paths":["collect-261219-sujets/elastic-co/elastic-defend-integration.md"],"expected_none":false,"category":"cloud_devops","holdout":false,"volatile":false},
-  {"id":"dell_xr7620","query":"Que vaut le serveur Dell PowerEdge XR7620 pour le calcul en périphérie ?","expected_paths":["collect-240926-storagereview/storagereview/fr-review-dell-poweredge-xr7620-review-acceleration-for-the-edge-2dbf9ba5-4.md"],"expected_none":false,"category":"stockage_hardware","holdout":true,"volatile":false},
-  {"id":"bluefield4","query":"Que propose NVIDIA avec sa DPU BlueField-4 pour les usines d'IA ?","expected_paths":["collect-261218-datacenter/sdxcentral-com/nvidia-s-bluefield-4-a-first-look-at-the-dpu-built-to-run-ai-factories.md","etape6-phasea-vendors-dc/00-front-matter/r3b-e-nvidia-bluefield-4-2026-dpu-generation-detail-data-pat.md"],"expected_none":false,"category":"stockage_hardware","holdout":false,"volatile":false},
-  {"id":"windows_dns","query":"Comment installer et configurer un serveur DNS sur Windows Server ?","expected_paths":["collect-261218-urls/learn-microsoft-com/install-and-configure-dns-server-on-windows-server.md"],"expected_none":false,"category":"os_microsoft","holdout":false,"volatile":false},
-  {"id":"openai_video_chat","query":"Comment OpenAI a-t-il ajouté le chat vidéo en direct à ChatGPT ?","expected_paths":["collect-261219-veille-ia/techcrunch/openai-adds-live-video-chat-to-chatgpt.md"],"expected_none":false,"category":"business_actu","holdout":false,"volatile":true},
-  {"id":"new_npn_5g","query":"Comment fonctionne un réseau 5G privé non public (NPN) selon la 3GPP ?","expected_paths":["collect-261219-sujets/3gpp-org/non-public-networks-npn.md"],"expected_none":false,"category":"reseau","holdout":true,"volatile":false},
-  {"id":"new_ncsc_ai","query":"Quelles recommandations le NCSC donne-t-il pour développer des systèmes d'IA sécurisés ?","expected_paths":["collect-261219-sujets/ncsc-gov-uk/guidelines-for-secure-ai-system-development.md"],"expected_none":false,"category":"cybersecurite","holdout":true,"volatile":false},
-  {"id":"new_sts2_specs","query":"Quelles sont les caractéristiques et le prix du châssis Vertiv Liebert STS2 1200A-1850A 3P ?","expected_paths":["collect-261219-sujets/vertiv-com/vertiv-liebert-sts2-1200a-1850a-3p-chassis-guide-specifications.md"],"expected_none":false,"category":"datacenter_energie","holdout":true,"volatile":false},
-  {"id":"new_cabling_tarifs","query":"Quels sont les tarifs et les caractéristiques des câbles Cat6, Cat6a et fibre optique ?","expected_paths":["collect-261219-sujets/tec-tel-com/structured-cabling-guide-cat6-cat6a-fiber-and-what-to-actually-buy.md"],"expected_none":false,"category":"datacenter_energie","holdout":true,"volatile":false},
-  {"id":"depuis_2025","query":"Depuis 2025 il non pas fait sorti de nouveau modeles?","expected_paths":[],"expected_none":true,"category":"negatif_ambigu","holdout":false,"volatile":false},
-  {"id":"neg_extreme_trill","query":"Comment activer le protocole TRILL sur un commutateur Extreme Networks ?","expected_paths":[],"expected_none":true,"category":"negatif_reseau","holdout":true,"volatile":false},
-  {"id":"neg_iosxe18","query":"Quelles sont les nouveautés de Cisco IOS XE 18 ?","expected_paths":[],"expected_none":true,"category":"negatif_reseau","holdout":false,"volatile":false},
-  {"id":"neg_gemini6","query":"Quelles performances obtient Gemini 6 Pro au benchmark MMLU ?","expected_paths":[],"expected_none":true,"category":"negatif_ia","holdout":true,"volatile":false},
-  {"id":"neg_sonar_ultra","query":"Quel est le tarif de l'API Perplexity Sonar Ultra ?","expected_paths":[],"expected_none":true,"category":"negatif_ia","holdout":false,"volatile":false},
-  {"id":"neg_natron","query":"Quelle est la durée de vie des batteries sodium-ion de Natron Energy ?","expected_paths":[],"expected_none":true,"category":"negatif_datacenter","holdout":true,"volatile":false},
-  {"id":"neg_sonicwall_nsa","query":"Comment configurer un pare-feu SonicWall NSa 6700 pour le filtrage SSL ?","expected_paths":[],"expected_none":true,"category":"negatif_reseau","holdout":false,"volatile":false}
+  {
+    "id": "gemini_latest",
+    "query": "Quels sont les derniers modèles Gemini annoncés ?",
+    "expected_paths": [
+      "collect-261220-veille-ia/arstechnica/gemini-helium-is-available-today-replacing-the-month-old-gemini-4-hydrogen.md"
+    ],
+    "expected_none": false,
+    "category": "ia_modeles",
+    "holdout": false,
+    "volatile": true
+  },
+  {
+    "id": "google_recent_model",
+    "query": "Google a fait sorti un modèle dernièrement ?",
+    "expected_paths": [
+      "collect-261219-urls/medium-com/nano-banana-3-google-s-image-model-grows-up-layers-transparent-backgrounds-and-a.md",
+      "collect-261220-veille-ia/arstechnica/gemini-helium-is-available-today-replacing-the-month-old-gemini-4-hydrogen.md"
+    ],
+    "expected_none": false,
+    "category": "ia_modeles",
+    "holdout": false,
+    "volatile": true
+  },
+  {
+    "id": "nano_banana_3",
+    "query": "Quelles nouveautés Google a-t-il ajoutées à Nano Banana 3 pour l'édition d'images ?",
+    "expected_paths": [
+      "collect-261219-urls/medium-com/nano-banana-3-google-s-image-model-grows-up-layers-transparent-backgrounds-and-a.md",
+      "collect-261201-veille-ia/Google_Ecosystem/google-s-nano-banana-3-adds-layers-to-take-on-pro-image-editing.md"
+    ],
+    "expected_none": false,
+    "category": "ia_modeles",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "nano_banana_3_details",
+    "query": "Que change Nano Banana 3 pour l'édition d'images chez Google et quels sont ses tarifs ?",
+    "expected_paths": [
+      "collect-261201-veille-ia/Google_Ecosystem/google-s-nano-banana-3-adds-layers-to-take-on-pro-image-editing.md",
+      "collect-261219-urls/medium-com/nano-banana-3-google-s-image-model-grows-up-layers-transparent-backgrounds-and-a.md"
+    ],
+    "expected_none": false,
+    "category": "ia_modeles",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "deepseek_1214_price",
+    "query": "Combien coûte l'API de DeepSeek V4.1 Flash 1214 ?",
+    "expected_paths": [
+      "collect-261217-urls/llmsranked-com/deepseek-v4-1-flash-1214-adds-parallel-tools-at-the-same-price.md",
+      "collect-261217-urls/thebenchmarque-com/deepseek-v4-1-flash-1214-near-opus-agents-at-1-14-the-price.md",
+      "collect-261218-urls/www-blog-brightcoding-dev/deepseek-v4-1-flash-1214-22-more-points-on-terminal-bench-same-api-price.md"
+    ],
+    "expected_none": false,
+    "category": "ia_modeles",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "deepseek_1214_details_failed",
+    "query": "Quelles sont les caractéristiques, le prix et la fenêtre de contexte de DeepSeek V4.1 1214 ?",
+    "expected_paths": [
+      "collect-261217-urls/llmsranked-com/deepseek-v4-1-flash-1214-adds-parallel-tools-at-the-same-price.md",
+      "collect-261217-urls/thebenchmarque-com/deepseek-v4-1-flash-1214-near-opus-agents-at-1-14-the-price.md",
+      "collect-261218-urls/www-blog-brightcoding-dev/deepseek-v4-1-flash-1214-22-more-points-on-terminal-bench-same-api-price.md"
+    ],
+    "expected_none": false,
+    "category": "ia_modeles",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "fable_52",
+    "query": "Que vaut Fable 5.2 d'Anthropic ?",
+    "expected_paths": [
+      "collect-261121-veille-ia/Claude_Anthropic/fable-5-2-benchmarks-how-good-is-anthropics-latest-ai-model.md",
+      "collect-261121-veille-ia/Claude_Anthropic/claude-fable-5-2-api-pricing-and-day-0-support-on-litellm-litellm.md",
+      "collect-261121-veille-ia/Claude_Anthropic/claude-fable-5-2-what-changed-pricing-and-how-to-migrate.md"
+    ],
+    "expected_none": false,
+    "category": "ia_modeles",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "h2o_heavy_hitter",
+    "query": "Comment H2O Heavy-Hitter Oracle réduit-il le cache KV des grands modèles ?",
+    "expected_paths": [
+      "collect-261218-datacenter/arxiv-org/h-2-o-heavy-hitter-oracle-for-efficient-generative-inference-of-large-language-m.md"
+    ],
+    "expected_none": false,
+    "category": "ia_modeles",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "gpt_62_astra",
+    "query": "Que vaut GPT-6.2 Astra d'OpenAI ?",
+    "expected_paths": [
+      "collect-261121-veille-ia/GPT_OpenAI/openai-releases-gpt-6-2-astra-and-gpt-6-2-sol-improving-document-creation-and-pc-operation-and-enabl.md"
+    ],
+    "expected_none": false,
+    "category": "ia_modeles",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "et_deepseek",
+    "query": "Et DeepSeek ?",
+    "expected_paths": [
+      "_subjects/deepseek.md",
+      "_subjects/deepseek-v4-1-flash.md",
+      "_subjects/deepseek-v4.md"
+    ],
+    "expected_none": false,
+    "category": "ia_modeles",
+    "holdout": false,
+    "volatile": true
+  },
+  {
+    "id": "mikrotik_vlan",
+    "query": "Comment configurer un VLAN sur MikroTik RouterOS ?",
+    "expected_paths": [
+      "_subjects/mikrotik.md",
+      "_subjects/vlan.md"
+    ],
+    "expected_none": false,
+    "category": "reseau",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "cisco_sdwan",
+    "query": "Comment concevoir un réseau SD-WAN avec Cisco Catalyst ?",
+    "expected_paths": [
+      "collect-261219-sujets/cisco-com/design-zone-for-branch-wan-cisco-catalyst-sd-wan-design-guide.md"
+    ],
+    "expected_none": false,
+    "category": "reseau",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "huawei_cloudengine",
+    "query": "Comment configurer les commutateurs Huawei CloudEngine S5700 ?",
+    "expected_paths": [
+      "collect-261001-huawei/huawei/cloudengine-s3700-s5700-and-s6700-v600r024c10-configuration-b8cfe64e-111.md"
+    ],
+    "expected_none": false,
+    "category": "reseau",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "fortigate_ztna",
+    "query": "Comment sécuriser un accès VPN FortiGate avec les tags ZTNA ?",
+    "expected_paths": [
+      "collect-261001-fortinet/fortinet/document-fortigate-7-4-2-administration-guide-735065-augmenting-vpn-security-wit-cd778f31-2.md"
+    ],
+    "expected_none": false,
+    "category": "reseau",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "cisco_wifi7",
+    "query": "Comment migrer un réseau Cisco vers le Wi-Fi 7 et la bande 6 GHz ?",
+    "expected_paths": [
+      "collect-261219-sujets/cisco-com/migrate-to-6-ghz-and-wi-fi-7-with-cisco-wireless.md"
+    ],
+    "expected_none": false,
+    "category": "reseau",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "unifi_wireguard",
+    "query": "Comment configurer un serveur VPN WireGuard sur une passerelle UniFi ?",
+    "expected_paths": [
+      "collect-261001-unifi-ubiquiti/hc-en-us-articles-115005445768-unifi-gateway-wireguard-vpn-server-6517adea.md"
+    ],
+    "expected_none": false,
+    "category": "reseau",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "opnsense_suricata",
+    "query": "Comment déployer la détection d'intrusion OPNsense avec Suricata et ELK ?",
+    "expected_paths": [
+      "collect-261001-opnsense-pfsense/opnsense-pfsense/imane-erraji-intrusion-detection-platform-opnsense-suricata-elk-74d859e8.md"
+    ],
+    "expected_none": false,
+    "category": "reseau",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "nist_zero_trust",
+    "query": "Que recommande le NIST pour une architecture Zero Trust (SP 800-207) ?",
+    "expected_paths": [
+      "collect-261219-sujets/csrc-nist-gov/sp-800-207-zero-trust-architecture.md"
+    ],
+    "expected_none": false,
+    "category": "cybersecurite",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "anssi_zero_trust",
+    "query": "Quels sont les principes du modèle Zero Trust selon l'ANSSI ?",
+    "expected_paths": [
+      "collect-261219-sujets/messervices-cyber-gouv-fr/anssi-modele-zero-trust-les-fondamentaux.md"
+    ],
+    "expected_none": false,
+    "category": "cybersecurite",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "crowdstrike_edr",
+    "query": "Comment fonctionne la détection et réponse sur les endpoints (EDR) selon CrowdStrike ?",
+    "expected_paths": [
+      "collect-261219-sujets/crowdstrike-com/what-is-edr-endpoint-detection-response-defined.md",
+      "collect-261219-sujets/crowdstrike-com/edr-vs-mdr-vs-xdr-everything-you-need-to-know.md"
+    ],
+    "expected_none": false,
+    "category": "cybersecurite",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "cisa_misconfigs",
+    "query": "Quelles sont les dix principales erreurs de configuration cybersécurité selon la CISA ?",
+    "expected_paths": [
+      "collect-261219-sujets/cisa-gov/nsa-and-cisa-red-and-blue-teams-share-top-ten-cybersecurity-misconfigurations.md"
+    ],
+    "expected_none": false,
+    "category": "cybersecurite",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "mitre_atlas",
+    "query": "Comment modéliser les menaces contre les systèmes d'IA avec MITRE ATLAS ?",
+    "expected_paths": [
+      "collect-261219-sujets/atlas-mitre-org/mitre-atlas-for-secai-ai-threat-modeling-pbq-lab.md"
+    ],
+    "expected_none": false,
+    "category": "cybersecurite",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "cve_faq",
+    "query": "Comment le programme CVE identifie-t-il les vulnérabilités et où consulter les fiches NVD ?",
+    "expected_paths": [
+      "collect-261219-sujets/cve-org/cve-frequently-asked-questions.md",
+      "collect-261219-sujets/nvd-nist-gov/what-is-the-nvd-the-national-vulnerability-database-explained-vulnerability-rese.md"
+    ],
+    "expected_none": false,
+    "category": "cybersecurite",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "lustre_lfsck",
+    "query": "Comment LFSCK Phase 3 vérifie-t-il la cohérence entre plusieurs MDT Lustre ?",
+    "expected_paths": [
+      "collect-261218-datacenter/wiki-lustre-org/lfsck-phase-3-mdt-mdt-consistency-high-level-design-lustre-wiki.md"
+    ],
+    "expected_none": false,
+    "category": "datacenter_energie",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "frontier_slingshot",
+    "query": "Comment l'architecture Frontier de l'OLCF utilise-t-elle le réseau Slingshot Dragonfly ?",
+    "expected_paths": [
+      "collect-261218-datacenter/olcf-ornl-gov/frontier-architecture-slingshot-dragonfly-olcf.md"
+    ],
+    "expected_none": false,
+    "category": "datacenter_energie",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "eaton_lithium_ups",
+    "query": "Quels avantages offrent les batteries lithium-ion pour les onduleurs Eaton ?",
+    "expected_paths": [
+      "collect-261219-sujets/eaton-com/lithium-ion-ups-lithium-ion-batteries.md"
+    ],
+    "expected_none": false,
+    "category": "datacenter_energie",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "socomec_bess",
+    "query": "Quelles solutions de stockage d'énergie Socomec propose-t-il pour le réseau et les sites industriels ?",
+    "expected_paths": [
+      "collect-261219-sujets/socomec-co-uk/socomec-launches-bess-platforms-for-c-i-and-grid-storage-energy-storage.md"
+    ],
+    "expected_none": false,
+    "category": "datacenter_energie",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "dc_electrical",
+    "query": "Quels équipements (PDU, onduleurs, tableaux) composent la distribution électrique d'un datacenter ?",
+    "expected_paths": [
+      "collect-261219-sujets/lorisweb-com/electrical-distribution-equipment-in-data-center-environments.md",
+      "collect-261218-datacenter/mart-cummins-com/5410892-data-center-design-decisions-and-their-impact-on-power-system-infrastruc.md"
+    ],
+    "expected_none": false,
+    "category": "datacenter_energie",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "iec_62619",
+    "query": "Que couvre la norme IEC 62619 pour les batteries des systèmes BESS ?",
+    "expected_paths": [
+      "collect-261219-sujets/bess-courses/iec-62619-explained-bess-reference.md"
+    ],
+    "expected_none": false,
+    "category": "datacenter_energie",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "k8s_best_practices",
+    "query": "Quelles bonnes pratiques adopter pour faire tourner Kubernetes en production ?",
+    "expected_paths": [
+      "collect-261219-sujets/codewithvenu-com/kubernetes-production-best-practices.md",
+      "collect-261219-sujets/wartner-io/kubernetes-production-best-practices.md",
+      "collect-261219-sujets/devpages-io/kubernetes-best-practices-in-2025-production-ready-deployments.md"
+    ],
+    "expected_none": false,
+    "category": "cloud_devops",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "dockerfile_reference",
+    "query": "Comment écrire un Dockerfile et quelles bonnes pratiques suivre pour construire une image ?",
+    "expected_paths": [
+      "collect-261219-sujets/docs-docker-com/dockerfile-reference.md",
+      "collect-261219-sujets/docs-docker-com/building-best-practices.md"
+    ],
+    "expected_none": false,
+    "category": "cloud_devops",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "k8s_concepts",
+    "query": "Quels composants et abstractions Kubernetes (Pods, Services, Deployments) sont expliqués dans la section Concepts ?",
+    "expected_paths": [
+      "collect-261219-sujets/kubernetes-io/concepts.md",
+      "collect-261219-sujets/kubernetes-io/cluster-architecture.md"
+    ],
+    "expected_none": false,
+    "category": "cloud_devops",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "langchain_rag",
+    "query": "Comment améliorer la qualité de la recherche dans un RAG avec LangChain ?",
+    "expected_paths": [
+      "collect-261219-sujets/docs-langchain-com/improve-retrieval-quality-docs-by-langchain.md",
+      "collect-261219-sujets/docs-langchain-com/build-a-custom-rag-agent-with-langgraph-docs-by-langchain.md"
+    ],
+    "expected_none": false,
+    "category": "cloud_devops",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "elastic_defend",
+    "query": "Comment déployer et administrer la protection Elastic Defend ?",
+    "expected_paths": [
+      "collect-261219-sujets/elastic-co/elastic-defend-integration.md"
+    ],
+    "expected_none": false,
+    "category": "cloud_devops",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "dell_xr7620",
+    "query": "Que vaut le serveur Dell PowerEdge XR7620 pour le calcul en périphérie ?",
+    "expected_paths": [
+      "collect-240926-storagereview/storagereview/fr-review-dell-poweredge-xr7620-review-acceleration-for-the-edge-2dbf9ba5-4.md"
+    ],
+    "expected_none": false,
+    "category": "stockage_hardware",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "bluefield4",
+    "query": "Que propose NVIDIA avec sa DPU BlueField-4 pour les usines d'IA ?",
+    "expected_paths": [
+      "collect-261218-datacenter/sdxcentral-com/nvidia-s-bluefield-4-a-first-look-at-the-dpu-built-to-run-ai-factories.md",
+      "etape6-phasea-vendors-dc/00-front-matter/r3b-e-nvidia-bluefield-4-2026-dpu-generation-detail-data-pat.md"
+    ],
+    "expected_none": false,
+    "category": "stockage_hardware",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "windows_dns",
+    "query": "Comment installer et configurer un serveur DNS sur Windows Server ?",
+    "expected_paths": [
+      "collect-261218-urls/learn-microsoft-com/install-and-configure-dns-server-on-windows-server.md"
+    ],
+    "expected_none": false,
+    "category": "os_microsoft",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "openai_video_chat",
+    "query": "Comment OpenAI a-t-il ajouté le chat vidéo en direct à ChatGPT ?",
+    "expected_paths": [
+      "collect-261219-veille-ia/techcrunch/openai-adds-live-video-chat-to-chatgpt.md"
+    ],
+    "expected_none": false,
+    "category": "business_actu",
+    "holdout": false,
+    "volatile": true
+  },
+  {
+    "id": "new_npn_5g",
+    "query": "Comment fonctionne un réseau 5G privé non public (NPN) selon la 3GPP ?",
+    "expected_paths": [
+      "collect-261219-sujets/3gpp-org/non-public-networks-npn.md"
+    ],
+    "expected_none": false,
+    "category": "reseau",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "new_ncsc_ai",
+    "query": "Quelles recommandations le NCSC donne-t-il pour développer des systèmes d'IA sécurisés ?",
+    "expected_paths": [
+      "collect-261219-sujets/ncsc-gov-uk/guidelines-for-secure-ai-system-development.md"
+    ],
+    "expected_none": false,
+    "category": "cybersecurite",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "new_sts2_specs",
+    "query": "Quelles sont les caractéristiques et le prix du châssis Vertiv Liebert STS2 1200A-1850A 3P ?",
+    "expected_paths": [
+      "collect-261219-sujets/vertiv-com/vertiv-liebert-sts2-1200a-1850a-3p-chassis-guide-specifications.md"
+    ],
+    "expected_none": false,
+    "category": "datacenter_energie",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "new_cabling_tarifs",
+    "query": "Quels sont les tarifs et les caractéristiques des câbles Cat6, Cat6a et fibre optique ?",
+    "expected_paths": [
+      "collect-261219-sujets/tec-tel-com/structured-cabling-guide-cat6-cat6a-fiber-and-what-to-actually-buy.md"
+    ],
+    "expected_none": false,
+    "category": "datacenter_energie",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "depuis_2025",
+    "query": "Depuis 2025 il non pas fait sorti de nouveau modeles?",
+    "expected_paths": [],
+    "expected_none": true,
+    "category": "negatif_ambigu",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "neg_extreme_trill",
+    "query": "Comment activer le protocole TRILL sur un commutateur Extreme Networks ?",
+    "expected_paths": [],
+    "expected_none": true,
+    "category": "negatif_reseau",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "neg_iosxe18",
+    "query": "Quelles sont les nouveautés de Cisco IOS XE 18 ?",
+    "expected_paths": [],
+    "expected_none": true,
+    "category": "negatif_reseau",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "neg_gemini6",
+    "query": "Quelles performances obtient Gemini 6 Pro au benchmark MMLU ?",
+    "expected_paths": [],
+    "expected_none": true,
+    "category": "negatif_ia",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "neg_sonar_ultra",
+    "query": "Quel est le tarif de l'API Perplexity Sonar Ultra ?",
+    "expected_paths": [],
+    "expected_none": true,
+    "category": "negatif_ia",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "neg_natron",
+    "query": "Quelle est la durée de vie des batteries sodium-ion de Natron Energy ?",
+    "expected_paths": [],
+    "expected_none": true,
+    "category": "negatif_datacenter",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "neg_sonicwall_nsa",
+    "query": "Comment configurer un pare-feu SonicWall NSa 6700 pour le filtrage SSL ?",
+    "expected_paths": [],
+    "expected_none": true,
+    "category": "negatif_reseau",
+    "holdout": false,
+    "volatile": false
+  },
+  {
+    "id": "h3_fiber_backbone",
+    "query": "Comment concevoir un backbone campus en fibre optique pour du 1 Gb/s et du 10 Gb/s ?",
+    "expected_paths": [
+      "collect-261219-sujets/accu-tech-com/fiber-design-for-1-gigabit-and-10-gigabit-campus-backbone-applications-corning.md"
+    ],
+    "expected_none": false,
+    "category": "reseau",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_private_5g_iot",
+    "query": "Comment les réseaux 5G privés et dédiés répondent-ils aux besoins de l'industrie 4.0 ?",
+    "expected_paths": [
+      "collect-261219-sujets/gsma-com/5g-iot-private-and-dedicated-networks-for-industry-4-0-gsma.md"
+    ],
+    "expected_none": false,
+    "category": "reseau",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_prompt_injection",
+    "query": "Comment se protéger contre les injections de prompt dans les applications LLM selon OWASP LLM01:2026 ?",
+    "expected_paths": [
+      "collect-261219-sujets/genai-owasp-org/llm01-2026-prompt-injection.md"
+    ],
+    "expected_none": false,
+    "category": "cybersecurite",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_phishing_mfa",
+    "query": "Comment déployer l'authentification multifacteur résistante au hameçonnage selon la CISA ?",
+    "expected_paths": [
+      "collect-261219-sujets/cisa-gov/implementing-phishing-resistant-mfa.md"
+    ],
+    "expected_none": false,
+    "category": "cybersecurite",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_docker_multistage",
+    "query": "Comment réduire la taille d'une image Docker avec un build multi-étapes ?",
+    "expected_paths": [
+      "collect-261219-sujets/docs-docker-com/multi-stage-builds.md"
+    ],
+    "expected_none": false,
+    "category": "cloud_devops",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_argocd_sync",
+    "query": "Comment configurer la synchronisation automatique d'Argo CD pour un déploiement GitOps sur Kubernetes ?",
+    "expected_paths": [
+      "collect-261219-sujets/argo-cd-readthedocs-io/automated-sync-policy-argo-cd-declarative-gitops-cd-for-kubernetes.md"
+    ],
+    "expected_none": false,
+    "category": "cloud_devops",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_dc_fire_protection",
+    "query": "Quelles approches de protection incendie adopter pour un datacenter ?",
+    "expected_paths": [
+      "collect-261219-sujets/blog-siemens-com/fire-protection-for-data-centers-a-comprehensive-approach-siemens-jensen-hughes.md"
+    ],
+    "expected_none": false,
+    "category": "datacenter_energie",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_battery_vrla_lithium",
+    "query": "Quelle technologie de batterie privilégier pour un datacenter entre VRLA et lithium-ion ?",
+    "expected_paths": [
+      "collect-261219-sujets/download-se-com/battery-technology-for-data-centers-vrla-vs-li-ion.md"
+    ],
+    "expected_none": false,
+    "category": "datacenter_energie",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_pgvector",
+    "query": "Comment indexer et rechercher des vecteurs dans PostgreSQL avec pgvector ?",
+    "expected_paths": [
+      "collect-261219-sujets/github-com/pgvector-readme-md-at-v0-8-2-pgvector-pgvector.md"
+    ],
+    "expected_none": false,
+    "category": "cloud_devops",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_ai_agents",
+    "query": "Comment concevoir efficacement des agents IA selon Anthropic ?",
+    "expected_paths": [
+      "collect-261219-sujets/anthropic-com/building-effective-ai-agents.md"
+    ],
+    "expected_none": false,
+    "category": "ia_modeles",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_fido_passkeys",
+    "query": "Comment déployer les clés d'accès (passkeys) en entreprise selon la FIDO Alliance ?",
+    "expected_paths": [
+      "collect-261219-sujets/fidoalliance-org/white-paper-fido-deploying-passkeys-in-the-enterprise-introduction.md"
+    ],
+    "expected_none": false,
+    "category": "cybersecurite",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_pgbackrest_pitr",
+    "query": "Comment sauvegarder et restaurer PostgreSQL avec pgBackRest et la récupération PITR ?",
+    "expected_paths": [
+      "collect-261219-sujets/citizix-com/pgbackrest-guide-postgresql-backup-restore-and-pitr.md"
+    ],
+    "expected_none": false,
+    "category": "cloud_devops",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_neg_nxos11",
+    "query": "Quelles sont les nouveautés de NX-OS 11 pour les commutateurs Cisco Nexus ?",
+    "expected_paths": [],
+    "expected_none": true,
+    "category": "negatif_reseau",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_neg_haiku6",
+    "query": "Quel est le prix de l'API Claude Haiku 6 ?",
+    "expected_paths": [],
+    "expected_none": true,
+    "category": "negatif_ia",
+    "holdout": true,
+    "volatile": false
+  },
+  {
+    "id": "h3_neg_riello_sentinel",
+    "query": "Quelles sont les caractéristiques de l'onduleur Riello Sentinel Dual 15 kVA ?",
+    "expected_paths": [],
+    "expected_none": true,
+    "category": "negatif_datacenter",
+    "holdout": true,
+    "volatile": false
+  }
 ]
