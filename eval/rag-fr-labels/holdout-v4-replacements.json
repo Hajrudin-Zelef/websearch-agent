@@ -1,0 +1,775 @@
+{
+  "generated_at": "2026-12-21T11:01:20+00:00",
+  "seed": 20261222,
+  "db_file": "holdout_v4.backup.sqlite",
+  "index_identity": {
+    "index_hash": "157653a971cfa3a963296f1cd8c13e58427396dd5de2566b1dc1aeb8859221d8",
+    "scoring_version": "d258d5017f925fce"
+  },
+  "used_paths_count": 129,
+  "counts": {
+    "positive": 23,
+    "negative": 20,
+    "total": 43
+  },
+  "by_corpus": {
+    "Collect RAG": 1,
+    "Collect RAG Vague 2": 1,
+    "ai-industry-kb-2026": 1,
+    "ai-industry-kb-2026-wave6": 1,
+    "briefing-general-tech-2026": 1,
+    "briefing-ia-2026": 1,
+    "clean4": 1,
+    "clean_en": 1,
+    "collect-240926-datacamp": 1,
+    "collect-240926-frandroid": 1,
+    "collect-240926-hardwarecooking": 1,
+    "collect-240926-huggingface": 1,
+    "collect-240926-korben": 1,
+    "collect-240926-mindstudio": 1,
+    "collect-240926-misc": 1,
+    "collect-240926-nerdykings": 1,
+    "collect-240926-storagereview": 1,
+    "collect-240926-tomshardware": 1,
+    "collect-240926-vision-ia": 1,
+    "collect-250926-servers-hardware": 1,
+    "collect-260926-mikrotik": 1,
+    "collect-261001-automatisation-infra": 1,
+    "collect-261001-cisco": 1,
+    "collect-261001-fortinet": 1,
+    "collect-261001-general-networking": 1,
+    "collect-261001-huawei": 1,
+    "collect-261001-ia-llm": 1,
+    "collect-261001-meraki": 1,
+    "collect-261001-mikrotik": 1,
+    "collect-261001-opnsense-pfsense": 1,
+    "collect-261001-rattrapage": 1,
+    "collect-261001-unifi-ubiquiti": 1,
+    "collect-261121-veille-ia": 1,
+    "collect-261201-veille-ia": 1,
+    "collect-261217-urls": 1,
+    "collect-261217-veille-ia": 1,
+    "collect-261218-datacenter": 1,
+    "collect-261218-urls": 1,
+    "collect-261218-veille-ia": 1,
+    "collect-261219-sujets": 1,
+    "collect-261219-urls": 1,
+    "collect-261219-veille-ia": 1,
+    "collect-261220-veille-ia": 1
+  },
+  "question_rules": [
+    "Questions redigees comme un utilisateur FR reel, a partir du contenu de la fiche.",
+    "Jamais une traduction ou une reformulation directe du titre.",
+    "Au maximum 1 nom propre ou produit repris du titre par question.",
+    "Pour chaque question, indiquer en une ligne quel passage de la fiche y repond (pour les negatives : quel aspect est absent, sonde FTS a l'appui).",
+    "Hajrudin valide les 60 questions avant le hash qui les fige.",
+    "Ne jamais consulter les resultats du holdout v4 pendant les reglages : ouvert = brule."
+  ],
+  "candidates": [
+    {
+      "path": "Collect RAG/03_huggingface/Comfy-Org-Qwen-Image_ComfyUI.md",
+      "corpus": "Collect RAG",
+      "title": "Qwen-Image ComfyUI - Hugging Face model card",
+      "sha256": "1dbef1c6cf81370903204781bfea05219376ebff130c5545b11c0b7778c0c27e",
+      "body_len": 3470,
+      "excerpt_300": "Qwen-Image_ComfyUI - Hugging Face model card Metadata Source : https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI Site : Hugging Face Type : Model card Language : en Verification status : ✅ reachable Collection date : 2026-09-23 Full summary Comfy-Org/Qwen-Image_ComfyUI is a repackaging of the Qwen",
+      "lang": {
+        "en_hits": 76,
+        "fr_hits": 2
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 1
+    },
+    {
+      "path": "Collect RAG Vague 2/03_nerdykings/nvidia-nemotron-two-tower-llm-plus-rapide.md",
+      "corpus": "Collect RAG Vague 2",
+      "title": "Nvidia Nemotron Two Tower : 2,4x Plus Rapide, Mais À Quel Prix ?",
+      "sha256": "7b27d13bdbd56f2144eed21171f0a9b2345c23b915f52dfa2b27c691add8dc28",
+      "body_len": 8312,
+      "excerpt_300": "Nvidia Nemotron Two Tower : 2,4x Plus Rapide, Mais À Quel Prix ? Metadata Source : https://www.nerdykings.com/blog/nvidia-nemotron-two-tower-llm-plus-rapide.html Site : NerdyKings Type : Article Language : fr (original) / summary in English Verification status : ✅ reachable Collection date : 2026-09",
+      "lang": {
+        "en_hits": 212,
+        "fr_hits": 6
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 2
+    },
+    {
+      "path": "ai-industry-kb-2026/18-governance-regulation/eu-ai-act-enforcement-august-2026.md",
+      "corpus": "ai-industry-kb-2026",
+      "title": "EU AI Act enforcement (August 2026)",
+      "sha256": "f1e826c4cbb3686ea61aa1dc3d08799487cf8c550d0fc93556dace300244174f",
+      "body_len": 3242,
+      "excerpt_300": "EU AI Act enforcement (August 2026) Publication: joint investigation by the Financial Times and AI safety research group Alice (CEO Noam Schwartz), published May 25, 2026 (FT behind a paywall; summarized by Lexology, JDSupra, Cointelegraph, cxotoday). The finding: the free tool Heretic, hosted on Gi",
+      "lang": {
+        "en_hits": 108,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 3
+    },
+    {
+      "path": "ai-industry-kb-2026-wave6/04-glm-and-z-ai/ipo-january-8-2026-hong-kong.md",
+      "corpus": "ai-industry-kb-2026-wave6",
+      "title": "IPO: January 8, 2026, Hong Kong",
+      "sha256": "967c8c915f22f33cfcd647d52384518c09de43ed81bce633cd7f572575e1b2d8",
+      "body_len": 7583,
+      "excerpt_300": "IPO: January 8, 2026, Hong Kong IPO: January 8, 2026, Hong Kong Zhipu AI (Z.ai) went public on the Hong Kong Stock Exchange on January 8, 2026 — the first of China's \"six tigers\"/\"AI tigers\" to list, a day before rival MiniMax's own market debut (January 9) [SECONDARY] (business.inquirer.net; techxp",
+      "lang": {
+        "en_hits": 77,
+        "fr_hits": 3
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 4
+    },
+    {
+      "path": "briefing-general-tech-2026/02-gpus-accelerators/02-rubin-nvl72-specs.md",
+      "corpus": "briefing-general-tech-2026",
+      "title": "Rubin NVL72: architecture and specifications",
+      "sha256": "1adb0707031327b645ead9fb2f2672d39248995f61a9b2cbb438f34796fe42b0",
+      "body_len": 10115,
+      "excerpt_300": "Rubin NVL72: architecture and specifications <a id=\"g03-2\"></a> 3.2 Rubin NVL72: architecture and specifications The NVL72 is the atomic unit of the Rubin era: a single rack containing 72 Rubin GPUs and 36 Vera CPUs, tied together by NVLink 6 into one coherent compute domain. Nvidia's headline figur",
+      "lang": {
+        "en_hits": 191,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 5
+    },
+    {
+      "path": "briefing-ia-2026/04-google-meta/02-gemini-live-voice.md",
+      "corpus": "briefing-ia-2026",
+      "title": "Gemini 3.8 Live and Live Extended Thinking: voice as a native channel",
+      "sha256": "e78205c5f4f89573047d66e0e4a44e231dd76124e60196d0b1beeb0b95e53c1f",
+      "body_len": 5879,
+      "excerpt_300": "Gemini 3.8 Live and Live Extended Thinking: voice as a native channel <a id=\"s04-3\"></a> Gemini 3.8 Live and Live Extended Thinking: voice becomes a native channel On September 15, 2026, Google added two voice variants to the 3.8 family: Gemini 3.8 Live and Live Extended Thinking. The spec sheet is ",
+      "lang": {
+        "en_hits": 219,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 6
+    },
+    {
+      "path": "clean4/docker-ollama.md",
+      "corpus": "clean4",
+      "title": "CPU only",
+      "sha256": "b88e42e2d0e593abf64d9683d2599006b48d7ac11270813bfd0106feced798fc",
+      "body_len": 918,
+      "excerpt_300": "CPU only Nvidia GPU Install the NVIDIA Container Toolkit. Install with Apt 1. Configure the repository 2. Install the NVIDIA Container Toolkit packages Install with Yum or Dnf 1. Configure the repository 2. Install the NVIDIA Container Toolkit packages Configure Docker to use Nvidia driver Start the",
+      "lang": {
+        "en_hits": 41,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 7
+    },
+    {
+      "path": "clean_en/huggingface/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-base-bf16-hugging-face.md",
+      "corpus": "clean_en",
+      "title": "The model employs a hybrid Mixture-of-Experts (MoE) architecture, utilizing interleaved Mamba-2 and MoE layers, along with select Attention layers. The model incorporates Multi-Tok",
+      "sha256": "e8c3573b2023718bc435abcc4041dcc7bebea723526bb0b58b9dd53714a6e3b6",
+      "body_len": 25589,
+      "excerpt_300": "<!-- source: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Base-BF16 --> *Looking for the post-trained model? See NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 for the full-precision release, or NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 for optimized inference.* Model Developer:",
+      "lang": {
+        "en_hits": 70,
+        "fr_hits": 2
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 8
+    },
+    {
+      "path": "collect-240926-datacamp/datacamp/les-meilleures-certifications-sql-en-2026-une-evaluation-honnete-2.md",
+      "corpus": "collect-240926-datacamp",
+      "title": "les-meilleures-certifications-sql-en-2026-une-evaluation-honnete",
+      "sha256": "49e11a06120fd6e0c259334b9f83d12ee68da689afca437ae792b7d67f61e572",
+      "body_len": 7796,
+      "excerpt_300": "les-meilleures-certifications-sql-en-2026-une-evaluation-honnete It covers Snowflake architecture, virtual warehouses, data ingestion, and SQL querying, combining platform concepts and Snowflake-specific SQL. It is a key credential in modern data teams and directly aligned with day-to-day work on Sn",
+      "lang": {
+        "en_hits": 202,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 9
+    },
+    {
+      "path": "collect-240926-frandroid/frandroid/a-pas-besoin-de-lui-demander-de-raflachir-a-les-astuces-pour-bien-utiliser-claude-opus-5-5.md",
+      "corpus": "collect-240926-frandroid",
+      "title": "a-pas-besoin-de-lui-demander-de-raflachir-a-les-astuces-pour-bien-utiliser-claude-opus-5-5",
+      "sha256": "e7a318bb2ef6311d4569859f4461fa6f77c103c8eee7f3b2fc5014fe603c6cae",
+      "body_len": 5449,
+      "excerpt_300": "a-pas-besoin-de-lui-demander-de-raflachir-a-les-astuces-pour-bien-utiliser-claude-opus-5-5 <!-- source: https://www.frandroid.com/culture-tech/intelligence-artificielle/anthropic-claude-ai/3257879_pas-besoin-de-lui-demander-de-reflechir-voici-les-astuces-pour-bien-utiliser-claude-opus-5-5 --> If you",
+      "lang": {
+        "en_hits": 253,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 10
+    },
+    {
+      "path": "collect-240926-hardwarecooking/hardwarecooking/asus-lance-ses-premiers-routeurs-wifi-8-la-gamme-rog-rapture-gt-bn98-et-le-syste.md",
+      "corpus": "collect-240926-hardwarecooking",
+      "title": "asus-lance-ses-premiers-routeurs-wifi-8-la-gamme-rog-rapture-gt-bn98-et-le-syste",
+      "sha256": "32f66ab7446382918a3b7947ebe79156c648d1647b2dcde71ce39e4455a1e966",
+      "body_len": 4366,
+      "excerpt_300": "asus-lance-ses-premiers-routeurs-wifi-8-la-gamme-rog-rapture-gt-bn98-et-le-syste <!-- source: https://www.hardwarecooking.fr/rog-rapture-gt-bn98-et-le-systeme-mesh-zenwifi-bn12-arrivent-en-france/ --> ASUS is accelerating its transition to the new generation of wireless connectivity with the announc",
+      "lang": {
+        "en_hits": 209,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 11
+    },
+    {
+      "path": "collect-240926-huggingface/huggingface/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-hugging-face-1.md",
+      "corpus": "collect-240926-huggingface",
+      "title": "nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-hugging-face",
+      "sha256": "5af9c5ca7909dbb99882e1384c2123e22b0bc06c963b11ffca82353aabb66f7f",
+      "body_len": 7634,
+      "excerpt_300": "nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-hugging-face <!-- source: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark --> The NVIDIA Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark model is the DSpark speculative decoding checkpoint for NVIDIA's Nemotron-3.",
+      "lang": {
+        "en_hits": 118,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 12
+    },
+    {
+      "path": "collect-240926-korben/korben/openai-coupe-ses-moda-les-a-cursor-apra-s-son-rachat-par-le-spacexai-de-musk-korben.md",
+      "corpus": "collect-240926-korben",
+      "title": "OpenAI cuts off its models from Cursor after its acquisition by Musk's SpaceXAI",
+      "sha256": "a632fe1a9b1558948d522f3308eddd5ac9e6da5360f1561656295540cecba57f",
+      "body_len": 3060,
+      "excerpt_300": "OpenAI cuts off its models from Cursor after its acquisition by Musk's SpaceXAI <!-- source: https://korben.info/openai-coupe-ses-modeles-a-cursor-apres-son-rachat-par-le-spacexai-de-musk.html --> OpenAI cuts off its models from Cursor after its acquisition by Musk's SpaceXAI Key takeaways AI-genera",
+      "lang": {
+        "en_hits": 174,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 13
+    },
+    {
+      "path": "collect-240926-mindstudio/mindstudio/multi-agent-ai-systems-how-to-catch-hallucinations-without-reading-every-output-2.md",
+      "corpus": "collect-240926-mindstudio",
+      "title": "multi-agent-ai-systems-how-to-catch-hallucinations-without-reading-every-output",
+      "sha256": "39bea33bf3c3decfe7780b3dcd601c0ab2836945394b73df9239a692841ed1de",
+      "body_len": 7759,
+      "excerpt_300": "multi-agent-ai-systems-how-to-catch-hallucinations-without-reading-every-output These patterns don’t eliminate orchestrator failure, but they make it detectable before it becomes expensive. Handling Worker Shortcuts Worker shortcuts are sneaky. They don’t look like errors. A worker that was asked to",
+      "lang": {
+        "en_hits": 198,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 14
+    },
+    {
+      "path": "collect-240926-misc/misc/kimi-k3-coding-test-a-reproducible-repository-and-agent-evaluation-2.md",
+      "corpus": "collect-240926-misc",
+      "title": "kimi-k3-coding-test-a-reproducible-repository-and-agent-evaluation",
+      "sha256": "ec35d6012ddf17d17bec328f48e0a5671696c6d26b5c9365e426b3690c72f299",
+      "body_len": 3640,
+      "excerpt_300": "kimi-k3-coding-test-a-reproducible-repository-and-agent-evaluation verified-success cost = total API spend across all attempts / verified successes A model with a higher token price can be cheaper if it succeeds in fewer attempts. A large cache discount can also make repeated repository work much ch",
+      "lang": {
+        "en_hits": 116,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 15
+    },
+    {
+      "path": "collect-240926-nerdykings/nerdykings/recursive-mass-les-agents-ia-qui-pensent-sans-mots-75-tokens-1.md",
+      "corpus": "collect-240926-nerdykings",
+      "title": "Recursive Mass: The AI Agents That Think Without Words (-75% Tokens)",
+      "sha256": "6378bb91f5fd180bdfdb5f12ba814994b77244b65b7752a838069da8457a0c34",
+      "body_len": 7788,
+      "excerpt_300": "Recursive Mass: The AI Agents That Think Without Words (-75% Tokens) <!-- source: https://www.nerdykings.com/blog/recursive-mass-agents-ia-pensees-latentes.html --> Recursive Mass: The AI Agents That Think Without Words (-75% Tokens) Today, we're making AIs work as a team: one agent plans, another c",
+      "lang": {
+        "en_hits": 251,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 16
+    },
+    {
+      "path": "collect-240926-storagereview/storagereview/fr-review-lenovo-thinksystem-sr630-v4-review-540efd2f-2.md",
+      "corpus": "collect-240926-storagereview",
+      "title": "fr-review-lenovo-thinksystem-sr630-v4-review-540efd2f",
+      "sha256": "731cc4f028f96ec0c41f2366978c72ce47cb2a875ec602bc4980f2839b873f71",
+      "body_len": 7610,
+      "excerpt_300": "fr-review-lenovo-thinksystem-sr630-v4-review-540efd2f The Lenovo ThinkSystem SR630 V4 is a flexible and powerful 1-socket 2U rack server, designed to meet the needs of sectors such as cloud services and telecommunications. Whether optimizing scalable workloads or future-proofing your data center, th",
+      "lang": {
+        "en_hits": 144,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 17
+    },
+    {
+      "path": "collect-240926-tomshardware/tomshardware/amd-ryzen-7-5800x3d-re-review-maxing-out-ddr4-s-gaming-potential-1.md",
+      "corpus": "collect-240926-tomshardware",
+      "title": "amd-ryzen-7-5800x3d-re-review-maxing-out-ddr4-s-gaming-potential",
+      "sha256": "f33b0067aad254e2e3d135a3654c004e8bbf482768c851d7002d6bd89c0715cb",
+      "body_len": 7440,
+      "excerpt_300": "amd-ryzen-7-5800x3d-re-review-maxing-out-ddr4-s-gaming-potential <!-- source: https://www.tomshardware.com/pc-components/cpus/amd-ryzen-7-5800x3d-2026-cpu-review --> Tom's Hardware Verdict The Ryzen 7 5800X3D is still a legendary DDR4 processor. The market has moved quickly in the four years since i",
+      "lang": {
+        "en_hits": 246,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 18
+    },
+    {
+      "path": "collect-240926-vision-ia/vision-ia/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant-2.md",
+      "corpus": "collect-240926-vision-ia",
+      "title": "**🗞️MORE NEWS**",
+      "sha256": "83a9add2f2155a721291b8e77c552af556d20bd76eb356cc2f75abc5acc9382e",
+      "body_len": 5172,
+      "excerpt_300": "🗞️MORE NEWS The Sonic Inference Pod is a modular compute unit deployable in a few days, cooled in a closed loop and without water, which Runware positions against the mega-installations of OpenAI or SpaceX. The startup claims cheaper and higher-quality inference than serverless platforms, with autom",
+      "lang": {
+        "en_hits": 205,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 19
+    },
+    {
+      "path": "collect-250926-servers-hardware/servers-hardware/asrock-rack-shows-off-intel-xeon-6-soc-platforms.md",
+      "corpus": "collect-250926-servers-hardware",
+      "title": "asrock-rack-shows-off-intel-xeon-6-soc-platforms",
+      "sha256": "12620f86690eebfefb80c05848aefa59e8f5372f35fc853209d1bcc8526c031c",
+      "body_len": 2631,
+      "excerpt_300": "asrock-rack-shows-off-intel-xeon-6-soc-platforms The Intel Xeon 6 SoC is the next-generation Xeon D, but it is one that we have not seen overly often at this point. ASRock Rack showcased the Xeon 6 SoC in a 2U platform, along with the motherboard, at Computex 2025. ASRock Rack Shows off Intel Xeon 6",
+      "lang": {
+        "en_hits": 201,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 20
+    },
+    {
+      "path": "collect-260926-mikrotik/mikrotik/r-mikrotik-comments-ercpzb-mikrotik-routeros-automatic-backup-and-update-14983190.md",
+      "corpus": "collect-260926-mikrotik",
+      "title": "Mikrotik RouterOS automatic backup and update",
+      "sha256": "add0990a2cdf025db71c6be25b5cec084a13d64d92e45931b0070be0f3b604c0",
+      "body_len": 3931,
+      "excerpt_300": "Mikrotik RouterOS automatic backup and update A community-contributed subreddit for all things Mikrotik. General ISP and network discussion also permitted. Please ensure if you're asking a question you have checked the Wiki First: https://help.mikrotik.com Mikrotik RouterOS automatic backup and upda",
+      "lang": {
+        "en_hits": 230,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 21
+    },
+    {
+      "path": "collect-261001-automatisation-infra/automatisation-infra/pt-br-blog-edge-automation-with-netgitops-on-red-hat-ansible-automation-platform-0c27ec61-2.md",
+      "corpus": "collect-261001-automatisation-infra",
+      "title": "pt-br-blog-edge-automation-with-netgitops-on-red-hat-ansible-automation-platform-0c27ec61",
+      "sha256": "d0f48a96e79ad0f0926babb807b3201dc724205e522384983589561f45cb0f5d",
+      "body_len": 3896,
+      "excerpt_300": "pt-br-blog-edge-automation-with-netgitops-on-red-hat-ansible-automation-platform-0c27ec61 vars_files: network_vars.yml tasks: name: Add SSIDs cisco.meraki.meraki_mr_ssid: auth_key: \"{{ meraki_key }}\" org_name: \"{{ Org_Name }}\" net_name: \"{{ Net_Name }}\" state: \"{{ item.state | default('present') }}\"",
+      "lang": {
+        "en_hits": 116,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 22
+    },
+    {
+      "path": "collect-261001-cisco/cisco/questions-25383-cisco-nat-hairpinning-edaee5f4.md",
+      "corpus": "collect-261001-cisco",
+      "title": "questions-25383-cisco-nat-hairpinning-edaee5f4",
+      "sha256": "d88800f91770b37fa9fe48902b8f2b1d0a30905fd9bb04f60d41aebb88217084",
+      "body_len": 1709,
+      "excerpt_300": "questions-25383-cisco-nat-hairpinning-edaee5f4 NVI NAT's already been brought up by Aaron D. Here's a the relevant config bits of a working example. It's been done on a CISCO881 with IOS 15.4(3)M6a Outside network: 172.19.31.0 /24 on FastEthernet4 Inside network: 172.19.140.0 /23 on VLAN141/SVI141 e",
+      "lang": {
+        "en_hits": 73,
+        "fr_hits": 0
+      },
+      "kind": "positive",
+      "negative_probe": null,
+      "rank": 23
+    },
+    {
+      "path": "collect-261001-fortinet/fortinet/jmesquerdo-scripts-varios-raw-refs-heads-main-originales-cis-fortigate-benchmark-77999709-3.md",
+      "corpus": "collect-261001-fortinet",
+      "title": "jmesquerdo-scripts-varios-raw-refs-heads-main-originales-cis-fortigate-benchmark-77999709",
+      "sha256": "b9f9a6297fa2810ecf7996655a1b798a75349722bde6426e7c1f2d78470d837d",
+      "body_len": 6946,
+      "excerpt_300": "jmesquerdo-scripts-varios-raw-refs-heads-main-originales-cis-fortigate-benchmark-77999709 Page 4 6 VPN ................................ ................................ ................................ ................................ ... 104 6.1 SSL VPN .............................................",
+      "lang": {
+        "en_hits": 93,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "jmesquerdo-scripts-varios-raw-refs-heads-main-originales-cis-fortigate-benchmark-77999709 pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 24
+    },
+    {
+      "path": "collect-261001-general-networking/Labos  hyperscalersEN.md",
+      "corpus": "collect-261001-general-networking",
+      "title": "Step 3 — Labs & Hyperscalers (February 1 → September 22, 2026)",
+      "sha256": "bd0c08ea44eec2bcc37f15be41d2e59e6cc05fc7e0837972e4584a61dac2c1e9",
+      "body_len": 378563,
+      "excerpt_300": "Step 3 — Labs & Hyperscalers (February 1 → September 22, 2026) Final consolidated research report (English) — compiled September 22, 2026 Project: RAG data-collection, Step 3 (Labos / hyperscalers) Coverage window: February 1, 2026 → September 22, 2026 Language: English Consolidation date: September",
+      "lang": {
+        "en_hits": 13,
+        "fr_hits": 1
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "step pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 25
+    },
+    {
+      "path": "collect-261001-huawei/huawei/questions-43676-2e60b88f.md",
+      "corpus": "collect-261001-huawei",
+      "title": "questions-43676-2e60b88f",
+      "sha256": "1ac42ad97e3e678dfc108f3c115b77344c9d6deba3dacefd92556d1f0b0d5470",
+      "body_len": 2153,
+      "excerpt_300": "questions-43676-2e60b88f fortigate - how to discover devices in a large heterogenous network with huawei, cisco, alcatel and more different devices without using snmp? - Network Engineering Stack Exchange Network Engineering is part of Stack Overflow’s open communities: specialist spaces where curio",
+      "lang": {
+        "en_hits": 147,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "questions-43676-2e60b88f pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 26
+    },
+    {
+      "path": "collect-261001-ia-llm/novotnyllc-agent-utilities-blob-head-plugins-agent-utilities-skills-unifi-networ-bbd82e93.md",
+      "corpus": "collect-261001-ia-llm",
+      "title": "Use UniFi Network's managed Integration API before browser UI automation for repeatable Network app configuration changes",
+      "sha256": "42965f1dabbe74c81331a15748bcb3c49739f1ed79f01a738915691c43170367",
+      "body_len": 3322,
+      "excerpt_300": "| name | unifi-network-api | |---|---| | description | Use the official UniFi Network Integration API for managed UniFi console automation, especially firewall policies, policy ordering, zones, networks, clients, devices, DNS policies, traffic matching lists, and other Network app configuration. Use",
+      "lang": {
+        "en_hits": 101,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "use pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 27
+    },
+    {
+      "path": "collect-261001-meraki/meraki/news-how-to-set-up-cisco-meraki-dashboard-yourself-in-6-steps-11437331-1.md",
+      "corpus": "collect-261001-meraki",
+      "title": "news-how-to-set-up-cisco-meraki-dashboard-yourself-in-6-steps-11437331",
+      "sha256": "26f4501c0b83ddba4ee59421cf92bd219d8997c3aabb602762933c80c037f326",
+      "body_len": 7907,
+      "excerpt_300": "news-how-to-set-up-cisco-meraki-dashboard-yourself-in-6-steps-11437331 Cisco Meraki’s dashboard for managing your entire end-to-end network infrastructure in one platform (from anywhere) is the solution you’ve been seeking. Meraki creates a variety of incredible products for companies of all sizes. ",
+      "lang": {
+        "en_hits": 193,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "news-how-to-set-up-cisco-meraki-dashboard-yourself-in-6-steps-11437331 pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 28
+    },
+    {
+      "path": "collect-261001-mikrotik/questions-1130412-mikrotik-multiple-wan-incoming-traffic-02c8b62f.md",
+      "corpus": "collect-261001-mikrotik",
+      "title": "Get/Assign WAN1 gateway interface/IP",
+      "sha256": "b4788702c24eea37f832d3b88df3b6f9d94e63c44773d5b7138cc3cf94aede1a",
+      "body_len": 2851,
+      "excerpt_300": "Super User is part of Stack Overflow’s open communities: specialist spaces where curiosity is welcome, knowledge is shared freely, and the best answers rise to the top. This question shows research effort; it is useful and clear 1 This question does not show any research effort; it is unclear or not",
+      "lang": {
+        "en_hits": 174,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "get pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 29
+    },
+    {
+      "path": "collect-261001-opnsense-pfsense/how-to-install-and-configure-opnsense-db0f659e.md",
+      "corpus": "collect-261001-opnsense-pfsense",
+      "title": "How to Install and Configure OPNsense",
+      "sha256": "10c50cf706010cd9cd69d99c2f49f6b393c5df3df2191a23fff53fb96c1fef40",
+      "body_len": 19609,
+      "excerpt_300": "How to Install and Configure OPNsense Table of Contents While much of the content on this site focuses on more advanced home networking topics, I thought it may be helpful for new users to write a guide on installing and configuring OPNsense. This information should be a good starting point for begi",
+      "lang": {
+        "en_hits": 272,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "install pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 30
+    },
+    {
+      "path": "collect-261001-rattrapage/ms-deployment-guides-switch-templates-deployment-guide-17b68bfe.md",
+      "corpus": "collect-261001-rattrapage",
+      "title": "Templates for Switching Best Practices",
+      "sha256": "4d17ce4b33ec5b4ee8f993b475e7d8a8cc218f89b1aad827c7b38508089dc7b7",
+      "body_len": 14191,
+      "excerpt_300": "Templates for Switching Best Practices As a network deployment grows to span multiple sites, managing individual devices can become highly cumbersome and unnecessary. To help alleviate these operating costs, the Meraki MS switch offers the use of templates to quickly roll out new site deployments an",
+      "lang": {
+        "en_hits": 244,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "templates pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 31
+    },
+    {
+      "path": "collect-261001-unifi-ubiquiti/unifi-ubiquiti/unpoller-unifi-501f8fc9.md",
+      "corpus": "collect-261001-unifi-ubiquiti",
+      "title": "unpoller-unifi-501f8fc9",
+      "sha256": "0d738fbeeb605ccc3c2349b691d9840e1c302e02e710ff448bbc7b26c6247194",
+      "body_len": 2676,
+      "excerpt_300": "unpoller-unifi-501f8fc9 It connects to a Unifi Controller, given a url, username and password. Returns an authenticated http Client you may use to query the device for data. Also contains some built-in methods for de-serializing common client and device data. The data is provided in a large struct y",
+      "lang": {
+        "en_hits": 77,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "unpoller-unifi-501f8fc9 pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 32
+    },
+    {
+      "path": "collect-261121-veille-ia/Regulation_US/ai-agents-arenat-waiting-for-global-safety-rules.md",
+      "corpus": "collect-261121-veille-ia",
+      "title": "AI Agents Arenât Waiting for Global Safety Rules",
+      "sha256": "3f3fecd48f7448804d705e183363a3e340bffa097ae0127db152a5ecd892f63a",
+      "body_len": 11023,
+      "excerpt_300": "Altman and Amodei Urge AI Oversight. Their Agents Didnât Wait *This article originally appeared in Galaxy Research's weekly newsletter.* *Subscribe* *to get timely insights delivered to your inbox every Friday morning.* Sam Altman of OpenAI and Dario Amodei of Anthropic, the heads of two of the lead",
+      "lang": {
+        "en_hits": 208,
+        "fr_hits": 2
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "agents pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 33
+    },
+    {
+      "path": "collect-261201-veille-ia/Securite/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents.md",
+      "corpus": "collect-261201-veille-ia",
+      "title": "Critical JetBrains TeamCity flaw exploited to hijack build agents",
+      "sha256": "15747a42a53af62ac723b716691843ff0daaf620552c3327d0ccb6254666e566",
+      "body_len": 3665,
+      "excerpt_300": "Critical JetBrains TeamCity flaw exploited to hijack build agents Hackers are targeting JetBrains TeamCity On-Premises in attacks that exploit a critical vulnerability tracked as CVE-2026-136858 to hijack build agents. The activity was observed just one day after the public disclosure, according to ",
+      "lang": {
+        "en_hits": 174,
+        "fr_hits": 2
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "critical pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 34
+    },
+    {
+      "path": "collect-261217-urls/zerohunt-ai/cisa-kev-adds-15-on-dec-16-cisco-10-0-next-js-f5-verified-tracker.md",
+      "corpus": "collect-261217-urls",
+      "title": "CISA KEV adds 15 on Dec 16: Cisco 10.0, Next.js, F5 — verified tracker",
+      "sha256": "59f5c5332f4c783abf34ea93e9396fc4c59144ca087367ea7b097a82b43aa8ee",
+      "body_len": 23382,
+      "excerpt_300": "CISA KEV adds 15 on Dec 16: Cisco 10.0, Next.js, F5 — verified tracker CISA pushed Known Exploited Vulnerabilities catalog version 2026.12.16 at 17:50 UTC today and added fifteen CVEs in a single release — one of the largest one-day batches of the year. On top of that batch, Cisco disclosed a CVSS 1",
+      "lang": {
+        "en_hits": 153,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "cisa pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 35
+    },
+    {
+      "path": "collect-261217-veille-ia/wired/congress-quietly-bans-chinese-car-sales-from-the-us-for-at-least-15-years.md",
+      "corpus": "collect-261217-veille-ia",
+      "title": "Congress Quietly Bans Chinese Car Sales From the US for at Least 15 Years",
+      "sha256": "3e48be9dbfd6f181dde8db392b58d94394c7fabb62aed2a7415b14fda12116bf",
+      "body_len": 19814,
+      "excerpt_300": "Congress Quietly Bans Chinese Car Sales From the US for at Least 15 Years Privacy Center Currently, only residents from GDPR countries and certain US states can opt out of Tracking Technologies through our Consent Management Platform. Additional options regarding these technologies may be available ",
+      "lang": {
+        "en_hits": 182,
+        "fr_hits": 1
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "congress pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 36
+    },
+    {
+      "path": "collect-261218-datacenter/intel-com/intel-it-extremely-energy-efficient-high-density-data-centers.md",
+      "corpus": "collect-261218-datacenter",
+      "title": "Intel IT: Extremely Energy-Efficient, High-Density Data Centers",
+      "sha256": "face8db8433f55bcba810c904f804be560000829365be547d82d6bedd4430fe0",
+      "body_len": 25569,
+      "excerpt_300": "Intel IT: Extremely Energy-Efficient, High-Density Data Centers Shesha Krishnapura Intel IT Chief Technology Officer and Senior Principal Engineer John Musilli Data Center Architect, Intel IT Paul Budhai Data Center Architect, Intel IT Executive Overview As part of our effort to strategically transf",
+      "lang": {
+        "en_hits": 136,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "intel pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 37
+    },
+    {
+      "path": "collect-261218-urls/gigazine-net/firefox-162-officially-released-automatically-removing-tracking-parameters-when.md",
+      "corpus": "collect-261218-urls",
+      "title": "Firefox 162 officially released, automatically removing tracking parameters when copying URLs and supporting migration from Arc, which is nearing the end of its service life.",
+      "sha256": "c7ad87d506cf075133311f640fc7ab69a7983a673fee2d8b4a4dd724f6657b4b",
+      "body_len": 10337,
+      "excerpt_300": "Firefox 162 officially released, automatically removing tracking parameters when copying URLs and supporting migration from Arc, which is nearing the end of its service life. The official version of the web browser ' Firefox 162 ' has been released. New features include the removal of tracking param",
+      "lang": {
+        "en_hits": 184,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "firefox pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 38
+    },
+    {
+      "path": "collect-261218-veille-ia/arstechnica/texas-lawmakers-beg-trump-for-operation-warp-speed-approach-to-screwworm-surge.md",
+      "corpus": "collect-261218-veille-ia",
+      "title": "Texas lawmakers beg Trump for \"Operation Warp Speed approach\" to screwworm surge",
+      "sha256": "96444e6b0c1c2f4adc255ebb4a9ce56dc4b0772ce6897f880298df5ad69d82f7",
+      "body_len": 819,
+      "excerpt_300": "Texas lawmakers beg Trump for \"Operation Warp Speed approach\" to screwworm surge Cases of flesh-eating New World Screwworm infestations in animals, mainly livestock, have increased sharply in November and December, spurring panic among Texas lawmakers. Typically, the parasitic flies slow down in col",
+      "lang": {
+        "en_hits": 38,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "texas pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 39
+    },
+    {
+      "path": "collect-261219-sujets/gsma-com/gsma-state-of-the-industry-report-2025-regional-cuts.md",
+      "corpus": "collect-261219-sujets",
+      "title": "GSMA State of the Industry Report 2025 - Regional Cuts",
+      "sha256": "727f2b889a8484d7251342b91a0cee87561844f5e1180fb6a0482eef67658b13",
+      "body_len": 20745,
+      "excerpt_300": "GSMA State of the Industry Report 2025 - Regional Cuts The State of the Industry Report on Mobile Money 2025 Sub-Saharan Africa, East Africa & Asia Mobile money around the world in 2024 02 / 36The State of the Industry Report on Mobile Money 2025: Sub-Saharan Africa, East Africa & Asia 2.1 billion R",
+      "lang": {
+        "en_hits": 106,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "gsma pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 40
+    },
+    {
+      "path": "collect-261219-urls/cyberpress-org/google-chrome-159-update-fixes-236-security-flaws-including-critical-bugs.md",
+      "corpus": "collect-261219-urls",
+      "title": "Google Chrome 159 Update Fixes 236 Security Flaws, Including Critical Bugs",
+      "sha256": "336cb59b6507f67cc5e122a56fb9f3f2e87effe13489ff6cd9b2e7d97e149fe8",
+      "body_len": 17853,
+      "excerpt_300": "Google Chrome 159 Update Fixes 236 Security Flaws, Including Critical Bugs Google began rolling out a Chrome 159 Stable Channel update on December 15, 2026, addressing 236 security flaws across Windows, macOS, and Linux. The release contains 22 Critical, 196 High, 11 Medium, and seven Low severity C",
+      "lang": {
+        "en_hits": 133,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "google pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 41
+    },
+    {
+      "path": "collect-261219-veille-ia/wired/verizon-is-offering-bundles-on-our-favorite-android-phones.md",
+      "corpus": "collect-261219-veille-ia",
+      "title": "Verizon Is Offering Bundles on Our Favorite Android Phones",
+      "sha256": "a68f7fa38c3a4df5f44faef8b4256c42c575eba1b8a44488f90d470f9f3de9f9",
+      "body_len": 4878,
+      "excerpt_300": "Verizon Is Offering Bundles on Our Favorite Android Phones Verizon is offering a limited-time deal that you might want to consider if you’re thinking about switching carriers or you want to get the most out of your phone plan. Right now, with your Android phone purchase and a qualifying Verizon Simp",
+      "lang": {
+        "en_hits": 142,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "verizon pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 42
+    },
+    {
+      "path": "collect-261220-veille-ia/wired/the-best-sonos-deals-2026-30-off-soundbars-and-speakers.md",
+      "corpus": "collect-261220-veille-ia",
+      "title": "The Best Sonos Deals (2026): 30% Off Soundbars and Speakers",
+      "sha256": "5cf32db1a3d79e21e0630e1060d6a847762e7fba6d9de2db5bb6d3b9193af065",
+      "body_len": 17812,
+      "excerpt_300": "The Best Sonos Deals (2026): 30% Off Soundbars and Speakers Dec 19, 2026 6:00 AM The Best Sonos Deals Right Now Give the gift of sound (or upgrade your own) with Sonos’ holiday gifting sale. I’m seeing prices matching Black Friday lows. Courtesy of Sonos Save this story Save this story All products ",
+      "lang": {
+        "en_hits": 108,
+        "fr_hits": 0
+      },
+      "kind": "negative",
+      "negative_probe": {
+        "phrase": "best pricing and availability",
+        "phrase_hits": 0
+      },
+      "rank": 43
+    }
+  ]
+}
