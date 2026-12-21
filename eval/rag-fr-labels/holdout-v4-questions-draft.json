@@ -1,5 +1,5 @@
 {
-  "status": "draft_incomplete_replacements_needed",
+  "status": "draft_complete_awaiting_user_validation",
   "source_candidates": "eval/rag-fr-labels/holdout-v4-candidates.json",
   "source_candidates_commit": "922d97b",
   "seed": 20261221,
@@ -13,9 +13,9 @@
     "total": 60
   },
   "drafted_counts": {
-    "positive": 31,
-    "negative": 6,
-    "total": 37
+    "positive": 45,
+    "negative": 15,
+    "total": 60
   },
   "rejected_counts": {
     "positive": 14,
@@ -43,7 +43,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« sandboxed shell by default (Codex CLI: bubblewrap/Seatbelt/sandbox; Claude Code: permission prompts; OpenHands: Docker; Jules: ephemeral GCP VMs); plan-review gates; approval policies; MCP allowlists. »"
+      "answer_passage": "« sandboxed shell by default (Codex CLI: bubblewrap/Seatbelt/sandbox; Claude Code: permission prompts; OpenHands: Docker; Jules: ephemeral GCP VMs); plan-review gates; approval policies; MCP allowlists. »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p04",
@@ -57,7 +58,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« Anthropic activated the ASL-3 Deployment and Security Standards with the launch of Claude Opus 4 (2025) as a precautionary, provisional action » ; « Explicitly not a determination that Opus 4 had passed the Capabilities Threshold »"
+      "answer_passage": "« Anthropic activated the ASL-3 Deployment and Security Standards with the launch of Claude Opus 4 (2025) as a precautionary, provisional action » ; « Explicitly not a determination that Opus 4 had passed the Capabilities Threshold »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p05",
@@ -71,7 +73,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« a Trump–Xi summit planned for September 24, 2026, in Washington »"
+      "answer_passage": "« a Trump–Xi summit planned for September 24, 2026, in Washington »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p06",
@@ -85,7 +88,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« Grok 4.1 Fast enters preview on Copilot Studio »"
+      "answer_passage": "« Grok 4.1 Fast enters preview on Copilot Studio »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p07",
@@ -99,7 +103,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« nvidia-smi not found | Install NVIDIA drivers »"
+      "answer_passage": "« nvidia-smi not found | Install NVIDIA drivers »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p08",
@@ -113,7 +118,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« released under the Apache 2.0 license in 3B, 8B, and 30B sizes »"
+      "answer_passage": "« released under the Apache 2.0 license in 3B, 8B, and 30B sizes »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p09",
@@ -127,7 +133,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« Once the pull request is approved, open it in the Pullrequests tab. 2. Click the Mergepullrequest button. 3. Confirm the merge with Confirmmerge. »"
+      "answer_passage": "« Once the pull request is approved, open it in the Pullrequests tab. 2. Click the Mergepullrequest button. 3. Confirm the merge with Confirmmerge. »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p10",
@@ -141,7 +148,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« The simplest is called Bazzite, a community distribution based on Fedora that takes up the Steam Deck-style game mode and directly includes the Nvidia drivers. »"
+      "answer_passage": "« The simplest is called Bazzite, a community distribution based on Fedora that takes up the Steam Deck-style game mode and directly includes the Nvidia drivers. »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p12",
@@ -155,7 +163,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« Set the temperature within the range of 0.5-0.7 (0.6 is recommended) to prevent endless repetitions » ; « Avoid adding a system prompt »"
+      "answer_passage": "« Set the temperature within the range of 0.5-0.7 (0.6 is recommended) to prevent endless repetitions » ; « Avoid adding a system prompt »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p14",
@@ -169,7 +178,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« The commonly used local quant is INT4, specifically a W4A16 format produced by Vinnie AI, which keeps vision input support intact »"
+      "answer_passage": "« The commonly used local quant is INT4, specifically a W4A16 format produced by Vinnie AI, which keeps vision input support intact »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p17",
@@ -183,7 +193,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« The 32-core 9335 model is the most powerful in our range » ; « The 24-core 9255 model comes closest to the best price-performance ratio »"
+      "answer_passage": "« The 32-core 9335 model is the most powerful in our range » ; « The 24-core 9255 model comes closest to the best price-performance ratio »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p18",
@@ -197,7 +208,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« Intel describes iBOT as translating “other x86” to “Intel x86.” »"
+      "answer_passage": "« Intel describes iBOT as translating “other x86” to “Intel x86.” »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p19",
@@ -211,7 +223,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« HeyGen's co-founder was replaced by his own AI clone » ; « Wayne Liang was going on paternity leave. Rather than cancel his sales meetings »"
+      "answer_passage": "« HeyGen's co-founder was replaced by his own AI clone » ; « Wayne Liang was going on paternity leave. Rather than cancel his sales meetings »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p21",
@@ -225,7 +238,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« establish a 25 GbE link between Mikrotik CCR2004-1G-12S+2XS router and a server running Windows Server 2022 with Mellanox NIC (MCX512A-ADAT) » ; « I tried using the official Mikrotik DAC »"
+      "answer_passage": "« establish a 25 GbE link between Mikrotik CCR2004-1G-12S+2XS router and a server running Windows Server 2022 with Mellanox NIC (MCX512A-ADAT) » ; « I tried using the official Mikrotik DAC »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p23",
@@ -239,7 +253,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« get_facts() | hostname, model, serial, OS version, uptime, interface list »"
+      "answer_passage": "« get_facts() | hostname, model, serial, OS version, uptime, interface list »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p25",
@@ -253,7 +268,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« Copy the firmware file to the root directory on the USB drive. »"
+      "answer_passage": "« Copy the firmware file to the root directory on the USB drive. »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p26",
@@ -267,7 +283,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« Current Firmware Version: MX 26.1.x »"
+      "answer_passage": "« Current Firmware Version: MX 26.1.x »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p29",
@@ -281,7 +298,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« I am currently not using one and running into an issue » ; « why I don't get an IP »"
+      "answer_passage": "« I am currently not using one and running into an issue » ; « why I don't get an IP »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p31",
@@ -295,7 +313,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« Central firewall and routing control LAN/WAN separation DHCP and DNS services VLAN »"
+      "answer_passage": "« Central firewall and routing control LAN/WAN separation DHCP and DNS services VLAN »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p32",
@@ -309,7 +328,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« systems and solutions designed, tested, and documented to facilitate faster, more reliable, and more predictable customer deployments »"
+      "answer_passage": "« systems and solutions designed, tested, and documented to facilitate faster, more reliable, and more predictable customer deployments »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p33",
@@ -323,7 +343,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« OpenVPN is a Site-to-Site VPN that uses a 2048 bit static key for authentication. It can be configured in the VPN section of your Network application settings. »"
+      "answer_passage": "« OpenVPN is a Site-to-Site VPN that uses a 2048 bit static key for authentication. It can be configured in the VPN section of your Network application settings. »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p34",
@@ -337,7 +358,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« with $45.6 billion of high-yield debt tied to a large construction pipe »"
+      "answer_passage": "« with $45.6 billion of high-yield debt tied to a large construction pipe »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p35",
@@ -351,7 +373,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« MAI-Code-2.1 debuts at Code Arena WebDev #13 overall with 1717 points. »"
+      "answer_passage": "« MAI-Code-2.1 debuts at Code Arena WebDev #13 overall with 1717 points. »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p36",
@@ -365,7 +388,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« MCP event subscriptions in beta, a built-in Claude API docs plugin »"
+      "answer_passage": "« MCP event subscriptions in beta, a built-in Claude API docs plugin »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p37",
@@ -379,7 +403,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« A new Rust version of Microsoft's Xbox PC application is available for eligible Xbox Insider members. »"
+      "answer_passage": "« A new Rust version of Microsoft's Xbox PC application is available for eligible Xbox Insider members. »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p38",
@@ -393,7 +418,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« you enable integration with Apache Spark DataSourceV2 and Catalog APIs (since 3.0) by setting configurations when you create a new SparkSession. »"
+      "answer_passage": "« you enable integration with Apache Spark DataSourceV2 and Catalog APIs (since 3.0) by setting configurations when you create a new SparkSession. »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p39",
@@ -407,7 +433,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« IIS (Internet Information Services) is Microsoft's web server, included in Windows Server at no extra license cost. »"
+      "answer_passage": "« IIS (Internet Information Services) is Microsoft's web server, included in Windows Server at no extra license cost. »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p40",
@@ -421,7 +448,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« used AI-generated images, vibe-coded software, and social media apps such as Facebook and Instagram. »"
+      "answer_passage": "« used AI-generated images, vibe-coded software, and social media apps such as Facebook and Instagram. »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p41",
@@ -435,7 +463,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« detect a fire while it is still smoke, confirm it before acting, put it out without destroying the equipment it protects, and get people out. »"
+      "answer_passage": "« detect a fire while it is still smoke, confirm it before acting, put it out without destroying the equipment it protects, and get people out. »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p42",
@@ -449,7 +478,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« provides basic information on how to do the installation and initial setup of the AP9547 network management card. » ; « contains details on the required UPS firmw »"
+      "answer_passage": "« provides basic information on how to do the installation and initial setup of the AP9547 network management card. » ; « contains details on the required UPS firmw »",
+      "source": "candidates"
     },
     {
       "id": "hv4-p43",
@@ -463,7 +493,8 @@
       "expected_none": false,
       "holdout": true,
       "volatile": false,
-      "answer_passage": "« Roelof Botha was abruptly voted out as the firm’s senior steward last fall, with Pat Grady and Alfred Lin taking the reins. »"
+      "answer_passage": "« Roelof Botha was abruptly voted out as the firm’s senior steward last fall, with Pat Grady and Alfred Lin taking the reins. »",
+      "source": "candidates"
     },
     {
       "id": "hv4-n46",
@@ -479,7 +510,8 @@
       "negative_probe": {
         "phrase": "sensenova pricing and availability",
         "phrase_hits": 0
-      }
+      },
+      "source": "candidates"
     },
     {
       "id": "hv4-n48",
@@ -495,7 +527,8 @@
       "negative_probe": {
         "phrase": "glm-5 pricing and availability",
         "phrase_hits": 0
-      }
+      },
+      "source": "candidates"
     },
     {
       "id": "hv4-n55",
@@ -511,7 +544,8 @@
       "negative_probe": {
         "phrase": "b23 pricing and availability",
         "phrase_hits": 0
-      }
+      },
+      "source": "candidates"
     },
     {
       "id": "hv4-n57",
@@ -527,7 +561,8 @@
       "negative_probe": {
         "phrase": "formula pricing and availability",
         "phrase_hits": 0
-      }
+      },
+      "source": "candidates"
     },
     {
       "id": "hv4-n59",
@@ -543,7 +578,8 @@
       "negative_probe": {
         "phrase": "april pricing and availability",
         "phrase_hits": 0
-      }
+      },
+      "source": "candidates"
     },
     {
       "id": "hv4-n60",
@@ -558,6 +594,370 @@
       "answer_passage": "Aspect absent (prix/offre commerciale) ; l'extrait dit seulement « Inertia Enterprises (Sept 18, 2026): LLNL-spinoff startup's \"virtual shot\" » ; sonde FTS « deep pricing and availability » = 0 hit.",
       "negative_probe": {
         "phrase": "deep pricing and availability",
+        "phrase_hits": 0
+      },
+      "source": "candidates"
+    },
+    {
+      "id": "hv4-rp03",
+      "source": "replacements",
+      "candidate_rank": 3,
+      "kind": "positive",
+      "category": "ai-industry-kb-2026",
+      "query": "Qui a publié l'enquête conjointe sur l'application du règlement européen sur l'IA, et à quelle date ?",
+      "expected_paths": [
+        "ai-industry-kb-2026/18-governance-regulation/eu-ai-act-enforcement-august-2026.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« joint investigation by the Financial Times and AI safety research group Alice (CEO Noam Schwartz), published May 25, 2026 »"
+    },
+    {
+      "id": "hv4-rp04",
+      "source": "replacements",
+      "candidate_rank": 4,
+      "kind": "positive",
+      "category": "ai-industry-kb-2026-wave6",
+      "query": "Quelle entreprise d'IA chinoise est entrée en bourse à Hong Kong le 8 janvier 2026, un jour avant sa rivale ?",
+      "expected_paths": [
+        "ai-industry-kb-2026-wave6/04-glm-and-z-ai/ipo-january-8-2026-hong-kong.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« Zhipu AI (Z.ai) went public on the Hong Kong Stock Exchange on January 8, 2026 » ; « a day before rival MiniMax's own market debut (January 9) »"
+    },
+    {
+      "id": "hv4-rp05",
+      "source": "replacements",
+      "candidate_rank": 5,
+      "kind": "positive",
+      "category": "briefing-general-tech-2026",
+      "query": "Combien de GPU et de CPU contient une baie Rubin NVL72, et par quelle interconnexion sont-ils reliés ?",
+      "expected_paths": [
+        "briefing-general-tech-2026/02-gpus-accelerators/02-rubin-nvl72-specs.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« a single rack containing 72 Rubin GPUs and 36 Vera CPUs, tied together by NVLink 6 »"
+    },
+    {
+      "id": "hv4-rp06",
+      "source": "replacements",
+      "candidate_rank": 6,
+      "kind": "positive",
+      "category": "briefing-ia-2026",
+      "query": "Quelles deux variantes vocales Google a-t-il ajoutées à la famille 3.8 le 15 septembre 2026 ?",
+      "expected_paths": [
+        "briefing-ia-2026/04-google-meta/02-gemini-live-voice.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« On September 15, 2026, Google added two voice variants to the 3.8 family: Gemini 3.8 Live and Live Extended Thinking. »"
+    },
+    {
+      "id": "hv4-rp07",
+      "source": "replacements",
+      "candidate_rank": 7,
+      "kind": "positive",
+      "category": "clean4",
+      "query": "Avec quels gestionnaires de paquets peut-on installer le NVIDIA Container Toolkit, et que faut-il configurer ensuite pour Docker ?",
+      "expected_paths": [
+        "clean4/docker-ollama.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« Install with Apt 1. Configure the repository 2. Install the NVIDIA Container Toolkit packages Install with Yum or Dnf » ; « Configure Docker to use Nvidia driver »"
+    },
+    {
+      "id": "hv4-rp08",
+      "source": "replacements",
+      "candidate_rank": 8,
+      "kind": "positive",
+      "category": "clean_en",
+      "query": "Quelles sont les deux versions post-entraînées proposées pour ce modèle, et laquelle vise l'inférence optimisée ?",
+      "expected_paths": [
+        "clean_en/huggingface/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-base-bf16-hugging-face.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« See NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 for the full-precision release, or NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 for optimized inference. »"
+    },
+    {
+      "id": "hv4-rp09",
+      "source": "replacements",
+      "candidate_rank": 9,
+      "kind": "positive",
+      "category": "collect-240926-datacamp",
+      "query": "Quels sujets couvre la certification Snowflake présentée comme un atout pour les équipes data ?",
+      "expected_paths": [
+        "collect-240926-datacamp/datacamp/les-meilleures-certifications-sql-en-2026-une-evaluation-honnete-2.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« It covers Snowflake architecture, virtual warehouses, data ingestion, and SQL querying »"
+    },
+    {
+      "id": "hv4-rp12",
+      "source": "replacements",
+      "candidate_rank": 12,
+      "kind": "positive",
+      "category": "collect-240926-huggingface",
+      "query": "À quoi sert cette version DSpark du modèle NVIDIA ?",
+      "expected_paths": [
+        "collect-240926-huggingface/huggingface/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-hugging-face-1.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« The NVIDIA Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark model is the DSpark speculative decoding checkpoint »"
+    },
+    {
+      "id": "hv4-rp14",
+      "source": "replacements",
+      "candidate_rank": 14,
+      "kind": "positive",
+      "category": "collect-240926-mindstudio",
+      "query": "À quoi servent ces patterns dans un système multi-agents, même s'ils n'éliminent pas les échecs de l'orchestrateur ?",
+      "expected_paths": [
+        "collect-240926-mindstudio/mindstudio/multi-agent-ai-systems-how-to-catch-hallucinations-without-reading-every-output-2.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« These patterns don’t eliminate orchestrator failure, but they make it detectable before it becomes expensive. »"
+    },
+    {
+      "id": "hv4-rp15",
+      "source": "replacements",
+      "candidate_rank": 15,
+      "kind": "positive",
+      "category": "collect-240926-misc",
+      "query": "Comment calcule-t-on le coût par succès vérifié d'un modèle de code, et pourquoi un modèle plus cher au token peut-il revenir moins cher ?",
+      "expected_paths": [
+        "collect-240926-misc/misc/kimi-k3-coding-test-a-reproducible-repository-and-agent-evaluation-2.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« verified-success cost = total API spend across all attempts / verified successes » ; « A model with a higher token price can be cheaper if it succeeds in fewer attempts. »"
+    },
+    {
+      "id": "hv4-rp17",
+      "source": "replacements",
+      "candidate_rank": 17,
+      "kind": "positive",
+      "category": "collect-240926-storagereview",
+      "query": "Quel format et combien de sockets pour ce serveur rack Lenovo destiné au cloud et aux télécoms ?",
+      "expected_paths": [
+        "collect-240926-storagereview/storagereview/fr-review-lenovo-thinksystem-sr630-v4-review-540efd2f-2.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« The Lenovo ThinkSystem SR630 V4 is a flexible and powerful 1-socket 2U rack server, designed to meet the needs of sectors such as cloud services and telecommunications. »"
+    },
+    {
+      "id": "hv4-rp18",
+      "source": "replacements",
+      "candidate_rank": 18,
+      "kind": "positive",
+      "category": "collect-240926-tomshardware",
+      "query": "Que dit le verdict sur ce processeur DDR4, quatre ans après sa sortie ?",
+      "expected_paths": [
+        "collect-240926-tomshardware/tomshardware/amd-ryzen-7-5800x3d-re-review-maxing-out-ddr4-s-gaming-potential-1.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« The Ryzen 7 5800X3D is still a legendary DDR4 processor. The market has moved quickly in the four years since i »"
+    },
+    {
+      "id": "hv4-rp19",
+      "source": "replacements",
+      "candidate_rank": 19,
+      "kind": "positive",
+      "category": "collect-240926-vision-ia",
+      "query": "En combien de temps cette unité de calcul modulaire peut-elle être déployée, et comment est-elle refroidie ?",
+      "expected_paths": [
+        "collect-240926-vision-ia/vision-ia/une-ia-s-est-invente-de-faux-comptes-pour-faire-approuver-son-code-malveillant-2.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« The Sonic Inference Pod is a modular compute unit deployable in a few days, cooled in a closed loop and without water »"
+    },
+    {
+      "id": "hv4-rp20",
+      "source": "replacements",
+      "candidate_rank": 20,
+      "kind": "positive",
+      "category": "collect-250926-servers-hardware",
+      "query": "Qui a présenté une plateforme 2U avec le Xeon 6 SoC à Computex 2025, et de quelle lignée ce processeur est-il le successeur ?",
+      "expected_paths": [
+        "collect-250926-servers-hardware/servers-hardware/asrock-rack-shows-off-intel-xeon-6-soc-platforms.md"
+      ],
+      "expected_none": false,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "« The Intel Xeon 6 SoC is the next-generation Xeon D » ; « ASRock Rack showcased the Xeon 6 SoC in a 2U platform, along with the motherboard, at Computex 2025. »"
+    },
+    {
+      "id": "hv4-rn24",
+      "source": "replacements",
+      "candidate_rank": 24,
+      "kind": "negative",
+      "category": "collect-261001-fortinet",
+      "query": "Combien coûte, en euros, un audit certifié d'un pare-feu FortiGate selon ce référentiel de durcissement, réalisé par un prestataire en France ?",
+      "expected_paths": [],
+      "expected_none": true,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "Aspect absent (prix/offre commerciale) ; l'extrait dit seulement « 6.1 SSL VPN » ; sonde FTS « jmesquerdo-scripts-varios-raw-refs-heads-main-originales-cis-fortigate-benchmark-77999709 pricing and availability » = 0 hit.",
+      "negative_probe": {
+        "phrase": "jmesquerdo-scripts-varios-raw-refs-heads-main-originales-cis-fortigate-benchmark-77999709 pricing and availability",
+        "phrase_hits": 0
+      }
+    },
+    {
+      "id": "hv4-rn26",
+      "source": "replacements",
+      "candidate_rank": 26,
+      "kind": "negative",
+      "category": "collect-261001-huawei",
+      "query": "Quel est le prix en euros d'une licence commerciale d'outil de découverte d'équipements réseau hétérogènes sans SNMP, pour un parc de 500 équipements ?",
+      "expected_paths": [],
+      "expected_none": true,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "Aspect absent (prix/offre commerciale) ; l'extrait dit seulement « how to discover devices in a large heterogenous network with huawei, cisco, alcatel and more different devices without using snmp? » ; sonde FTS « questions-43676-2e60b88f pricing and availability » = 0 hit.",
+      "negative_probe": {
+        "phrase": "questions-43676-2e60b88f pricing and availability",
+        "phrase_hits": 0
+      }
+    },
+    {
+      "id": "hv4-rn27",
+      "source": "replacements",
+      "candidate_rank": 27,
+      "kind": "negative",
+      "category": "collect-261001-ia-llm",
+      "query": "Combien coûte l'abonnement mensuel officiel, en euros, pour utiliser l'API d'intégration UniFi Network avec un support garanti en France ?",
+      "expected_paths": [],
+      "expected_none": true,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "Aspect absent (prix/offre commerciale) ; l'extrait dit seulement « Use the official UniFi Network Integration API for managed UniFi console automation » ; sonde FTS « use pricing and availability » = 0 hit.",
+      "negative_probe": {
+        "phrase": "use pricing and availability",
+        "phrase_hits": 0
+      }
+    },
+    {
+      "id": "hv4-rn30",
+      "source": "replacements",
+      "candidate_rank": 30,
+      "kind": "negative",
+      "category": "collect-261001-opnsense-pfsense",
+      "query": "Combien coûte le support commercial officiel annuel, en euros, pour un pare-feu OPNsense en entreprise en France, avec garantie de temps de réponse ?",
+      "expected_paths": [],
+      "expected_none": true,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "Aspect absent (prix/offre commerciale) ; l'extrait dit seulement « a guide on installing and configuring OPNsense » ; sonde FTS « install pricing and availability » = 0 hit.",
+      "negative_probe": {
+        "phrase": "install pricing and availability",
+        "phrase_hits": 0
+      }
+    },
+    {
+      "id": "hv4-rn32",
+      "source": "replacements",
+      "candidate_rank": 32,
+      "kind": "negative",
+      "category": "collect-261001-unifi-ubiquiti",
+      "query": "Combien coûte la licence commerciale annuelle, en euros, de cet outil de collecte de données UniFi pour un parc de 100 équipements ?",
+      "expected_paths": [],
+      "expected_none": true,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "Aspect absent (prix/offre commerciale) ; l'extrait dit seulement « It connects to a Unifi Controller, given a url, username and password. » ; sonde FTS « unpoller-unifi-501f8fc9 pricing and availability » = 0 hit.",
+      "negative_probe": {
+        "phrase": "unpoller-unifi-501f8fc9 pricing and availability",
+        "phrase_hits": 0
+      }
+    },
+    {
+      "id": "hv4-rn33",
+      "source": "replacements",
+      "candidate_rank": 33,
+      "kind": "negative",
+      "category": "collect-261121-veille-ia",
+      "query": "Quel est le budget annuel, en euros, consacré par OpenAI et Anthropic à la supervision de leurs agents autonomes ?",
+      "expected_paths": [],
+      "expected_none": true,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "Aspect absent (prix/offre commerciale) ; l'extrait dit seulement « Sam Altman of OpenAI and Dario Amodei of Anthropic » ; sonde FTS « agents pricing and availability » = 0 hit.",
+      "negative_probe": {
+        "phrase": "agents pricing and availability",
+        "phrase_hits": 0
+      }
+    },
+    {
+      "id": "hv4-rn34",
+      "source": "replacements",
+      "candidate_rank": 34,
+      "kind": "negative",
+      "category": "collect-261201-veille-ia",
+      "query": "Combien coûte la licence annuelle en euros de la version on-premise de TeamCity pour 100 agents de build, support inclus ?",
+      "expected_paths": [],
+      "expected_none": true,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "Aspect absent (prix/offre commerciale) ; l'extrait dit seulement « Hackers are targeting JetBrains TeamCity On-Premises in attacks that exploit a critical vulnerability tracked as CVE-2026-136858 » ; sonde FTS « critical pricing and availability » = 0 hit.",
+      "negative_probe": {
+        "phrase": "critical pricing and availability",
+        "phrase_hits": 0
+      }
+    },
+    {
+      "id": "hv4-rn35",
+      "source": "replacements",
+      "candidate_rank": 35,
+      "kind": "negative",
+      "category": "collect-261217-urls",
+      "query": "Quelle entreprise vend un abonnement officiel au catalogue des vulnérabilités exploitées de la CISA, et à quel prix mensuel en euros ?",
+      "expected_paths": [],
+      "expected_none": true,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "Aspect absent (prix/offre commerciale) ; l'extrait dit seulement « CISA pushed Known Exploited Vulnerabilities catalog version 2026.12.16 » ; sonde FTS « cisa pricing and availability » = 0 hit.",
+      "negative_probe": {
+        "phrase": "cisa pricing and availability",
+        "phrase_hits": 0
+      }
+    },
+    {
+      "id": "hv4-rn37",
+      "source": "replacements",
+      "candidate_rank": 37,
+      "kind": "negative",
+      "category": "collect-261218-datacenter",
+      "query": "Quel est le prix de vente en euros d'un centre de données haute densité clé en main conçu par les équipes IT d'Intel ?",
+      "expected_paths": [],
+      "expected_none": true,
+      "holdout": true,
+      "volatile": false,
+      "answer_passage": "Aspect absent (prix/offre commerciale) ; l'extrait dit seulement « Intel IT: Extremely Energy-Efficient, High-Density Data Centers » ; sonde FTS « intel pricing and availability » = 0 hit.",
+      "negative_probe": {
+        "phrase": "intel pricing and availability",
         "phrase_hits": 0
       }
     }
@@ -726,18 +1126,142 @@
     }
   ],
   "replacements": {
-    "needed": {
-      "positive": 14,
-      "negative": 9
-    },
+    "source_file": "eval/rag-fr-labels/holdout-v4-replacements.json",
+    "source_commit": "72b6bef",
     "seed": 20261222,
-    "command": "python scripts/propose_holdout_v4.py --replacement-positives 14 --replacement-negatives 9",
-    "expected_output": "eval/rag-fr-labels/holdout-v4-replacements.json",
-    "note": "Graine suivante, memes filtres, memes exclusions plus les 60 candidates deja tirees (retenues et rejetees). A executer par l'agent local sur la copie .backup, puis commit du fichier de remplacantes sur rag-fr-labels. Muse completera ensuite le draft jusqu'a 45 positives + 15 negatives."
+    "drawn_counts": {
+      "positive": 23,
+      "negative": 20,
+      "total": 43
+    },
+    "selection_rule": "Prises dans l'ordre du fichier, inexploitables sautees avec raison, arret des que 45 positives + 15 negatives sont atteintes. Aucun choix selon la facilite de la question.",
+    "taken_ranks": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      12,
+      14,
+      15,
+      17,
+      18,
+      19,
+      20,
+      24,
+      26,
+      27,
+      30,
+      32,
+      33,
+      34,
+      35,
+      37
+    ],
+    "rejected": [
+      {
+        "candidate_rank": 1,
+        "kind": "positive",
+        "path": "Collect RAG/03_huggingface/Comfy-Org-Qwen-Image_ComfyUI.md",
+        "title": "Qwen-Image ComfyUI - Hugging Face model card",
+        "reason": "Métadonnées seules, résumé coupé avant tout contenu répondable."
+      },
+      {
+        "candidate_rank": 2,
+        "kind": "positive",
+        "path": "Collect RAG Vague 2/03_nerdykings/nvidia-nemotron-two-tower-llm-plus-rapide.md",
+        "title": "Nvidia Nemotron Two Tower : 2,4x Plus Rapide, Mais À Quel Prix ?",
+        "reason": "Fiche d'origine FR (titre FR, métadonnée Language fr) et métadonnées seules dans l'extrait."
+      },
+      {
+        "candidate_rank": 10,
+        "kind": "positive",
+        "path": "collect-240926-frandroid/frandroid/a-pas-besoin-de-lui-demander-de-raflachir-a-les-astuces-pour-bien-utiliser-claude-opus-5-5.md",
+        "title": "a-pas-besoin-de-lui-demander-de-raflachir-a-les-astuces-pour-bien-utiliser-claude-opus-5-5",
+        "reason": "Extrait tronqué dès l'amorce, aucun fait répondable."
+      },
+      {
+        "candidate_rank": 11,
+        "kind": "positive",
+        "path": "collect-240926-hardwarecooking/hardwarecooking/asus-lance-ses-premiers-routeurs-wifi-8-la-gamme-rog-rapture-gt-bn98-et-le-syste.md",
+        "title": "asus-lance-ses-premiers-routeurs-wifi-8-la-gamme-rog-rapture-gt-bn98-et-le-syste",
+        "reason": "Annonce tronquée dans l'extrait, aucun détail répondable au-delà du titre."
+      },
+      {
+        "candidate_rank": 13,
+        "kind": "positive",
+        "path": "collect-240926-korben/korben/openai-coupe-ses-moda-les-a-cursor-apra-s-son-rachat-par-le-spacexai-de-musk-korben.md",
+        "title": "OpenAI cuts off its models from Cursor after its acquisition by Musk's SpaceXAI",
+        "reason": "Métadonnées et amorce tronquée, aucun fait répondable dans l'extrait."
+      },
+      {
+        "candidate_rank": 16,
+        "kind": "positive",
+        "path": "collect-240926-nerdykings/nerdykings/recursive-mass-les-agents-ia-qui-pensent-sans-mots-75-tokens-1.md",
+        "title": "Recursive Mass: The AI Agents That Think Without Words (-75% Tokens)",
+        "reason": "Amorce tronquée, aucun détail répondable dans l'extrait au-delà du titre."
+      },
+      {
+        "candidate_rank": 25,
+        "kind": "negative",
+        "path": "collect-261001-general-networking/Labos  hyperscalersEN.md",
+        "title": "Step 3 — Labs & Hyperscalers (February 1 → September 22, 2026)",
+        "reason": "Rapport de consolidation trop large : pas d'ancre in-domaine précise pour une négative."
+      },
+      {
+        "candidate_rank": 28,
+        "kind": "negative",
+        "path": "collect-261001-meraki/meraki/news-how-to-set-up-cisco-meraki-dashboard-yourself-in-6-steps-11437331-1.md",
+        "title": "news-how-to-set-up-cisco-meraki-dashboard-yourself-in-6-steps-11437331",
+        "reason": "Négative trop risquée : le prix des licences Meraki est probablement couvert ailleurs dans le corpus réseau."
+      },
+      {
+        "candidate_rank": 29,
+        "kind": "negative",
+        "path": "collect-261001-mikrotik/questions-1130412-mikrotik-multiple-wan-incoming-traffic-02c8b62f.md",
+        "title": "Get/Assign WAN1 gateway interface/IP",
+        "reason": "Habillage Stack Exchange seul dans l'extrait, ancre trop vague."
+      },
+      {
+        "candidate_rank": 31,
+        "kind": "negative",
+        "path": "collect-261001-rattrapage/ms-deployment-guides-switch-templates-deployment-guide-17b68bfe.md",
+        "title": "Templates for Switching Best Practices",
+        "reason": "Négative trop risquée : le prix des licences Meraki est probablement couvert ailleurs dans le corpus réseau."
+      },
+      {
+        "candidate_rank": 36,
+        "kind": "negative",
+        "path": "collect-261217-veille-ia/wired/congress-quietly-bans-chinese-car-sales-from-the-us-for-at-least-15-years.md",
+        "title": "Congress Quietly Bans Chinese Car Sales From the US for at Least 15 Years",
+        "reason": "Habillage cookies/consentement seul dans l'extrait, aucun contenu répondable ni ancre propre."
+      }
+    ],
+    "unused_surplus_ranks": [
+      21,
+      22,
+      23,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+    ],
+    "unused_note": "Surnombre non examine : quota deja atteint avant ces rangs."
   },
   "validation": {
     "validated_by_user": false,
     "hash": null,
     "note": "Pas de hash avant validation des 60 questions par Hajrudin."
+  },
+  "fr_detection_note": {
+    "examined_candidates": 103,
+    "fr_original_metadata": 5,
+    "fr_original_detail": "5 fiches portent la metadonnee 'Language : fr (original) / summary in English' avec un titre FR (candidates rangs 2, 49, 52, 53 ; remplacantes rang 2), mais leur texte indexe est un resume en anglais (en_hits 125 a 212, fr_hits 2 a 10) : la detection EN est correcte pour le texte de la fiche, ce sont des fiches EN a etiqueter, pas des fiches FR detectees a tort.",
+    "fr_text_wrongly_detected_as_en": 0,
+    "note": "Aucune fiche au texte francais detectee comme EN parmi les 103 candidates examinees. Point a garder pour l'etape etiquettes : se fier au texte de la fiche, pas a la langue d'origine ni au titre, sinon on exclurait a tort des resumes EN de sources FR."
   }
 }
