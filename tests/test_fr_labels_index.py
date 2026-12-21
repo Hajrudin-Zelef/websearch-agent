@@ -170,6 +170,51 @@ def test_labels_fr_chargees_depuis_muse_pilot_et_batches_avec_sha(
     assert all(hit["path"] != "demo/mismatch.md" for hit in res_mismatch["hits"])
 
 
+def test_labels_fr_lit_dossier_persistant_jsonl_uniquement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    _setup(tmp_path, monkeypatch, {
+        "gateway.md": CHUNK_GATEWAY,
+        "storage.md": CHUNK_STORAGE,
+    })
+    persist = tmp_path / "persist-labels"
+    persist.mkdir()
+    monkeypatch.setattr(corpus, "FR_LABELS_PERSIST_ROOT", persist)
+    (persist / "labels.jsonl").write_text(
+        json.dumps(
+            _label(
+                "demo/gateway.md",
+                _sha(CHUNK_GATEWAY),
+                "Passerelle persistante",
+                ["passerelle"],
+                "Résumé persistant de la passerelle.",
+            ),
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    for name in ("ignore.md", "ignore.json"):
+        (persist / name).write_text(
+            json.dumps(
+                _label(
+                    "demo/storage.md",
+                    _sha(CHUNK_STORAGE),
+                    "Stockage interdit",
+                    ["stockage"],
+                    "Résumé qui ne doit pas être lu.",
+                ),
+                ensure_ascii=False,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    corpus.build_index(force=True)
+    labels_fr = _labels_fr_by_path(corpus.INDEX_PATH)
+    assert "Passerelle persistante" in labels_fr["demo/gateway.md"]
+    assert labels_fr["demo/storage.md"] == ""
+
+
 def test_labels_fr_lit_opencode_rest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):

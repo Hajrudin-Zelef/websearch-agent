@@ -40,6 +40,7 @@
 
 - `tests/test_admin_mobile_cards.py`
 - `tests/test_apikeys.py`
+- `tests/test_auto_fr_labels.py`
 - `tests/test_client_plans.py`
 - `tests/test_csrf.py`
 - `tests/test_fr_labeling.py`

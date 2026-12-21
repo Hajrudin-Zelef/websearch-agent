@@ -55,6 +55,7 @@
     "routes/rag.py": "docs/20-routes/rag.md",
     "routes/rate_limit.py": "docs/20-routes/rate_limit.md",
     "routes/sources_admin.py": "docs/20-routes/sources_admin.md",
+    "scripts/auto_fr_labels.py": "docs/60-operations/scripts/auto_fr_labels.md",
     "scripts/build_datasets_index.py": "docs/60-operations/scripts/build_datasets_index.md",
     "scripts/check_sources.py": "docs/60-operations/scripts/check_sources.md",
     "scripts/collect_feeds.py": "docs/60-operations/scripts/collect_feeds.md",
@@ -185,5 +186,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 184
+  "count": 185
 }

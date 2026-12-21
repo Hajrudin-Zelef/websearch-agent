@@ -24,6 +24,7 @@
 
 ## Tests associés
 
+- `tests/test_auto_fr_labels.py`
 - `tests/test_plans_concurrency.py`
 - `tests/test_run_fr_labels.py`
 - `tests/test_system_health.py`

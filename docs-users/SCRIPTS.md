@@ -51,6 +51,7 @@ Commandes :
 | `scripts/propose_holdout_v4.py` | Propose les fiches EN candidates du holdout v4 (45 positives, 15 négatives) depuis une copie `.backup` de l'index, sans consulter la base de prod |
 | `scripts/count_mojibake.py` | Compte les séquences de mojibake UTF-8 par collection sur une copie `.backup` de l'index |
 | `scripts/run_fr_labels.py` | Pilote d'étiquetage FR (dry-run ou génération via OpenCode Go) sur une copie `.backup` de l'index |
+| `scripts/auto_fr_labels.py` | Étiquetage FR automatique post-import (activation par `NWS_FR_LABELS_AUTO=1`) : fiches EN sans étiquette valide, plafond 500/nuit, arrêt si compteur hebdomadaire OpenCode > 60 %, JSONL persistant `data/fr-labels/labels.jsonl`, index incrémental et journal `corpus.fr_labels.auto` |
 
 - `sources/corpus.py` reconstruit l'index.
 - `corpus_repo_export.py` prépare une version exportable.

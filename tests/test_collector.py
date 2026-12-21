@@ -522,6 +522,78 @@ def test_run_import_collect_invoque_le_script_et_push(tmp_path, monkeypatch):
     assert result["push_ok"] is True
 
 
+def test_run_import_collect_etiquetage_fr_desactive_par_defaut(tmp_path, monkeypatch):
+    monkeypatch.delenv("NWS_FR_LABELS_AUTO", raising=False)
+
+    class _Result:
+        returncode = 0
+        stdout = "import ok"
+        stderr = ""
+
+    monkeypatch.setattr(collector.subprocess, "run", lambda cmd, **kwargs: _Result())
+    monkeypatch.setattr(
+        collector,
+        "_auto_fr_labels_after_import",
+        lambda: pytest.fail("l'etiquetage ne doit pas etre appele sans activation"),
+    )
+    staging = tmp_path / "stage"
+    staging.mkdir()
+    repo = tmp_path / "repo"
+    (repo / ".git").mkdir(parents=True)
+    result = collector.run_import_collect(
+        staging,
+        "collect-261217-urls",
+        corpus_dir=tmp_path / "corpus",
+        repo_dir=repo,
+    )
+    assert result["ok"] is True
+    assert "fr_labels" not in result
+
+
+def test_run_import_collect_etiquetage_fr_active_et_fail_open(tmp_path, monkeypatch):
+    monkeypatch.setenv("NWS_FR_LABELS_AUTO", "1")
+
+    class _Result:
+        returncode = 0
+        stdout = "import ok"
+        stderr = ""
+
+    monkeypatch.setattr(collector.subprocess, "run", lambda cmd, **kwargs: _Result())
+    calls = []
+    monkeypatch.setattr(
+        collector,
+        "_auto_fr_labels_after_import",
+        lambda: calls.append(True) or {"ok": True, "labeled": 2},
+    )
+    staging = tmp_path / "stage"
+    staging.mkdir()
+    repo = tmp_path / "repo"
+    (repo / ".git").mkdir(parents=True)
+    result = collector.run_import_collect(
+        staging,
+        "collect-261217-urls",
+        corpus_dir=tmp_path / "corpus",
+        repo_dir=repo,
+    )
+    assert result["ok"] is True
+    assert calls == [True]
+    assert result["fr_labels"] == {"ok": True, "labeled": 2}
+
+    def boom():
+        raise RuntimeError("OpenCode indisponible")
+
+    monkeypatch.setattr(collector, "_auto_fr_labels_after_import", boom)
+    result2 = collector.run_import_collect(
+        staging,
+        "collect-261217-urls",
+        corpus_dir=tmp_path / "corpus",
+        repo_dir=repo,
+    )
+    assert result2["ok"] is True
+    assert result2["fr_labels"]["ok"] is False
+    assert "OpenCode indisponible" in result2["fr_labels"]["error"]
+
+
 def test_collect_urls_hors_fenetre_skip_sans_effet(tmp_path):
     p = _paths(tmp_path)
     p["inbox_path"].write_text("https://example.com/a\n", encoding="utf-8")

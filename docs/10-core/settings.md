@@ -27,6 +27,7 @@
 - `tests/test_activity_alerts.py`
 - `tests/test_admin_keys.py`
 - `tests/test_admin_sources.py`
+- `tests/test_auto_fr_labels.py`
 - `tests/test_backup_restore.py`
 - `tests/test_doctor.py`
 - `tests/test_fr_labeling.py`

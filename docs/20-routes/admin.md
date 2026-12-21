@@ -116,6 +116,7 @@
 - `tests/test_admin_sources.py`
 - `tests/test_alerts_ui.py`
 - `tests/test_auth_security.py`
+- `tests/test_auto_fr_labels.py`
 - `tests/test_backup_restore.py`
 - `tests/test_client_plans.py`
 - `tests/test_collect_fetch.py`

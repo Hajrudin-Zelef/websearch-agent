@@ -224,6 +224,7 @@ Index genere par `scripts/gen_docs.py`.
 
 ## 60-operations/scripts
 
+- [`scripts/auto_fr_labels.py`](60-operations/scripts/auto_fr_labels.md)
 - [`scripts/build_datasets_index.py`](60-operations/scripts/build_datasets_index.md)
 - [`scripts/check_sources.py`](60-operations/scripts/check_sources.md)
 - [`scripts/collect_feeds.py`](60-operations/scripts/collect_feeds.md)

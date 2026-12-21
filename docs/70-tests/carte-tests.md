@@ -14,6 +14,7 @@
 | `tests/test_apikeys.py` | 11 | La table clients ne doit plus avoir de colonne api_key en clair. |
 | `tests/test_auth.py` | 5 | Cree une session et retourne un token. |
 | `tests/test_auth_security.py` | 13 | Le code de login doit importer et utiliser secrets.compare_digest. |
+| `tests/test_auto_fr_labels.py` | 10 | test_selection_en_sans_etiquette_sha_valide_et_limite |
 | `tests/test_backup_restore.py` | 2 | test_backup_then_restore_roundtrip |
 | `tests/test_budget.py` | 5 | test_free_source_is_unlimited |
 | `tests/test_cache.py` | 6 | Met en cache et recupere. |
@@ -27,7 +28,7 @@
 | `tests/test_collect_timer.py` | 1 | test_install_collect_timer_dry_run |
 | `tests/test_collect_tmux.py` | 1 | test_install_collect_tmux_dry_run |
 | `tests/test_collect_window.py` | 5 | test_bornes_hiver_paris |
-| `tests/test_collector.py` | 19 | test_extract_inbox_urls_texte_et_markdown |
+| `tests/test_collector.py` | 21 | test_extract_inbox_urls_texte_et_markdown |
 | `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |
 | `tests/test_cookie_secure.py` | 2 | test_cookie_secure_follows_environment |
 | `tests/test_corpus.py` | 68 | test_match_query_drops_stopwords |
@@ -63,7 +64,7 @@
 | `tests/test_feedback_contract.py` | 4 | test_chat_exposes_request_id_without_changing_the_text |
 | `tests/test_feedback_ui.py` | 6 | test_thumbs_are_shared_by_chat_and_deepsearch |
 | `tests/test_fr_labeling.py` | 10 | test_prompt_versionne_temperature_zero_et_nettoyage |
-| `tests/test_fr_labels_index.py` | 6 | test_labels_fr_chargees_depuis_muse_pilot_et_batches_avec_sha |
+| `tests/test_fr_labels_index.py` | 7 | test_labels_fr_chargees_depuis_muse_pilot_et_batches_avec_sha |
 | `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
 | `tests/test_jina_reader.py` | 5 | test_cle_absente_appel_sans_authorization |

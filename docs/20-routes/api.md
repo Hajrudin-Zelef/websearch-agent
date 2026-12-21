@@ -75,6 +75,7 @@
 - `tests/test_admin_sources.py`
 - `tests/test_apikeys.py`
 - `tests/test_auth_security.py`
+- `tests/test_auto_fr_labels.py`
 - `tests/test_chat_stream.py`
 - `tests/test_client_plans.py`
 - `tests/test_collect_fetch.py`

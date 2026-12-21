@@ -45,6 +45,7 @@
 - `tests/test_admin_mobile_cards.py`
 - `tests/test_admin_sources.py`
 - `tests/test_alerts_ui.py`
+- `tests/test_auto_fr_labels.py`
 - `tests/test_backup_restore.py`
 - `tests/test_budget.py`
 - `tests/test_collect_fetch.py`

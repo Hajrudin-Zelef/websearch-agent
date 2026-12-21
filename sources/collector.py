@@ -368,6 +368,33 @@ def default_paths() -> dict[str, Path]:
     }
 
 
+def _auto_fr_labels_after_import() -> dict:
+    """Charge le script d'etiquetage FR et execute l'accroche post-import."""
+    import importlib.util
+
+    script = ROOT / "scripts" / "auto_fr_labels.py"
+    spec = importlib.util.spec_from_file_location("auto_fr_labels_runtime", script)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"script d'etiquetage FR introuvable: {script}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.after_import()
+
+
+def _maybe_run_fr_labels_after_import() -> dict | None:
+    """Etiquetage FR apres import, uniquement si NWS_FR_LABELS_AUTO est actif."""
+    if os.getenv("NWS_FR_LABELS_AUTO", "").strip().lower() not in (
+        "1", "true", "yes", "on",
+    ):
+        return None
+    try:
+        return _auto_fr_labels_after_import()
+    except Exception as exc:
+        error = f"{type(exc).__name__}: {exc}"
+        logger.warning("etiquetage FR automatique impossible: %s", error)
+        return {"ok": False, "error": error}
+
+
 def run_import_collect(
     staging_dir: Path,
     collection: str,
@@ -418,6 +445,9 @@ def run_import_collect(
             result["push_ok"] = False
             result["push_error"] = str(exc)
             logger.warning("push du depot corpus echoue: %s", exc)
+    fr_labels = _maybe_run_fr_labels_after_import()
+    if fr_labels is not None:
+        result["fr_labels"] = fr_labels
     return result
 
 

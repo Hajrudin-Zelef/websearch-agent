@@ -12,6 +12,9 @@ Variables d'environnement :
   CORPUS_OVERLAY_DIR   couche modifiable (ajouts, surcharges, tombstones)
                        (defaut: <repo>/data/corpus-overlay)
   CORPUS_INDEX_PATH    fichier SQLite de l'index (defaut: <repo>/data/corpus.sqlite)
+  FR_LABELS_ROOT       dossier des etiquettes FR versionnees (defaut: <repo>/eval/rag-fr-labels)
+  FR_LABELS_PERSIST_ROOT  dossier persistant des nouvelles etiquettes JSONL
+                       (defaut: <repo>/data/fr-labels)
   RAG_BM25_MIN       seuil de couverture lexicale (defaut: 1.0)
   RAG_RERANK_URL     endpoint /rerank (optionnel)
   RAG_RERANK_KEY     cle Bearer du reranker (optionnel)
@@ -49,6 +52,9 @@ CORPUS_OVERLAY_DIR = Path(
 INDEX_PATH = Path(os.getenv("CORPUS_INDEX_PATH", str(_REPO / "data" / "corpus.sqlite"))).expanduser()
 FR_LABELS_ROOT = Path(
     os.getenv("FR_LABELS_ROOT", str(_REPO / "eval" / "rag-fr-labels"))
+).expanduser()
+FR_LABELS_PERSIST_ROOT = Path(
+    os.getenv("FR_LABELS_PERSIST_ROOT", str(_REPO / "data" / "fr-labels"))
 ).expanduser()
 
 SCHEMA_VERSION = 4
@@ -906,6 +912,9 @@ def _fr_labels_paths() -> list[Path]:
     opencode_rest = root / "opencode-rest" / "labels.jsonl"
     if opencode_rest.is_file():
         paths.append(opencode_rest)
+    persist = FR_LABELS_PERSIST_ROOT
+    if persist.is_dir():
+        paths.extend(sorted(persist.glob("*.jsonl")))
     return paths
 
 

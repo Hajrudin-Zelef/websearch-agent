@@ -22,6 +22,7 @@ os.environ["CORPUS_DIR"] = os.path.join(_CORPUS_PROBE, "corpus")
 os.environ["CORPUS_INDEX_PATH"] = os.path.join(_CORPUS_PROBE, "corpus.sqlite")
 os.environ["CORPUS_OVERLAY_DIR"] = os.path.join(_CORPUS_PROBE, "overlay")
 os.environ["FR_LABELS_ROOT"] = os.path.join(_CORPUS_PROBE, "fr-labels")
+os.environ["FR_LABELS_PERSIST_ROOT"] = os.path.join(_CORPUS_PROBE, "fr-labels-persist")
 
 # Le journal des appels API ne doit jamais ecrire dans data/api_calls.db pendant
 # les tests : base jetable imposee (meme logique que le corpus ci-dessus).
@@ -82,6 +83,7 @@ def _isolate_runtime_state(tmp_path, monkeypatch):
     from sources import budget
 
     monkeypatch.delenv("DISABLED_SOURCES", raising=False)
+    monkeypatch.delenv("NWS_FR_LABELS_AUTO", raising=False)
     # Les tests ne doivent pas dependre des vraies cles du developpeur : sans cle,
     # le groupe payant est vide et le routage reste deterministe (gratuit).
     from core import secrets as core_secrets
