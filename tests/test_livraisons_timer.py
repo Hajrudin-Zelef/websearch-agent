@@ -30,7 +30,7 @@ def test_install_livraisons_timer_dry_run(tmp_path):
     out = proc.stdout
     assert "nws-livraisons.service" in out
     assert "nws-livraisons.timer" in out
-    assert "OnCalendar=*-*-* 08:30:00 Europe/Paris" in out
+    assert "OnCalendar=*-*-* 09:30:00 Europe/Paris" in out
     assert str(tmp_path / "nws-livraisons") in out
     assert "import_livraisons.py" in out
     assert not (tmp_path / "data").exists()
