@@ -139,6 +139,7 @@ def select_unlabeled_en(
     label_shas: dict[str, Any] | None,
     *,
     limit: int = DEFAULT_MAX_PER_NIGHT,
+    collection: str | None = None,
 ) -> list[dict[str, Any]]:
     """Fiches EN sans etiquette valide pour leur SHA, plus recentes d'abord."""
     if limit <= 0:
@@ -147,10 +148,15 @@ def select_unlabeled_en(
     conn = sqlite3.connect(f"file:{Path(index_path)}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     try:
-        rows = conn.execute(
+        query = (
             "SELECT path, corpus, title, body, sha256, "
             "COALESCE(updated_at, 0) AS updated_at FROM chunks"
-        ).fetchall()
+        )
+        params: list[Any] = []
+        if collection:
+            query += " WHERE corpus = ?"
+            params.append(collection)
+        rows = conn.execute(query, params).fetchall()
     finally:
         conn.close()
     selected: list[dict[str, Any]] = []
@@ -399,6 +405,7 @@ def run_auto_fr_labels(
     now: datetime | None = None,
     concurrency: int = DEFAULT_CONCURRENCY,
     label_shas: dict[str, Any] | None = None,
+    collection: str | None = None,
 ) -> dict[str, Any]:
     """Execute un passage nocturne d'etiquetage, sans jamais lever."""
     current = _as_utc(now)
@@ -413,6 +420,7 @@ def run_auto_fr_labels(
     summary: dict[str, Any] = {
         "ok": True,
         "night": night,
+        "collection": collection,
         "selected": 0,
         "attempted": 0,
         "labeled": 0,
@@ -429,6 +437,7 @@ def run_auto_fr_labels(
             level=logging.INFO if summary["ok"] else logging.WARNING,
             msg="etiquetage FR automatique",
             night=night,
+            collection=summary["collection"],
             labeled=summary["labeled"],
             rejected=summary["rejected"],
             attempted=summary["attempted"],
@@ -462,7 +471,9 @@ def run_auto_fr_labels(
             if label_shas is not None
             else load_label_shas()
         )
-        selected = select_unlabeled_en(index_path, label_map, limit=remaining)
+        selected = select_unlabeled_en(
+            index_path, label_map, limit=remaining, collection=collection
+        )
         summary["selected"] = len(selected)
         if not selected:
             summary["skipped_reason"] = "aucune_fiche"
@@ -562,6 +573,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--labels-out", type=Path, default=None,
                         help="fichier JSONL persistant (defaut: data/fr-labels/labels.jsonl)")
     parser.add_argument("--max-per-night", type=int, default=DEFAULT_MAX_PER_NIGHT)
+    parser.add_argument("--collection", default=None,
+                        help="limiter a une collection importee (ex. collect-YYMMDD-urls)")
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     parser.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY)
     parser.add_argument("--weekly-limit", type=float,
@@ -582,9 +595,11 @@ def main(argv: list[str] | None = None) -> int:
             Path(args.index or corpus.INDEX_PATH),
             labels,
             limit=args.max_per_night,
+            collection=args.collection,
         )
         print(json.dumps({
             "dry_run": True,
+            "collection": args.collection,
             "selected": len(rows),
             "paths": [row["path"] for row in rows],
             "opencode_weekly_percent": fetch_weekly_usage_percent(),
@@ -597,6 +612,7 @@ def main(argv: list[str] | None = None) -> int:
         weekly_limit_percent=args.weekly_limit,
         batch_size=args.batch_size,
         concurrency=args.concurrency,
+        collection=args.collection,
         indexer=(lambda: {"ok": True, "updated": 0}) if args.no_index else None,
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2))

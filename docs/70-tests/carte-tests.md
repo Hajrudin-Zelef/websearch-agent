@@ -14,7 +14,7 @@
 | `tests/test_apikeys.py` | 11 | La table clients ne doit plus avoir de colonne api_key en clair. |
 | `tests/test_auth.py` | 5 | Cree une session et retourne un token. |
 | `tests/test_auth_security.py` | 13 | Le code de login doit importer et utiliser secrets.compare_digest. |
-| `tests/test_auto_fr_labels.py` | 10 | test_selection_en_sans_etiquette_sha_valide_et_limite |
+| `tests/test_auto_fr_labels.py` | 12 | test_selection_en_sans_etiquette_sha_valide_et_limite |
 | `tests/test_backup_restore.py` | 2 | test_backup_then_restore_roundtrip |
 | `tests/test_budget.py` | 5 | test_free_source_is_unlimited |
 | `tests/test_cache.py` | 6 | Met en cache et recupere. |

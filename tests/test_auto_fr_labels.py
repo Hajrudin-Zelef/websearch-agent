@@ -92,6 +92,48 @@ def test_selection_en_sans_etiquette_sha_valide_et_limite(tmp_path: Path):
     ]
 
 
+def test_selection_filtre_sur_collection_importee(tmp_path: Path):
+    mod = _load()
+    db = tmp_path / "index.backup.sqlite"
+    _make_db(db, [
+        ("collect-old/a.md", "collect-old", "Old", EN_BODY, "sha-old", 30.0),
+        ("collect-new/b.md", "collect-new", "New", EN_BODY, "sha-new", 20.0),
+        ("collect-new/fr.md", "collect-new", "FR", FR_BODY, "sha-fr", 40.0),
+    ])
+    selected = mod.select_unlabeled_en(
+        db, {}, limit=10, collection="collect-new"
+    )
+    assert [row["path"] for row in selected] == ["collect-new/b.md"]
+
+
+def test_appel_auto_filtre_collection_et_ignore_backlog(tmp_path: Path, monkeypatch):
+    mod = _load()
+    db = tmp_path / "index.backup.sqlite"
+    _make_db(db, [
+        ("collect-old/a.md", "collect-old", "Old", EN_BODY, "sha-old", 30.0),
+        ("collect-new/b.md", "collect-new", "New", EN_BODY, "sha-new", 20.0),
+    ])
+    persist = tmp_path / "persistent" / "labels.jsonl"
+    monkeypatch.setattr(corpus, "FR_LABELS_ROOT", tmp_path / "empty-eval")
+    monkeypatch.setattr(corpus, "FR_LABELS_PERSIST_ROOT", persist.parent)
+    monkeypatch.setattr(mod, "log_event", lambda *args, **kwargs: None)
+    calls = []
+
+    def fake_runner(rows, work_dir, concurrency):
+        calls.append([row["path"] for row in rows])
+        return {"labels": [_label_for(row) for row in rows],
+                "attempted": len(rows), "rejected": 0, "ok": True}
+
+    summary = mod.run_auto_fr_labels(
+        index_path=db, persist_path=persist, max_per_night=500,
+        usage_getter=lambda: 10.0, runner=fake_runner,
+        indexer=lambda: None, now=NOW, collection="collect-new",
+    )
+    assert summary["labeled"] == 1
+    assert summary["collection"] == "collect-new"
+    assert calls == [["collect-new/b.md"]]
+
+
 def test_appel_auto_persiste_jsonl_appelle_indexeur_et_log(tmp_path: Path, monkeypatch):
     mod = _load()
     db = tmp_path / "index.backup.sqlite"

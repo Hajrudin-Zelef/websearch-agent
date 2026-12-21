@@ -534,7 +534,9 @@ def test_run_import_collect_etiquetage_fr_desactive_par_defaut(tmp_path, monkeyp
     monkeypatch.setattr(
         collector,
         "_auto_fr_labels_after_import",
-        lambda: pytest.fail("l'etiquetage ne doit pas etre appele sans activation"),
+        lambda collection=None: pytest.fail(
+            "l'etiquetage ne doit pas etre appele sans activation"
+        ),
     )
     staging = tmp_path / "stage"
     staging.mkdir()
@@ -563,7 +565,7 @@ def test_run_import_collect_etiquetage_fr_active_et_fail_open(tmp_path, monkeypa
     monkeypatch.setattr(
         collector,
         "_auto_fr_labels_after_import",
-        lambda: calls.append(True) or {"ok": True, "labeled": 2},
+        lambda collection=None: calls.append(collection) or {"ok": True, "labeled": 2},
     )
     staging = tmp_path / "stage"
     staging.mkdir()
@@ -576,10 +578,10 @@ def test_run_import_collect_etiquetage_fr_active_et_fail_open(tmp_path, monkeypa
         repo_dir=repo,
     )
     assert result["ok"] is True
-    assert calls == [True]
+    assert calls == ["collect-261217-urls"]
     assert result["fr_labels"] == {"ok": True, "labeled": 2}
 
-    def boom():
+    def boom(collection=None):
         raise RuntimeError("OpenCode indisponible")
 
     monkeypatch.setattr(collector, "_auto_fr_labels_after_import", boom)
