@@ -10,13 +10,13 @@
     "differente": 155
   },
   "attempted": 2000,
-  "labeled_valid": 1817,
-  "rejected": 183,
-  "format_rate": 0.9085,
+  "labeled_valid": 1853,
+  "rejected": 147,
+  "format_rate": 0.9265,
   "reject_reasons": {
     "etiquette: adresse IP privee interdite": 15,
     "summary_fr: francais non detecte": 25,
-    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 133,
+    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 101,
     "summary_fr: 2 a 3 phrases attendues, 5 recues": 1,
     "summary_fr: 2 a 3 phrases attendues, 4 recues": 3,
     "keywords_fr: doublons interdits": 1,
@@ -35,5 +35,11 @@
     "date": "2026-12-21",
     "sans_appel_ia": true,
     "valides_retirees": 12
+  },
+  "revalidation_2": {
+    "date": "2026-12-21",
+    "sans_appel_ia": true,
+    "validateur": "sources/medias et sigles generiques exclus des noms distinctifs",
+    "promues_depuis_rejets": 36
   }
 }
