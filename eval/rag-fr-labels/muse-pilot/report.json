@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-21T15:07:14Z",
+  "prompt_version": "fr-labels-v2",
+  "model": "muse (abonnement)",
+  "sample": 100,
+  "sample_seed": 20261222,
+  "stratified_by": "collection",
+  "sample_status": {
+    "identique": 98,
+    "differente": 1,
+    "absente": 1
+  },
+  "skipped_not_identical": [
+    {
+      "path": "collect-261201-veille-ia/Securite/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents.md",
+      "status": "differente"
+    },
+    {
+      "path": "collect-261221-veille-ia/openai/introducing-gpt-live-1-2-with-full-duplex-video.md",
+      "status": "absente"
+    }
+  ],
+  "attempted": 98,
+  "labeled_valid": 93,
+  "rejected": 5,
+  "format_rate": 0.949,
+  "reject_reasons": {
+    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 5
+  },
+  "elapsed_seconds": 52,
+  "note": "Echantillon reproduit depuis muse-coverage.json (hors holdout) avec _stratified_sample; seules les fiches identiques etiquetees; SHA revérifié avant lecture; aucun appel OpenCode Go."
+}
