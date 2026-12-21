@@ -89,6 +89,40 @@ def _archive(
     return path
 
 
+def _manifest_delivery(
+    folder: Path,
+    articles: dict[str, str],
+    *,
+    bad_sha_for: str | None = None,
+    include_report: bool = True,
+) -> Path:
+    (folder / "articles").mkdir(parents=True, exist_ok=True)
+    entries = []
+    for rel, text in articles.items():
+        target = folder / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+        digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        if rel == bad_sha_for:
+            digest = "0" * 64
+        entries.append({
+            "chemin": rel,
+            "sha256": digest,
+            "url_source": f"https://example.com/{Path(rel).stem}",
+            "langue": "fr",
+        })
+    manifest = folder / "manifest.json"
+    manifest.write_text(
+        json.dumps({"date": "2026-12-21", "articles": entries}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    if include_report:
+        (folder / "rapport-test.md").write_text(
+            "# Rapport\n\nNe doit pas être importé.\n", encoding="utf-8"
+        )
+    return manifest
+
+
 def _fake_repo(tmp_path: Path, date: str = "20261221") -> tuple[Path, Path]:
     repo = tmp_path / "nws-livraisons"
     folder = repo / "livraisons" / date
@@ -394,6 +428,100 @@ def test_labeler_par_defaut_utilise_le_circuit_auto(tmp_path: Path, monkeypatch)
     )["imported"]["20261221"]
     assert entry["fr_labels"]["labeled"] == 1
     assert logs[0][1]["status"] == "imported"
+
+
+def test_importe_format_manifest_articles_sha_et_rapport_ignore(tmp_path: Path):
+    mod = _load()
+    backup = _backup_index(tmp_path, {"collect-old/demo/existing.md": BODY_DUP})
+    repo, folder = _fake_repo(tmp_path)
+    _manifest_delivery(folder, {
+        "articles/new.md": _chunk("Nouvelle", BODY_NEW, "new"),
+        "articles/dup.md": _chunk("Doublon", BODY_DUP, "dup"),
+    })
+    summary, imports, labels, logs = _run(mod, repo, tmp_path, backup)
+    assert summary["ok"] is True
+    assert summary["imported"] == ["20261221"]
+    assert imports == [("livraison-261221", ["articles/new.md"])]
+    assert labels == ["livraison-261221"]
+    assert len(logs) == 1
+    fields = logs[0][1]
+    assert fields["status"] == "imported"
+    assert fields["added"] == 1
+    assert fields["duplicates"] == 1
+    assert fields["format"] == "manifest"
+    entry = json.loads(
+        (tmp_path / "livraisons-state.json").read_text(encoding="utf-8")
+    )["imported"]["20261221"]
+    assert entry["format"] == "manifest"
+    assert entry["manifest"]["articles"] == 2
+    assert entry["added"] == 1
+    assert entry["duplicates"] == 1
+    assert entry["archives"] == []
+
+
+def test_manifest_sha_article_invalide_rejette_tout_le_dossier(tmp_path: Path):
+    mod = _load()
+    backup = _backup_index(tmp_path, {})
+    repo, folder = _fake_repo(tmp_path)
+    _manifest_delivery(
+        folder,
+        {
+            "articles/new.md": _chunk("Nouvelle", BODY_NEW, "new"),
+            "articles/bad.md": _chunk("Mauvaise", BODY_OTHER, "bad"),
+        },
+        bad_sha_for="articles/bad.md",
+    )
+    summary, imports, labels, logs = _run(
+        mod,
+        repo,
+        tmp_path,
+        backup,
+        importer=lambda *a: pytest.fail("import interdit"),
+        labeler=lambda *a: pytest.fail("etiquetage interdit"),
+    )
+    assert summary["ok"] is False
+    assert "sha256" in summary["errors"][0]["error"].lower()
+    assert "articles/bad.md" in summary["errors"][0]["error"]
+    assert imports == [] and labels == []
+    assert not (tmp_path / "livraisons-state.json").exists()
+    assert len(logs) == 1 and logs[0][1]["status"] == "error"
+
+
+def test_manifest_absent_ou_vide_echoue_sans_import(tmp_path: Path):
+    mod = _load()
+    backup = _backup_index(tmp_path, {})
+    repo, folder = _fake_repo(tmp_path)
+    (folder / "articles").mkdir(parents=True)
+    (folder / "articles" / "orphelin.md").write_text(
+        _chunk("Orphelin", BODY_NEW, "orphelin"), encoding="utf-8"
+    )
+    summary, imports, labels, logs = _run(
+        mod,
+        repo,
+        tmp_path,
+        backup,
+        importer=lambda *a: pytest.fail("import interdit"),
+        labeler=lambda *a: pytest.fail("etiquetage interdit"),
+    )
+    assert summary["ok"] is False
+    assert "manifest" in summary["errors"][0]["error"].lower()
+    assert imports == [] and labels == []
+    assert len(logs) == 1 and logs[0][1]["status"] == "error"
+
+    repo2, folder2 = _fake_repo(tmp_path / "vide")
+    _manifest_delivery(folder2, {})
+    summary2, imports2, labels2, logs2 = _run(
+        mod,
+        repo2,
+        tmp_path / "vide",
+        backup,
+        importer=lambda *a: pytest.fail("import interdit"),
+        labeler=lambda *a: pytest.fail("etiquetage interdit"),
+    )
+    assert summary2["ok"] is False
+    assert "vide" in summary2["errors"][0]["error"].lower()
+    assert imports2 == [] and labels2 == []
+    assert len(logs2) == 1 and logs2[0][1]["status"] == "error"
 
 
 def test_archive_refuse_chemin_interdit_et_sha_absent(tmp_path: Path):

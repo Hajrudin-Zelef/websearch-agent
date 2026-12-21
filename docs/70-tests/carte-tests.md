@@ -66,7 +66,7 @@
 | `tests/test_fr_labeling.py` | 10 | test_prompt_versionne_temperature_zero_et_nettoyage |
 | `tests/test_fr_labels_index.py` | 7 | test_labels_fr_chargees_depuis_muse_pilot_et_batches_avec_sha |
 | `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |
-| `tests/test_import_livraisons.py` | 9 | test_importe_archive_dedup_collection_label_et_etat |
+| `tests/test_import_livraisons.py` | 12 | test_importe_archive_dedup_collection_label_et_etat |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
 | `tests/test_jina_reader.py` | 5 | test_cle_absente_appel_sans_authorization |
 | `tests/test_licenses.py` | 3 | test_collect_contains_core_packages |

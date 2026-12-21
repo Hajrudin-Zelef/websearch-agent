@@ -91,17 +91,63 @@ def verify_archive_sha256(archive: Path) -> dict[str, str]:
     return {"name": archive.name, "sha256": expected}
 
 
-def _archives_in(folder: Path) -> list[Path]:
+def _list_archives(folder: Path) -> list[Path]:
     if not folder.is_dir():
         raise LivraisonError(f"dossier introuvable: {folder}")
-    archives = [
+    return [
         path
         for path in sorted(folder.iterdir(), key=lambda item: item.name)
         if path.is_file() and path.name.endswith(ARCHIVE_SUFFIXES)
     ]
-    if not archives:
-        raise LivraisonError("dossier vide (aucune archive .tar/.tar.gz)")
-    return archives
+
+
+def _manifest_candidates(folder: Path) -> tuple[list[tuple[str, Path]], dict[str, Any]]:
+    manifest_path = folder / "manifest.json"
+    if not manifest_path.is_file():
+        raise LivraisonError(
+            "dossier vide (ni archive .tar ni manifest.json)"
+        )
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise LivraisonError(f"manifest.json illisible: {exc}") from exc
+    if not isinstance(data, dict):
+        raise LivraisonError("manifest.json invalide (objet attendu)")
+    articles = data.get("articles")
+    if not isinstance(articles, list) or not articles:
+        raise LivraisonError("dossier vide (manifest.json sans article)")
+    candidates: list[tuple[str, Path]] = []
+    seen: set[str] = set()
+    for index, entry in enumerate(articles, start=1):
+        if not isinstance(entry, dict):
+            raise LivraisonError(f"article manifeste #{index} invalide")
+        rel = str(entry.get("chemin") or entry.get("path") or "").strip()
+        rel = rel.replace("\\", "/")
+        if not rel:
+            raise LivraisonError(f"article manifeste #{index} sans chemin")
+        if rel in seen:
+            raise LivraisonError(f"chemin duplique dans manifest.json: {rel}")
+        seen.add(rel)
+        if not rel.endswith(".md"):
+            raise LivraisonError(f"article manifeste non .md: {rel}")
+        target = _safe_member_target(folder, rel)
+        if not target.is_file():
+            raise LivraisonError(f"article manifeste introuvable: {rel}")
+        expected = str(entry.get("sha256") or "").strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", expected):
+            raise LivraisonError(f"sha256 invalide dans manifest.json pour {rel}")
+        actual = _sha256_file(target).lower()
+        if expected != actual:
+            raise LivraisonError(
+                f"sha256 invalide pour {rel} (attendu {expected[:12]}…, "
+                f"obtenu {actual[:12]}…)"
+            )
+        candidates.append((rel, target))
+    manifest_info = {
+        "sha256": _sha256_file(manifest_path).lower(),
+        "articles": len(candidates),
+    }
+    return candidates, manifest_info
 
 
 def _safe_member_target(dest: Path, name: str) -> Path:
@@ -293,18 +339,28 @@ def _prepare_delivery(
     staging_dir: Path,
     dedup_index: collect_dedup.GlobalDedupIndex,
 ) -> dict[str, Any]:
-    archives = _archives_in(folder)
-    archive_infos = [verify_archive_sha256(archive) for archive in archives]
+    archives = _list_archives(folder)
+    archive_infos: list[dict[str, str]] = []
+    manifest_info: dict[str, Any] | None = None
     extraction_root = staging_dir.parent / "extracted"
     extraction_root.mkdir(parents=True, exist_ok=True)
     candidates: list[tuple[str, Path]] = []
+    if archives:
+        archive_infos = [verify_archive_sha256(archive) for archive in archives]
+        for archive in archives:
+            candidates.extend(
+                _archive_candidates(archive, extraction_root, collection)
+            )
+    else:
+        candidates, manifest_info = _manifest_candidates(folder)
     seen_paths: set[str] = set()
-    for archive in archives:
-        for rel, path in _archive_candidates(archive, extraction_root, collection):
-            if rel in seen_paths:
-                raise LivraisonError(f"chemin duplique dans les archives: {rel}")
-            seen_paths.add(rel)
-            candidates.append((rel, path))
+    deduped_candidates: list[tuple[str, Path]] = []
+    for rel, path in candidates:
+        if rel in seen_paths:
+            raise LivraisonError(f"chemin duplique dans les archives: {rel}")
+        seen_paths.add(rel)
+        deduped_candidates.append((rel, path))
+    candidates = deduped_candidates
     if not candidates:
         raise LivraisonError("dossier vide (aucun chunk .md)")
 
@@ -334,6 +390,8 @@ def _prepare_delivery(
         kept.append((rel, text, fingerprint))
     return {
         "archives": archive_infos,
+        "manifest": manifest_info,
+        "format": "manifest" if manifest_info is not None else "tar",
         "kept": kept,
         "duplicates": duplicates,
     }
@@ -347,6 +405,8 @@ def _make_log_fields(
     added: int = 0,
     duplicates: int = 0,
     archives: int = 0,
+    delivery_format: str = "",
+    manifest_articles: int = 0,
     fr_labels: dict[str, Any] | None = None,
     error: str = "",
 ) -> dict[str, Any]:
@@ -360,6 +420,10 @@ def _make_log_fields(
         "archives": archives,
         "fr_labels_ok": fr_ok,
     }
+    if delivery_format:
+        fields["format"] = delivery_format
+    if manifest_articles:
+        fields["manifest_articles"] = manifest_articles
     if isinstance(fr_labels, dict):
         if "labeled" in fr_labels:
             fields["fr_labeled"] = fr_labels.get("labeled")
@@ -487,10 +551,14 @@ def run_livraisons(
             kept = prepared["kept"]
             duplicates = prepared["duplicates"]
             archives = prepared["archives"]
+            manifest = prepared.get("manifest")
+            delivery_format = str(prepared.get("format") or "tar")
+            manifest_articles = int((manifest or {}).get("articles") or 0)
             if dry_run:
                 entry = {
                     "folder": folder_name,
                     "collection": collection,
+                    "format": delivery_format,
                     "added": len(kept),
                     "duplicates": len(duplicates),
                     "status": "dry_run",
@@ -502,6 +570,8 @@ def run_livraisons(
                         status="dry_run", folder=folder_name,
                         collection=collection, added=len(kept),
                         duplicates=len(duplicates), archives=len(archives),
+                        delivery_format=delivery_format,
+                        manifest_articles=manifest_articles,
                     ),
                 )
                 continue
@@ -510,7 +580,9 @@ def run_livraisons(
                 imported_at = _now_iso(now)
                 state["imported"][folder_name] = {
                     "collection": collection,
+                    "format": delivery_format,
                     "archives": archives,
+                    "manifest": manifest,
                     "added": 0,
                     "duplicates": len(duplicates),
                     "imported_at": imported_at,
@@ -520,6 +592,7 @@ def run_livraisons(
                 summary["processed"].append({
                     "folder": folder_name,
                     "collection": collection,
+                    "format": delivery_format,
                     "added": 0,
                     "duplicates": len(duplicates),
                     "status": "duplicates_only",
@@ -531,6 +604,8 @@ def run_livraisons(
                         status="duplicates_only", folder=folder_name,
                         collection=collection, added=0,
                         duplicates=len(duplicates), archives=len(archives),
+                        delivery_format=delivery_format,
+                        manifest_articles=manifest_articles,
                     ),
                 )
                 continue
@@ -570,7 +645,9 @@ def run_livraisons(
             imported_at = _now_iso(now)
             state["imported"][folder_name] = {
                 "collection": collection,
+                "format": delivery_format,
                 "archives": archives,
+                "manifest": manifest,
                 "added": len(kept),
                 "duplicates": len(duplicates),
                 "imported_at": imported_at,
@@ -582,6 +659,7 @@ def run_livraisons(
             summary["processed"].append({
                 "folder": folder_name,
                 "collection": collection,
+                "format": delivery_format,
                 "added": len(kept),
                 "duplicates": len(duplicates),
                 "status": "imported",
@@ -594,6 +672,8 @@ def run_livraisons(
                     status="imported", folder=folder_name,
                     collection=collection, added=len(kept),
                     duplicates=len(duplicates), archives=len(archives),
+                    delivery_format=delivery_format,
+                    manifest_articles=manifest_articles,
                     fr_labels=fr_labels,
                 ),
             )
