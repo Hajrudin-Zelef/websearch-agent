@@ -10,12 +10,13 @@
     "differente": 75
   },
   "attempted": 2000,
-  "labeled_valid": 1889,
-  "rejected": 111,
-  "format_rate": 0.9445,
+  "labeled_valid": 1878,
+  "rejected": 122,
+  "format_rate": 0.939,
   "reject_reasons": {
-    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 76,
+    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 73,
     "summary_fr: francais non detecte": 31,
+    "etiquette: adresse IP privee interdite": 12,
     "summary_fr: 2 a 3 phrases attendues, 4 recues": 3,
     "keywords_fr: mot-cle vague seul interdit: 'plateforme'": 1,
     "keywords_fr: mot-cle vague seul interdit: 'IA'": 1,
@@ -28,5 +29,10 @@
     "sans_appel_ia": true,
     "validateur": "hash hexadecimaux et pluriels generiques exclus des noms distinctifs",
     "promues_depuis_rejets": 39
+  },
+  "controle_ip_privees": {
+    "date": "2026-12-21",
+    "sans_appel_ia": true,
+    "valides_retirees": 11
   }
 }
