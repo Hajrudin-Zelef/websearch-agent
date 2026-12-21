@@ -1,0 +1,208 @@
+{
+  "generated_at": "2026-12-21T12:44:42+00:00",
+  "db": "/tmp/opencode/holdout_v4.backup.sqlite",
+  "source_draft": "eval/rag-fr-labels/holdout-v4-questions-draft.json",
+  "method": "FTS5 brut MATCH sur chunks_fts (copie .backup en lecture seule)",
+  "negatives": [
+    {
+      "id": "hv4-n46",
+      "phrase": "SenseNova U2.0",
+      "phrase_match": "\"SenseNova U2.0\"",
+      "phrase_hits": 0,
+      "short_form": "SenseNova",
+      "short_form_match": "\"SenseNova\"",
+      "short_form_hits": 22,
+      "short_form_titles": [
+        "Step 4 — Inference Serving Frameworks: vLLM + SGLang (February 1 → September 22, 2026)",
+        "China AI Bulletin 15",
+        "OpenAI Robotics Team Reorganized; GPT-6 Astra Tops Robot Models in Simulation, Takes 11-19 Seconds",
+        "Open-weight models: AI news and analysis | Deyron Labs",
+        "What’s New in AI Coding Tools: Limits, Pricing, Models"
+      ]
+    },
+    {
+      "id": "hv4-n48",
+      "phrase": "GLM-7.1-Flash-Uncensored-FP8",
+      "phrase_match": "\"GLM-7.1-Flash-Uncensored-FP8\"",
+      "phrase_hits": 0,
+      "short_form": "GLM-7.1",
+      "short_form_match": "\"GLM-7.1\"",
+      "short_form_hits": 0,
+      "short_form_titles": []
+    },
+    {
+      "id": "hv4-n55",
+      "phrase": "Galaxy A57",
+      "phrase_match": "\"Galaxy A57\"",
+      "phrase_hits": 0,
+      "short_form": "A57",
+      "short_form_match": "\"A57\"",
+      "short_form_hits": 15,
+      "short_form_titles": [
+        "L'Ubiquiti UNAS Pro est l'un des derniers ajouts à l'écosystème croissant d'appareils en réseau d'Ubiquiti. Il offre une solution NAS hautes performances qui s'intègre parfaitement",
+        "fr-review-ubiquiti-unas-pro-review-streamlined-storage-for-unifi-enthusiasts-b6d79f64",
+        "mikrotik-vs-ubiquiti-for-home-network-2026",
+        "Ubiquiti nous a récemment envoyé l'UniFi Cloud Gateway Fiber, une passerelle de sécurité 10G compacte conçue pour gérer le routage avancé et un débit IDS/IPS élevé, tout en prenant",
+        "La Dream Machine Pro Max d'Ubiquiti est une passerelle cloud mise à jour conçue pour les déploiements à grande échelle, offrant des performances élevées et une sécurité robuste pou"
+      ]
+    },
+    {
+      "id": "hv4-n57",
+      "phrase": "Monaco Grand Prix 2028",
+      "phrase_match": "\"Monaco Grand Prix 2028\"",
+      "phrase_hits": 0,
+      "short_form": "Monaco + 2028",
+      "short_form_match": "Monaco AND 2028",
+      "short_form_hits": 2,
+      "short_form_titles": [
+        "FortiOS CLI Reference",
+        "Monaco picks Mistral AI to roll out AI tools to most government staff within two years"
+      ]
+    },
+    {
+      "id": "hv4-n59",
+      "phrase": "Super Mario Galaxy 2 Movie",
+      "phrase_match": "\"Super Mario Galaxy 2 Movie\"",
+      "phrase_hits": 0,
+      "short_form": "Super Mario Galaxy",
+      "short_form_match": "\"Super Mario Galaxy\"",
+      "short_form_hits": 4,
+      "short_form_titles": [
+        "1.3 April 2026",
+        "1.8 September 1–22, 2026",
+        "14. Quick date index (every dated event in this file)",
+        "8. Notable deaths (Feb 1 → Sep 22, 2026)"
+      ]
+    },
+    {
+      "id": "hv4-n60",
+      "phrase": "Inertia Enterprises Fusion Reactor X1",
+      "phrase_match": "\"Inertia Enterprises Fusion Reactor X1\"",
+      "phrase_hits": 0,
+      "short_form": "Inertia Enterprises",
+      "short_form_match": "\"Inertia Enterprises\"",
+      "short_form_hits": 5,
+      "short_form_titles": [
+        "15. JWST 2026: the complete discovery log",
+        "19. Cross-cutting theme: AI in science (2026)",
+        "23. Chapter summaries for retrieval",
+        "6. Deep dive — Energy science, oceans & environment",
+        "Step 10 Phase G — Science & Planet News (February → September 2026) (part 3)"
+      ]
+    },
+    {
+      "id": "hv4-rn24",
+      "phrase": "FortiGate 9000G",
+      "phrase_match": "\"FortiGate 9000G\"",
+      "phrase_hits": 0,
+      "short_form": "9000G",
+      "short_form_match": "\"9000G\"",
+      "short_form_hits": 0,
+      "short_form_titles": []
+    },
+    {
+      "id": "hv4-rn26",
+      "phrase": "Huawei iMaster NCE-Campus 2027",
+      "phrase_match": "\"Huawei iMaster NCE-Campus 2027\"",
+      "phrase_hits": 0,
+      "short_form": "iMaster NCE-Campus",
+      "short_form_match": "\"iMaster NCE-Campus\"",
+      "short_form_hits": 42,
+      "short_form_titles": [
+        "Configure DeviceA to generate a local key pair.",
+        "enterprise-en-doc-edoc1100276761-35071f9a-radius-aaa-790a38cd",
+        "fr-case-studies-solutions-enterprise-network-2025-obuda-university-wifi7-fdc1f860",
+        "Configure DeviceA to generate a local key pair",
+        "Enterprise"
+      ]
+    },
+    {
+      "id": "hv4-rn27",
+      "phrase": "UniFi Network 12.4",
+      "phrase_match": "\"UniFi Network 12.4\"",
+      "phrase_hits": 0,
+      "short_form": "UniFi + 12.4",
+      "short_form_match": "UniFi AND \"12.4\"",
+      "short_form_hits": 2,
+      "short_form_titles": [
+        "Release Status: This collection is under active development (v0.0.x) progressing toward v0.1.0 (Beta) and v1.0.0 milestones. Core APIs and modules are thoroughly tested with strict",
+        "hellqvio86-ansible-collection-unifi-88b37563"
+      ]
+    },
+    {
+      "id": "hv4-rn30",
+      "phrase": "OPNsense 28.7",
+      "phrase_match": "\"OPNsense 28.7\"",
+      "phrase_hits": 0,
+      "short_form": "OPNsense + 28.7",
+      "short_form_match": "OPNsense AND \"28.7\"",
+      "short_form_hits": 0,
+      "short_form_titles": []
+    },
+    {
+      "id": "hv4-rn32",
+      "phrase": "Unpoller 3.0",
+      "phrase_match": "\"Unpoller 3.0\"",
+      "phrase_hits": 0,
+      "short_form": "Unpoller",
+      "short_form_match": "\"Unpoller\"",
+      "short_form_hits": 2,
+      "short_form_titles": [
+        "unpoller-unifi-501f8fc9",
+        "It connects to a Unifi Controller, given a url, username and password. Returns an authenticated http Client you may use to query the device for data. Also contains some built-in me"
+      ]
+    },
+    {
+      "id": "hv4-rn33",
+      "phrase": "Claude Opus 6.5",
+      "phrase_match": "\"Claude Opus 6.5\"",
+      "phrase_hits": 0,
+      "short_form": "Opus 6.5",
+      "short_form_match": "\"Opus 6.5\"",
+      "short_form_hits": 0,
+      "short_form_titles": []
+    },
+    {
+      "id": "hv4-rn34",
+      "phrase": "TeamCity 2028.2",
+      "phrase_match": "\"TeamCity 2028.2\"",
+      "phrase_hits": 0,
+      "short_form": "TeamCity",
+      "short_form_match": "\"TeamCity\"",
+      "short_form_hits": 10,
+      "short_form_titles": [
+        "Breaches Preventable with Secrets Management",
+        "Seven Payloads in 80 Minutes: How the HashiCorp CI Attacker Adapted When Their Workflows Were Held",
+        "Critical JetBrains TeamCity flaw exploited to hijack build agents",
+        "Critical JetBrains TeamCity Flaw Lets Attackers Hijack Build Agents Without Authentication",
+        "HashiCorp CI Breach Exposes Release Signing Keys (HCSEC-2026-64)"
+      ]
+    },
+    {
+      "id": "hv4-rn35",
+      "phrase": "CISA KEV 2027",
+      "phrase_match": "\"CISA KEV 2027\"",
+      "phrase_hits": 0,
+      "short_form": "KEV + 2027",
+      "short_form_match": "KEV AND 2027",
+      "short_form_hits": 24,
+      "short_form_titles": [
+        "Names and labels",
+        "Step 6 — Track D: FortiGate + pfSense + OPNsense (Firewalls & Network Security)",
+        "Step 6 — Track C: Huawei + MikroTik (Networking Hardware)",
+        "Apple's 9 November 2026 security updates: fleet patch checklist",
+        "November 2026 Patch Tuesday: Outlook and Chrome zero-days first"
+      ]
+    },
+    {
+      "id": "hv4-rn37",
+      "phrase": "Intel IT Data Center 2028",
+      "phrase_match": "\"Intel IT Data Center 2028\"",
+      "phrase_hits": 0,
+      "short_form": "Intel IT Data Center",
+      "short_form_match": "\"Intel IT Data Center\"",
+      "short_form_hits": 0,
+      "short_form_titles": []
+    }
+  ]
+}
