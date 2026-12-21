@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-12-21T15:22:08Z",
+  "batch": "muse-batch-001",
+  "prompt_version": "fr-labels-v2",
+  "model": "muse (abonnement)",
+  "selection": "suite ordre stratifie graine 20261222 apres les 100 du pilote v2, hors holdout, identiques uniquement",
+  "skipped_not_identical": 56,
+  "skipped_by_status": {
+    "differente": 38,
+    "absente": 18
+  },
+  "attempted": 2000,
+  "labeled_valid": 1846,
+  "rejected": 154,
+  "format_rate": 0.923,
+  "reject_reasons": {
+    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 126,
+    "summary_fr: francais non detecte": 7,
+    "summary_fr: 2 a 3 phrases attendues, 4 recues": 19,
+    "summary_fr: 2 a 3 phrases attendues, 6 recues": 1,
+    "summary_fr: 2 a 3 phrases attendues, 5 recues": 1,
+    "keywords_fr: mot-cle vague seul interdit: 'IA'": 1
+  },
+  "elapsed_seconds": 306,
+  "review": "batch-001-review.md (20 au hasard, graine 20261222)"
+}
