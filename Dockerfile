@@ -43,6 +43,7 @@ COPY routes/ ./routes/
 COPY sources/ ./sources/
 COPY admin/ ./admin/
 COPY docs-users/ ./docs-users/
+COPY eval/rag-fr-labels/ ./eval/rag-fr-labels/
 COPY VERSION ./
 COPY agent.py server.py threads.py clients.py ./
 COPY scripts/ ./scripts/
