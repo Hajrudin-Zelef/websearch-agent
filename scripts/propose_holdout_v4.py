@@ -8,8 +8,10 @@ Lit une copie .backup de l'index en lecture seule (jamais la base de prod),
 exclut les chemins deja utilises par les golden v1/v2/v3
 (.operator/golden-used-paths.txt, un chemin relatif par ligne), ne retient
 que des fiches detectees anglaises, stratifie par collection, et ecrit
-.operator/holdout-v4-candidates.json : pour chaque candidate le titre et
-les 300 premiers caracteres du corps nettoye.
+eval/rag-fr-labels/holdout-v4-candidates.json (dossier suivi par git,
+retour par commit ordinaire ; jamais de git add -f sur .operator/) :
+pour chaque candidate le titre et les 300 premiers caracteres du corps
+nettoye.
 
 Les 15 negatives sont des fiches-ancres in-domaine : pour chacune, une
 phrase-sonde (terme saillant du titre + aspect plausible) est verifiee
@@ -39,7 +41,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB = ROOT / "data" / "corpus.sqlite.backup"
 DEFAULT_USED_PATHS = ROOT / ".operator" / "golden-used-paths.txt"
-DEFAULT_OUT = ROOT / ".operator" / "holdout-v4-candidates.json"
+DEFAULT_OUT = ROOT / "eval" / "rag-fr-labels" / "holdout-v4-candidates.json"
 DEFAULT_SEED = 20261221
 EXCERPT_CHARS = 300
 MIN_CLEAN_BODY_CHARS = 500

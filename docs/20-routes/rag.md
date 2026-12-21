@@ -43,6 +43,7 @@
 - `tests/test_csrf.py`
 - `tests/test_feedback_contract.py`
 - `tests/test_merge.py`
+- `tests/test_propose_holdout_v4.py`
 - `tests/test_rag_auth.py`
 - `tests/test_rag_contract.py`
 - `tests/test_rag_eval.py`

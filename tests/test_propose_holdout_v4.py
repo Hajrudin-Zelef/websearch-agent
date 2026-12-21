@@ -159,6 +159,19 @@ def test_propose_candidates_exclusions_stratification_et_negatifs_fts():
     assert report["index_identity"] == {"index_hash": "hash123", "scoring_version": "score456"}
 
 
+def test_chemins_par_defaut_sortie_suivie_par_git_entree_operator():
+    mod = _load()
+    # Sortie dans un dossier suivi par git : aucun git add -f sur .operator/.
+    assert mod.DEFAULT_OUT == ROOT / "eval" / "rag-fr-labels" / "holdout-v4-candidates.json"
+    # L'entree reste lue sur le serveur, jamais publiee.
+    assert mod.DEFAULT_USED_PATHS == ROOT / ".operator" / "golden-used-paths.txt"
+    gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+    assert not any(
+        line.strip().rstrip("/") in ("eval", "eval/rag-fr-labels")
+        for line in gitignore.splitlines()
+    )
+
+
 def test_main_refuse_base_prod_et_ecrit_le_rapport():
     mod = _load()
     with tempfile.TemporaryDirectory() as tmp:
@@ -167,7 +180,7 @@ def test_main_refuse_base_prod_et_ecrit_le_rapport():
         _make_db(db)
         used = tmp_path / "golden-used-paths.txt"
         used.write_text("alpha-net/used.md\n", encoding="utf-8")
-        out = tmp_path / ".operator" / "holdout-v4-candidates.json"
+        out = tmp_path / "eval" / "rag-fr-labels" / "holdout-v4-candidates.json"
         # Base de prod : refusee, aucun rapport ecrit.
         rc = mod.main([
             "--db", str(tmp_path / "corpus.sqlite"),
