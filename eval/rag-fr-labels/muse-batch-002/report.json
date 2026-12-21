@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-12-21T15:29:41Z",
+  "batch": "muse-batch-002",
+  "prompt_version": "fr-labels-v2",
+  "model": "muse (abonnement)",
+  "selection": "suite ordre stratifie graine 20261222 apres pilote v2, hors holdout, identiques uniquement",
+  "offset_identiques": 2000,
+  "skipped_not_identical": 75,
+  "skipped_by_status": {
+    "differente": 75
+  },
+  "attempted": 2000,
+  "labeled_valid": 1850,
+  "rejected": 150,
+  "format_rate": 0.925,
+  "reject_reasons": {
+    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 116,
+    "summary_fr: francais non detecte": 31,
+    "summary_fr: 2 a 3 phrases attendues, 4 recues": 3,
+    "keywords_fr: mot-cle vague seul interdit: 'plateforme'": 1,
+    "keywords_fr: mot-cle vague seul interdit: 'IA'": 1,
+    "summary_fr: 2 a 3 phrases attendues, 6 recues": 1
+  },
+  "elapsed_seconds": 180,
+  "review": null
+}
