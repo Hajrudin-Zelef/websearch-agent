@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-12-21T16:42:33Z",
+  "batch": "muse-batch-010",
+  "prompt_version": "fr-labels-v2",
+  "model": "muse (abonnement)",
+  "selection": "suite ordre stratifie graine 20261222 apres pilote v2, hors holdout, identiques uniquement",
+  "offset_identiques": 18000,
+  "skipped_not_identical": 0,
+  "skipped_by_status": {},
+  "attempted": 2000,
+  "labeled_valid": 1788,
+  "rejected": 212,
+  "format_rate": 0.894,
+  "reject_reasons": {
+    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 179,
+    "summary_fr: francais non detecte": 26,
+    "keywords_fr: mot-cle vague seul interdit: 'service'": 1,
+    "summary_fr: 2 a 3 phrases attendues, 5 recues": 4,
+    "keywords_fr: mot-cle vague seul interdit: 'performance'": 1,
+    "keywords_fr: doublons interdits": 1,
+    "summary_fr: 2 a 3 phrases attendues, 4 recues": 2,
+    "keywords_fr: mot-cle vague seul interdit: 'services'": 1
+  },
+  "elapsed_seconds": 188,
+  "review": "batch-010-review.md"
+}
