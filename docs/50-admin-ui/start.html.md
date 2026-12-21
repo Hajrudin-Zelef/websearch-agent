@@ -42,6 +42,7 @@
 - `tests/test_docs_quality.py`
 - `tests/test_feed_collector.py`
 - `tests/test_feedback_api.py`
+- `tests/test_fr_labeling.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
 - `tests/test_memory_tokens.py`

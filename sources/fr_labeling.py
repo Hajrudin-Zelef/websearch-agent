@@ -1,0 +1,245 @@
+"""Etiquettes FR pour fiches EN : prompt, selection, generation, validation.
+
+Etape 3 du chantier rag-fr-labels : aucun appel IA reel ici, le client est
+injecte (faux client en test, vrai client a l'etape 4 pilote). Aucune cle
+API dans ce module. Le mojibake est repare uniquement dans le texte envoye
+a l'IA, jamais dans l'index ni dans les fichiers du corpus.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+PROMPT_VERSION = "fr-labels-v1"
+MAX_BODY_CHARS = 8000
+
+# Termes interdits seuls comme mot-cle (trop vagues pour discriminer).
+VAGUE_KEYWORDS = frozenset({
+    "securite", "reseau", "ia", "technologie", "donnees", "solution",
+    "solutions", "systeme", "logiciel", "informatique", "outil", "outils",
+    "service", "services", "plateforme", "gestion", "performance",
+})
+
+# Reparation mojibake UTF-8 relu en cp1252/latin-1, formes longues d'abord.
+# Appliquee uniquement au texte envoye a l'IA.
+_MOJIBAKE_TABLE: tuple[tuple[str, str], ...] = (
+    ("â€™", "'"), ("â€˜", "'"), ("â€œ", "«"), ("â€�", "»"),
+    ("â€“", "–"), ("â€”", "—"), ("â€¦", "…"), ("â€¢", "•"),
+    ("â‚¬", "€"), ("â„¢", "™"), ("â€", '"'), ("â¢", "•"),
+    ("Ã©", "é"), ("Ã¨", "è"), ("Ãª", "ê"), ("Ã«", "ë"),
+    ("Ã ", "à"), ("Ã¢", "â"), ("Ã§", "ç"), ("Ã´", "ô"),
+    ("Ã®", "î"), ("Ã¯", "ï"), ("Ã¹", "ù"), ("Ã»", "û"),
+    ("Ã¼", "ü"), ("Ã¶", "ö"), ("Ã¤", "ä"), ("ÃŸ", "ß"),
+    ("Ã±", "ñ"), ("Ã³", "ó"), ("Ã­", "í"), ("Ã¡", "á"),
+    ("Ã‰", "É"), ("Ãˆ", "È"), ("Ã‡", "Ç"), ("Ã€", "À"),
+    ("Ã”", "Ô"), ("ÃŽ", "Î"),
+    ("Â¶", "¶"), ("Â·", "·"), ("Â©", "©"), ("Â®", "®"),
+    ("Â°", "°"), ("Â±", "±"), ("Âµ", "µ"), ("Â«", "«"),
+    ("Â»", "»"), ("Â ", " "),
+)
+
+_SYSTEM_PROMPT = """Tu produis une étiquette française pour une fiche technique en anglais, \
+destinée à un moteur de recherche dont les questions arrivent en français.
+
+Réponds UNIQUEMENT avec un objet JSON strict, sans texte autour, sans bloc de code :
+{"title_fr": "...", "keywords_fr": ["...", "..."], "summary_fr": "..."}
+
+Règles :
+- title_fr : titre en français, précis, qui nomme le sujet réel de la fiche.
+- keywords_fr : 5 à 10 mots-clés précis en français : produits, technologies, \
+actions, termes techniques français usuels (ex. "points d'accès", \
+"mise à jour du micrologiciel", "sauvegarde incrémentale").
+- Interdit d'utiliser seuls des termes vagues : sécurité, réseau, IA, \
+technologie, données, solution. Un terme vague n'est accepté que combiné à \
+un terme précis (ex. "sécurité des points d'accès").
+- summary_fr : 2 à 3 phrases en français qui disent ce que la fiche contient \
+et à quoi elle sert.
+- Les noms de produits, commandes et versions sont conservés tels quels, \
+jamais traduits (ex. UniFi Network, kubectl, 12.4).
+- N'invente rien : uniquement ce que le titre et le corps fournis établissent."""
+
+
+def repair_mojibake(text: str) -> str:
+    """Repare le mojibake pour le texte envoye a l'IA (jamais l'index)."""
+    for broken, fixed in _MOJIBAKE_TABLE:
+        if broken in text:
+            text = text.replace(broken, fixed)
+    return text
+
+
+def clean_body(body: str, max_chars: int = MAX_BODY_CHARS) -> str:
+    """Corps nettoye pour le prompt : sans frontmatter, code ni tableaux."""
+    text = body or ""
+    text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.DOTALL)
+    text = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    text = re.sub(r"~~~.*?~~~", "", text, flags=re.DOTALL)
+    lines = [
+        line for line in text.splitlines()
+        if not line.lstrip().startswith("|")
+    ]
+    text = "\n".join(lines)
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)          # images
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)      # liens -> texte
+    text = re.sub(r"`[^`]*`", "", text)                       # code inline
+    text = re.sub(r"<[^>]+>", " ", text)                      # HTML
+    text = re.sub(r"^#{1,6}\s*", "", text, flags=re.MULTILINE)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) > max_chars:
+        text = text[:max_chars].rsplit(" ", 1)[0].rstrip()
+    return text
+
+
+def build_prompt(title: str, body: str) -> dict[str, Any]:
+    """Prompt versionne, temperature 0, entree titre + corps nettoye."""
+    clean_title = repair_mojibake((title or "").strip())
+    clean = repair_mojibake(clean_body(body))
+    return {
+        "prompt_version": PROMPT_VERSION,
+        "temperature": 0,
+        "system": _SYSTEM_PROMPT,
+        "user": f"<titre>{clean_title}</titre>\n<corps>{clean}</corps>",
+    }
+
+
+_EN_STOP = frozenset(
+    "the and for with that this from are was were has have will can its "
+    "you your not but all one two use used using".split()
+)
+_FR_STOP = frozenset(
+    "le la les des une est dans pour que qui sur avec plus pas par aux "
+    "sont cette ces aux etre comme aussi mais nous vous ils elle".split()
+)
+
+
+def _fold(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text.lower())
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def language_hits(text: str) -> tuple[int, int]:
+    """(hits EN, hits FR) sur mots-outils, accents replies."""
+    words = re.findall(r"[a-z]+", _fold(text or ""))
+    en = sum(1 for word in words if word in _EN_STOP)
+    fr = sum(1 for word in words if word in _FR_STOP)
+    return en, fr
+
+
+def is_english_text(body: str) -> bool:
+    """Langue du TEXTE de la fiche (pas du titre ni de la langue d'origine)."""
+    en, fr = language_hits((body or "")[:4000])
+    return en >= 10 and en >= 3 * max(fr, 1)
+
+
+def load_holdout_exclusions(holdout_path: Path) -> set[str]:
+    """expected_paths + acceptable_paths du holdout v4 fige : a ne pas etiqueter."""
+    data = json.loads(Path(holdout_path).read_text(encoding="utf-8"))
+    questions = data.get("questions", []) if isinstance(data, dict) else data
+    excluded: set[str] = set()
+    for question in questions:
+        excluded.update(question.get("expected_paths") or [])
+        excluded.update(question.get("acceptable_paths") or [])
+    return excluded
+
+
+def select_candidates(
+    rows: list[dict[str, Any]], excluded_paths: set[str]
+) -> list[dict[str, Any]]:
+    """Fiches a etiqueter : texte EN, hors holdout v4."""
+    return [
+        row for row in rows
+        if row.get("path") not in excluded_paths
+        and is_english_text(str(row.get("body") or ""))
+    ]
+
+
+def _product_tokens(title: str) -> list[str]:
+    """Noms distinctifs du titre : CamelCase, acronymes, versions, chiffres."""
+    tokens = re.findall(r"[A-Za-z][A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)*", title or "")
+    distinctive = []
+    for token in tokens:
+        if (
+            any(ch.isdigit() for ch in token)
+            or (len(token) >= 2 and token.isupper())
+            or any(ch.isupper() for ch in token[1:])
+        ):
+            distinctive.append(token)
+    return distinctive
+
+
+def validate_label(label: Any, title: str) -> list[str]:
+    """Erreurs de validation (liste vide = etiquette acceptee)."""
+    errors: list[str] = []
+    if not isinstance(label, dict):
+        return ["etiquette: objet JSON attendu"]
+    title_fr = label.get("title_fr")
+    keywords = label.get("keywords_fr")
+    summary = label.get("summary_fr")
+    if not isinstance(title_fr, str) or not title_fr.strip():
+        errors.append("title_fr: texte non vide attendu")
+        title_fr = ""
+    if not isinstance(keywords, list) or not all(
+        isinstance(kw, str) and kw.strip() for kw in keywords
+    ):
+        errors.append("keywords_fr: liste de mots-cles attendue")
+        keywords = []
+    elif not 5 <= len(keywords) <= 10:
+        errors.append(
+            f"keywords_fr: 5 a 10 mots-cles attendus, {len(keywords)} recus"
+        )
+    if len({_fold(kw) for kw in keywords}) != len(keywords):
+        errors.append("keywords_fr: doublons interdits")
+    for keyword in keywords:
+        if _fold(keyword.strip()) in VAGUE_KEYWORDS:
+            errors.append(f"keywords_fr: mot-cle vague seul interdit: {keyword!r}")
+    if not isinstance(summary, str) or not summary.strip():
+        errors.append("summary_fr: texte non vide attendu")
+        summary = ""
+    else:
+        sentences = [s for s in re.split(r"[.!?…]+", summary) if s.strip()]
+        if not 2 <= len(sentences) <= 3:
+            errors.append(
+                f"summary_fr: 2 a 3 phrases attendues, {len(sentences)} recues"
+            )
+        en, fr = language_hits(summary)
+        if fr < 3 or fr <= en:
+            errors.append("summary_fr: francais non detecte")
+    haystack = " ".join([title_fr, summary, *keywords])
+    for token in _product_tokens(title):
+        if token not in haystack:
+            errors.append(
+                f"nom de produit du titre absent tel quel: {token!r}"
+            )
+    return errors
+
+
+def generate_label(
+    client: Callable[[dict[str, Any]], str],
+    fiche: dict[str, Any],
+    *,
+    model: str,
+) -> dict[str, Any]:
+    """Genere et valide une etiquette via le client injecte (aucun reseau ici)."""
+    prompt = build_prompt(str(fiche.get("title") or ""), str(fiche.get("body") or ""))
+    raw = client(prompt)
+    try:
+        label = json.loads(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"reponse IA non JSON strict: {exc}") from exc
+    errors = validate_label(label, str(fiche.get("title") or ""))
+    if errors:
+        raise ValueError("etiquette invalide: " + "; ".join(errors))
+    return {
+        "path": fiche.get("path", ""),
+        "source_sha256": fiche.get("sha256", ""),
+        "title_fr": label["title_fr"].strip(),
+        "keywords_fr": [kw.strip() for kw in label["keywords_fr"]],
+        "summary_fr": label["summary_fr"].strip(),
+        "model": model,
+        "prompt_version": PROMPT_VERSION,
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }

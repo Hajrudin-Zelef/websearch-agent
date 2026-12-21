@@ -102,6 +102,7 @@
     "sources/enrich.py": "docs/30-sources/enrich.md",
     "sources/exa.py": "docs/30-sources/exa.md",
     "sources/feed_collector.py": "docs/30-sources/feed_collector.md",
+    "sources/fr_labeling.py": "docs/30-sources/fr_labeling.md",
     "sources/github.py": "docs/30-sources/github.md",
     "sources/groups.py": "docs/30-sources/groups.md",
     "sources/jina_reader.py": "docs/30-sources/jina_reader.md",
@@ -183,5 +184,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 182
+  "count": 183
 }

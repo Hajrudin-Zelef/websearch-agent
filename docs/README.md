@@ -128,6 +128,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`sources/enrich.py`](30-sources/enrich.md)
 - [`sources/exa.py`](30-sources/exa.md)
 - [`sources/feed_collector.py`](30-sources/feed_collector.md)
+- [`sources/fr_labeling.py`](30-sources/fr_labeling.md)
 - [`sources/github.py`](30-sources/github.md)
 - [`sources/groups.py`](30-sources/groups.md)
 - [`sources/jina_reader.py`](30-sources/jina_reader.md)

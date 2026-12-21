@@ -62,6 +62,7 @@
 | `tests/test_feedback_api.py` | 10 | test_admin_vote_is_recorded |
 | `tests/test_feedback_contract.py` | 4 | test_chat_exposes_request_id_without_changing_the_text |
 | `tests/test_feedback_ui.py` | 6 | test_thumbs_are_shared_by_chat_and_deepsearch |
+| `tests/test_fr_labeling.py` | 7 | test_prompt_versionne_temperature_zero_et_nettoyage |
 | `tests/test_groups.py` | 8 | test_defaut_gratuit_pour_outil_inconnu |
 | `tests/test_integration.py` | 23 | test_login_without_2fa_rejected |
 | `tests/test_jina_reader.py` | 5 | test_cle_absente_appel_sans_authorization |

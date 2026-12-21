@@ -60,6 +60,7 @@
 - `tests/test_admin_sources.py`
 - `tests/test_backup_restore.py`
 - `tests/test_doctor.py`
+- `tests/test_fr_labeling.py`
 - `tests/test_integration.py`
 - `tests/test_observability_ui.py`
 - `tests/test_propose_holdout_v4.py`
