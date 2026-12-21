@@ -62,6 +62,7 @@
 - `tests/test_feedback_api.py`
 - `tests/test_feedback_contract.py`
 - `tests/test_feedback_ui.py`
+- `tests/test_fr_labeling.py`
 - `tests/test_fr_labels_index.py`
 - `tests/test_groups.py`
 - `tests/test_integration.py`

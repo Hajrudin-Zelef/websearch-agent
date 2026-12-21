@@ -41,6 +41,7 @@
 - `tests/test_deepsearch.py`
 - `tests/test_events.py`
 - `tests/test_feed_collector.py`
+- `tests/test_fr_labeling.py`
 - `tests/test_fr_labels_index.py`
 - `tests/test_jina_reader.py`
 - `tests/test_merge.py`

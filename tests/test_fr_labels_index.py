@@ -170,6 +170,30 @@ def test_labels_fr_chargees_depuis_muse_pilot_et_batches_avec_sha(
     assert all(hit["path"] != "demo/mismatch.md" for hit in res_mismatch["hits"])
 
 
+def test_labels_fr_lit_opencode_rest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    _setup(
+        tmp_path,
+        monkeypatch,
+        {"gateway.md": CHUNK_GATEWAY},
+        {
+            "opencode-rest/labels.jsonl": [
+                _label(
+                    "demo/gateway.md",
+                    _sha(CHUNK_GATEWAY),
+                    "Passerelle OpenCode",
+                    ["passerelle"],
+                    "Résumé OpenCode de la passerelle.",
+                ),
+            ],
+        },
+    )
+    corpus.build_index(force=True)
+    labels_fr = _labels_fr_by_path(corpus.INDEX_PATH)
+    assert "Passerelle OpenCode" in labels_fr["demo/gateway.md"]
+
+
 def test_labels_fr_mise_a_jour_sans_modifier_le_corpus(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):

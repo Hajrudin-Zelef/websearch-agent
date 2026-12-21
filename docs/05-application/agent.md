@@ -45,6 +45,7 @@
 - `tests/test_corpus_tool.py`
 - `tests/test_empty_completion.py`
 - `tests/test_feedback_contract.py`
+- `tests/test_fr_labeling.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
 - `tests/test_logging_instrumentation.py`

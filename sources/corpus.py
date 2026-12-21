@@ -896,13 +896,16 @@ def _sha_text(text: str) -> str:
 
 
 def _fr_labels_paths() -> list[Path]:
-    """Fichiers labels.jsonl Muse : muse-pilot puis muse-batch-* tries."""
+    """Fichiers labels.jsonl Muse et OpenCode rest, tries de facon stable."""
     root = FR_LABELS_ROOT
     paths: list[Path] = []
     pilot = root / "muse-pilot" / "labels.jsonl"
     if pilot.is_file():
         paths.append(pilot)
     paths.extend(sorted(root.glob("muse-batch-*/labels.jsonl")))
+    opencode_rest = root / "opencode-rest" / "labels.jsonl"
+    if opencode_rest.is_file():
+        paths.append(opencode_rest)
     return paths
 
 
