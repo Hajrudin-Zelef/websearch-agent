@@ -10,11 +10,11 @@
     "absente": 18
   },
   "attempted": 2000,
-  "labeled_valid": 1846,
-  "rejected": 154,
-  "format_rate": 0.923,
+  "labeled_valid": 1873,
+  "rejected": 127,
+  "format_rate": 0.9365,
   "reject_reasons": {
-    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 126,
+    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 99,
     "summary_fr: francais non detecte": 7,
     "summary_fr: 2 a 3 phrases attendues, 4 recues": 19,
     "summary_fr: 2 a 3 phrases attendues, 6 recues": 1,
@@ -22,5 +22,11 @@
     "keywords_fr: mot-cle vague seul interdit: 'IA'": 1
   },
   "elapsed_seconds": 306,
-  "review": "batch-001-review.md (20 au hasard, graine 20261222)"
+  "review": "batch-001-review.md (20 au hasard, graine 20261222)",
+  "revalidation": {
+    "date": "2026-12-21",
+    "sans_appel_ia": true,
+    "validateur": "hash hexadecimaux et pluriels generiques exclus des noms distinctifs",
+    "promues_depuis_rejets": 27
+  }
 }
