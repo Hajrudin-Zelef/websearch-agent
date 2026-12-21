@@ -10,11 +10,11 @@
     "differente": 104
   },
   "attempted": 2000,
-  "labeled_valid": 1851,
-  "rejected": 149,
-  "format_rate": 0.9255,
+  "labeled_valid": 1891,
+  "rejected": 109,
+  "format_rate": 0.9455,
   "reject_reasons": {
-    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 103,
+    "keywords_fr: au moins 1 nom distinctif du titre attendu dans les mots-cles": 70,
     "etiquette: adresse IP privee interdite": 8,
     "summary_fr: francais non detecte": 26,
     "keywords_fr: mot-cle vague seul interdit: 'performance'": 1,
@@ -33,5 +33,11 @@
     "date": "2026-12-21",
     "sans_appel_ia": true,
     "valides_retirees": 8
+  },
+  "revalidation_2": {
+    "date": "2026-12-21",
+    "sans_appel_ia": true,
+    "validateur": "sources/medias et sigles generiques exclus des noms distinctifs",
+    "promues_depuis_rejets": 40
   }
 }
