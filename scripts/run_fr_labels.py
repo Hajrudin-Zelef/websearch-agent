@@ -147,7 +147,7 @@ class OpenCodeGoClient:
                             .get("content") or ""
                         )
                         cost = usage.get("cost")
-                        if cost is None:
+                        if not cost:
                             cost = self._catalog_cost(
                                 model,
                                 int(usage.get("prompt_tokens") or 0),
@@ -163,7 +163,7 @@ class OpenCodeGoClient:
                             completion_tokens=int(
                                 usage.get("completion_tokens") or 0
                             ),
-                            cost_usd=float(cost) if cost is not None else None,
+                            cost_usd=float(cost) if cost else None,
                             errors=dict(errors),
                         )
                     errors[str(status)] += 1
@@ -538,6 +538,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sample", type=int, default=200)
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    parser.add_argument("--sample-seed", type=int, default=None,
+                        help="Graine du tirage d'echantillon (nouvel echantillon "
+                             "de validation, distinct du pilote)")
     parser.add_argument("--out", type=Path,
                         default=ROOT / "data" / "corpus-overlay" / "fr-labels")
     parser.add_argument("--holdout", type=Path,
@@ -565,7 +568,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         report = run_pilot(
             db=args.db, sample=args.sample, concurrency=args.concurrency,
-            seed=args.seed, out_dir=args.out, holdout_path=args.holdout,
+            seed=args.sample_seed if args.sample_seed is not None else args.seed, out_dir=args.out, holdout_path=args.holdout,
             report_path=args.report, review_path=args.review,
             dry_run=args.dry_run,
             exclude_holdout=not args.no_exclude_holdout,

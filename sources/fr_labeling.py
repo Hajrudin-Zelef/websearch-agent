@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-PROMPT_VERSION = "fr-labels-v1"
+PROMPT_VERSION = "fr-labels-v2"
 MAX_BODY_CHARS = 8000
 
 # Termes interdits seuls comme mot-cle (trop vagues pour discriminer).
@@ -51,16 +51,26 @@ Réponds UNIQUEMENT avec un objet JSON strict, sans texte autour, sans bloc de c
 
 Règles :
 - title_fr : titre en français, précis, qui nomme le sujet réel de la fiche.
-- keywords_fr : 5 à 10 mots-clés précis en français : produits, technologies, \
+- keywords_fr : 5 à 10 mots-clés précis en français, jamais plus de 10 : \
+compte-les avant de répondre. Le premier mot-clé est le nom exact du \
+produit ou de l'entité principale de la fiche : produits, technologies, \
 actions, termes techniques français usuels (ex. "points d'accès", \
 "mise à jour du micrologiciel", "sauvegarde incrémentale").
 - Interdit d'utiliser seuls des termes vagues : sécurité, réseau, IA, \
 technologie, données, solution. Un terme vague n'est accepté que combiné à \
 un terme précis (ex. "sécurité des points d'accès").
-- summary_fr : 2 à 3 phrases en français qui disent ce que la fiche contient \
-et à quoi elle sert.
+- summary_fr : exactement 2 ou 3 phrases en français, jamais 4 : compte \
+les points finaux avant de répondre (les versions comme 7.4.1 ne comptent \
+pas comme des phrases). Elles disent ce que la fiche contient et à quoi \
+elle sert.
 - Les noms de produits, commandes et versions sont conservés tels quels, \
-jamais traduits (ex. UniFi Network, kubectl, 12.4).
+jamais traduits (ex. UniFi Network, kubectl, 12.4), et le produit principal \
+apparaît dans title_fr et dans les mots-clés. En revanche les termes \
+génériques se traduisent (AI -> IA, TV -> téléviseur, URLs -> URL).
+- Si le titre est un slug technique (mots séparés par des tirets, code de \
+section, hash) ou un titre tout en majuscules, ignore sa forme : nomme le \
+sujet réel d'après le corps, avec la casse normale des noms (MikroTik, \
+Microsoft), jamais le slug tel quel.
 - N'invente rien : uniquement ce que le titre et le corps fournis établissent."""
 
 
@@ -166,18 +176,47 @@ def select_candidates(
     ]
 
 
+_GENERIC_TOKENS = frozenset({
+    "ai", "tv", "url", "urls", "api", "sdk", "cli", "os", "id", "ip",
+    "part", "step", "phase", "guide", "overview", "notes", "review",
+})
+
+
 def _product_tokens(title: str) -> list[str]:
-    """Noms distinctifs du titre : CamelCase, acronymes, versions, chiffres."""
+    """Noms distinctifs du titre : CamelCase, acronymes, versions.
+
+    Exclut les slugs techniques (tirets multiples, hash), les codes de
+    section (D14, E4.15.7) et les acronymes generiques (AI, TV, URLs) :
+    le pilote v1 rejetait des etiquettes correctes pour ces formes.
+    """
     tokens = re.findall(r"[A-Za-z][A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)*", title or "")
     distinctive = []
     for token in tokens:
+        if _fold(token) in _GENERIC_TOKENS:
+            continue
+        if token.count("-") >= 2:
+            continue  # slug technique, pas un nom de produit
+        if re.fullmatch(r"[A-Z]\d+(\.\d+)*", token):
+            continue  # code de section type D14 / E4.15.7
         if (
             any(ch.isdigit() for ch in token)
-            or (len(token) >= 2 and token.isupper())
+            or (len(token) >= 3 and token.isupper())
             or any(ch.isupper() for ch in token[1:])
         ):
             distinctive.append(token)
     return distinctive
+
+
+def _sentence_count(summary: str) -> int:
+    """Phrases reelles : versions, domaines et abreviations proteges."""
+    text = summary or ""
+    text = re.sub(r"(?<=\d)\.(?=\d)", "\x00", text)          # 7.4.1, 1.05
+    text = re.sub(r"(?<=[A-Za-z])\.(?=[a-z]{2,}\b)", "\x00", text)  # Quay.io, kern.hz
+    text = re.sub(
+        r"\b(ex|etc|env|approx|fig|vol|no|art|cf|vs|dr|mme|mlle|st)\.",
+        lambda m: m.group(1) + "\x00", text, flags=re.IGNORECASE,
+    )
+    return len([part for part in re.split(r"[.!?…]+", text) if part.strip()])
 
 
 def validate_label(label: Any, title: str) -> list[str]:
@@ -209,19 +248,21 @@ def validate_label(label: Any, title: str) -> list[str]:
         errors.append("summary_fr: texte non vide attendu")
         summary = ""
     else:
-        sentences = [s for s in re.split(r"[.!?…]+", summary) if s.strip()]
-        if not 2 <= len(sentences) <= 3:
+        sentences = _sentence_count(summary)
+        if not 2 <= sentences <= 3:
             errors.append(
-                f"summary_fr: 2 a 3 phrases attendues, {len(sentences)} recues"
+                f"summary_fr: 2 a 3 phrases attendues, {sentences} recues"
             )
         en, fr = language_hits(summary)
         if fr < 3 or fr <= en:
             errors.append("summary_fr: francais non detecte")
-    haystack = " ".join([title_fr, summary, *keywords])
-    for token in _product_tokens(title):
-        if token not in haystack:
+    tokens = _product_tokens(title)
+    if tokens:
+        keywords_folded = _fold(" ".join(keywords))
+        if not any(_fold(token) in keywords_folded for token in tokens):
             errors.append(
-                f"nom de produit du titre absent tel quel: {token!r}"
+                "keywords_fr: au moins 1 nom distinctif du titre attendu "
+                f"dans les mots-cles ({', '.join(tokens[:5])})"
             )
     return errors
 

@@ -31,6 +31,7 @@
 - `tests/test_admin_ia.py`
 - `tests/test_admin_mobile_cards.py`
 - `tests/test_corpus_ui.py`
+- `tests/test_fr_labeling.py`
 - `tests/test_metrics_ui.py`
 - `tests/test_observability_ui.py`
 

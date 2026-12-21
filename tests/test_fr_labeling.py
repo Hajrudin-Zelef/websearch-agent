@@ -151,3 +151,30 @@ def test_reponse_non_json_rejetee():
         assert "JSON" in str(exc)
     else:
         raise AssertionError("une reponse non JSON doit etre rejetee")
+
+
+def test_validateur_v2_casse_slugs_et_phrases_robustes():
+    # Casse differente acceptee, au moins 1 nom distinctif dans les mots-cles.
+    label = _valid_label()
+    assert fl.validate_label(label, "UNIFI NETWORK GUIDE") == []
+    # Titre slug : aucun nom exige tel quel.
+    assert fl.validate_label(
+        label, "fr-review-hpe-proliant-dl560-gen11-review-664217b8"
+    ) == []
+    # Versions et domaines ne comptent pas comme fins de phrase.
+    label = _valid_label()
+    label["summary_fr"] = (
+        "Le contrôleur UniFi Network en version 7.4.1 gère les points "
+        "d'accès du site, par ex. via Quay.io et Z.ai. Il affiche les "
+        "clients connectés sur chaque port du réseau local."
+    )
+    assert fl.validate_label(label, "UniFi Network guide") == []
+    # Acronyme generique traduit : pas exige tel quel.
+    label = _valid_label()
+    assert fl.validate_label(label, "AI TV URLs overview") == []
+    # Aucun nom distinctif dans les mots-cles : rejet.
+    label = _valid_label()
+    label["keywords_fr"] = ["points d'accès", "commutateurs", "micrologiciel",
+                            "tableau de bord", "clients connectés"]
+    errors = fl.validate_label(label, "UniFi Network guide")
+    assert any("mots-cles" in e for e in errors)
