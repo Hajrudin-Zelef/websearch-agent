@@ -1,0 +1,9 @@
+{
+  "repo": "Hajrudin-Zelef/nevadots-corpus",
+  "branch": "main",
+  "head": "80d92df4b6b880a1a690b4b4992e060b4e4aadfc",
+  "md_files": 33383,
+  "recorded_at": "2026-12-21T14:56:36Z",
+  "note": "Reference de la copie locale Muse avant production des etiquettes FR par Muse (abonnement, aucun appel OpenCode Go). Aucune fiche lue a cette etape.",
+  "holdout_rule": "Ne jamais etiqueter les fiches du holdout v4 (expected_paths et acceptable_paths)."
+}
