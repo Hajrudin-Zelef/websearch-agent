@@ -770,7 +770,7 @@ def run_livraisons(
             )
             return summary
     try:
-        return _run_livraisons_unlocked(
+        result = _run_livraisons_unlocked(
             repo_dir=repo_dir,
             state_path=state_path,
             data_dir=data_dir,
@@ -786,6 +786,13 @@ def run_livraisons(
             dry_run=dry_run,
             pull=pull,
         )
+        if not dry_run and isinstance(result, dict):
+            target_repo = (
+                Path(corpus_repo) if corpus_repo is not None
+                else paths["repo"]
+            )
+            result["push"] = collector.push_corpus_repo(target_repo)
+        return result
     finally:
         if lock is not None:
             lock.release()

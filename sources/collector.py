@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from core.logging_setup import log_event
 from sources import collect_dedup, collect_fetch, collect_window, corpus, write_lock
 from sources import collect_format as fmt
 from sources.collect_fetch import FetchError
@@ -456,6 +457,103 @@ def run_import_collect(
     return result
 
 
+def _sanitize_git_error(text: str) -> str:
+    value = str(text or "")
+    value = re.sub(r"(https?://)[^@\s/]+@", r"\1***@", value)
+    value = re.sub(r"(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+)", "***", value)
+    return value.strip()[:500]
+
+
+def push_corpus_repo(repo_dir: Path, *, timeout: float = 120.0) -> dict:
+    """Pousse les commits locaux de corpus vers origin/main, sans jamais forcer.
+
+    Ne leve jamais : un echec est journalise et retourne ``ok=False`` afin que
+    l'import reste considere comme reussi et que le prochain passage reessaie.
+    """
+    repo = Path(repo_dir)
+    if not (repo / ".git").exists():
+        return {"ok": True, "status": "skipped", "ahead": 0, "error": ""}
+    env = os.environ.copy()
+    try:
+        count = subprocess.run(
+            ["git", "-C", str(repo), "rev-list", "--count", "origin/main..HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=env,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        error = _sanitize_git_error(str(exc))
+        logger.error("comptage des commits locaux impossible (%s): %s", repo, error)
+        log_event(
+            logger, "corpus.push", level=logging.ERROR,
+            msg="push corpus impossible", repo=str(repo), ahead=0, error=error,
+        )
+        return {"ok": False, "status": "error", "ahead": 0, "error": error}
+    if count.returncode != 0:
+        error = _sanitize_git_error(
+            count.stderr or count.stdout or f"git rev-list code {count.returncode}"
+        )
+        logger.error("comptage des commits locaux echoue (%s): %s", repo, error)
+        log_event(
+            logger, "corpus.push", level=logging.ERROR,
+            msg="push corpus impossible", repo=str(repo), ahead=0, error=error,
+        )
+        return {"ok": False, "status": "error", "ahead": 0, "error": error}
+    try:
+        ahead = int((count.stdout or "0").strip() or "0")
+    except ValueError:
+        error = "nombre de commits locaux illisible"
+        logger.error("comptage des commits locaux illisible (%s)", repo)
+        log_event(
+            logger, "corpus.push", level=logging.ERROR,
+            msg="push corpus impossible", repo=str(repo), ahead=0, error=error,
+        )
+        return {"ok": False, "status": "error", "ahead": 0, "error": error}
+    if ahead <= 0:
+        return {"ok": True, "status": "skipped", "ahead": 0, "error": ""}
+    try:
+        pushed = subprocess.run(
+            ["git", "-C", str(repo), "push", "origin", "HEAD:main", "--tags"],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=env,
+        )
+    except subprocess.TimeoutExpired as exc:
+        error = _sanitize_git_error(f"timeout apres {timeout:g}s: {exc}")
+        logger.error("push corpus echoue (%s): %s", repo, error)
+        log_event(
+            logger, "corpus.push", level=logging.ERROR,
+            msg="push corpus echoue", repo=str(repo), ahead=ahead, error=error,
+        )
+        return {"ok": False, "status": "error", "ahead": ahead, "error": error}
+    except (OSError, subprocess.SubprocessError) as exc:
+        error = _sanitize_git_error(str(exc))
+        logger.error("push corpus echoue (%s): %s", repo, error)
+        log_event(
+            logger, "corpus.push", level=logging.ERROR,
+            msg="push corpus echoue", repo=str(repo), ahead=ahead, error=error,
+        )
+        return {"ok": False, "status": "error", "ahead": ahead, "error": error}
+    if pushed.returncode != 0:
+        error = _sanitize_git_error(
+            pushed.stderr or pushed.stdout or f"git push code {pushed.returncode}"
+        )
+        logger.error("push corpus echoue (%s): %s", repo, error)
+        log_event(
+            logger, "corpus.push", level=logging.ERROR,
+            msg="push corpus echoue", repo=str(repo), ahead=ahead, error=error,
+        )
+        return {"ok": False, "status": "error", "ahead": ahead, "error": error}
+    log_event(
+        logger, "corpus.push", level=logging.INFO,
+        msg="corpus pousse", repo=str(repo), ahead=ahead,
+    )
+    logger.info("push corpus OK (%s): %d commit(s)", repo, ahead)
+    return {"ok": True, "status": "ok", "ahead": ahead, "error": ""}
+
+
 def _state_skip(entry: dict | None, *, now_ts: float, ignore_backoff: bool) -> bool:
     if not isinstance(entry, dict):
         return False
@@ -505,6 +603,7 @@ def collect_urls(
     state_path = Path(state_path)
     errors_path = Path(errors_path)
     lock_path = Path(lock_path)
+    target_repo = Path(corpus_repo) if corpus_repo is not None else default_paths()["repo"]
 
     summary: dict = {
         "ok": True,
@@ -560,6 +659,8 @@ def collect_urls(
             return summary
     try:
         if not inbox_path.is_file():
+            if not dry_run:
+                summary["push"] = push_corpus_repo(target_repo)
             summary.update({"skipped": True, "reason": "inbox_absente", "ok": True})
             return summary
         inbox_text = inbox_path.read_text(encoding="utf-8", errors="replace")
@@ -755,6 +856,7 @@ def collect_urls(
                 shutil.rmtree(stage_dir)
             except OSError as exc:
                 logger.debug("nettoyage du staging impossible (%s): %s", stage_dir, exc)
+        summary["push"] = push_corpus_repo(target_repo)
         return summary
     finally:
         if lock is not None:

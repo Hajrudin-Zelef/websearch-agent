@@ -448,6 +448,11 @@ def collect_feeds(
                 shutil.rmtree(stage_dir)
             except OSError as exc:
                 logger.debug("nettoyage du staging impossible (%s): %s", stage_dir, exc)
+        target_repo = (
+            Path(corpus_repo) if corpus_repo is not None
+            else collector.default_paths()["repo"]
+        )
+        summary["push"] = collector.push_corpus_repo(target_repo)
         return summary
     finally:
         if lock is not None:
