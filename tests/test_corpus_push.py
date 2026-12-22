@@ -72,6 +72,14 @@ def _load_livraisons():
     return module
 
 
+def test_isolation_corpus_repo_empeche_push_reel():
+    repo = Path(collector.default_paths()["repo"])
+    assert repo.resolve() != Path("/home/sam/nevadots-corpus").resolve()
+    assert not (repo / ".git").exists()
+    result = collector.push_corpus_repo(repo)
+    assert result == {"ok": True, "status": "skipped", "ahead": 0, "error": ""}
+
+
 def test_push_corpus_repo_pousse_les_commits_en_attente(tmp_path: Path):
     repo, remote = _init_repo(tmp_path)
     head = _add_commit(repo)

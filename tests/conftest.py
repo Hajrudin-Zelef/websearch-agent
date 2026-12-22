@@ -23,6 +23,8 @@ os.environ["CORPUS_INDEX_PATH"] = os.path.join(_CORPUS_PROBE, "corpus.sqlite")
 os.environ["CORPUS_OVERLAY_DIR"] = os.path.join(_CORPUS_PROBE, "overlay")
 os.environ["FR_LABELS_ROOT"] = os.path.join(_CORPUS_PROBE, "fr-labels")
 os.environ["FR_LABELS_PERSIST_ROOT"] = os.path.join(_CORPUS_PROBE, "fr-labels-persist")
+# Le depot cible des pushs corpus ne doit jamais etre le vrai nevadots-corpus.
+os.environ["CORPUS_REPO"] = os.path.join(_CORPUS_PROBE, "corpus-repo")
 
 # Le journal des appels API ne doit jamais ecrire dans data/api_calls.db pendant
 # les tests : base jetable imposee (meme logique que le corpus ci-dessus).
