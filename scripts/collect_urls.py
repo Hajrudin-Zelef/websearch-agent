@@ -70,6 +70,7 @@ def main(argv: list[str] | None = None) -> int:
             state_path=paths["state"],
             errors_path=paths["errors"],
             lock_path=paths["lock"],
+            write_lock_path=paths.get("write_lock"),
             corpus_repo=corpus_repo,
             collection=args.collection,
             dry_run=args.dry_run,

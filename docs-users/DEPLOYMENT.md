@@ -47,8 +47,15 @@ git pull --ff-only
 ```
 
 `./scripts/deploy.sh` fait la même chose avec conservation de l'image précédente
-et rollback automatique si `/health` échoue. En cas d'incident :
-`./scripts/rollback.sh backups/<archive>.tar.gz`.
+et rollback automatique si `/health` échoue. Utiliser `HEALTH_TRIES=180` pour
+laisser le temps au démarrage à froid et à l'indexation : le délai par défaut
+(80 s) a provoqué un rollback automatique le 22/12/2026.
+
+```bash
+HEALTH_TRIES=180 ./scripts/deploy.sh
+```
+
+En cas d'incident : `./scripts/rollback.sh backups/<archive>.tar.gz`.
 
 ### Logs
 

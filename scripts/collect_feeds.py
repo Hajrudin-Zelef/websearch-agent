@@ -78,6 +78,7 @@ def main(argv: list[str] | None = None) -> int:
             corpus_dir=corpus_dir,
             errors_path=paths["feed_errors"],
             lock_path=paths["lock"],
+            write_lock_path=paths.get("write_lock"),
             corpus_repo=corpus_repo,
             collection=args.collection,
             feed_names=names,

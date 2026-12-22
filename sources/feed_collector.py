@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 
 import feedparser
 
-from sources import collect_clean, collect_fetch, collect_window, news_rss
+from sources import collect_clean, collect_fetch, collect_window, news_rss, write_lock
 from sources import collect_format as fmt
 from sources import collector
 from sources.collector import CollectionStaging, FileLock, run_import_collect
@@ -144,6 +144,8 @@ def collect_feeds(
     corpus_dir: Path,
     errors_path: Path,
     lock_path: Path,
+    write_lock_path: Path | None = None,
+    write_lock_timeout: float = 1800.0,
     corpus_repo: Path | None = None,
     staging_root: Path | None = None,
     collection: str | None = None,
@@ -191,11 +193,35 @@ def collect_feeds(
             summary.update({"skipped": True, "reason": "hors_fenetre", "ok": True, "window": window})
             return summary
 
+    write_guard = None
+    if not dry_run:
+        write_path = (
+            Path(write_lock_path)
+            if write_lock_path is not None
+            else lock_path.parent / write_lock.DEFAULT_LOCK_NAME
+        )
+        write_guard = write_lock.CorpusWriteLock(write_path)
+        try:
+            acquired = write_guard.acquire(timeout=write_lock_timeout)
+        except write_lock.WriteLockError as exc:
+            message = f"verrou d'ecriture corpus indisponible ({write_path}): {exc}"
+            logger.error(message)
+            raise collector.CollectorError(message) from exc
+        if not acquired:
+            message = (
+                f"verrou d'ecriture corpus occupe ({write_path}) "
+                f"apres {write_lock_timeout:g}s"
+            )
+            logger.error(message)
+            raise collector.CollectorError(message)
+
     lock = None if dry_run else FileLock(lock_path)
     if lock is not None:
         try:
             lock.__enter__()
         except collector.AlreadyRunning:
+            if write_guard is not None:
+                write_guard.release()
             logger.info("collecte deja en cours, run flux ignore")
             summary.update({"skipped": True, "reason": "already_running", "ok": True})
             return summary
@@ -426,3 +452,5 @@ def collect_feeds(
     finally:
         if lock is not None:
             lock.__exit__(None, None, None)
+        if write_guard is not None:
+            write_guard.release()

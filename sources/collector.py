@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from sources import collect_dedup, collect_fetch, collect_window, corpus
+from sources import collect_dedup, collect_fetch, collect_window, corpus, write_lock
 from sources import collect_format as fmt
 from sources.collect_fetch import FetchError
 
@@ -363,6 +363,7 @@ def default_paths() -> dict[str, Path]:
         "dedup_db": Path(os.getenv("COLLECT_DEDUP_DB") or (data_dir / "collect_dedup.sqlite")),
         "corpus_index": Path(os.getenv("CORPUS_INDEX_PATH") or (data_dir / "corpus.sqlite")),
         "lock": Path(os.getenv("COLLECT_LOCK_PATH") or (data_dir / "collect.lock")),
+        "write_lock": write_lock.default_path(data_dir),
         "corpus": corpus_dir,
         "repo": repo_dir,
     }
@@ -477,6 +478,8 @@ def collect_urls(
     state_path: Path,
     errors_path: Path,
     lock_path: Path,
+    write_lock_path: Path | None = None,
+    write_lock_timeout: float = 1800.0,
     corpus_repo: Path | None = None,
     staging_root: Path | None = None,
     collection: str | None = None,
@@ -523,11 +526,35 @@ def collect_urls(
             summary.update({"skipped": True, "reason": "hors_fenetre", "ok": True, "window": window})
             return summary
 
+    write_guard = None
+    if not dry_run:
+        write_path = (
+            Path(write_lock_path)
+            if write_lock_path is not None
+            else lock_path.parent / write_lock.DEFAULT_LOCK_NAME
+        )
+        write_guard = write_lock.CorpusWriteLock(write_path)
+        try:
+            acquired = write_guard.acquire(timeout=write_lock_timeout)
+        except write_lock.WriteLockError as exc:
+            message = f"verrou d'ecriture corpus indisponible ({write_path}): {exc}"
+            logger.error(message)
+            raise CollectorError(message) from exc
+        if not acquired:
+            message = (
+                f"verrou d'ecriture corpus occupe ({write_path}) "
+                f"apres {write_lock_timeout:g}s"
+            )
+            logger.error(message)
+            raise CollectorError(message)
+
     lock = None if dry_run else FileLock(lock_path)
     if lock is not None:
         try:
             lock.__enter__()
         except AlreadyRunning:
+            if write_guard is not None:
+                write_guard.release()
             logger.info("collecte deja en cours, run ignore")
             summary.update({"skipped": True, "reason": "already_running", "ok": True})
             return summary
@@ -732,3 +759,5 @@ def collect_urls(
     finally:
         if lock is not None:
             lock.__exit__(None, None, None)
+        if write_guard is not None:
+            write_guard.release()

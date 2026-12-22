@@ -35,6 +35,7 @@ from sources import collect_dedup  # noqa: E402
 from sources import collect_format as fmt  # noqa: E402
 from sources import collector  # noqa: E402
 from sources import corpus  # noqa: E402
+from sources import write_lock  # noqa: E402
 
 logger = logging.getLogger("websearch-agent.corpus")
 
@@ -409,6 +410,7 @@ def _make_log_fields(
     manifest_articles: int = 0,
     fr_labels: dict[str, Any] | None = None,
     error: str = "",
+    reason: str = "",
 ) -> dict[str, Any]:
     fr_ok = fr_labels.get("ok") if isinstance(fr_labels, dict) else None
     fields: dict[str, Any] = {
@@ -433,10 +435,12 @@ def _make_log_fields(
             fields["fr_labels_error"] = str(fr_labels.get("error"))[:500]
     if error:
         fields["error"] = error[:500]
+    if reason:
+        fields["reason"] = reason[:200]
     return fields
 
 
-def run_livraisons(
+def _run_livraisons_unlocked(
     *,
     repo_dir: Path | None = None,
     state_path: Path | None = None,
@@ -691,6 +695,100 @@ def run_livraisons(
         finally:
             shutil.rmtree(temp_root, ignore_errors=True)
     return summary
+
+
+def run_livraisons(
+    *,
+    repo_dir: Path | None = None,
+    state_path: Path | None = None,
+    data_dir: Path | None = None,
+    corpus_dir: Path | None = None,
+    corpus_repo: Path | None = None,
+    dedup_db_path: Path | None = None,
+    corpus_index_path: Path | None = None,
+    container: str = "websearch-agent",
+    puller: Callable[[Path], dict[str, Any]] | None = None,
+    importer: Callable[[Path, str], dict[str, Any]] | None = None,
+    labeler: Callable[[str], dict[str, Any]] | None = None,
+    now: datetime | None = None,
+    dry_run: bool = False,
+    pull: bool = True,
+    write_lock_path: Path | None = None,
+) -> dict[str, Any]:
+    """Importe les livraisons sous verrou partage ; passe son tour si occupe."""
+    paths = collector.default_paths()
+    data_dir = Path(data_dir or paths["data_dir"])
+    state_path = Path(
+        state_path or os.getenv("LIVRAISONS_STATE_PATH")
+        or (data_dir / "livraisons-state.json")
+    )
+    lock_path = (
+        Path(write_lock_path)
+        if write_lock_path is not None
+        else write_lock.default_path(state_path.parent)
+    )
+    summary: dict[str, Any] = {
+        "ok": True,
+        "pulled": False,
+        "processed": [],
+        "imported": [],
+        "skipped": [],
+        "duplicates_only": [],
+        "errors": [],
+    }
+    lock = None if dry_run else write_lock.CorpusWriteLock(lock_path)
+    if lock is not None:
+        try:
+            acquired = lock.acquire(timeout=0.0)
+        except write_lock.WriteLockError as exc:
+            message = f"verrou d'ecriture corpus indisponible ({lock_path}): {exc}"
+            logger.error(message)
+            summary["ok"] = False
+            summary["errors"].append({"folder": "", "error": message})
+            log_event(
+                logger,
+                "corpus.livraisons.import",
+                level=logging.ERROR,
+                msg=message,
+                **_make_log_fields(status="error", folder="", error=message),
+            )
+            return summary
+        if not acquired:
+            message = f"livraison Muse ignoree: verrou d'ecriture corpus occupe ({lock_path})"
+            logger.info(message)
+            summary["skipped_reason"] = "write_lock_busy"
+            log_event(
+                logger,
+                "corpus.livraisons.import",
+                level=logging.INFO,
+                msg=message,
+                **_make_log_fields(
+                    status="skipped_write_lock",
+                    folder="",
+                    reason="write_lock_busy",
+                ),
+            )
+            return summary
+    try:
+        return _run_livraisons_unlocked(
+            repo_dir=repo_dir,
+            state_path=state_path,
+            data_dir=data_dir,
+            corpus_dir=corpus_dir,
+            corpus_repo=corpus_repo,
+            dedup_db_path=dedup_db_path,
+            corpus_index_path=corpus_index_path,
+            container=container,
+            puller=puller,
+            importer=importer,
+            labeler=labeler,
+            now=now,
+            dry_run=dry_run,
+            pull=pull,
+        )
+    finally:
+        if lock is not None:
+            lock.release()
 
 
 def build_parser() -> argparse.ArgumentParser:
