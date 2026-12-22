@@ -138,8 +138,15 @@ _STOPWORDS = {
     "compare", "comparer", "comparaison", "versus", "vs",
 }
 
-# Chunks artefacts produits par le scraper : titre de navigation, corps vide.
-_JUNK_TITLE_MARKERS = ("recherche", "🧠")
+# Titres placeholders exacts produits par le scraper : le contenu est un vrai
+# article, seul le titre est un artefact de navigation.
+_PLACEHOLDER_TITLES = frozenset({"recherche", "research"})
+
+
+def _is_placeholder_title(title: str) -> bool:
+    return re.sub(r"[\W_]+", " ", title).strip().casefold() in _PLACEHOLDER_TITLES
+
+
 _MIN_BODY_CHARS = 200
 
 
@@ -620,7 +627,7 @@ def _title_priority(query: str, hits: list[dict]) -> list[dict]:
     return flagged + rest
 
 
-def build_match_query(query: str) -> str:
+def build_match_query(query: str, number_variants: bool = False) -> str:
     """Expression FTS5 de recuperation (OR), ensuite filtree par ancrage + ratio.
 
     Les phrases de version viennent en premier : elles ancrent le modele exact,
@@ -636,7 +643,7 @@ def build_match_query(query: str) -> str:
         return ""
     expanded: list[str] = []
     for term in terms:
-        for variant in _expand_term(term):
+        for variant in _expand_term(term, number_variants=number_variants):
             if variant not in expanded:
                 expanded.append(variant)
     parts = phrases + ['"%s"' % term.replace('"', '""') for term in expanded]
@@ -719,10 +726,39 @@ _SYNONYMS: dict[str, tuple[str, ...]] = {
 }
 
 
-def _expand_term(term: str) -> tuple[str, ...]:
-    """Terme de requete suivi de ses synonymes EN (toujours le terme original)."""
-    extra = _SYNONYMS.get(term)
-    return (term, *extra) if extra else (term,)
+_INVARIABLE = frozenset({
+    "cours", "cour", "temps", "temp", "corps", "corp",
+    "windows", "window", "kubernetes",
+})
+_IRREGULAR = {"travail": "travaux", "travaux": "travail"}
+
+
+def _number_variants(term: str) -> tuple[str, ...]:
+    if len(term) < 4 or not term.isalpha() or term in _INVARIABLE:
+        return ()
+    if term in _IRREGULAR:
+        return (_IRREGULAR[term],)
+    if term.endswith(("eaux", "eux")):
+        return (term[:-1],)
+    if term.endswith("aux"):
+        return (term[:-3] + "al",)
+    if term.endswith("s"):
+        return () if len(term) < 5 or term.endswith(("ss", "us", "is")) else (term[:-1],)
+    if term.endswith(("x", "z")):
+        return ()
+    if term.endswith(("eau", "eu")):
+        return (term + "x",)
+    if term.endswith("al"):
+        return (term[:-2] + "aux",)
+    return (term + "s",)
+
+
+def _expand_term(term: str, number_variants: bool = False) -> tuple[str, ...]:
+    if not number_variants:
+        extra = _SYNONYMS.get(term)
+        return (term, *extra) if extra else (term,)
+    forms = (term, *_number_variants(term))
+    return tuple(dict.fromkeys((*forms, *(s for f in forms for s in _SYNONYMS.get(f, ())))))
 
 
 def _word_set(text: str) -> set[str]:
@@ -733,18 +769,40 @@ def _word_set(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", _normalize(text)))
 
 
-def _anchored(title: str, keywords: str, terms: list[str]) -> bool:
+def _anchored(
+    title: str,
+    keywords: str,
+    terms: list[str],
+    number_variants: bool = False,
+) -> bool:
     """Au moins un terme (ou son synonyme EN) figure dans le titre ou les mots-cles."""
     words = _word_set(f"{title or ''} {keywords or ''}")
-    return any(variant in words for term in terms for variant in _expand_term(term))
+    return any(
+        variant in words
+        for term in terms
+        for variant in _expand_term(term, number_variants=number_variants)
+    )
 
 
-def _matched_terms(title: str, keywords: str, body: str, terms: list[str]) -> int:
+def _matched_terms(
+    title: str,
+    keywords: str,
+    body: str,
+    terms: list[str],
+    number_variants: bool = False,
+) -> int:
     """Nombre de termes de la requete (ou d'un synonyme EN) presents en mots entiers."""
     if not terms:
         return 0
     words = _word_set(f"{title or ''} {keywords or ''} {body or ''}")
-    return sum(1 for term in terms if any(v in words for v in _expand_term(term)))
+    return sum(
+        1
+        for term in terms
+        if any(
+            v in words
+            for v in _expand_term(term, number_variants=number_variants)
+        )
+    )
 
 
 def _ratio(title: str, keywords: str, body: str, terms: list[str]) -> float:
@@ -1261,10 +1319,7 @@ def _build_values(
         logger.debug("valeur ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "sources/corpus.py:532"}})
         return None
     parsed = parse_chunk(raw)
-    title_lc = parsed["title"].lower()
-    if len(parsed["body"]) < _MIN_BODY_CHARS or any(
-        marker in title_lc for marker in _JUNK_TITLE_MARKERS
-    ):
+    if len(parsed["body"]) < _MIN_BODY_CHARS or _is_placeholder_title(parsed["title"]):
         return None
     digest = _sha_text(raw)
     values = (
@@ -2239,10 +2294,15 @@ def warm_search() -> dict[str, Any]:
     }
 
 
-def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, Any]:
+def _search_once(
+    query: str,
+    limit: int = 3,
+    corpus: str | None = None,
+    number_variants: bool = False,
+) -> dict[str, Any]:
     """Recherche dans le corpus. Fail-open : resultat vide si tout echoue."""
     ensure_index()
-    match = build_match_query(query)
+    match = build_match_query(query, number_variants=number_variants)
     if not match or not _ready:
         return {
             "corpusVersion": _version,
@@ -2345,16 +2405,26 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         )
         title_words = _word_set(row["title"] or "")
         canonical_title = (
-            sum(1 for term in terms if any(variant in title_words for variant in _expand_term(term)))
+            sum(
+                1
+                for term in terms
+                if any(
+                    variant in title_words
+                    for variant in _expand_term(term, number_variants=number_variants)
+                )
+            )
             if canonical else 0
         )
         entity_hits = sum(1 for pattern in patterns if pattern.search(haystack))
         # Une entite versionnee exacte vaut ancrage : un titre de tableau
         # (« Figures and metrics ») ne repete pas le nom du modele.
-        if not entity_hits and not _anchored(row["title"], anchor_keywords, terms):
+        if not entity_hits and not _anchored(
+            row["title"], anchor_keywords, terms, number_variants=number_variants
+        ):
             continue
         matched = _matched_terms(
-            row["title"], row["keywords"], match_body, terms
+            row["title"], row["keywords"], match_body, terms,
+            number_variants=number_variants,
         )
         ratio = (matched / len(terms)) if terms else 0.0
         if not entity_hits:
@@ -2438,7 +2508,10 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         )
         anchor_keywords = f'{row["keywords"] or ""} {labels_fr}'.strip()
         match_body = f'{row["body"] or ""} {labels_fr}'.strip()
-        q_matched = _matched_terms(row["title"], row["keywords"], match_body, quality_terms)
+        q_matched = _matched_terms(
+            row["title"], row["keywords"], match_body, quality_terms,
+            number_variants=number_variants,
+        )
         q_coverage = (q_matched / len(quality_terms)) if quality_terms else 0.0
         entity_hits = int(item[0])
         specific = bool(entity_hits or query_families or len(quality_terms) >= 2)
@@ -2447,7 +2520,13 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
             "entity_hits": entity_hits,
             "anchored": bool(
                 specific
-                and (entity_hits or _anchored(row["title"], anchor_keywords, quality_terms))
+                and (
+                    entity_hits
+                    or _anchored(
+                        row["title"], anchor_keywords, quality_terms,
+                        number_variants=number_variants,
+                    )
+                )
             ),
         }
 
@@ -2505,7 +2584,10 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         for row in rows
     ]
     for row in fresh:
-        q_matched = _matched_terms(row["title"], row["keywords"], row["body"], quality_terms)
+        q_matched = _matched_terms(
+            row["title"], row["keywords"], row["body"], quality_terms,
+            number_variants=number_variants,
+        )
         coverage = (q_matched / len(quality_terms)) if quality_terms else 0.0
         haystack = _normalize(
             f'{row["title"] or ""} {row["keywords"] or ""} {row["body"] or ""}'
@@ -2528,7 +2610,10 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
                     specific
                     and (
                         fresh_entity_hits
-                        or _anchored(row["title"], row["keywords"], quality_terms)
+                        or _anchored(
+                            row["title"], row["keywords"], quality_terms,
+                            number_variants=number_variants,
+                        )
                     )
                 ),
                 "_entity_matched": bool(fresh_entity_hits),
@@ -2590,6 +2675,14 @@ def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, A
         "qualitySignals": quality_signals,
         "hits": hits,
     }
+
+
+def search(query: str, limit: int = 3, corpus: str | None = None) -> dict[str, Any]:
+    """Recherche exacte d'abord ; secours singulier/pluriel seulement si 0 hit."""
+    result = _search_once(query, limit, corpus, number_variants=False)
+    if isinstance(result, dict) and result.get("hits"):
+        return result
+    return _search_once(query, limit, corpus, number_variants=True)
 
 
 def sources_for_paths(paths: list[str]) -> dict[str, str]:

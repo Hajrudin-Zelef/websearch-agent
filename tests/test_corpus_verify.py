@@ -141,3 +141,22 @@ def test_issues_persisted_in_index(tmp_path, monkeypatch):
     rows = conn.execute("SELECT kind FROM chunk_issues").fetchall()
     conn.close()
     assert any(row["kind"] == "no_frontmatter" for row in rows)
+
+
+def test_placeholder_titre_long_junk_skipped_mais_recherche_reelle_non(tmp_path, monkeypatch):
+    base, overlay = _tree(tmp_path, monkeypatch)
+    (base / "demo" / "placeholder.md").write_text(
+        _good("placeholder", "🧠 **RECHERCHE**"), encoding="utf-8"
+    )
+    (base / "demo" / "reel.md").write_text(
+        _good(
+            "reel",
+            "Des écoles qui inspirent le changement : recherche sur les écoles modèles positives",
+        ),
+        encoding="utf-8",
+    )
+    _build()
+    report = corpus_verify.verify()
+    kinds = {issue["path"]: issue["kind"] for issue in report["issues"]}
+    assert kinds.get("demo/placeholder.md") == "junk_skipped"
+    assert "demo/reel.md" not in kinds

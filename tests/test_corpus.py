@@ -49,6 +49,34 @@ title: "🧠 **RECHERCHE**"
 Court.
 """
 
+CHUNK_RECHERCHE_REEL = """---
+id: demo/recherche-reelle
+title: "Des écoles qui inspirent le changement : recherche sur les écoles modèles positives"
+domain: demo
+keywords: "ecoles, recherche"
+---
+
+# Des écoles qui inspirent le changement
+
+Cette fiche est un vrai article qui parle de recherche sur les écoles modèles
+positives en Côte d'Ivoire. Son corps est suffisamment long pour dépasser le
+seuil minimal de l'index et être conservé malgré le mot recherche dans son titre.
+"""
+
+CHUNK_AGGREKO_ONDULEURS = """---
+id: demo/aggreko
+title: "Aggreko ajoute des onduleurs de 10 kW à 500 kW à son parc"
+domain: demo
+keywords: "aggreko, ups, batteries, parc"
+---
+
+# Aggreko ajoute des onduleurs
+
+Aggreko a intégré des alimentations sans interruption et des onduleurs dans
+son parc de location nord-américain. Les unités vont de 10 kW à 500 kW et
+couvrent les serveurs et le matériel médical lors des coupures de courant.
+"""
+
 
 CHUNK_TABLEAU_GLM = """---
 id: demo/tableau
@@ -136,8 +164,12 @@ def test_match_query_drops_stopwords():
 
 
 def test_match_query_caps_terms():
-    expr = corpus.build_match_query("alpha beta gamma delta epsilon zeta eta theta")
+    query = "alpha beta gamma delta epsilon zeta eta theta"
+    assert len(corpus._query_terms(query)) == 6
+    expr = corpus.build_match_query(query)
     assert expr.count(" OR ") == 5  # 6 termes max
+    assert '"alpha"' in expr
+    assert '"theta"' not in expr
 
 
 def test_parse_chunk_reads_frontmatter():
@@ -152,6 +184,133 @@ def test_parse_chunk_reads_frontmatter():
 def test_index_skips_junk_and_index_files(index):
     status = index.status()
     assert status["chunks"] == 2  # junk + INDEX.md ignores
+
+
+@pytest.mark.parametrize("title", [
+    "🧠 **RECHERCHE**",
+    "🧠 **RESEARCH**",
+    "🧠 RECHERCHE",
+    "🧠 RESEARCH",
+])
+def test_placeholder_titles_exactes(title):
+    assert corpus._is_placeholder_title(title) is True
+
+
+def test_vrai_titre_avec_recherche_n_est_pas_placeholder():
+    assert corpus._is_placeholder_title(
+        "Des écoles qui inspirent le changement : recherche sur les écoles modèles positives"
+    ) is False
+
+
+def test_index_garde_titre_reel_avec_recherche_et_masque_placeholders(tmp_path, monkeypatch):
+    body = CHUNK_RECHERCHE_REEL.split("---\n", 2)[2]
+    placeholders = {
+        f"p{idx}.md": f'---\nid: demo/p{idx}\ntitle: "{title}"\n---\n{body}'
+        for idx, title in enumerate(
+            ["🧠 **RECHERCHE**", "🧠 **RESEARCH**", "🧠 RECHERCHE", "🧠 RESEARCH"],
+            start=1,
+        )
+    }
+    _build_index(
+        tmp_path,
+        monkeypatch,
+        {**placeholders, "reel.md": CHUNK_RECHERCHE_REEL},
+    )
+    assert corpus.status()["chunks"] == 1
+    result = corpus.search("ecoles", limit=3)
+    assert result["hits"]
+    assert result["hits"][0]["path"] == "demo/reel.md"
+
+
+@pytest.mark.parametrize(("singulier", "pluriel"), [
+    ("onduleur", "onduleurs"),
+    ("cacaoyer", "cacaoyers"),
+    ("journal", "journaux"),
+    ("cheval", "chevaux"),
+    ("centrale", "centrales"),
+    ("village", "villages"),
+    ("serveur", "serveurs"),
+    ("donnée", "données"),
+    ("travail", "travaux"),
+    ("formation", "formations"),
+])
+def test_number_variants_paires_francaises(singulier, pluriel):
+    assert corpus._number_variants(singulier) == (pluriel,)
+    assert corpus._number_variants(pluriel) == (singulier,)
+
+
+@pytest.mark.parametrize("terme", [
+    "cours", "cour", "temps", "temp", "corps", "corp",
+    "windows", "window", "kubernetes",
+])
+def test_number_variants_invariables(terme):
+    assert corpus._number_variants(terme) == ()
+    assert corpus._expand_term(terme) == (terme,)
+
+
+def test_number_variants_court_ou_non_alpha():
+    assert corpus._number_variants("abc") == ()
+    assert corpus._number_variants("a1bc") == ()
+
+
+def test_expand_term_defaut_sans_variantes_pluriel():
+    assert corpus._expand_term("onduleur") == ("onduleur",)
+    assert corpus._expand_term("travail") == ("travail",)
+    assert "model" in corpus._expand_term("modele")
+
+
+def test_expand_term_variantes_pluriel_explicites():
+    assert corpus._expand_term("onduleur", number_variants=True) == ("onduleur", "onduleurs")
+    assert corpus._expand_term("travail", number_variants=True) == ("travail", "travaux")
+    assert "model" in corpus._expand_term("modele", number_variants=True)
+
+
+def test_build_match_query_variantes_pluriel_explicites():
+    assert corpus.build_match_query("onduleur") == '"onduleur"'
+    expr = corpus.build_match_query("onduleur", number_variants=True)
+    assert '"onduleur"' in expr
+    assert '"onduleurs"' in expr
+
+
+def test_anchored_et_matched_terms_respectent_le_flag():
+    title = "Aggreko ajoute des onduleurs de 10 kW"
+    keywords = "aggreko, ups"
+    body = "Aggreko installe des onduleurs dans son parc."
+    terms = ["onduleur", "aggreko"]
+    assert corpus._anchored(title, keywords, ["onduleur"]) is False
+    assert corpus._anchored(title, keywords, ["onduleur"], number_variants=True) is True
+    assert corpus._matched_terms(title, keywords, body, terms) == 1
+    assert corpus._matched_terms(title, keywords, body, terms, number_variants=True) == 2
+
+
+def test_recherche_onduleur_aggreko_trouve_le_pluriel(tmp_path, monkeypatch):
+    _build_index(tmp_path, monkeypatch, {"aggreko.md": CHUNK_AGGREKO_ONDULEURS})
+    calls: list[str] = []
+    original = corpus._number_variants
+    monkeypatch.setattr(
+        corpus, "_number_variants",
+        lambda term: (calls.append(term), original(term))[1],
+    )
+    result = corpus.search("onduleur Aggreko", limit=3)
+    assert result["covered"] is True
+    assert result["hits"]
+    assert result["hits"][0]["path"] == "demo/aggreko.md"
+    assert calls
+
+
+def test_recherche_avec_hits_ne_lance_pas_le_secours(tmp_path, monkeypatch):
+    _build_index(tmp_path, monkeypatch, {"aggreko.md": CHUNK_AGGREKO_ONDULEURS})
+    baseline = corpus.search("Aggreko onduleurs", limit=3)
+    assert baseline["hits"]
+    calls: list[str] = []
+    original = corpus._number_variants
+    monkeypatch.setattr(
+        corpus, "_number_variants",
+        lambda term: (calls.append(term), original(term))[1],
+    )
+    result = corpus.search("Aggreko onduleurs", limit=3)
+    assert calls == []
+    assert result["hits"] == baseline["hits"]
 
 
 def test_covered_on_relevant_query(index):

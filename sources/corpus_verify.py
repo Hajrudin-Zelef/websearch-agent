@@ -118,7 +118,7 @@ def verify(fix: bool = False) -> dict[str, Any]:
                 issues.append(_issue(rel, "info", "short_body",
                                      "corps de %d caracteres (< %d), non indexe"
                                      % (len(parsed["body"]), corpus._MIN_BODY_CHARS)))
-            elif any(marker in parsed["title"].lower() for marker in corpus._JUNK_TITLE_MARKERS):
+            elif corpus._is_placeholder_title(parsed["title"]):
                 issues.append(_issue(rel, "info", "junk_skipped",
                                      "artefact de collecte, non indexe"))
             else:
