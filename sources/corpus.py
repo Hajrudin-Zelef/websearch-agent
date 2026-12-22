@@ -878,6 +878,8 @@ CREATE TABLE IF NOT EXISTS chunks (
   updated_at REAL NOT NULL DEFAULT 0,
   labels_fr TEXT NOT NULL DEFAULT ''
 );
+CREATE INDEX IF NOT EXISTS idx_chunks_updated_path ON chunks(updated_at, path);
+CREATE INDEX IF NOT EXISTS idx_chunks_layer ON chunks(layer);
 CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(
   title, keywords, body, domain, actors, section, labels_fr,
   content='chunks', content_rowid='id',
