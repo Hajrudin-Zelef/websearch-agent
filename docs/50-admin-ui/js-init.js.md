@@ -32,6 +32,7 @@
 
 - `tests/test_admin_ia.py`
 - `tests/test_collect_fetch.py`
+- `tests/test_corpus_push.py`
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_sync.py`
@@ -48,6 +49,7 @@
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_new.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 

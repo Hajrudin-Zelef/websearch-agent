@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 from urllib.parse import urlsplit
 
 _NOISE = re.compile(
@@ -54,6 +55,71 @@ def clean_text(text: str, limit: int = 500, strip_urls: bool = False) -> str:
         end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
         text = cut[: end + 1] if end > limit * 0.5 else cut.rsplit(" ", 1)[0] + "…"
     return text
+
+
+_RELEVANCE_STOPWORDS = frozenset({
+    "le", "la", "les", "un", "une", "des", "de", "du", "d", "l", "et", "ou",
+    "a", "au", "aux", "en", "dans", "sur", "pour", "par", "avec", "sans",
+    "ce", "cet", "cette", "ces", "qui", "que", "quoi", "dont", "est", "sont",
+    "ete", "etre", "avoir", "il", "elle", "ils", "elles", "on", "nous",
+    "vous", "je", "tu", "se", "sa", "son", "ses", "leur", "leurs", "mon",
+    "ma", "mes", "ton", "ta", "tes", "notre", "nos", "votre", "vos", "plus",
+    "moins", "tres", "bien", "tout", "tous", "toute", "toutes", "comme",
+    "comment", "pourquoi", "quand", "quel", "quelle", "quels", "quelles",
+    "the", "an", "and", "or", "of", "to", "in", "on", "for", "with", "is",
+    "are", "was", "were", "be", "been", "it", "this", "that", "these",
+    "those", "what", "which", "who", "how", "why", "when", "where", "from",
+    "by", "at", "as", "about", "into", "than", "then", "also",
+    "news", "latest", "recent", "recentes", "dernier", "derniers",
+    "derniere", "dernieres", "nouveau", "nouveaux", "nouvelle", "nouvelles",
+    "actualite", "actualites", "aujourd", "hui", "matin", "soir", "semaine",
+    "jour", "jours", "mise", "mises", "veille",
+})
+
+
+def _relevance_tokens(text: str) -> list[str]:
+    normalized = unicodedata.normalize("NFD", str(text or "").lower())
+    normalized = "".join(
+        ch for ch in normalized if unicodedata.category(ch) != "Mn"
+    )
+    return re.findall(r"[a-z0-9]+", normalized)
+
+
+def relevance_terms(query: str) -> list[str]:
+    """Termes significatifs normalises (sans accents, stopwords/mots news)."""
+    terms: list[str] = []
+    for token in _relevance_tokens(query):
+        if token in _RELEVANCE_STOPWORDS:
+            continue
+        if len(token) < 2 and not token.isdigit():
+            continue
+        if token not in terms:
+            terms.append(token)
+    return terms
+
+
+def text_matches_terms(text: str, terms: list[str]) -> bool:
+    if not terms:
+        return True
+    tokens = set(_relevance_tokens(text))
+    return all(term in tokens for term in terms)
+
+
+def filter_relevant_results(rows: list[dict], query: str) -> list[dict]:
+    """Ne garde que les resultats contenant tous les termes significatifs."""
+    terms = relevance_terms(query)
+    if not terms:
+        return list(rows or [])
+    out: list[dict] = []
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        haystack = " ".join(
+            str(row.get(key) or "") for key in ("title", "snippet", "content")
+        )
+        if text_matches_terms(haystack, terms):
+            out.append(row)
+    return out
 
 
 def clean_results(

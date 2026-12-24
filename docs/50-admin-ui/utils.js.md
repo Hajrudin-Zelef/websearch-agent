@@ -41,12 +41,14 @@
 
 - `tests/test_collector.py`
 - `tests/test_corpus_export.py`
+- `tests/test_corpus_push.py`
 - `tests/test_csrf.py`
 - `tests/test_feed_collector.py`
 - `tests/test_no_prints.py`
 - `tests/test_parser.py`
 - `tests/test_router.py`
 - `tests/test_settings_contract.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 

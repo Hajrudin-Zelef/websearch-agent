@@ -160,11 +160,13 @@ def test_search_injects_corpus_for_enriched_client(monkeypatch):
         search_enrich.set_mode(created["id"], "corpus")
         monkeypatch.setattr(sources, "get_source",
                             lambda name: (lambda **kw: [
-                                {"url": "https://web.test/1", "title": "Web 1",
-                                 "snippet": "web", "content": ""}]))
+                                {"url": "https://web.test/1",
+                                 "title": f"{kw.get('query', '')} Web 1",
+                                 "snippet": f"{kw.get('query', '')} web", "content": ""}]))
         monkeypatch.setattr(enrich, "corpus_rows", lambda query, limit=3: [
-            {"url": "https://nws.test/c/tok1", "title": "Corpus 1",
-             "snippet": "corpus", "content": "", "type": "corpus"}])
+            {"url": "https://nws.test/c/tok1",
+             "title": f"{query} Corpus 1",
+             "snippet": f"{query} corpus", "content": "", "type": "corpus"}])
 
         app = FastAPI()
         app.include_router(api.router)
@@ -189,8 +191,9 @@ def test_search_keeps_web_only_without_enrichment(monkeypatch):
         search_enrich.set_mode(created["id"], "off")
         monkeypatch.setattr(sources, "get_source",
                             lambda name: (lambda **kw: [
-                                {"url": "https://web.test/2", "title": "Web 2",
-                                 "snippet": "web", "content": ""}]))
+                                {"url": "https://web.test/2",
+                                 "title": f"{kw.get('query', '')} Web 2",
+                                 "snippet": str(kw.get("query", "")), "content": ""}]))
         monkeypatch.setattr(enrich, "corpus_rows",
                             lambda *a, **k: pytest.fail("corpus_rows ne doit pas etre appele"))
 

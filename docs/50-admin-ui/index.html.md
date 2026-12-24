@@ -54,6 +54,7 @@
 - `tests/test_corpus_guard.py`
 - `tests/test_corpus_mobile.py`
 - `tests/test_corpus_overlay.py`
+- `tests/test_corpus_push.py`
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_sync.py`
@@ -82,6 +83,7 @@
 - `tests/test_search_enrich.py`
 - `tests/test_settings_modal.py`
 - `tests/test_system_health.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 

@@ -486,6 +486,7 @@ class SearchResponse(BaseModel):
     query: str
     count: int
     truncated: bool = False
+    warning: str | None = None
 
 
 @router.get("/search", response_model=SearchResponse, summary="Recherche web", description="Recherche web multi-sources avec deduplication et tri par pertinence.")
@@ -605,6 +606,7 @@ async def search(
                 logger.info("Search routing: group=%s tools=%s", routing["group"], tools)
 
                 by_source: dict[str, list[dict]] = {}
+                source_errors: dict[str, str] = {}
                 from core.circuit_breaker import circuit_breaker
                 from core.source_telemetry import record_call
                 from sources import budget
@@ -613,10 +615,12 @@ async def search(
                 def _run_source(tool_name: str) -> list[dict]:
                     # Circuit breaker : skip si trop d'echecs recents
                     if not circuit_breaker.allow_request(tool_name):
+                        source_errors[tool_name] = "circuit ouvert"
                         logger.info("Circuit breaker: %s skip (trop d'echecs)", tool_name)
                         return []
                     # Budget : ne jamais depasser le quota quotidien d'une source payante
                     if not budget.try_consume(tool_name):
+                        source_errors[tool_name] = "budget epuise"
                         logger.warning("Budget epuise: %s ignoree", tool_name)
                         return []
 
@@ -641,6 +645,7 @@ async def search(
                             tool_name, [], time.time() - start,
                             origin="search", error=True, exc=e,
                         )
+                        source_errors[tool_name] = f"{type(e).__name__}: {str(e)[:180]}"
                         logger.warning("Search source %s failed: %s", tool_name, e)
                         return []
 
@@ -657,11 +662,15 @@ async def search(
                                     rows = [dict(r, _source=source_name) for r in results]
                                     out[source_name] = rows
                             except concurrent.futures.TimeoutError:
+                                source_name = futures[future]
+                                source_errors[source_name] = "timeout 10s"
                                 logger.warning("Source timeout (10s), skipping")
                             except Exception:
                                 logger.warning("exception non bloquante ignoree", exc_info=True, extra={"event": "exception.suppressed", "fields": {"location": "routes/api.py:490"}})
-                                pass
                     except TimeoutError:
+                        for future, source_name in futures.items():
+                            if not future.done():
+                                source_errors.setdefault(source_name, "timeout global 12s")
                         logger.warning("Overall search timeout (12s), returning partial results")
                     finally:
                         executor.shutdown(wait=False, cancel_futures=True)
@@ -685,6 +694,15 @@ async def search(
                     source: _filter_by_domains(rows, parsed_include, parsed_exclude)
                     for source, rows in by_source.items()
                 }
+                dropped_irrelevant = 0
+                if "news_search" in filtered:
+                    from sources.clean import filter_relevant_results
+
+                    before_news = len(filtered["news_search"])
+                    filtered["news_search"] = filter_relevant_results(
+                        filtered["news_search"], q
+                    )
+                    dropped_irrelevant = before_news - len(filtered["news_search"])
                 unique_results = rrf_merge(filtered, limit=max(max_results * 3, 10))
 
                 # Enrichissement corpus (client CETAS Lite) : ajoute des fiches
@@ -740,6 +758,18 @@ async def search(
 
                 from sources.clean import clean_results
                 unique_results = clean_results(unique_results, snippet_limit=300, content_limit=3000)
+                warning_parts: list[str] = []
+                if source_errors:
+                    warning_parts.append(
+                        "sources en echec: "
+                        + "; ".join(
+                            f"{name}: {error}"
+                            for name, error in sorted(source_errors.items())
+                        )
+                    )
+                if not tools and not unique_results:
+                    warning_parts.append("aucun moteur de recherche disponible")
+                warning = " | ".join(warning_parts) if warning_parts else None
 
                 try:
                     from core import api_calls as _ac
@@ -759,8 +789,10 @@ async def search(
                     per_source={name: len(rows) for name, rows in filtered.items()},
                     candidates=len(tools),
                     merged=len(unique_results),
+                    dropped_irrelevant=dropped_irrelevant,
                     enrich=enrich_applied,
                     corpus=sum(1 for r in unique_results if r.get("type") == "corpus"),
+                    warning=warning or "",
                 )
 
                 sources = [
@@ -774,17 +806,21 @@ async def search(
                     for r in unique_results[:max_results]
                 ]
 
-                search_cache.set(cache_key_full, {
+                payload = {
                     "sources": [s.model_dump() for s in sources],
                     "query": q,
                     "count": len(sources),
                     "truncated": len(unique_results) > max_results,
-                })
+                }
+                if warning:
+                    payload["warning"] = warning
+                search_cache.set(cache_key_full, payload)
 
                 asyncio.create_task(fire_webhook("search.completed", {
                     "query": q,
                     "result_count": len(sources),
                     "truncated": len(unique_results) > max_results,
+                    **({"warning": warning} if warning else {}),
                 }))
 
                 if client_id:
@@ -796,12 +832,7 @@ async def search(
                     ))
 
                 return JSONResponse(
-                    content={
-                        "sources": [s.model_dump() for s in sources],
-                        "query": q,
-                        "count": len(sources),
-                        "truncated": len(unique_results) > max_results,
-                    },
+                    content=payload,
                     headers={"X-Cache": "MISS"},
                 )
             except HTTPException:

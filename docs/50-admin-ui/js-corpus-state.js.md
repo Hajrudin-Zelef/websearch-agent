@@ -68,6 +68,7 @@
 - `tests/test_collector.py`
 - `tests/test_completion_budget.py`
 - `tests/test_corpus_mobile.py`
+- `tests/test_corpus_push.py`
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_ui.py`
@@ -81,6 +82,7 @@
 - `tests/test_settings_resilience.py`
 - `tests/test_source_groups.py`
 - `tests/test_sources_health_api.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 

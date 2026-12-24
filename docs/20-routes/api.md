@@ -114,6 +114,7 @@
 - `tests/test_run_fr_labels.py`
 - `tests/test_search_enrich.py`
 - `tests/test_search_read_top.py`
+- `tests/test_search_relevance.py`
 - `tests/test_secrets.py`
 - `tests/test_settings_contract.py`
 - `tests/test_sources_health_api.py`

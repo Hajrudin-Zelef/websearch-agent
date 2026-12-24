@@ -46,7 +46,7 @@ class TestRouterQueries(unittest.TestCase):
         self.check("github langchain", level=1, group="gratuit")
 
     def test_actualites_ia(self):
-        self.check("actualites IA", level=1, group="autre")
+        self.check("actualites IA", level=1, group="gratuit")
 
     def test_dataset_climat(self):
         r = self.check("dataset climat", level=1, group="data")
@@ -80,12 +80,12 @@ class TestSingleToolRouting(unittest.TestCase):
     def test_dataset_groupe_data(self):
         self.assertEqual(route_query("dataset climat")["group"], "data")
 
-    def test_actualites_groupe_autre(self):
-        self.assertEqual(route_query("actualites IA")["group"], "autre")
+    def test_actualites_groupe_actif(self):
+        self.assertEqual(route_query("actualites IA")["group"], "gratuit")
 
-    def test_news_canonique_si_utilisable(self):
+    def test_news_ne_force_plus_news_search(self):
         r = route_query("actualites IA")
-        self.assertEqual(r["tools"], ["news_search"])
+        self.assertNotEqual(r["tools"], ["news_search"])
 
     def test_definition_canonique_si_utilisable(self):
         r = route_query("qu'est-ce que le W3C")

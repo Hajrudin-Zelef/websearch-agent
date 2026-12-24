@@ -32,6 +32,7 @@
 - `tests/test_collect_format.py`
 - `tests/test_rag_contract.py`
 - `tests/test_search_enrich.py`
+- `tests/test_search_relevance.py`
 
 ## Points de vigilance
 

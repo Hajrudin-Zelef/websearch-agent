@@ -9,6 +9,9 @@
 
 - `def norm_url(url: str)`
 - `def clean_text(text: str, limit: int=500, strip_urls: bool=False)` — Nettoie un texte court. `strip_urls` ne vaut que pour les extraits.
+- `def relevance_terms(query: str)` — Termes significatifs normalises (sans accents, stopwords/mots news).
+- `def text_matches_terms(text: str, terms: list[str])`
+- `def filter_relevant_results(rows: list[dict], query: str)` — Ne garde que les resultats contenant tous les termes significatifs.
 - `def clean_results(rows: list[dict], snippet_limit: int=500, content_limit: int=3000, drop_duplicates: bool=True)` — Nettoie title/snippet/content de chaque resultat (copie, l'entree n'est pas modifiee).
 - `def clean_tool_result(result)` — Nettoie le retour d'un outil de recherche si c'est une liste de resultats ; sinon inchange.
 
@@ -37,6 +40,7 @@
 - `tests/test_propose_holdout_v4.py`
 - `tests/test_provider_breaker.py`
 - `tests/test_rate_limit.py`
+- `tests/test_search_relevance.py`
 - `tests/test_source_groups.py`
 - `tests/test_sources_registry.py`
 

@@ -35,6 +35,7 @@
 - `tests/test_auth_security.py`
 - `tests/test_collect_timer.py`
 - `tests/test_collect_tmux.py`
+- `tests/test_corpus.py`
 - `tests/test_doctor.py`
 - `tests/test_livraisons_timer.py`
 - `tests/test_logging.py`

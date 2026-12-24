@@ -43,6 +43,7 @@
 - `tests/test_corpus_guard.py`
 - `tests/test_corpus_mobile.py`
 - `tests/test_corpus_overlay.py`
+- `tests/test_corpus_push.py`
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_ui.py`
@@ -81,6 +82,7 @@
 - `tests/test_run_fr_labels.py`
 - `tests/test_search_enrich.py`
 - `tests/test_search_read_top.py`
+- `tests/test_search_relevance.py`
 - `tests/test_settings_contract.py`
 - `tests/test_source_groups.py`
 - `tests/test_source_telemetry.py`
@@ -89,6 +91,7 @@
 - `tests/test_ssrf.py`
 - `tests/test_upgrade.py`
 - `tests/test_version.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 

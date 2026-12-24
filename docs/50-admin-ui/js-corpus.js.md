@@ -40,6 +40,7 @@
 - `tests/test_corpus_guard.py`
 - `tests/test_corpus_mobile.py`
 - `tests/test_corpus_overlay.py`
+- `tests/test_corpus_push.py`
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_store.py`
 - `tests/test_corpus_sync.py`
@@ -64,6 +65,8 @@
 - `tests/test_rag_routes.py`
 - `tests/test_run_fr_labels.py`
 - `tests/test_search_enrich.py`
+- `tests/test_search_relevance.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 

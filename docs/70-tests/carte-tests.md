@@ -31,19 +31,20 @@
 | `tests/test_collector.py` | 22 | test_extract_inbox_urls_texte_et_markdown |
 | `tests/test_completion_budget.py` | 4 | test_reasoning_model_gets_headroom |
 | `tests/test_cookie_secure.py` | 2 | test_cookie_secure_follows_environment |
-| `tests/test_corpus.py` | 68 | test_match_query_drops_stopwords |
+| `tests/test_corpus.py` | 80 | test_match_query_drops_stopwords |
 | `tests/test_corpus_admin.py` | 19 | test_stats |
 | `tests/test_corpus_dedup.py` | 10 | test_exact_duplicates_grouped |
 | `tests/test_corpus_export.py` | 8 | test_plan_excludes_archives_vectors_and_tools |
 | `tests/test_corpus_guard.py` | 3 | test_rebuild_refuse_quand_corpus_absent |
 | `tests/test_corpus_mobile.py` | 10 | test_modal_is_a_native_dialog |
 | `tests/test_corpus_overlay.py` | 5 | test_parse_chunk_reads_every_frontmatter_field |
+| `tests/test_corpus_push.py` | 5 | test_isolation_corpus_repo_empeche_push_reel |
 | `tests/test_corpus_render.py` | 7 | test_markdown_is_parsed_before_being_escaped |
 | `tests/test_corpus_store.py` | 20 | test_rejects_escaping_paths |
 | `tests/test_corpus_sync.py` | 5 | test_skips_without_git_repo |
 | `tests/test_corpus_tool.py` | 6 | test_corpus_search_formate_les_hits |
 | `tests/test_corpus_ui.py` | 8 | test_inline_handlers_are_defined |
-| `tests/test_corpus_verify.py` | 8 | test_clean_corpus_has_no_error |
+| `tests/test_corpus_verify.py` | 9 | test_clean_corpus_has_no_error |
 | `tests/test_corpus_warm.py` | 3 | test_warm_search_touche_recherche_fraicheur_et_sources |
 | `tests/test_count_mojibake.py` | 3 | test_refuse_base_sans_backup |
 | `tests/test_crosslingual.py` | 11 | test_detection_francais |
@@ -102,6 +103,7 @@
 | `tests/test_run_fr_labels.py` | 6 | test_exclude_holdout_parametre_explicite |
 | `tests/test_search_enrich.py` | 21 | test_mode_defaults_to_off |
 | `tests/test_search_read_top.py` | 2 | test_read_top_ajoute_content |
+| `tests/test_search_relevance.py` | 9 | test_relevance_terms_ignore_les_mots_generiques_actualite |
 | `tests/test_secrets.py` | 10 | test_env_has_priority_over_settings |
 | `tests/test_secrets_resilience.py` | 2 | test_stat_failure_keeps_cache |
 | `tests/test_settings.py` | 4 | Recupere une cle existante. |
@@ -121,3 +123,4 @@
 | `tests/test_totp_persistence.py` | 3 | test_runtime_env_lives_in_data_dir |
 | `tests/test_upgrade.py` | 3 | test_upgrade_drops_plaintext_and_adds_plan |
 | `tests/test_version.py` | 3 | test_version_matches_the_version_file |
+| `tests/test_write_lock.py` | 7 | test_verrou_libre_puis_relache |

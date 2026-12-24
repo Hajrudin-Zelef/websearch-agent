@@ -35,6 +35,7 @@
 - `tests/test_router.py`
 - `tests/test_search_enrich.py`
 - `tests/test_search_read_top.py`
+- `tests/test_search_relevance.py`
 - `tests/test_sources_health_api.py`
 - `tests/test_sources_registry.py`
 

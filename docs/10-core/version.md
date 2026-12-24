@@ -39,6 +39,7 @@
 - `tests/test_propose_holdout_v4.py`
 - `tests/test_rag_contract.py`
 - `tests/test_routes.py`
+- `tests/test_search_relevance.py`
 - `tests/test_upgrade.py`
 - `tests/test_version.py`
 

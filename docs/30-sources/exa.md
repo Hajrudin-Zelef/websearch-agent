@@ -34,6 +34,7 @@
 - `tests/test_collector.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_dedup.py`
+- `tests/test_corpus_push.py`
 - `tests/test_corpus_sync.py`
 - `tests/test_corpus_tool.py`
 - `tests/test_corpus_verify.py`
@@ -53,6 +54,7 @@
 - `tests/test_release_hygiene.py`
 - `tests/test_search_enrich.py`
 - `tests/test_search_read_top.py`
+- `tests/test_search_relevance.py`
 - `tests/test_secrets.py`
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
@@ -60,6 +62,7 @@
 - `tests/test_sources_new.py`
 - `tests/test_sources_registry.py`
 - `tests/test_ssrf.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 

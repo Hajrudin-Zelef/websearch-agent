@@ -34,6 +34,7 @@
 - `tests/test_collect_window.py`
 - `tests/test_corpus.py`
 - `tests/test_corpus_export.py`
+- `tests/test_corpus_push.py`
 - `tests/test_corpus_render.py`
 - `tests/test_corpus_ui.py`
 - `tests/test_corpus_warm.py`

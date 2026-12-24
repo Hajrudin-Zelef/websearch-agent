@@ -37,6 +37,7 @@
 - `tests/test_source_telemetry.py`
 - `tests/test_sources_adapters.py`
 - `tests/test_sources_new.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 

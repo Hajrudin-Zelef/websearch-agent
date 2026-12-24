@@ -25,7 +25,9 @@
 ## Tests associés
 
 - `tests/test_collect_cli.py`
+- `tests/test_corpus_push.py`
 - `tests/test_feed_collector.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 

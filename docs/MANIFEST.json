@@ -123,6 +123,7 @@
     "sources/tavily.py": "docs/30-sources/tavily.md",
     "sources/wikipedia.py": "docs/30-sources/wikipedia.md",
     "sources/wikipedia_en.py": "docs/30-sources/wikipedia_en.md",
+    "sources/write_lock.py": "docs/30-sources/write_lock.md",
     "sources/youcom.py": "docs/30-sources/youcom.md",
     "sources/youtube.py": "docs/30-sources/youtube.md",
     "threads.py": "docs/05-application/threads.md",
@@ -187,5 +188,5 @@
     ".github/workflows/deploy.yml": "docs/60-operations/.github-workflows-deploy.yml.md",
     ".github/workflows/tests.yml": "docs/60-operations/.github-workflows-tests.yml.md"
   },
-  "count": 186
+  "count": 187
 }

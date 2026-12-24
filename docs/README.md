@@ -146,6 +146,7 @@ Index genere par `scripts/gen_docs.py`.
 - [`sources/tavily.py`](30-sources/tavily.md)
 - [`sources/wikipedia.py`](30-sources/wikipedia.md)
 - [`sources/wikipedia_en.py`](30-sources/wikipedia_en.md)
+- [`sources/write_lock.py`](30-sources/write_lock.md)
 - [`sources/youcom.py`](30-sources/youcom.md)
 - [`sources/youtube.py`](30-sources/youtube.md)
 

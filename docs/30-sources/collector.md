@@ -19,10 +19,12 @@
 - `class CollectionStaging` — Staging d'une collection : dedup, formatage, validation, ecriture locale.
 - `def default_paths()` — Chemins par defaut, surcharges par variables d'environnement.
 - `def run_import_collect(staging_dir: Path, collection: str, *, corpus_dir: Path, repo_dir: Path, container: str='websearch-agent', push: bool=False, trigger_fr_labels: bool=True)` — Appelle `scripts/import-collect.sh` (copie, commit/tag, reindexation).
-- `def collect_urls(*, inbox_path: Path, corpus_dir: Path, state_path: Path, errors_path: Path, lock_path: Path, corpus_repo: Path | None=None, staging_root: Path | None=None, collection: str | None=None, dry_run: bool=False, ignore_backoff: bool=False, ignore_window: bool=False, dedup_db_path: Path | None=None, corpus_index_path: Path | None=None, limit: int | None=None, fetcher=None, importer=None, container: str='websearch-agent', push: bool=False, now: datetime | None=None)` — Traite l'inbox d'URLs : fetch, formatage, staging, import, etat.
+- `def push_corpus_repo(repo_dir: Path, *, timeout: float=120.0)` — Pousse les commits locaux de corpus vers origin/main, sans jamais forcer.
+- `def collect_urls(*, inbox_path: Path, corpus_dir: Path, state_path: Path, errors_path: Path, lock_path: Path, write_lock_path: Path | None=None, write_lock_timeout: float=1800.0, corpus_repo: Path | None=None, staging_root: Path | None=None, collection: str | None=None, dry_run: bool=False, ignore_backoff: bool=False, ignore_window: bool=False, dedup_db_path: Path | None=None, corpus_index_path: Path | None=None, limit: int | None=None, fetcher=None, importer=None, container: str='websearch-agent', push: bool=False, now: datetime | None=None)` — Traite l'inbox d'URLs : fetch, formatage, staging, import, etat.
 
 ## Dépendances
 
+- `core.logging_setup`
 - `sources`
 - `sources.collect_fetch`
 
@@ -33,15 +35,17 @@
 
 ## Événements loggés
 
-- Aucun evenement dedie (erreurs via `exception.suppressed`).
+- `corpus.push`
 
 ## Tests associés
 
 - `tests/test_collect_cli.py`
 - `tests/test_collect_dedup.py`
 - `tests/test_collector.py`
+- `tests/test_corpus_push.py`
 - `tests/test_feed_collector.py`
 - `tests/test_import_livraisons.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 

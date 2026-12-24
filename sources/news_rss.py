@@ -19,6 +19,8 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from sources.clean import filter_relevant_results
+
 logger = logging.getLogger("websearch-agent.news")
 
 # --- TTL Cache ---
@@ -223,11 +225,9 @@ def _fetch_feed(source: str, url: str, query_lower: str, max_results_per_feed: i
                 # Cache hit : filtrer directement depuis le cache
                 if not query_lower:
                     return cached_articles[:max_results_per_feed]
-                filtered = [
-                    a for a in cached_articles
-                    if query_lower in f"{a['title']} {a['snippet']}".lower()
+                return filter_relevant_results(cached_articles, query_lower)[
+                    :max_results_per_feed
                 ]
-                return filtered[:max_results_per_feed]
 
     # Cache miss : fetch depuis le reseau
     articles: list[dict[str, str]] = []
@@ -252,12 +252,11 @@ def _fetch_feed(source: str, url: str, query_lower: str, max_results_per_feed: i
         with _feed_cache_lock:
             _feed_cache[source] = (now, all_articles)
 
-        # Filtrer par query
+        # Filtrer par termes significatifs (FR/EN, accents normalises)
         if query_lower:
-            articles = [
-                a for a in all_articles
-                if query_lower in f"{a['title']} {a['snippet']}".lower()
-            ][:max_results_per_feed]
+            articles = filter_relevant_results(all_articles, query_lower)[
+                :max_results_per_feed
+            ]
         else:
             articles = all_articles[:max_results_per_feed]
 
@@ -283,10 +282,9 @@ def news_search(
                 if now - cached_time < _FEED_CACHE_TTL:
                     # Cache hit : traiter sans thread
                     if query_lower:
-                        filtered = [
-                            a for a in cached_articles
-                            if query_lower in f"{a['title']} {a['snippet']}".lower()
-                        ]
+                        filtered = filter_relevant_results(
+                            cached_articles, query_lower
+                        )
                         all_articles.extend(filtered[:max_results_per_feed])
                     else:
                         all_articles.extend(cached_articles[:max_results_per_feed])
@@ -301,15 +299,6 @@ def news_search(
         ]
         for future in as_completed(futures):
             all_articles.extend(future.result())
-
-    # Fallback : si le filtre ne donne rien, chercher sans filtre
-    # (utile quand le mot-cle est en francais mais les flux en anglais)
-    if query_lower and not all_articles:
-        now = time.monotonic()
-        with _feed_cache_lock:
-            for source, (cached_time, cached_articles) in _feed_cache.items():
-                if now - cached_time < _FEED_CACHE_TTL:
-                    all_articles.extend(cached_articles[:max_results_per_feed])
 
     return all_articles[:max_results]
 

@@ -20,9 +20,12 @@ def client(monkeypatch: pytest.MonkeyPatch):
 
     def fake_get_source(name):
         def run(**kwargs):
+            q = str(kwargs.get("query") or "")
             return [
-                {"title": "A", "url": "https://a.example/x", "snippet": "aaa"},
-                {"title": "B", "url": "https://b.example/y", "snippet": "bbb"},
+                {"title": f"{q} A", "url": "https://a.example/x",
+                 "snippet": f"{q} aaa"},
+                {"title": f"{q} B", "url": "https://b.example/y",
+                 "snippet": f"{q} bbb"},
             ]
         return run
 

@@ -236,7 +236,7 @@ def _detect_intent(query: str) -> list[str]:
 
 # Intentions a source canonique : si elle est utilisable, on la prend
 # (pas de tirage). Sinon, tirage dans le groupe.
-_CANONICAL = {"news": "news_search", "definition": "wikipedia_search"}
+_CANONICAL = {"definition": "wikipedia_search"}
 
 
 def route_query(query: str, pick_tool: bool = True) -> dict:
@@ -253,7 +253,7 @@ def route_query(query: str, pick_tool: bool = True) -> dict:
 
     if "data" in intents and groups.members("data"):
         group = "data"
-    elif {"definition", "news"} & set(intents) and groups.members("autre"):
+    elif "definition" in intents and groups.members("autre"):
         group = "autre"
     else:
         group = groups.active_group()

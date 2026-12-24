@@ -12,7 +12,7 @@
 
 ## Dépendances
 
-- Aucune dependance interne.
+- `sources.clean`
 
 ## Données et effets de bord
 
@@ -24,7 +24,10 @@
 
 ## Tests associés
 
+- `tests/test_corpus_push.py`
 - `tests/test_feed_collector.py`
+- `tests/test_search_relevance.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 

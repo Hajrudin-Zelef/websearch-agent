@@ -27,6 +27,8 @@
 - `tests/test_collect_cli.py`
 - `tests/test_collect_dedup.py`
 - `tests/test_collector.py`
+- `tests/test_corpus_push.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 

@@ -60,6 +60,7 @@
 - `tests/test_admin_ia.py`
 - `tests/test_admin_mobile_cards.py`
 - `tests/test_auto_fr_labels.py`
+- `tests/test_corpus_push.py`
 - `tests/test_import_livraisons.py`
 - `tests/test_integration.py`
 - `tests/test_logging.py`
@@ -67,6 +68,7 @@
 - `tests/test_logging_redaction.py`
 - `tests/test_rag_contract.py`
 - `tests/test_systemctl.py`
+- `tests/test_write_lock.py`
 
 ## Points de vigilance
 
